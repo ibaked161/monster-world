@@ -3,7 +3,7 @@ extends Node2D
 const MAP_SIZE = Vector2(960, 640)
 const CELL = 8
 const ART = preload("res://sonnenruh-art.jpg")
-const HERO = preload("res://hero.png")
+const HERO = preload("res://hero-v2.png")
 var player = Vector2(432, 430)
 var target = player
 var route: Array[Vector2] = []
@@ -143,5 +143,5 @@ func _draw():
 	draw_set_transform(Vector2.ZERO)
 	var bob = abs(sin(elapsed*12))*1.6 if not route.is_empty() else 0.0
 	draw_set_transform(player-Vector2(0,bob),0,Vector2(heading,1))
-	draw_texture_rect(HERO,Rect2(-13,-31,26,32),false)
+	draw_texture_rect(HERO,Rect2(-12,-35,24,36),false)
 	draw_set_transform(Vector2.ZERO)
