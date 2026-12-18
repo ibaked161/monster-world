@@ -27,7 +27,9 @@ jobs:
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release Web web/index.html
           mkdir -p publish/sonnenruh
           cp -a godot/web/. publish/sonnenruh/
-          cp index.html publish/index.html
+          mkdir -p publish/sonnenruh-hochformat
+          cp -a godot/web/. publish/sonnenruh-hochformat/
+          git archive HEAD | tar -x -C publish --exclude=godot --exclude=.github
           for item in assets src style.css game.js styles.css; do
             if [ -e "$item" ]; then cp -a "$item" publish/; fi
           done
