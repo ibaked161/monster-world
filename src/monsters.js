@@ -51,14 +51,114 @@ const SPECIES = {
  kristallis:{name:'Kristallis',type:'Eis',hp:8,attack:5,defense:8,move:'Kristallsplitter',power:14,dex:'Wächst langsam in tiefen Höhlen. Sein Inneres glitzert wie ein Sternenhimmel.'},
  florelle:{name:'Florelle',type:'Natur',hp:5,attack:5,defense:4,move:'Blütenstaub',power:13,dex:'Schwebt über Blumenwiesen und bestäubt jede Blüte, die sie findet.'},
  laternfisch:{name:'Laternfisch',type:'Wasser',hp:8,attack:7,defense:5,move:'Tiefenlicht',power:16,fishOnly:true,dex:'Lebt tief unten in Seen. Nur wer geduldig angelt, bekommt ihn je zu Gesicht.'},
- schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'}
+ schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'},
+ knospling:{"name":"Knospling","type":"Natur","hp":5,"attack":5,"defense":4,"move":"Knospenhieb","power":12,"dex":"Versteckt sich als Knospe zwischen jungen Pflanzen.","evolve":{"into":"rosenwacht","level":10}},
+ rosenwacht:{"name":"Rosenwacht","type":"Natur","hp":9,"attack":8,"defense":7,"move":"Dornenlanze","power":17,"dex":"Bewacht junge Pflanzen mit seinem geflochtenen Dornenschild.","from":"knospling"},
+ kleeotter:{"name":"Kleeotter","type":"Natur","hp":7,"attack":5,"defense":3,"move":"Kleeschlag","power":14,"dex":"Bringt angeblich Glück, wenn es am Ufer spielt.","evolve":{"into":"kleehain","level":12}},
+ kleehain:{"name":"Kleehain","type":"Natur","hp":8,"attack":8,"defense":6,"move":"Hainwoge","power":16,"dex":"Lässt auf seinen Wegen ganze Kleefelder entstehen.","from":"kleeotter"},
+ zapfenzwerg:{"name":"Zapfenzwerg","type":"Natur","hp":6,"attack":5,"defense":5,"move":"Zapfenwurf","power":13,"dex":"Sammelt Zapfen als Vorrat für lange Winter.","evolve":{"into":"tannengroll","level":14}},
+ tannengroll:{"name":"Tannengroll","type":"Natur","hp":10,"attack":8,"defense":5,"move":"Wurzelramme","power":18,"dex":"Verteidigt alte Tannen mit seinen kräftigen Wurzelarmen.","from":"zapfenzwerg"},
+ orchidechse:{"name":"Orchidechse","type":"Natur","hp":5,"attack":5,"defense":4,"move":"Blütenzunge","power":12,"dex":"Tarnt sich zwischen bunten Blüten."},
+ birkengeist:{"name":"Birkengeist","type":"Natur","hp":6,"attack":6,"defense":5,"move":"Rindenwirbel","power":13,"dex":"Hinterlässt leise klingende Blätter im Birkenwald."},
+ beerenmops:{"name":"Beerenmops","type":"Natur","hp":7,"attack":5,"defense":3,"move":"Beerensalve","power":14,"dex":"Nascht gern an reifen Beeren."},
+ farnwiesel:{"name":"Farnwiesel","type":"Natur","hp":5,"attack":6,"defense":4,"move":"Farnhieb","power":12,"dex":"Schlüpft lautlos durch dichtes Farnkraut."},
+ aschefloh:{"name":"Aschefloh","type":"Feuer","hp":4,"attack":7,"defense":3,"move":"Aschefunke","power":12,"dex":"Hüpft zwischen warmen Lavasteinen.","evolve":{"into":"ascheklaue","level":11}},
+ ascheklaue:{"name":"Ascheklaue","type":"Feuer","hp":8,"attack":10,"defense":6,"move":"Glutkrallen","power":17,"dex":"Seine Klauen glühen selbst in kalter Asche.","from":"aschefloh"},
+ funkenmarder:{"name":"Funkenmarder","type":"Feuer","hp":6,"attack":7,"defense":2,"move":"Funkensprung","power":14,"dex":"Flitzt wie ein Funke durch die Glutsenke.","evolve":{"into":"brandmarder","level":13}},
+ brandmarder:{"name":"Brandmarder","type":"Feuer","hp":7,"attack":10,"defense":5,"move":"Flammenspur","power":16,"dex":"Zieht einen feurigen Schweif durch die Nacht.","from":"funkenmarder"},
+ kohlenkrabbe:{"name":"Kohlenkrabbe","type":"Feuer","hp":5,"attack":7,"defense":4,"move":"Kohlenschere","power":13,"dex":"Wärmt sich gern auf dunklen Lavaklippen.","evolve":{"into":"schmelzkrabbe","level":15}},
+ schmelzkrabbe:{"name":"Schmelzkrabbe","type":"Feuer","hp":9,"attack":10,"defense":4,"move":"Magmaschere","power":18,"dex":"Kann mit seinen Scheren sogar Gestein schmelzen.","from":"kohlenkrabbe"},
+ sonnenskink:{"name":"Sonnenskink","type":"Feuer","hp":4,"attack":7,"defense":3,"move":"Sonnenzahn","power":12,"dex":"Liegt am liebsten auf sonnenwarmen Felsen."},
+ glutgeier:{"name":"Glutgeier","type":"Feuer","hp":5,"attack":8,"defense":4,"move":"Ascheflug","power":13,"dex":"Kreist über den Kratern des Vulkanlandes."},
+ ofenmaus:{"name":"Ofenmaus","type":"Feuer","hp":6,"attack":7,"defense":2,"move":"Kohlenstoß","power":14,"dex":"Ihr warmer Bauch knistert wie ein kleiner Ofen."},
+ fackelfant:{"name":"Fackelfant","type":"Feuer","hp":4,"attack":8,"defense":3,"move":"Flammenrüssel","power":12,"dex":"Leuchtet anderen Monstern durch heiße Höhlen."},
+ tropfenkoala:{"name":"Tropfenkoala","type":"Wasser","hp":6,"attack":4,"defense":5,"move":"Tropfenschlag","power":12,"dex":"Schläft gern in den Bäumen am Silberfluss.","evolve":{"into":"flutkoala","level":12}},
+ flutkoala:{"name":"Flutkoala","type":"Wasser","hp":10,"attack":7,"defense":8,"move":"Strömungsfaust","power":17,"dex":"Lenkt kräftige Wasserströmungen mit seinen Armen.","from":"tropfenkoala"},
+ perlnudel:{"name":"Perlnudel","type":"Wasser","hp":8,"attack":4,"defense":4,"move":"Perlenstoß","power":14,"dex":"Sammelt kleine Perlen am Flussgrund.","evolve":{"into":"perlwyrm","level":14},"fishOnly":true},
+ perlwyrm:{"name":"Perlwyrm","type":"Wasser","hp":9,"attack":7,"defense":7,"move":"Perlenstrudel","power":16,"dex":"Ein Strudel aus Perlen begleitet jeden seiner Schwünge.","from":"perlnudel","fishOnly":true},
+ muschelkind:{"name":"Muschelkind","type":"Wasser","hp":7,"attack":4,"defense":6,"move":"Muschelklapp","power":13,"dex":"Schließt seine Muschel, sobald es erschrickt.","evolve":{"into":"riffpanzer","level":16},"fishOnly":true},
+ riffpanzer:{"name":"Riffpanzer","type":"Wasser","hp":11,"attack":7,"defense":6,"move":"Riffbruch","power":18,"dex":"Schützt seine Heimat mit einer festen Riffschale.","from":"muschelkind","fishOnly":true},
+ quellpanda:{"name":"Quellpanda","type":"Wasser","hp":6,"attack":4,"defense":5,"move":"Quellstoß","power":12,"dex":"Trinkt nur aus besonders klaren Quellen."},
+ schaumrochen:{"name":"Schaumrochen","type":"Wasser","hp":7,"attack":5,"defense":6,"move":"Schaumgleiter","power":13,"dex":"Gleitet ruhig unter der Oberfläche großer Seen.","fishOnly":true},
+ seifenqualle:{"name":"Seifenqualle","type":"Wasser","hp":8,"attack":4,"defense":4,"move":"Blasenregen","power":14,"dex":"Steigt bei Regen an die Wasseroberfläche.","fishOnly":true},
+ schilfente:{"name":"Schilfente","type":"Wasser","hp":6,"attack":5,"defense":5,"move":"Schilfwirbel","power":12,"dex":"Versteckt sich gern im hohen Schilf."},
+ seidenpunkt:{"name":"Seidenpunkt","type":"Insekt","hp":3,"attack":6,"defense":3,"move":"Fadenwurf","power":12,"dex":"Spinnt weiche Seide zwischen Zweigen.","evolve":{"into":"seidenschwinge","level":13}},
+ seidenschwinge:{"name":"Seidenschwinge","type":"Insekt","hp":7,"attack":9,"defense":6,"move":"Seidensturm","power":17,"dex":"Webt schimmernde Netze aus Seidenfäden.","from":"seidenpunkt"},
+ lackameise:{"name":"Lackameise","type":"Insekt","hp":5,"attack":6,"defense":2,"move":"Kieferbiss","power":14,"dex":"Trägt kleine Samen zu ihrem Nest.","evolve":{"into":"panzerameise","level":15}},
+ panzerameise:{"name":"Panzerameise","type":"Insekt","hp":6,"attack":9,"defense":5,"move":"Panzerschere","power":16,"dex":"Führt Kolonien mit ihren mächtigen Kiefern an.","from":"lackameise"},
+ blattzikade:{"name":"Blattzikade","type":"Insekt","hp":4,"attack":6,"defense":4,"move":"Zikadenton","power":13,"dex":"Singt in den Baumkronen an warmen Tagen.","evolve":{"into":"chorzikade","level":17}},
+ chorzikade:{"name":"Chorzikade","type":"Insekt","hp":8,"attack":9,"defense":4,"move":"Chorwelle","power":18,"dex":"Ihr Gesang klingt wie ein ganzer Waldchor.","from":"blattzikade"},
+ glanzlibelle:{"name":"Glanzlibelle","type":"Insekt","hp":3,"attack":6,"defense":3,"move":"Flügelblitz","power":12,"dex":"Schwebt blitzschnell zwischen duftenden Blumen."},
+ tropfenspinne:{"name":"Tropfenspinne","type":"Insekt","hp":4,"attack":7,"defense":4,"move":"Netzwurf","power":13,"dex":"Fängt Regentropfen in ihrem glitzernden Netz."},
+ bernsteinlaus:{"name":"Bernsteinlaus","type":"Insekt","hp":5,"attack":6,"defense":2,"move":"Harzstoß","power":14,"dex":"Liebt Baumharz, das wie Bernstein glänzt."},
+ moosmantis:{"name":"Moosmantis","type":"Insekt","hp":3,"attack":7,"defense":3,"move":"Moossichel","power":12,"dex":"Wartet geduldig, bis ein Windstoß das Moos bewegt."},
+ granithamster:{"name":"Granithamster","type":"Stein","hp":7,"attack":5,"defense":7,"move":"Granitroll","power":12,"dex":"Rollt Kieselsteine zu kleinen Vorratshaufen.","evolve":{"into":"granitkoloss","level":14}},
+ granitkoloss:{"name":"Granitkoloss","type":"Stein","hp":11,"attack":8,"defense":10,"move":"Bollwerk","power":17,"dex":"Stellt sich wie eine Felswand vor seine Freunde.","from":"granithamster"},
+ kieselschuppe:{"name":"Kieselschuppe","type":"Stein","hp":9,"attack":5,"defense":6,"move":"Schuppenwurf","power":14,"dex":"Rollt sich zu einer festen Kugel zusammen.","evolve":{"into":"basaltwall","level":16}},
+ basaltwall:{"name":"Basaltwall","type":"Stein","hp":10,"attack":8,"defense":9,"move":"Basaltrolle","power":16,"dex":"Seine dunklen Basaltplatten sind äußerst hart.","from":"kieselschuppe"},
+ quarzkitz:{"name":"Quarzkitz","type":"Stein","hp":8,"attack":5,"defense":8,"move":"Quarztritt","power":13,"dex":"Sucht glänzende Kristalle in Felsspalten.","evolve":{"into":"quarzgeweih","level":10}},
+ quarzgeweih:{"name":"Quarzgeweih","type":"Stein","hp":12,"attack":8,"defense":8,"move":"Prismaramme","power":18,"dex":"Sein Geweih funkelt im Licht wie ein Prisma.","from":"quarzkitz"},
+ sandgolem:{"name":"Sandgolem","type":"Stein","hp":7,"attack":5,"defense":7,"move":"Sandfäuste","power":12,"dex":"Formt sich bei Sonnenaufgang aus festem Sand."},
+ obsidianeule:{"name":"Obsidianeule","type":"Stein","hp":8,"attack":6,"defense":8,"move":"Obsidianschwinge","power":13,"dex":"Beobachtet die Landschaft von schwarzen Felsnadeln."},
+ marmormaul:{"name":"Marmormaul","type":"Stein","hp":9,"attack":5,"defense":6,"move":"Marmorbeißer","power":14,"dex":"Poliert seinen Panzer an rundem Fels."},
+ dornfossil:{"name":"Dornfossil","type":"Stein","hp":7,"attack":6,"defense":7,"move":"Fossilhieb","power":12,"dex":"Trägt uralte Muster auf seinem Rücken."},
+ windspatz:{"name":"Windspatz","type":"Luft","hp":3,"attack":6,"defense":3,"move":"Windzupfer","power":12,"dex":"Übt das Fliegen in sanften Aufwinden.","evolve":{"into":"wirbelfeder","level":15}},
+ wirbelfeder:{"name":"Wirbelfeder","type":"Luft","hp":7,"attack":9,"defense":6,"move":"Wirbelflug","power":17,"dex":"Kann mit jeder Flügelschwinge einen Wirbel erzeugen.","from":"windspatz"},
+ wolkendachs:{"name":"Wolkendachs","type":"Luft","hp":5,"attack":6,"defense":2,"move":"Wolkenrolle","power":14,"dex":"Rollt sich bei Wind zu einer kleinen Wolke zusammen.","evolve":{"into":"himmelsdachs","level":17}},
+ himmelsdachs:{"name":"Himmelsdachs","type":"Luft","hp":6,"attack":9,"defense":5,"move":"Himmelsstoß","power":16,"dex":"Lässt sich von starken Winden über Hügel tragen.","from":"wolkendachs"},
+ papierdrache:{"name":"Papierdrache","type":"Luft","hp":4,"attack":6,"defense":4,"move":"Faltflug","power":13,"dex":"Seine leichten Schuppen rascheln wie Papier.","evolve":{"into":"fahnenwyrm","level":11}},
+ fahnenwyrm:{"name":"Fahnenwyrm","type":"Luft","hp":8,"attack":9,"defense":4,"move":"Sturmbanner","power":18,"dex":"Seine bunten Flügel flattern im Sturm.","from":"papierdrache"},
+ mondkauz:{"name":"Mondkauz","type":"Luft","hp":3,"attack":6,"defense":3,"move":"Mondhauch","power":12,"dex":"Fliegt lautlos bei Mondaufgang.","night":true},
+ segelmaki:{"name":"Segelmaki","type":"Luft","hp":4,"attack":7,"defense":4,"move":"Segelgleiter","power":13,"dex":"Gleitet zwischen hohen Baumkronen."},
+ nimbusgeist:{"name":"Nimbusgeist","type":"Luft","hp":5,"attack":6,"defense":2,"move":"Nebelschwall","power":14,"dex":"Versteckt sich gern in dichten Nebelbänken.","night":true},
+ luftkrake:{"name":"Luftkrake","type":"Luft","hp":3,"attack":7,"defense":3,"move":"Lufttentakel","power":12,"dex":"Schwebt an sonnigen Tagen über den Wiesen."},
+ voltmaus:{"name":"Voltmaus","type":"Elektro","hp":4,"attack":6,"defense":3,"move":"Spannungsstoß","power":12,"dex":"Sammelt kleine statische Ladungen in den Ohren.","evolve":{"into":"voltknall","level":16}},
+ voltknall:{"name":"Voltknall","type":"Elektro","hp":8,"attack":9,"defense":6,"move":"Spannungswelle","power":17,"dex":"Entlädt gespeicherte Energie in hellen Funken.","from":"voltmaus"},
+ spulenmolch:{"name":"Spulenmolch","type":"Elektro","hp":6,"attack":6,"defense":2,"move":"Spulenblitz","power":14,"dex":"Wickelt seinen Schweif wie eine Spule ein.","evolve":{"into":"induktivyrm","level":10}},
+ induktivyrm:{"name":"Induktivyrm","type":"Elektro","hp":7,"attack":9,"defense":5,"move":"Induktionsstoß","power":16,"dex":"Erzeugt elektrische Felder mit seinem Spiralschweif.","from":"spulenmolch"},
+ stromhase:{"name":"Stromhase","type":"Elektro","hp":5,"attack":6,"defense":4,"move":"Stromsprung","power":13,"dex":"Springt bei Gewitter besonders hoch.","evolve":{"into":"blitzlaeufer","level":12}},
+ blitzlaeufer:{"name":"Blitzläufer","type":"Elektro","hp":9,"attack":9,"defense":4,"move":"Blitzsprint","power":18,"dex":"Rennt im Zickzack über die Ostweiden.","from":"stromhase"},
+ lampenfrosch:{"name":"Lampenfrosch","type":"Elektro","hp":4,"attack":6,"defense":3,"move":"Lichtfunke","power":12,"dex":"Beleuchtet dunkle Pfützen mit seiner Haut."},
+ funkenkoi:{"name":"Funkenkoi","type":"Elektro","hp":5,"attack":7,"defense":4,"move":"Stromflosse","power":13,"dex":"Seine Schuppen knistern beim Schwimmen.","fishOnly":true},
+ akkuwicht:{"name":"Akkuwicht","type":"Elektro","hp":6,"attack":6,"defense":2,"move":"Ladestoss","power":14,"dex":"Lädt seine Energie an warmen Steinen auf."},
+ magnetkrabb:{"name":"Magnetkrabb","type":"Elektro","hp":4,"attack":7,"defense":3,"move":"Magnetfeld","power":12,"dex":"Zieht kleine Metallstücke mit seinen Scheren an."},
+ schneemaus:{"name":"Schneemaus","type":"Eis","hp":6,"attack":5,"defense":5,"move":"Schneewurf","power":12,"dex":"Baut kleine Höhlen unter dem Schnee.","evolve":{"into":"frostnager","level":17}},
+ frostnager:{"name":"Frostnager","type":"Eis","hp":10,"attack":8,"defense":8,"move":"Frostrolle","power":17,"dex":"Rollt sich bei Schneestürmen zu einer Kugel.","from":"schneemaus"},
+ eissprotte:{"name":"Eissprotte","type":"Eis","hp":8,"attack":5,"defense":4,"move":"Eisflosse","power":14,"dex":"Schwimmt selbst unter dicken Eisdecken.","evolve":{"into":"schollenwyrm","level":11},"fishOnly":true},
+ schollenwyrm:{"name":"Schollenwyrm","type":"Eis","hp":9,"attack":8,"defense":7,"move":"Schollenbruch","power":16,"dex":"Spaltet treibende Eisschollen mit seinen Flossen.","from":"eissprotte","fishOnly":true},
+ frostluchs:{"name":"Frostluchs","type":"Eis","hp":7,"attack":5,"defense":6,"move":"Eiskralle","power":13,"dex":"Seine Pfoten hinterlassen kleine Froststerne.","evolve":{"into":"gletscherluchs","level":13}},
+ gletscherluchs:{"name":"Gletscherluchs","type":"Eis","hp":11,"attack":8,"defense":6,"move":"Frostpranke","power":18,"dex":"Jagt über Gletscher, ohne ins Eis einzubrechen.","from":"frostluchs"},
+ hagelhirsch:{"name":"Hagelhirsch","type":"Eis","hp":6,"attack":5,"defense":5,"move":"Hagelstoß","power":12,"dex":"Sein Geweih trägt kleine gefrorene Hagelkörner."},
+ polarmotte:{"name":"Polarmotte","type":"Eis","hp":7,"attack":6,"defense":6,"move":"Eisstaub","power":13,"dex":"Fliegt sogar durch dichten Schneefall."},
+ reifpanda:{"name":"Reifpanda","type":"Eis","hp":8,"attack":5,"defense":4,"move":"Reifwurf","power":14,"dex":"Schüttelt Raureif aus seinem flauschigen Schweif."},
+ eiskiesel:{"name":"Eiskiesel","type":"Eis","hp":6,"attack":6,"defense":5,"move":"Eissplitter","power":12,"dex":"Entsteht in gefrorenen Felsritzen."},
+ sumpfknolle:{"name":"Sumpfknolle","type":"Natur","hp":5,"attack":5,"defense":4,"move":"Knollenwurf","power":12,"dex":"Wächst in feuchter Erde und mag warme Pfützen.","evolve":{"into":"morastwacht","level":10}},
+ morastwacht:{"name":"Morastwacht","type":"Natur","hp":9,"attack":8,"defense":7,"move":"Morastwoge","power":17,"dex":"Schützt den Sumpf mit kräftigen Wurzelarmen.","from":"sumpfknolle"},
+ moorlampion:{"name":"Moorlampion","type":"Natur","hp":7,"attack":5,"defense":3,"move":"Dämmerschein","power":14,"dex":"Leuchtet Wanderern den Weg durch das Moor.","evolve":{"into":"moorkron","level":12}},
+ moorkron:{"name":"Moorkron","type":"Natur","hp":8,"attack":8,"defense":6,"move":"Moorleuchten","power":16,"dex":"Sein Licht lockt seltene Nachtmonster an.","from":"moorlampion"},
+ korallich:{"name":"Korallich","type":"Natur","hp":6,"attack":5,"defense":5,"move":"Rankenstoß","power":13,"dex":"Wächst gern auf nassem Fels am See.","evolve":{"into":"korallenhain","level":14}},
+ korallenhain:{"name":"Korallenhain","type":"Natur","hp":10,"attack":8,"defense":5,"move":"Korallenwall","power":18,"dex":"Baut aus seinen Ästen schützende kleine Haine.","from":"korallich"},
+ algenhund:{"name":"Algenhund","type":"Natur","hp":5,"attack":5,"defense":4,"move":"Algenpeitsche","power":12,"dex":"Schüttelt Algen von seinem nassen Fell."},
+ nebelpilz:{"name":"Nebelpilz","type":"Natur","hp":6,"attack":6,"defense":5,"move":"Nebelspore","power":13,"dex":"Taucht im feuchten Nebel des Sumpfes auf.","night":true},
+ wuestenrose:{"name":"Wüstenrose","type":"Natur","hp":7,"attack":5,"defense":3,"move":"Rosenwirbel","power":14,"dex":"Speichert Wasser in ihren dicken Blättern."},
+ glowfarn:{"name":"Glühfarn","type":"Natur","hp":5,"attack":6,"defense":4,"move":"Leuchtranke","power":12,"dex":"Erhellt die dunklen Ecken feuchter Höhlen."},
+ sternwelpe:{"name":"Sternwelpe","type":"Luft","hp":4,"attack":7,"defense":3,"move":"Sternhieb","power":14,"dex":"Blickt in klaren Nächten gern zu den Sternen.","evolve":{"into":"kosmowacht","level":24},"rare":true},
+ kosmowacht:{"name":"Kosmowacht","type":"Luft","hp":8,"attack":10,"defense":6,"move":"Sternensturm","power":19,"dex":"Sein Fell funkelt wie ein klarer Sternenhimmel.","from":"sternwelpe","rare":true},
+ kristallgreif:{"name":"Kristallgreif","type":"Stein","hp":10,"attack":6,"defense":6,"move":"Schimmerflug","power":16,"dex":"Sammelt kleine Edelsteine in seinem Nest.","evolve":{"into":"prismagreif","level":28},"rare":true},
+ prismagreif:{"name":"Prismagreif","type":"Stein","hp":11,"attack":9,"defense":9,"move":"Prismenflug","power":18,"dex":"Seine Flügel zerlegen Licht in viele Farben.","from":"kristallgreif","rare":true},
+ mondhorn:{"name":"Mondhorn","type":"Luft","hp":5,"attack":7,"defense":4,"move":"Mondtritt","power":15,"dex":"Erscheint bevorzugt in stillen Nächten.","evolve":{"into":"nachtgalopp","level":32},"rare":true},
+ nachtgalopp:{"name":"Nachtgalopp","type":"Luft","hp":9,"attack":10,"defense":4,"move":"Nachtorkan","power":20,"dex":"Galoppiert lautlos durch dunkle Schluchten.","from":"mondhorn","rare":true},
+ sonnenphoenix:{"name":"Sonnenphönix","type":"Feuer","hp":5,"attack":8,"defense":3,"move":"Sonnenbrand","power":14,"dex":"Schwingt sich aus der Wärme eines Vulkans empor.","rare":true},
+ felswyvern:{"name":"Felswyvern","type":"Stein","hp":9,"attack":7,"defense":8,"move":"Felsflug","power":15,"dex":"Lebt in hohen Klippen und tiefen Höhlen.","rare":true},
+ polarwyrm:{"name":"Polarwyrm","type":"Eis","hp":9,"attack":6,"defense":4,"move":"Nordlicht","power":16,"dex":"Sein Schweif schimmert wie ein Nordlicht.","rare":true},
+ donnerrabe:{"name":"Donnerrabe","type":"Elektro","hp":5,"attack":8,"defense":3,"move":"Donnerfeder","power":14,"dex":"Kreist bei Gewitter über hohen Bergen.","rare":true}
 };
-const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum'];
+const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'];
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
-const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht'];
+const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht','mondkauz','nimbusgeist','nebelpilz'];
 const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
  hyperpotion:{name:'Hypertrank',price:28,text:'Heilt 60 KP.',icon:'✚',kind:'heal',heal:60},
@@ -237,7 +337,7 @@ const CATCHABLE=ORDER.filter(id=>!SPECIES[id].boss).length;
 const ACH=[
  ['catch','🎯','Fänger','Monster gefangen',s=>s.stats.catches,[1,10,50,100,250]],
  ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
- ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,CATCHABLE]],
+ ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,CATCHABLE]],
  ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
  ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
  ['chest','🕳️','Höhlenforscher','Höhlen erkundet (Truhen geöffnet)',s=>s.opened.length,[1,5,10,25]],
@@ -308,6 +408,8 @@ const FISH={
  'Höhle':['laternfisch','laternfisch','schleimschneck','flossling'],
  Frosthang:['pingeis','flossling','flockenrobbe','laternfisch']
 };
+// Expansion: keep catch locations compatible with the existing fishing mechanic.
+for(const [area,ids] of Object.entries({"default":["perlnudel","muschelkind","schaumrochen","seifenqualle","funkenkoi"],"Sumpf":["perlnudel","muschelkind","schaumrochen","seifenqualle","funkenkoi"],"Schneefeld":["eissprotte"],"Höhle":["perlnudel","funkenkoi","eissprotte"],"Frosthang":["eissprotte"]}))FISH[area].push(...ids);
 function fishFor(area,level,random=Math.random){
  const pool=FISH[area]||FISH.default;let species=pool[Math.floor(random()*pool.length)];
  if(species==='laternfisch'&&random()<0.6)species='flossling';
@@ -422,6 +524,8 @@ const POOLS={
  See:['teichkroet','schleimschneck','blubbi','flockenrobbe','flossling','flossling','sumpflurch','pingeis'],
  'Höhle':['felsbrock','kieselkatz','mooskrabb','daemmerflaum','zitterigel','schleimschneck','daemmerflaum','maulwurz','kristallis','kristallis']
 };
+// New species share the existing biome pools; evolved forms remain gated by level.
+for(const [area,ids] of Object.entries({"Wald":["knospling","kleeotter","zapfenzwerg","birkengeist","farnwiesel","seidenpunkt","glanzlibelle","bernsteinlaus","moorlampion","algenhund"],"Tannenwald":["knospling","orchidechse","beerenmops","windspatz","wolkendachs","segelmaki","hagelhirsch","polarmotte","eiskiesel"],"Südwald":["knospling","kleeotter","birkengeist","beerenmops","blattzikade","glanzlibelle","bernsteinlaus","moosmantis"],"Mooswald":["kleeotter","zapfenzwerg","orchidechse","birkengeist","farnwiesel","seidenpunkt","lackameise","tropfenspinne","bernsteinlaus"],"Blütenwiese":["zapfenzwerg","orchidechse","beerenmops","farnwiesel","seidenpunkt","lackameise","blattzikade","tropfenspinne","moosmantis","papierdrache","luftkrake"],"Vulkanland":["aschefloh","kohlenkrabbe","glutgeier","ofenmaus","fackelfant","voltmaus","spulenmolch","akkuwicht","sonnenphoenix"],"Glutsenke":["aschefloh","funkenmarder","kohlenkrabbe","sonnenskink","ofenmaus","fackelfant","granithamster","kieselschuppe","obsidianeule","marmormaul","wuestenrose","sonnenphoenix"],"Höhle":["aschefloh","funkenmarder","kohlenkrabbe","sonnenskink","glutgeier","ofenmaus","granithamster","sandgolem","marmormaul","stromhase","lampenfrosch","akkuwicht","magnetkrabb","schneemaus","frostluchs","hagelhirsch","polarmotte","reifpanda","sumpfknolle","moorlampion","korallich","algenhund","glowfarn","sternwelpe","kristallgreif","mondhorn","felswyvern"],"Wüste":["funkenmarder","sonnenskink","glutgeier","fackelfant","kieselschuppe","quarzkitz","sandgolem","obsidianeule","dornfossil","wuestenrose"],"Silberfluss":["tropfenkoala","quellpanda","schilfente","sumpfknolle","moorlampion","korallich","algenhund"],"See":["tropfenkoala","quellpanda","schilfente"],"Sumpf":["tropfenkoala","quellpanda","schilfente","sumpfknolle","korallich","glowfarn"],"Wiese":["lackameise","blattzikade","glanzlibelle","tropfenspinne","moosmantis","wolkendachs","papierdrache","segelmaki","luftkrake","voltmaus","lampenfrosch","akkuwicht"],"Bergland":["granithamster","kieselschuppe","quarzkitz","obsidianeule","dornfossil","windspatz","wolkendachs","papierdrache","segelmaki","luftkrake","spulenmolch","stromhase","lampenfrosch","magnetkrabb","sternwelpe","kristallgreif","mondhorn","felswyvern","donnerrabe"],"Ostweiden":["quarzkitz","sandgolem","marmormaul","dornfossil","windspatz","voltmaus","spulenmolch","stromhase","magnetkrabb","donnerrabe"],"Schneefeld":["schneemaus","frostluchs","polarmotte","reifpanda","eiskiesel","sternwelpe","mondhorn","polarwyrm"],"Frosthang":["schneemaus","frostluchs","hagelhirsch","reifpanda","eiskiesel","polarwyrm"]}))POOLS[area].push(...ids);
 function wilds(world,x0,y0,x1,y1,options={}){
  const RAIN=['teichkroet','schleimschneck','blubbi','teichkroet','sumpflurch','flossling'],STORM=['zitterigel','funkenfalter','zitterigel','donnerigel','sturmling','sturmling'];
  const result=[], used=new Set();
@@ -439,10 +543,12 @@ function wilds(world,x0,y0,x1,y1,options={}){
   const x=bx*gap+1+Math.floor(world.hash(bx,by,72)*6),y=by*gap+1+Math.floor(world.hash(bx,by,73)*6);
   const cave=world.isCave(x,y);
   const area=cave?'Höhle':world.isHome(x,y)?world.region(x,y):world.biome(x,y),pool=POOLS[area]||POOLS.default;
-  let species=pool[Math.floor(world.hash(bx,by,74)*pool.length)];
   let ref={x,y};if(cave){const c=world.caveFromPoint(x,y);if(!c.entrance)continue;ref=c.entrance;}
   const distance=Math.abs(ref.x-world.START.x)+Math.abs(ref.y-world.START.y);
   const level=clamp(2+Math.floor(distance/24)+Math.floor(world.hash(bx,by,75)*3)+(cave?3:0),2,70);
+  const ordinary=pool.filter(id=>!SPECIES[id].rare),rare=level>=18?pool.filter(id=>SPECIES[id].rare):[];
+  const choices=rare.length&&world.hash(bx,by,83)<0.12?rare:ordinary;
+  let species=choices[Math.floor(world.hash(bx,by,74)*choices.length)];
   if(options.night&&!cave&&world.hash(bx,by,78)<0.4)species=NIGHT[Math.floor(world.hash(bx,by,79)*NIGHT.length)];
   else if(options.weather==='Regen'&&!cave&&world.hash(bx,by,80)<0.35)species=RAIN[Math.floor(world.hash(bx,by,81)*RAIN.length)];
   else if(options.weather==='Gewitter'&&!cave&&world.hash(bx,by,80)<0.4)species=STORM[Math.floor(world.hash(bx,by,81)*STORM.length)];

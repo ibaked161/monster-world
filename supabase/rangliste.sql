@@ -84,7 +84,7 @@ begin
     end if;
     -- Start-Werte begrenzen (bestehende Spielstände dürfen etwas mitbringen)
     f := least(p_fights, 300); c := least(p_caught, f, 150); w := least(p_wins, f);
-    s := least(p_species, c + 1, 49); p := least(p_places, 30);
+    s := least(p_species, c + 1, 149); p := least(p_places, 30);
     insert into public.mw_leaderboard (player_id, secret_hash, name, gender, caught, fights, wins, species, places, origin_hash)
     values (p_player, h, n, case when p_gender = 'w' then 'w' else 'm' end, c, f, w, s, p, ohash);
     return;
@@ -98,7 +98,7 @@ begin
   f := greatest(r.fights, least(p_fights, r.fights + 3 + floor(secs / 3)::int));
   c := greatest(r.caught, least(p_caught, r.caught + 2 + floor(secs / 5)::int, f));
   w := greatest(r.wins, least(p_wins, f));
-  s := greatest(r.species, least(p_species, r.species + 2 + floor(secs / 20)::int, c + 1, 49));
+  s := greatest(r.species, least(p_species, r.species + 2 + floor(secs / 20)::int, c + 1, 149));
   p := greatest(r.places, least(p_places, r.places + 1 + floor(secs / 20)::int));
 
   update public.mw_leaderboard set caught = c, fights = f, wins = w, species = s, places = p, updated_at = now()
