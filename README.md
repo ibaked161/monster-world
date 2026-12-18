@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Prototyp 0.7** mit 33 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Prototyp 0.8** mit 33 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -16,6 +16,10 @@ Aktueller Stand: **Prototyp 0.7** mit 33 Monsterarten und einer endlosen, prozed
   - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
   - **Orden** aus den Arenen, nach Typen sortiert.
+  - **Kamera** mit Sucher über der Spielwelt: Fotografierte Monster landen im Album (eine Seite pro Art). Fotos bleiben auf dem Gerät.
+  - **Erfolge**: Abzeichen in mehreren Stufen, zum Beispiel 100 Monster gefangen, 10 Höhlen erkundet, alle Arten gesammelt oder schillernde Monster. Jedes Abzeichen bringt Taler.
+  - **Tausch**: Ein Monster anbieten und dafür einen 6-stelligen Code bekommen. Ein Freund gibt den Code ein und gibt eines seiner Monster dafür. Angebote lassen sich zurückziehen und laufen nach 7 Tagen ab.
+  - **Cloud**: Spielstand online sichern (automatisch alle paar Minuten). Mit dem Cloud-Code geht es auf einem anderen Gerät weiter, auch direkt beim Start über „Ich habe schon einen Spielstand“.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
 - **Attacken und Statuseffekte:** Monster lernen mit steigendem Level neue Attacken (bis zu 4 gleichzeitig). Manche Attacken verbrennen, vergiften, frieren ein oder lähmen. Ein Gegenmittel aus dem Laden hilft.
 - **Arenen:** In jeder Stadt steht eine Arena. Der Arenaleiter kämpft mit drei Monstern eines Typs. Wer gewinnt, bekommt einen Orden. Gesammelt wird in der Orden-App.
@@ -46,8 +50,8 @@ Aktueller Stand: **Prototyp 0.7** mit 33 Monsterarten und einer endlosen, prozed
 - `src/world.js`: Welt und Wegfindung. Value-Noise für Höhe, Feuchte und Temperatur, Siedlungen und Straßen in einem 64er-Raster, Höhlen in einem eigenen Koordinatenbereich, Cache für bereits berechnete Kacheln.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
-- `src/online.js`: Online-Rangliste über Supabase (Namensprüfung, Werte melden, Bestenliste). Die Datenbank-Funktionen stehen in `supabase/rangliste.sql`; die Tabelle ist nur über diese geprüften Funktionen erreichbar.
-- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten, Rangliste und Orden.
+- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`; die Tabellen sind nur über diese geprüften Funktionen erreichbar.
+- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
 
@@ -58,7 +62,7 @@ Tests: `for t in tests/*.cjs; do node $t; done`
 
 - Eigene, hochwertige Grafiken für alle Entwicklungsstufen und neuen Arten
 - Hochwertige Tilesets und mehr Charakteranimationen
-- Mehr Aufgaben, Weltboss und Tauschen
+- Mehr Aufgaben und ein gemeinsamer Weltboss
 - Native mobile Verpackung, später Multiplayer
 
 Dies ist ein Singleplayer-Prototyp und keine fertige App.

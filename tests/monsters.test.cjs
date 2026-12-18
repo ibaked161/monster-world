@@ -45,4 +45,8 @@ assert.ok(M.addBadge(s,arena));assert.ok(!M.addBadge(s,arena));
 const night=M.wilds(MWw,-400,-400,400,400,{night:true});assert.ok(night.some(m=>m.species==='schattling'||m.species==='mondflatter'));
 assert.ok(night.some(m=>m.shiny));
 assert.equal(M.normalize(JSON.parse(JSON.stringify({...s,team:[{id:5,species:'blubbi',level:3,hp:10,xp:0,shiny:true,status:'poison'}]}))).team[0].shiny,true);
-console.log('Monster tests passed: learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
+// achievements unlock once and pay out
+const st2=M.fresh();st2.stats.catches=12;const g0=st2.gold;const got=M.unlockAchievements(st2);
+assert.ok(got.some(a=>a.key==='catch0')&&got.some(a=>a.key==='catch1'));assert.ok(st2.gold>g0);assert.equal(M.unlockAchievements(st2).length,0);
+assert.equal(M.normalize(JSON.parse(JSON.stringify({...st2,trades:[{code:'ABC234',mon:{species:'blubbi',level:4},t:1}],cloudCode:'ABCD-EFGH-JKLM-NP23'}))).trades[0].code,'ABC234');
+console.log('Monster tests passed: achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');

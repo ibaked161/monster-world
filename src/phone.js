@@ -11,7 +11,11 @@ const APPS=[
  {id:'dex',name:'Bestiarium',icon:'📖',color:'#b5603f'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
  {id:'rank',name:'Rangliste',icon:'🏆',color:'#c9952f'},
- {id:'badge',name:'Orden',icon:'🏅',color:'#8a4fb5'}
+ {id:'badge',name:'Orden',icon:'🏅',color:'#8a4fb5'},
+ {id:'cam',name:'Kamera',icon:'📷',color:'#4a5560'},
+ {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
+ {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
+ {id:'cloud',name:'Cloud',icon:'☁️',color:'#5f8fd0'}
 ];
 const unread=()=>S().messages.filter(m=>!m.read).length;
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
@@ -103,11 +107,67 @@ function badgeApp(){
  return bar('Orden','<span class="app-sub">'+s.badges.length+' gesammelt</span>')+'<p class="app-note">Besiege Arenaleiter in den Städten. Jede Arena gehört zu einem Typ. Sammle alle 8 Typen!</p><div class="medal-grid">'+M.TYPES.map(t=>'<div class="medal'+(have.has(t)?' got':'')+'" style="--c:'+TYPE_COLORS[t]+'"><span>'+(have.has(t)?'🏅':'?')+'</span><small>'+t+'</small></div>').join('')+'</div>'+
  '<h3 class="app-h">Deine Orden</h3>'+(s.badges.length?'<div class="place-list">'+[...s.badges].reverse().map(b=>'<div class="place"><div><strong>'+esc(b.type)+'-Orden</strong><small>'+esc(b.town)+' · '+esc(b.leader)+'</small></div><span class="medal-mini" style="background:'+TYPE_COLORS[b.type]+'">🏅</span></div>').join('')+'</div>':'<p class="app-note">Noch keine Orden. Die nächste Arena findest du in einer Stadt. Städte sind auf der Karte größer markiert.</p>');
 }
+/* ---------- Kamera und Album ---------- */
+const PHOTO_KEY='mw-photos-v1';
+function loadPhotos(){try{const p=JSON.parse(localStorage.getItem(PHOTO_KEY));if(p&&typeof p==='object')return {species:p.species||{},recent:Array.isArray(p.recent)?p.recent:[]};}catch{}return {species:{},recent:[]};}
+function savePhotos(p){try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));return true;}catch{p.recent=p.recent.slice(0,3);try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));}catch{}return false;}}
+function addPhoto(img,species,place){
+ const p=loadPhotos(),s=S(),t=Date.now(),fresh=[];
+ for(const id of species){if(!p.species[id]){p.species[id]={img,t,place};fresh.push(id);}if(!s.photos.includes(id))s.photos.push(id);}
+ p.recent.unshift({img,t,place,species});p.recent=p.recent.slice(0,9);
+ savePhotos(p);MonsterUI.save();return fresh;
+}
+let photoView=null;
+function camApp(){
+ const p=loadPhotos(),s=S();
+ if(photoView){const ph=photoView;return bar('Foto')+'<div class="photo-full"><img src="'+ph.img+'" alt="Foto"><p>'+esc(ph.place||'')+' · '+fmtTime(ph.t)+'</p>'+(ph.species?.length?'<p>Im Bild: '+ph.species.map(id=>esc(M.SPECIES[id]?.name||id)).join(', ')+'</p>':'')+'</div>';}
+ const list=M.ORDER.filter(id=>p.species[id]);
+ return bar('Kamera','<span class="app-sub">'+s.photos.length+' Arten</span>')+'<button class="cam-open" data-p="camera">📷 Kamera öffnen</button><p class="app-note">Richte die Kamera auf Monster in der Welt und drück den Auslöser. Jede fotografierte Art landet im Album.</p>'+
+ '<h3 class="app-h">Album</h3>'+(list.length?'<div class="album">'+list.map(id=>'<button data-photo="s:'+id+'"><img src="'+p.species[id].img+'" alt=""><span>'+esc(M.SPECIES[id].name)+'</span></button>').join('')+'</div>':'<p class="app-note">Noch keine Monster fotografiert.</p>')+
+ (p.recent.length?'<h3 class="app-h">Letzte Fotos</h3><div class="album recent">'+p.recent.map((r,i)=>'<button data-photo="r:'+i+'"><img src="'+r.img+'" alt=""><span>'+fmtTime(r.t)+'</span></button>').join('')+'</div>':'')+'<p class="app-note">Fotos werden nur auf diesem Gerät gespeichert.</p>';
+}
+/* ---------- Erfolge ---------- */
+function achApp(){
+ const list=M.achievements(S()),done=list.filter(a=>a.done).length;
+ return bar('Erfolge','<span class="app-sub">'+done+'/'+list.length+'</span>')+'<div class="dex-progress"><span style="width:'+Math.round(done/list.length*100)+'%"></span></div><div class="ach-list">'+list.map(a=>'<div class="ach'+(a.done?' done':'')+'"><span class="ach-icon">'+a.icon+'</span><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.desc)+'</small><div class="ach-bar"><i style="width:'+Math.round(a.value/a.goal*100)+'%"></i></div></div><em>'+(a.done?'✓':a.value+'/'+a.goal)+'</em></div>').join('')+'</div>';
+}
+/* ---------- Tausch ---------- */
+let tradeMode='',tradeView=null,tradeMsg='',tradeBusy=false;
+function monRow(m,action){return '<button class="trade-mon" data-p="'+action+'" data-id="'+m.id+'"><img src="assets/monsters/'+m.species+'.png" alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+(m.shiny?'✦ ':'')+esc(M.SPECIES[m.species].name)+'</strong><small>Lv. '+m.level+'</small></span></button>';}
+function tradeApp(){
+ const s=S(),all=[...s.team,...s.reserve],note=tradeMsg?'<p class="app-note'+(/Fehler|nicht|keine|Ungültig|Unbekannt/i.test(tradeMsg)?' warn':'')+'">'+tradeMsg+'</p>':'';
+ if(tradeMode==='offer')return bar('Monster anbieten')+note+'<p class="app-note">Welches Monster willst du anbieten? Es verlässt dein Team, bis der Tausch fertig ist oder du ihn abbrichst.</p><div class="trade-list">'+all.map(m=>monRow(m,'offerpick')).join('')+'</div>';
+ if(tradeMode==='accept'&&tradeView){const o=tradeView.offer;return bar('Tausch annehmen')+note+'<div class="trade-offer"><img src="assets/monsters/'+o.species+'.png" alt=""'+(o.shiny?' class="shiny"':'')+'><div><strong>'+(o.shiny?'✦ ':'')+esc(M.SPECIES[o.species]?.name||o.species)+' · Lv. '+o.level+'</strong><small>Angebot von '+esc(tradeView.from)+'</small></div></div><p class="app-note">Was gibst du dafür?</p><div class="trade-list">'+all.map(m=>monRow(m,'acceptpick')).join('')+'</div>';}
+ return bar('Tausch')+note+
+ '<div class="trade-actions"><button data-p="tradeoffer">Monster anbieten</button></div>'+
+ '<h3 class="app-h">Code von Freunden eingeben</h3><div class="code-row"><input id="tradeCode" maxlength="6" placeholder="z. B. K7QF2M" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="tradelook">Ansehen</button></div>'+
+ '<h3 class="app-h">Deine Angebote</h3>'+(s.trades.length?'<div class="place-list">'+s.trades.map(t=>'<div class="place trade-pending"><img src="assets/monsters/'+t.mon.species+'.png" alt=""><div><strong>'+esc(M.SPECIES[t.mon.species].name)+' · Lv. '+t.mon.level+'</strong><small>Code: <b class="code">'+t.code+'</b></small></div><div class="trade-btns"><button data-p="tradecopy" data-code="'+t.code+'">Kopieren</button><button data-p="tradecancel" data-code="'+t.code+'">Zurück</button></div></div>').join('')+'</div><button class="wide-app" data-p="tradecheck">Status prüfen</button>':'<p class="app-note">Keine offenen Angebote. Biete ein Monster an und schick den Code an einen Freund. Er gibt dir dafür eines seiner Monster.</p>')+
+ '<p class="app-note">Tauschen braucht eine Internetverbindung. Angebote laufen nach 7 Tagen ab.</p>';
+}
+async function tradeRun(fn){if(tradeBusy)return;tradeBusy=true;tradeMsg='Bitte warten …';render();try{await fn();}catch(e){const m=String(e.message||e);tradeMsg=/fetch|Network|Load failed/i.test(m)?'Keine Verbindung zum Server.':esc(m);}tradeBusy=false;if(!overlay.hidden&&app==='trade')render();}
+async function checkTrades(silent){
+ const s=S();if(!s.trades.length)return;
+ for(const t of [...s.trades]){
+  const r=await MWOnline.Trade.collect(t.code);
+  if(r?.status==='done'&&r.mon){const m=MonsterUI.receive(r.mon);s.trades=s.trades.filter(x=>x.code!==t.code);s.stats.trades++;M.message(s,'tr'+t.code,'Tauschbörse','Tausch abgeschlossen!',r.from+' hat dein '+M.SPECIES[t.mon.species].name+' genommen. Du hast dafür '+M.SPECIES[m.species].name+' (Lv. '+m.level+') bekommen!');tradeMsg='Tausch fertig: Du hast '+esc(M.SPECIES[m.species].name)+' bekommen!';}
+  else if(r?.status==='expired'||r?.status==='cancelled'){const m=MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==t.code);tradeMsg=esc(M.SPECIES[m.species].name)+' ist zurück, das Angebot ist abgelaufen.';}
+ }
+ MonsterUI.save();if(!silent&&!tradeMsg.startsWith('Tausch fertig'))tradeMsg=tradeMsg==='Bitte warten …'?'Noch hat niemand getauscht.':tradeMsg;
+}
+/* ---------- Cloud ---------- */
+let cloudMsg='';
+function cloudApp(){
+ const s=S(),C=MWOnline.Cloud;
+ return bar('Cloud')+(cloudMsg?'<p class="app-note'+(/nicht|Fehler|keine/i.test(cloudMsg)?' warn':'')+'">'+cloudMsg+'</p>':'')+
+ (s.cloudCode?'<div class="cloud-card"><small>Dein Cloud-Code</small><strong class="code big">'+s.cloudCode+'</strong><button data-p="cloudcopy">Code kopieren</button></div><p class="app-note">Dein Spielstand wird automatisch alle paar Minuten gesichert.'+(s.cloudSavedAt?' Zuletzt: '+fmtTime(s.cloudSavedAt)+'.':'')+' Mit diesem Code kannst du auf einem anderen Gerät weiterspielen: Beim Start auf „Ich habe schon einen Spielstand“ tippen.</p><button class="wide-app" data-p="cloudsave">Jetzt sichern</button><p class="app-note warn">Gib den Code niemandem! Wer ihn hat, kann deinen Spielstand laden.</p>':'<p class="app-note">Sichere deinen Spielstand online. Du bekommst einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p><button class="wide-app" data-p="cloudon">Cloud-Speicher einschalten</button>')+
+ '<h3 class="app-h">Anderen Spielstand laden</h3><div class="code-row"><input id="cloudLoadCode" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="cloudload">Laden</button></div><p class="app-note">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>';
+}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{return false;}}
 /* ---------- Rendering and input ---------- */
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
- screenEl.innerHTML=app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
@@ -115,14 +175,31 @@ overlay.addEventListener('click',e=>{
  if(e.target===overlay){close();return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
- if(b.dataset.app){app=b.dataset.app;detail=null;render();if(app==='rank')loadRank();return;}
+ if(b.dataset.app){app=b.dataset.app;detail=null;photoView=null;tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
+ if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
  if(b.dataset.beast){detail=b.dataset.beast;render();return;}
  if(b.dataset.msg){detail=b.dataset.msg;render();return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;render();return;}
- if(p==='back'){if(detail)detail=null;else app='home';render();return;}
+ if(p==='back'){if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else app='home';render();return;}
+ if(p==='camera'){close();Game.camera(true);return;}
+ if(p==='tradeoffer'){tradeMode='offer';tradeMsg='';render();return;}
+ if(p==='offerpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon)return;
+  if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster, um eines anzubieten.';render();return;}
+  tradeRun(async()=>{const code=await MWOnline.Trade.create(mon);MonsterUI.giveAway(id);s.trades.push({code,mon:{species:mon.species,level:mon.level,shiny:!!mon.shiny},t:Date.now()});MonsterUI.save();tradeMode='';tradeMsg='Angebot erstellt! Schick deinem Freund den Code <b class="code">'+code+'</b>.';});return;}
+ if(p==='tradelook'){const code=($('tradeCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){tradeMsg='Ein Tauschcode hat 6 Zeichen.';render();return;}
+  tradeRun(async()=>{const v=await MWOnline.Trade.view(code);if(!v){tradeMsg='Zu diesem Code gibt es kein Angebot.';return;}if(v.status!=='open'){tradeMsg='Dieses Angebot ist nicht mehr verfügbar.';return;}tradeView={...v,code};tradeMode='accept';tradeMsg='';});return;}
+ if(p==='acceptpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon||!tradeView)return;
+  if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster zum Tauschen.';render();return;}
+  tradeRun(async()=>{const got=await MWOnline.Trade.accept(tradeView.code,mon);MonsterUI.giveAway(id);const m=MonsterUI.receive(got);s.stats.trades++;M.message(s,'ta'+tradeView.code,'Tauschbörse','Tausch abgeschlossen!','Du hast '+M.SPECIES[mon.species].name+' an '+tradeView.from+' gegeben und '+M.SPECIES[m.species].name+' (Lv. '+m.level+') bekommen!');MonsterUI.save();tradeMode='';tradeView=null;tradeMsg='Getauscht! '+esc(M.SPECIES[m.species].name)+' ist jetzt bei dir.';});return;}
+ if(p==='tradecancel'){const code=b.dataset.code;tradeRun(async()=>{const s=S(),t=s.trades.find(x=>x.code===code);try{await MWOnline.Trade.cancel(code);}catch(e){if(/angenommen/.test(e.message)){await checkTrades();return;}throw e;}if(t){MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==code);MonsterUI.save();tradeMsg=esc(M.SPECIES[t.mon.species].name)+' ist wieder bei dir.';}});return;}
+ if(p==='tradecheck'){tradeRun(()=>checkTrades(false));return;}
+ if(p==='tradecopy'){copy(b.dataset.code).then(ok=>{tradeMsg=ok?'Code kopiert!':'Code: '+b.dataset.code;render();});return;}
+ if(p==='cloudon'||p==='cloudsave'){cloudMsg='Sichere …';render();(p==='cloudon'?MWOnline.Cloud.enable():MWOnline.Cloud.save(true)).then(ok=>{cloudMsg=ok?'Gesichert!':'Sichern hat nicht geklappt: '+(MWOnline.Cloud.error||'keine Verbindung');MonsterUI.save();if(app==='cloud')render();});return;}
+ if(p==='cloudcopy'){copy(S().cloudCode).then(ok=>{cloudMsg=ok?'Code kopiert!':'Bitte notiere den Code von Hand.';render();});return;}
+ if(p==='cloudload'){const code=$('cloudLoadCode').value;cloudMsg='Lade …';render();MWOnline.Cloud.load(code).then(()=>{cloudMsg='Geladen! Das Spiel startet neu …';render();setTimeout(()=>location.reload(),700);}).catch(e=>{const m=String(e.message||e);cloudMsg=/fetch|Network|Load failed/i.test(m)?'Keine Verbindung zum Server.':esc(m);render();});return;}
  if(p==='zoomin'){zoom=Math.max(0.5,zoom/2);render();return;}
  if(p==='zoomout'){zoom=Math.min(4,zoom*2);render();return;}
  if(p==='setwp'){S().waypoint={x:+b.dataset.x,y:+b.dataset.y,label:b.dataset.label};MonsterUI.save();render();return;}
@@ -131,6 +208,6 @@ overlay.addEventListener('click',e=>{
 toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
-window.Phone={open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+window.Phone={addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();

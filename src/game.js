@@ -239,7 +239,7 @@ function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-function save(){try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty}))}catch{}}
+function save(){if(window.__mwLoading)return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty}))}catch{}}
 
 function adjacentTo(x,y){
  const options=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>walk(p.x,p.y));
@@ -288,7 +288,7 @@ function update(dt){
 }
 function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 canvas.addEventListener('pointerdown',e=>{
- if(MonsterUI.busy()||(e.button!==0&&e.pointerType==='mouse'))return;
+ if(camOn||MonsterUI.busy()||(e.button!==0&&e.pointerType==='mouse'))return;
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  let selected=null,dist=Infinity;
  for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
@@ -377,7 +377,29 @@ function waypointText(){
 function clockText(){if(MW.isCave(hero.tx,hero.ty))return '';const h=gameHour(),hh=Math.floor(h),w=weatherAt(hero.tx,hero.ty);return (isNight()?'🌙':h>=18||h<7?'🌆':'☀️')+' '+String(hh).padStart(2,'0')+':'+String(Math.floor((h-hh)*60/15)*15).padStart(2,'0')+(w?' '+({Regen:'🌧',Gewitter:'⛈',Schnee:'❄'}[w]):'')+' · ';}
 function updateLocation(){$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=clockText()+coordText(hero.tx,hero.ty)+waypointText();}
 setInterval(()=>{if(!MonsterUI.busy())updateLocation()},5000);
-window.Game={renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>region(hero.tx,hero.ty),updateLocation};
+/* ---------- Kamera ---------- */
+let camOn=false;
+const camUI=$('cameraUI');
+function setCamera(on){
+ camOn=!!on;camUI.hidden=!camOn;document.body.classList.toggle('camera-mode',camOn);
+ if(camOn){route=[];next=null;marker=null;pendingAction=null;$('camHint').textContent='Richte die Kamera auf Monster und drück den Auslöser.';}
+}
+function snap(){
+ const fx=Math.round(vw*0.08),fy=Math.round(vh*0.2),fw=vw-fx*2,fh=Math.round(vh*0.52);
+ const inFrame=visibleWilds().filter(m=>{const p=wildPosition(m);return p.x>fx&&p.x<fx+fw&&p.y-8>fy&&p.y-8<fy+fh});
+ const species=[...new Set(inFrame.map(m=>m.species))];
+ const c=document.createElement('canvas');c.width=fw;c.height=fh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ let img='';try{g.drawImage(canvas,fx,fy,fw,fh,0,0,fw,fh);img=c.toDataURL('image/jpeg',0.82);}catch{}
+ camUI.classList.remove('flash');void camUI.offsetWidth;camUI.classList.add('flash');
+ if(!img){say('Foto konnte nicht gespeichert werden.');return;}
+ const fresh=window.Phone?Phone.addPhoto(img,species,region(hero.tx,hero.ty)):[];
+ const names=species.map(id=>MWMonsters.SPECIES[id].name);
+ $('camHint').textContent=fresh.length?'📸 Neu im Album: '+fresh.map(id=>MWMonsters.SPECIES[id].name).join(', ')+'!':species.length?'📸 Foto von '+names.join(', ')+' gespeichert.':'📸 Foto gespeichert. Kein Monster im Bild.';
+}
+$('camShutter').addEventListener('click',snap);
+$('camClose').addEventListener('click',()=>setCamera(false));
+$('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
+window.Game={camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),

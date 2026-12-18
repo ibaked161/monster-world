@@ -56,7 +56,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0,antidote:1},badges:[],shinies:[],caveBosses:[],hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0,antidote:1},badges:[],shinies:[],caveBosses:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -80,7 +80,10 @@ function normalize(raw){
  result.seen=list(raw.seen,result.caught);
  const keys=v=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&k.length<40))].slice(0,5000):[];
  result.badges=Array.isArray(raw.badges)?raw.badges.filter(b=>b&&typeof b.key==='string'&&TYPES.includes(b.type)).slice(0,200).map(b=>({key:b.key.slice(0,40),type:b.type,town:String(b.town||'').slice(0,40),leader:String(b.leader||'').slice(0,40),t:Number.isFinite(b.t)?b.t:0})):[];
- result.shinies=keys(raw.shinies).filter(id=>SPECIES[id]);result.caveBosses=keys(raw.caveBosses);
+ result.shinies=keys(raw.shinies).filter(id=>SPECIES[id]);result.photos=keys(raw.photos).filter(id=>SPECIES[id]);result.achievements=keys(raw.achievements);
+ result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
+ if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
+ if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6}$/.test(t.code)&&t.mon&&SPECIES[t.mon.species]).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,100),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
  result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.flags=keys(raw.flags);
  if(raw.hero&&typeof raw.hero.name==='string'){const n=cleanName(raw.hero.name);if(n)result.hero={name:n,gender:raw.hero.gender==='w'?'w':'m'};}
  const counts=v=>{const o={};if(v&&typeof v==='object')for(const [k,n] of Object.entries(v))if(SPECIES[k]&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,1e6);return o;};
@@ -201,6 +204,35 @@ function evolve(state,mon){
  return {from,into};
 }
 function reward(level){return 6+level*3;}
+/* Erfolge: jede Stufe ein eigenes Abzeichen */
+const CATCHABLE=ORDER.filter(id=>!SPECIES[id].boss).length;
+const ACH=[
+ ['catch','🎯','Fänger','Monster gefangen',s=>s.stats.catches,[1,10,50,100,250]],
+ ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
+ ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,CATCHABLE]],
+ ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
+ ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
+ ['chest','🕳️','Höhlenforscher','Höhlen erkundet (Truhen geöffnet)',s=>s.opened.length,[1,5,10,25]],
+ ['guard','🗿','Wächterbezwinger','Höhlenwächter besiegt',s=>s.caveBosses.length,[1,5]],
+ ['travel','🧭','Weltenbummler','Orte besucht',s=>s.visited.length,[3,10,25]],
+ ['evo','🌟','Verwandlungskünstler','Entwicklungen',s=>s.stats.evolutions,[1,5]],
+ ['photo','📷','Fotograf','Arten fotografiert',s=>s.photos.length,[5,15,30]],
+ ['trade','🔁','Tauschpartner','Monster getauscht',s=>s.stats.trades,[1,5]],
+ ['gold','🪙','Schatzmeister','Taler auf einmal besessen',s=>s.gold,[1000,10000]],
+ ['night','🌙','Nachtschwärmer','Nachtmonster gefangen',s=>['schattling','mondflatter'].filter(id=>s.caught.includes(id)).length,[1,2]],
+ ['hero','🛡️','Held von Sonnenruh','Schattenflaum besiegt',s=>s.stats.boss,[1]]
+];
+const ROMAN=['I','II','III','IV','V'];
+function achievements(state){
+ const out=[];
+ for(const [id,icon,name,desc,value,goals] of ACH){const v=value(state);goals.forEach((goal,i)=>out.push({key:id+i,icon,name:goals.length>1?name+' '+ROMAN[i]:name,desc:goal+' '+desc,goal,value:Math.min(v,goal),done:v>=goal,reward:25*(i+1)*(goal>=100?2:1)}));}
+ return out;
+}
+function unlockAchievements(state){
+ const fresh=[];
+ for(const a of achievements(state))if(a.done&&!state.achievements.includes(a.key)){state.achievements.push(a.key);state.gold+=a.reward;fresh.push(a);}
+ return fresh;
+}
 /* Arenas: every town has a leader of one type with three monsters of that type */
 const LEADERS=['Arenaleiterin Wilma','Arenaleiter Bosse','Arenaleiterin Juna','Arenaleiter Ferro','Arenaleiterin Kaja','Arenaleiter Lasse','Arenaleiterin Smilla','Arenaleiter Rune'];
 function arenaFor(town,hash){
@@ -336,6 +368,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

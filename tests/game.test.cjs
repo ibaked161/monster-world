@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const noop=()=>{};
-const ctx={createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:noop,drawImage:noop,strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
+const ctx={toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:noop,drawImage:noop,strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop}}}
 let raf,stored;
@@ -24,7 +24,7 @@ for(let i=1;i<200;i++)raf(i*16.67);
 assert.ok(!nodes.coords.textContent.includes('111 / 130'));
 assert.ok(stored);
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,false);
-for(const a of ['map','dex','msg','rank','badge']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
+for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
 assert.ok(sandbox.MonsterUI.getState().messages.some(m=>m.id==='welcome'));
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');

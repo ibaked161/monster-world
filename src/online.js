@@ -76,6 +76,53 @@ if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
  setInterval(()=>Online.submit(),15000);
  if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)Online.submit();});
 }
-root.MWOnline={Online,nameProblem,checkName,nameError,simplify};
+/* ---------- Cloud-Spielstand ---------- */
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCloudCode(){const b=crypto.getRandomValues(new Uint8Array(16));let c='';for(let i=0;i<16;i++){c+=ALPH[b[i]%32];if(i%4===3&&i<15)c+='-';}return c;}
+const normCloud=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/[01IO]/g,'').slice(0,16).replace(/(.{4})(?=.)/g,'$1-');
+const Cloud={
+ lastSig:'',lastSave:0,error:'',busy:false,
+ payload(){const UI=root.MonsterUI,s=UI.getState();let pos=null;try{pos=JSON.parse(localStorage.getItem('mw-v1'));}catch{}return {v:1,state:s,pos,saved:Date.now()};},
+ async save(force=false){
+  const UI=root.MonsterUI;if(!UI)return false;const s=UI.getState();
+  if(!s.cloudCode||!s.hero||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
+  const data=this.payload(),sig=JSON.stringify(data.state);
+  if(!force&&(sig===this.lastSig||Date.now()-this.lastSave<120000))return false;
+  this.busy=true;
+  try{await rpc('mw_cloud_save',{p_code:s.cloudCode,p_data:data});this.lastSig=sig;this.lastSave=Date.now();this.error='';s.cloudSavedAt=Date.now();return true;}
+  catch(e){this.error=String(e.message||e).slice(0,80);return false;}
+  finally{this.busy=false;}
+ },
+ async enable(){const s=root.MonsterUI.getState();if(!s.cloudCode){s.cloudCode=newCloudCode();root.MonsterUI.save();}return this.save(true);},
+ async load(code){
+  const c=normCloud(code);if(!/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(c))throw new Error('Der Code hat das Format XXXX-XXXX-XXXX-XXXX.');
+  const r=await rpc('mw_cloud_load',{p_code:c});
+  if(!r||!r.data||typeof r.data!=='object'||!r.data.state)throw new Error('Zu diesem Code gibt es keinen Spielstand.');
+  const st=r.data.state;st.cloudCode=c;if(typeof window!=='undefined')window.__mwLoading=true;
+  localStorage.setItem('mw-monsters-v1',JSON.stringify(st));
+  if(r.data.pos&&Number.isInteger(r.data.pos.x)&&Number.isInteger(r.data.pos.y))localStorage.setItem('mw-v1',JSON.stringify({x:r.data.pos.x,y:r.data.pos.y}));
+  return true;
+ }
+};
+/* ---------- Tauschen ---------- */
+async function ensureJoined(){
+ const s=root.MonsterUI.getState();
+ if(!s.onlineJoined)await Online.submit(true);
+ if(!s.onlineJoined)throw new Error(Online.error||'Für das Tauschen musst du online sein.');
+ return s;
+}
+const monData=m=>({species:m.species,level:m.level,shiny:!!m.shiny});
+const Trade={
+ async create(mon){const s=await ensureJoined();return rpc('mw_trade_create',{p_player:s.online.id,p_secret:s.online.secret,p_mon:monData(mon)});},
+ async view(code){return rpc('mw_trade_view',{p_code:String(code).toUpperCase().trim()});},
+ async accept(code,mon){const s=await ensureJoined();return rpc('mw_trade_accept',{p_player:s.online.id,p_secret:s.online.secret,p_code:String(code).toUpperCase().trim(),p_mon:monData(mon)});},
+ async collect(code){const s=await ensureJoined();return rpc('mw_trade_collect',{p_player:s.online.id,p_secret:s.online.secret,p_code:code});},
+ async cancel(code){const s=await ensureJoined();return rpc('mw_trade_cancel',{p_player:s.online.id,p_secret:s.online.secret,p_code:code});}
+};
+if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
+ setInterval(()=>Cloud.save(),30000);
+ if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.save(true);});
+}
+root.MWOnline={Online,Cloud,Trade,normCloud,nameProblem,checkName,nameError,simplify};
 if(typeof module!=='undefined')module.exports=root.MWOnline;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -48,6 +48,7 @@ function renderTravel(){
 /* ---------- Messages ---------- */
 function checkMessages(){
  if(!state.hero)return;
+ if(state.team.length){const got=M.unlockAchievements(state);if(got.length)later(()=>hooks.say?.('⭐ Erfolg: '+got.map(a=>a.name).join(', ')+' (+'+got.reduce((n,a)=>n+a.reward,0)+' Taler)'),got.length?400:0);}
  const n=heroName(),q=M.questInfo(state),caught=state.stats.catches,species=state.caught.length,fights=M.sum(state.fought);
  if(state.team.length)M.message(state,'welcome','Ältester Ruben','Willkommen in Sonnenruh!','Hallo '+n+'! Schön, dass du da bist. Komm in der Dorfmitte bei mir vorbei, ich habe eine Aufgabe für dich. Über meinem Kopf siehst du ein „!“.');
  if(!q.finished&&q.accepted)M.message(state,'qa'+q.index,'Ältester Ruben','Aufgabe: '+q.quest.title,q.quest.offer+' (Ziel: '+q.quest.goal+', '+q.quest.need+'×)');
@@ -61,12 +62,30 @@ function checkMessages(){
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
  if(state.opened.length>=1)M.message(state,'o1','Tom','Schatz gefunden?!','Ist das wahr, du hast eine Schatztruhe in einer Höhle gefunden? Das ist so cool!');
 }
+/* ---------- Cloud-Spielstand laden ---------- */
+function renderCloudLoad(){
+ show('cloudload',heading('Cloud-Spielstand','Mit Code weiterspielen')+'<p class="dialog-sub">Gib den Cloud-Code von deinem anderen Gerät ein. Du findest ihn dort im Handy unter <strong>☁️ Cloud</strong>. Der Spielstand auf diesem Gerät wird ersetzt.</p><input id="cloudCode" class="hero-input code-input" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="primary-action" data-action="cloudload">Spielstand laden</button><p class="capture-hint" id="cloudError"></p><button class="link-button" data-action="cloudback">Zurück</button>');
+}
+/* ---------- Tauschen: Monster abgeben und empfangen ---------- */
+function giveAway(id){
+ const all=[...state.team,...state.reserve],mon=all.find(m=>m.id===id);if(!mon)return null;
+ if(state.team.length===1&&state.team[0].id===id&&!state.reserve.length)return null;
+ state.team=state.team.filter(m=>m.id!==id);state.reserve=state.reserve.filter(m=>m.id!==id);
+ if(!state.team.length&&state.reserve.length)state.team.push(state.reserve.shift());
+ if(state.activeId===id)state.activeId=(M.active(state)||state.team[0])?.id??null;
+ return mon;
+}
+function receive(data){
+ const mon=M.recruit(state,data.species,Math.max(1,Math.min(100,data.level|0)));
+ if(data.shiny){mon.shiny=true;if(!state.shinies.includes(data.species))state.shinies.push(data.species);}
+ return mon;
+}
 /* ---------- Hero creation ---------- */
 let pickGender='m',renameNote='';
 function renderHero(){
  if(state.hero)pickGender=state.hero.gender;
  const rename=!!renameNote;
- show('hero',heading(rename?'Online-Rangliste':'Neues Abenteuer',rename?'Neuer Name nötig':'Wer bist du?')+'<p class="dialog-sub">'+(rename?esc(renameNote)+' Bitte wähle einen anderen Namen. Dein Spielstand bleibt erhalten.':'Bevor es losgeht: Wie heißt du, und wer bist du? <strong>Dein Name erscheint in der Online-Rangliste und kann später nicht mehr geändert werden.</strong>')+'</p><label class="hero-label" for="heroName">Dein Name</label><input id="heroName" class="hero-input" maxlength="14" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Name eingeben (2–14 Zeichen)" value="'+esc(rename?'':state.hero?.name||'')+'">'+(rename?'':'<div class="gender-row">'+[['m','Mann'],['w','Frau']].map(([g,l])=>'<button class="gender-card'+(pickGender===g?' on':'')+'" data-action="gender" data-id="'+g+'"><span class="hero-preview '+(g==='w'?'female':'male')+'"></span><strong>'+l+'</strong></button>').join('')+'</div>')+'<button class="primary-action" data-action="herodone">Los geht’s!</button><p class="capture-hint" id="heroError"></p>');
+ show('hero',heading(rename?'Online-Rangliste':'Neues Abenteuer',rename?'Neuer Name nötig':'Wer bist du?')+'<p class="dialog-sub">'+(rename?esc(renameNote)+' Bitte wähle einen anderen Namen. Dein Spielstand bleibt erhalten.':'Bevor es losgeht: Wie heißt du, und wer bist du? <strong>Dein Name erscheint in der Online-Rangliste und kann später nicht mehr geändert werden.</strong>')+'</p><label class="hero-label" for="heroName">Dein Name</label><input id="heroName" class="hero-input" maxlength="14" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Name eingeben (2–14 Zeichen)" value="'+esc(rename?'':state.hero?.name||'')+'">'+(rename?'':'<div class="gender-row">'+[['m','Mann'],['w','Frau']].map(([g,l])=>'<button class="gender-card'+(pickGender===g?' on':'')+'" data-action="gender" data-id="'+g+'"><span class="hero-preview '+(g==='w'?'female':'male')+'"></span><strong>'+l+'</strong></button>').join('')+'</div>')+'<button class="primary-action" data-action="herodone">Los geht’s!</button><p class="capture-hint" id="heroError"></p>'+(rename?'':'<button class="link-button" data-action="cloudask">☁️ Ich habe schon einen Spielstand (Cloud-Code)</button>'));
 }
 /* ---------- Starter ---------- */
 function renderStarter(){
@@ -443,7 +462,10 @@ content.addEventListener('click',event=>{
  const button=event.target.closest('button[data-action]');
  if(!button||button.disabled)return;
  const action=button.dataset.action,id=button.dataset.id;
- if(screen==='hero'){
+ if(screen==='hero'||screen==='cloudload'){
+  if(action==='cloudask'){renderCloudLoad();return;}
+  if(action==='cloudback'){renderHero();return;}
+  if(action==='cloudload'){const code=$('cloudCode').value;button.disabled=true;$('cloudError').textContent='Lade Spielstand …';MWOnline.Cloud.load(code).then(()=>{$('cloudError').textContent='Geladen! Das Spiel startet neu …';later(()=>location.reload(),600);}).catch(e=>{button.disabled=false;$('cloudError').textContent=String(e.message||e).includes('fetch')?'Keine Verbindung zum Server.':String(e.message||e);});return;}
   if(action==='gender'){pickGender=id==='w'?'w':'m';const v=$('heroName').value;renderHero();$('heroName').value=v;}
   else if(action==='herodone'){
    const raw=$('heroName').value.trim(),local=window.MWOnline?MWOnline.nameProblem(raw):(raw.length<2?'Bitte gib einen Namen ein.':'');
@@ -516,5 +538,5 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
