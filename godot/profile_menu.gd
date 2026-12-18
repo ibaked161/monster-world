@@ -3,8 +3,8 @@ extends Control
 signal accepted(profile: Dictionary)
 signal cancelled
 
-const MALE = preload("res://hero-v2.png")
-const FEMALE = preload("res://hero-female.png")
+const MALE = preload("res://knight.png")
+const FEMALE = preload("res://champion.png")
 var name_field: LineEdit
 var start_button: Button
 var continue_button: Button
