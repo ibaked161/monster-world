@@ -6,7 +6,8 @@ const sprite=id=>'assets/monsters/'+id+'.png';
 const state=M.load(localStorage);
 const later=(fn,ms)=>setTimeout(fn,ms);
 let battle=null,screen='',hooks={},menuTab='team',dexPick=null,bagItem=null,tomTip=0,jostTip=0,evolveQueue=[],evolveStep=null;
-const setSave=()=>{M.save(state,localStorage);updateHUD();};
+const setSave=()=>{checkMessages();M.save(state,localStorage);updateHUD();hooks.onChange?.();};
+const heroName=()=>esc(state.hero?.name||'Abenteurer');
 const name=id=>M.SPECIES[id].name;
 function updateHUD(){
  $('teamToggle').textContent='Team '+state.team.length+'/'+M.MAX_TEAM;
@@ -34,13 +35,35 @@ function close(){
  overlay.hidden=true;screen='';battle=null;
  hooks.onClose?.();
 }
+/* ---------- Messages ---------- */
+function checkMessages(){
+ if(!state.hero)return;
+ const n=heroName(),q=M.questInfo(state),caught=state.stats.catches,species=state.caught.length,fights=M.sum(state.fought);
+ if(state.team.length)M.message(state,'welcome','Ältester Ruben','Willkommen in Sonnenruh!','Hallo '+n+'! Schön, dass du da bist. Komm in der Dorfmitte bei mir vorbei, ich habe eine Aufgabe für dich. Über meinem Kopf siehst du ein „!“.');
+ if(!q.finished&&q.accepted)M.message(state,'qa'+q.index,'Ältester Ruben','Aufgabe: '+q.quest.title,q.quest.offer+' (Ziel: '+q.quest.goal+', '+q.quest.need+'×)');
+ if(!q.finished&&q.complete)M.message(state,'qc'+q.index,'Ältester Ruben','Geschafft: '+q.quest.title,'Großartig, '+n+'! Du hast „'+q.quest.title+'“ erledigt. Komm zu mir nach Sonnenruh und hol dir deine Belohnung ab!');
+ if(caught>=1)M.message(state,'c1','Tom','Dein erster Fang!','Wow, '+n+'! Du hast dein erstes Monster gefangen! Ich habe erst zwei. Wollen wir mal tauschen? 😄');
+ if(caught>=10)M.message(state,'c10','Tom','10 Fänge!','Zehn gefangene Monster! Schau mal in die Rangliste auf deinem Handy, du holst langsam die Profis ein!');
+ if(species>=10)M.message(state,'s10','Händlerin Mira','Sammlerin des Monats','Zehn verschiedene Arten! Wenn du Supersteine brauchst: Ich habe immer welche auf Lager.');
+ if(fights>=25)M.message(state,'f25','Fischer Jost','Erfahrene Kämpferin'.replace('Kämpferin',state.hero.gender==='w'?'Kämpferin':'Kämpfer'),'25 Kämpfe schon! Weiter weg von Sonnenruh werden die Monster stärker. Nimm genug Heiltränke mit.');
+ if(state.stats.evolutions>=1)M.message(state,'evo1','Heilerin Lina','Eine Entwicklung!','Ich habe gehört, eines deiner Monster hat sich entwickelt! Bring es ruhig mal zum Durchchecken vorbei.');
+ if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
+ if(state.opened.length>=1)M.message(state,'o1','Tom','Schatz gefunden?!','Ist das wahr, du hast eine Schatztruhe in einer Höhle gefunden? Das ist so cool!');
+}
+/* ---------- Hero creation ---------- */
+let pickGender='m',renameNote='';
+function renderHero(){
+ if(state.hero)pickGender=state.hero.gender;
+ const rename=!!renameNote;
+ show('hero',heading(rename?'Online-Rangliste':'Neues Abenteuer',rename?'Neuer Name nötig':'Wer bist du?')+'<p class="dialog-sub">'+(rename?esc(renameNote)+' Bitte wähle einen anderen Namen. Dein Spielstand bleibt erhalten.':'Bevor es losgeht: Wie heißt du, und wer bist du? <strong>Dein Name erscheint in der Online-Rangliste und kann später nicht mehr geändert werden.</strong>')+'</p><label class="hero-label" for="heroName">Dein Name</label><input id="heroName" class="hero-input" maxlength="14" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Name eingeben (2–14 Zeichen)" value="'+esc(rename?'':state.hero?.name||'')+'">'+(rename?'':'<div class="gender-row">'+[['m','Mann'],['w','Frau']].map(([g,l])=>'<button class="gender-card'+(pickGender===g?' on':'')+'" data-action="gender" data-id="'+g+'"><span class="hero-preview '+(g==='w'?'female':'male')+'"></span><strong>'+l+'</strong></button>').join('')+'</div>')+'<button class="primary-action" data-action="herodone">Los geht’s!</button><p class="capture-hint" id="heroError"></p>');
+}
 /* ---------- Starter ---------- */
 function renderStarter(){
- show('starter',heading('Dein Abenteuer','Wähle dein erstes Monster')+'<p class="dialog-sub">Drei Begleiter warten auf dich. Welcher soll mit dir Sonnenruh erkunden?</p><div class="starter-list">'+M.STARTERS.map(id=>'<button class="starter-card" data-action="starter" data-id="'+id+'">'+art(id)+'<strong>'+name(id)+'</strong>'+badge(M.SPECIES[id].type)+'<small>Lv. 3 · '+M.SPECIES[id].move+'</small></button>').join('')+'</div>');
+ show('starter',heading('Dein Abenteuer','Wähle dein erstes Monster')+'<p class="dialog-sub">Hallo '+heroName()+'! Drei Begleiter warten auf dich. Welcher soll mit dir Sonnenruh erkunden?</p><div class="starter-list">'+M.STARTERS.map(id=>'<button class="starter-card" data-action="starter" data-id="'+id+'">'+art(id)+'<strong>'+name(id)+'</strong>'+badge(M.SPECIES[id].type)+'<small>Lv. 3 · '+M.SPECIES[id].move+'</small></button>').join('')+'</div>');
 }
 /* ---------- Menu: Team / Tasche / Dex / Aufgabe ---------- */
 function tabs(){
- return '<nav class="menu-tabs">'+[['team','Team'],['bag','Tasche'],['dex','Dex'],['quest','Aufgabe']].map(([id,label])=>'<button data-action="tab" data-id="'+id+'" class="'+(menuTab===id?'on':'')+'">'+label+'</button>').join('')+'</nav>';
+ return '<nav class="menu-tabs three">'+[['team','Team'],['bag','Tasche'],['quest','Aufgabe']].map(([id,label])=>'<button data-action="tab" data-id="'+id+'" class="'+(menuTab===id?'on':'')+'">'+label+'</button>').join('')+'</nav>';
 }
 function purse(){return '<p class="inventory-line">🪙 '+state.gold+' Taler · ◆ '+state.stones+' Fangsteine <span>'+state.wins+' Siege</span></p>';}
 function teamBody(){
@@ -214,7 +237,7 @@ function startEncounter(wild,area){
  if(!state.team.length){renderStarter();return false;}
  const ours=M.active(state);
  if(!ours){M.heal(state);setSave();hooks.onDefeat?.();return false;}
- state.activeId=ours.id;M.see(state,wild.species);setSave();
+ state.activeId=ours.id;M.see(state,wild.species);M.count(state.fought,wild.species);setSave();
  const boss=M.SPECIES[wild.species].boss;
  battle={wild,enemy:M.creature(wild.species,wild.level,0),area,areaClass:AREA_CLASS[wild.biome||area]||AREA_CLASS[area]||'meadow',log:boss?'Der Schattenflaum stellt sich dir in den Weg!':'Ein wildes '+name(wild.species)+' erscheint!',finishing:false,outcome:'',intro:true,locked:false,fx:null,bag:false};
  renderBattle();return true;
@@ -253,7 +276,7 @@ function attack(index){
  if(hit.factor>1)log+=' Sehr effektiv!';else if(hit.factor<1)log+=' Wenig effektiv.';
  battle.fx={on:'enemy',attacker:'player',damage:hit.damage,factor:hit.factor,type:move.type};
  if(enemy.hp===0){
-  state.wins++;const gold=M.reward(enemy.level)*(M.SPECIES[enemy.species].boss?4:1);state.gold+=gold;
+  state.wins++;M.count(state.defeated,enemy.species);const gold=M.reward(enemy.level)*(M.SPECIES[enemy.species].boss?4:1);state.gold+=gold;
   if(M.SPECIES[enemy.species].boss)state.stats.boss++;
   battle.locked=true;battle.log=log;renderBattle();
   const text=log+' Gewonnen! +'+gold+' Taler.'+earn(ours,12+enemy.level*4);
@@ -271,7 +294,7 @@ function capture(kind='stone'){
   if(!battle)return;
   if(success){
    const ours=M.active(state),mon=M.recruit(state,battle.enemy.species,battle.enemy.level);
-   mon.hp=Math.max(1,battle.enemy.hp);state.stats.catches++;
+   mon.hp=Math.max(1,battle.enemy.hp);state.stats.catches++;M.count(state.caughtBy,mon.species);
    const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture','Gefangen! '+name(mon.species)+' ist jetzt'+added+earn(ours,8+battle.enemy.level*2));return;
@@ -335,6 +358,24 @@ content.addEventListener('click',event=>{
  const button=event.target.closest('button[data-action]');
  if(!button||button.disabled)return;
  const action=button.dataset.action,id=button.dataset.id;
+ if(screen==='hero'){
+  if(action==='gender'){pickGender=id==='w'?'w':'m';const v=$('heroName').value;renderHero();$('heroName').value=v;}
+  else if(action==='herodone'){
+   const raw=$('heroName').value.trim(),local=window.MWOnline?MWOnline.nameProblem(raw):(raw.length<2?'Bitte gib einen Namen ein.':'');
+   if(local){$('heroError').textContent=local;return;}
+   button.disabled=true;$('heroError').textContent='Prüfe den Namen …';
+   const check=window.MWOnline?MWOnline.checkName(raw):Promise.resolve('');
+   check.then(problem=>{
+    if(screen!=='hero')return;
+    if(problem){button.disabled=false;$('heroError').textContent=problem;return;}
+    state.hero={name:M.cleanName(raw),gender:pickGender};
+    if(renameNote){renameNote='';state.online=null;state.onlineJoined=false;}
+    setSave();hooks.onHero?.();if(!state.team.length)renderStarter();else close();
+    window.MWOnline?.Online.submit(true);
+   });
+  }
+  return;
+ }
  if(screen==='starter'&&action==='starter'&&M.STARTERS.includes(id)&&!state.team.length){
   M.recruit(state,id,3);setSave();close();hooks.onStarter?.(name(id));return;
  }
@@ -379,12 +420,13 @@ content.addEventListener('click',event=>{
  else if(action==='bagclose'){battle.bag=false;renderBattle();}
  else if(action==='battleitem')battleItem(id);
 });
-$('teamToggle').addEventListener('click',()=>{if(!overlay.hidden)return;if(state.team.length)renderMenu('team');else renderStarter();});
+$('teamToggle').addEventListener('click',()=>{if(!overlay.hidden||window.Phone?.isOpen())return;if(!state.hero)renderHero();else if(state.team.length)renderMenu('team');else renderStarter();});
+content.addEventListener('keydown',e=>{if(e.key==='Enter'&&screen==='hero'){e.preventDefault();content.querySelector('[data-action=herodone]').click();}});
 function init(callbacks){
  hooks=callbacks;
  if(state.team.length&&!M.active(state)){M.heal(state);setSave();hooks.onDefeat?.();}
  updateHUD();
- if(!state.team.length)renderStarter();
+ if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={init,startEncounter,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),busy:()=>!overlay.hidden,hasTeam:()=>state.team.length>0};
+window.MonsterUI={init,startEncounter,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();

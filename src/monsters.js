@@ -52,7 +52,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id){
  return {id,species,level,hp:maxHP(species,level),xp:0};
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},hero:null,online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -74,11 +74,26 @@ function normalize(raw){
  result.caught=list(raw.caught,owned);
  result.seen=list(raw.seen,result.caught);
  const keys=v=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&k.length<40))].slice(0,5000):[];
- result.visited=keys(raw.visited);result.opened=keys(raw.opened);
+ result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.flags=keys(raw.flags);
+ if(raw.hero&&typeof raw.hero.name==='string'){const n=cleanName(raw.hero.name);if(n)result.hero={name:n,gender:raw.hero.gender==='w'?'w':'m'};}
+ const counts=v=>{const o={};if(v&&typeof v==='object')for(const [k,n] of Object.entries(v))if(SPECIES[k]&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,1e6);return o;};
+ result.fought=counts(raw.fought);result.defeated=counts(raw.defeated);result.caughtBy=counts(raw.caughtBy);
+ if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read}));
+ if(raw.online&&typeof raw.online.id==='string'&&/^[0-9a-f-]{36}$/i.test(raw.online.id)&&typeof raw.online.secret==='string'&&/^[0-9a-f]{48}$/.test(raw.online.secret))result.online={id:raw.online.id,secret:raw.online.secret};
+ result.onlineJoined=!!raw.onlineJoined&&!!result.online;
+ if(raw.waypoint&&Number.isInteger(raw.waypoint.x)&&Number.isInteger(raw.waypoint.y))result.waypoint={x:raw.waypoint.x,y:raw.waypoint.y,label:String(raw.waypoint.label||'Ziel').slice(0,40)};
  if(raw.stats&&typeof raw.stats==='object')for(const key of Object.keys(result.stats))result.stats[key]=Math.max(0,Number.isInteger(raw.stats[key])?raw.stats[key]:0);
  if(raw.quest&&typeof raw.quest==='object')result.quest={index:clamp(Number.isInteger(raw.quest.index)?raw.quest.index:0,0,QUESTS.length),accepted:!!raw.quest.accepted,base:Math.max(0,Number.isInteger(raw.quest.base)?raw.quest.base:0)};
  return result;
 }
+function cleanName(v){return String(v).replace(/[<>&"'`\u0000-\u001f]/g,'').trim().slice(0,14);}
+function message(state,id,from,title,text){
+ if(state.messages.some(m=>m.id===id))return false;
+ state.messages.push({id,from,title,text,t:Date.now(),read:false});if(state.messages.length>80)state.messages.shift();return true;
+}
+function flag(state,id){if(state.flags.includes(id))return false;state.flags.push(id);return true;}
+function count(map,id){map[id]=(map[id]||0)+1;}
+const sum=map=>Object.values(map).reduce((a,b)=>a+b,0);
 function load(storage){
  try{return normalize(JSON.parse(storage.getItem(KEY)));}catch{return fresh();}
 }
@@ -174,7 +189,7 @@ function useItem(state,item,mon){
 /* Quests: each has a progress counter. Counters marked relative count from the moment the quest is accepted. */
 const QUESTS=[
  {title:'Erste Kämpfe',giver:'ruben',need:3,relative:true,count:s=>s.wins,goal:'Gewinne Kämpfe gegen wilde Monster',offer:'Die wilden Monster rund um Sonnenruh sind munterer als sonst. Zeig mir, dass du und dein Partner zusammenhaltet: Gewinne drei Kämpfe!',done:'Ausgezeichnet! Ihr seid ein richtiges Team. Nimm das als Belohnung.',reward:{gold:60,items:{potion:2}}},
- {title:'Sammelfieber',giver:'ruben',need:4,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Ein guter Abenteurer kennt viele Arten. Fange so viele verschiedene Monster, dass du vier Arten besitzt. Der Monsterdex im Team-Menü hilft dir dabei.',done:'Vier Arten! Dein Monsterdex füllt sich. Diese Supersteine werden dir helfen.',reward:{gold:40,items:{superstone:3}}},
+ {title:'Sammelfieber',giver:'ruben',need:4,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Ein guter Abenteurer kennt viele Arten. Fange so viele verschiedene Monster, dass du vier Arten besitzt. Die Bestiarium-App auf deinem Handy hilft dir dabei.',done:'Vier Arten! Dein Monsterdex füllt sich. Diese Supersteine werden dir helfen.',reward:{gold:40,items:{superstone:3}}},
  {title:'Verwandlung',giver:'ruben',need:1,relative:true,count:s=>s.stats.evolutions,goal:'Lass ein Monster sich entwickeln',offer:'Manche Monster verwandeln sich, wenn sie stark genug werden. Trainiere ein Monster, bis es sich entwickelt. Starter schaffen das ab Level 9.',done:'Was für eine prächtige Verwandlung! Jetzt seid ihr bereit für etwas Großes.',reward:{gold:100,items:{superpotion:2}}},
  {title:'Schatten im Mooswald',giver:'ruben',need:1,relative:true,count:s=>s.stats.boss,goal:'Besiege den Schattenflaum im Mooswald',offer:'Seit Tagen liegt ein Schatten über dem Mooswald im Nordwesten. Folge dem Pfad nach Westen. Dort wartet der Schattenflaum. Heile dein Team vorher bei Lina!',done:'Der Mooswald ist wieder hell! Ganz Sonnenruh ist dir dankbar, Held.',reward:{gold:250,items:{revive:2}}},
  {title:'Monsterforscher',giver:'ruben',need:15,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Weißt du, wie viele Monsterarten es inzwischen gibt? Ich habe gehört, im verschneiten Frosthang im Norden und in der heißen Glutsenke im Süden leben ganz neue Arten. Bring deinen Monsterdex auf 15 gefangene Arten!',done:'Fünfzehn Arten! Du bist ein echter Monsterforscher. Hier, die hast du dir verdient.',reward:{gold:300,items:{superstone:5,superpotion:2}}},
@@ -254,6 +269,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={cleanName,message,flag,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -92,12 +92,14 @@ function drawPerson(x,y,dir,moving,walkTime,pal,small){
  rect(ctx,x-6,y-10-bob+k,2,5-k,pal.arm||pal.skin);rect(ctx,x+4,y-10-bob+k,2,5-k,pal.arm||pal.skin);
  const hy=y-19-bob+k;
  rect(ctx,x-4,hy,8,8,back?pal.hair:pal.skin);rect(ctx,x-5,hy-2,10,5,pal.hair);rect(ctx,x-3,hy-3,6,3,pal.hair2||pal.hair);
+ if(pal.long){const side=dir==='left'?1:dir==='right'?-1:0;rect(ctx,x-5,hy+1,2,8,pal.hair);rect(ctx,x+3,hy+1,2,8,pal.hair);if(back){rect(ctx,x-4,hy+2,8,9,pal.hair);rect(ctx,x-1,hy+10,2,3,pal.hair2)}else if(side){rect(ctx,x+side*5-1,hy,3,10,pal.hair)}rect(ctx,x-2,hy-4,4,2,'#e86a8a')}
  if(pal.hat){rect(ctx,x-7,hy-2,14,2,pal.hat);rect(ctx,x-4,hy-5,8,4,pal.hat);rect(ctx,x-4,hy-2,8,1,'#7a5a30')}
  if(!back){rect(ctx,x+(dir==='left'?-3:1),hy+3,1,2,'#303a3d');if(!side)rect(ctx,x-2,hy+3,1,2,'#303a3d');if(pal.beard)rect(ctx,x-3,hy+5,6,4,pal.hair)}
  if(back&&pal.pack){rect(ctx,x-3,y-11-bob,6,6,pal.pack);rect(ctx,x-2,y-10-bob,4,1,'#e0ad6d')}
  else if(!back)rect(ctx,x-5,y-12-bob+k,10,2,pal.trim);
 }
-function drawHero(){drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,HERO_PAL)}
+const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',hair2:'#b0683a',skin:'#efc6a0',arm:'#e2b893',pants:'#3a3550',pack:'#8a6ab8',long:true};
+function drawHero(){drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
  if(Math.abs(dx)+Math.abs(dy)>4)return n.dir;
@@ -213,7 +215,7 @@ function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||S
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b){move(b.door.x,b.door.y,{type:'door',house:b})}
-function teleport(x,y){route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();$('region').textContent=region(x,y);$('coords').textContent=coordText(x,y);checkVisit();follow();if(!$('mapPanel').hidden)drawMap()}
+function teleport(x,y){route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  if(MonsterUI.busy()){follow();return;}
@@ -222,7 +224,7 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty);checkVisit();if(!$('mapPanel').hidden&&(Math.abs(hero.tx-mapCenter.x)>40||Math.abs(hero.ty-mapCenter.y)>40))drawMap();else if(!$('mapPanel').hidden)drawMapMarkers();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  }
  follow();
@@ -246,39 +248,44 @@ canvas.addEventListener('pointerdown',e=>{
 });
 $('home').addEventListener('click',()=>{if(MonsterUI.busy())return;if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle (Leiter am Eingang).');return}const h=MW.nearestHeal(hero.tx,hero.ty);enterHouse(h);if(hero.tx!==h.door.x||hero.ty!==h.door.y)say('Auf zum nächsten Heilhaus!')});
 window.addEventListener('keydown',e=>{if(MonsterUI.busy())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
-const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=256;const mc=mapBase.getContext('2d');let mapCenter={x:1e9,y:1e9};
+
 function mapColor(c,x,y){
  if(c.object==='house')return '#b5523f';if(c.object==='cave')return '#ff5fd2';if(c.object==='chest')return '#ffd24a';
  if(c.t===T.WATER)return '#478c9d';if(c.t===T.ROCK)return c.biome==='Höhle'?'#1d1a22':snowy(c.biome||'')?'#b8c4cc':'#6e6a64';if(c.t===T.LAVA)return '#e0582a';
  if(c.t===T.PATH||c.t===T.BRIDGE)return '#d6b67a';if(c.t===T.SAND)return '#c5c38a';
  const z=ZONES[zone(x,y)]||ZONES[''];return c.object==='tree'||c.object==='pine'||c.object==='swamptree'?(snowy(zone(x,y))?'#8fb0a6':'#345e43'):z[2];
 }
-function drawMap(){
- mapCenter={x:hero.tx,y:hero.ty};const ox=hero.tx-128,oy=hero.ty-128,img=mc.createImageData(256,256),d=img.data;
- for(let y=0;y<256;y++)for(let x=0;x<256;x++){const col=mapColor(cell(ox+x,oy+y),ox+x,oy+y),i=(y*256+x)*4,v=parseInt(col.slice(1),16);d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255;d[i+3]=255;}
- mc.putImageData(img,0,0);drawMapMarkers();
-}
-function drawMapMarkers(){
- const c=$('map').getContext('2d'),ox=mapCenter.x-128,oy=mapCenter.y-128;c.drawImage(mapBase,0,0);
- const dot=(x,y,col,r=2)=>{rect(c,x-ox-r-1,y-oy-r-1,r*2+3,r*2+3,'#1a2b25');rect(c,x-ox-r,y-oy-r,r*2+1,r*2+1,col)};
+function renderMapTo(canvas,zoom){
+ const W=canvas.width,step=zoom,ox=Math.round(hero.tx-W*step/2),oy=Math.round(hero.ty-W*step/2),c=canvas.getContext('2d'),img=c.createImageData(W,W),d=img.data;
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){const wx=ox+Math.floor(x*step),wy=oy+Math.floor(y*step),col=mapColor(cell(wx,wy),wx,wy),i=(y*W+x)*4,v=parseInt(col.slice(1),16);d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255;d[i+3]=255;}
+ c.putImageData(img,0,0);
+ const dot=(wx,wy,col,r)=>{const px=(wx-ox)/step,py=(wy-oy)/step;if(px<-4||py<-4||px>W+4||py>W+4)return;rect(c,px-r-1,py-r-1,r*2+3,r*2+3,'#1a2b25');rect(c,px-r,py-r,r*2+1,r*2+1,col)};
  if(!MW.isCave(hero.tx,hero.ty)){
-  dot(111,127,'#f1c47b');
-  for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+255)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+255)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
+  dot(111,127,'#f1c47b',3);
+  for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+W*step)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+W*step)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
+  const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
  }
- dot(hero.tx,hero.ty,'#fff1a7',1);
- $('mapTitle').textContent=region(hero.tx,hero.ty);
+ dot(hero.tx,hero.ty,'#fff1a7',2);
 }
-function toggleMap(show){$('mapPanel').hidden=!show;$('mapToggle').setAttribute('aria-expanded',String(show));if(show)drawMap()}
-$('mapToggle').addEventListener('click',()=>toggleMap($('mapPanel').hidden));$('mapClose').addEventListener('click',()=>toggleMap(false));
+function waypointText(){
+ const wp=MonsterUI.getState().waypoint;if(!wp||MW.isCave(hero.tx,hero.ty))return '';
+ const dx=wp.x-hero.tx,dy=wp.y-hero.ty,d=Math.round(Math.hypot(dx,dy));
+ if(d<4)return ' · Ziel erreicht!';
+ const a=Math.atan2(dy,dx),arrows=['→','↘','↓','↙','←','↖','↑','↗'],ar=arrows[(Math.round(a/(Math.PI/4))+8)%8];
+ return ' · '+ar+' '+wp.label+' '+d+' m';
+}
+function updateLocation(){$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty)+waypointText();}
+window.Game={renderMap:renderMapTo,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
-$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
  onEncounterEnd:(mon,outcome)=>cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000)),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
- say
+ say,
+ onChange:()=>{window.Phone?.badge();updateLocation();}
 });
+updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();

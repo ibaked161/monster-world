@@ -1,15 +1,21 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Prototyp 0.5** mit 31 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
 ## Spielen
 
+- **Held erstellen:** Zu Beginn gibst du deinen Namen ein und wählst, ob du als Mann oder Frau spielst. Der Name gilt auch für die Online-Rangliste: Jeder Name ist nur einmal vergeben, Schimpfwörter sind gesperrt, und er kann später nicht mehr geändert werden.
 - **Bewegen:** Auf eine Stelle tippen oder klicken, der Held läuft per A*-Wegfindung dorthin. Pfeiltasten gehen auch.
 - **Kämpfen und Fangen:** Wilde Monster antippen. Mit Attacken schwächen und dann mit Fangsteinen oder Supersteinen fangen. Siege bringen Taler und Erfahrung.
-- **Team-Menü:** Team (bis zu 6 Monster plus Reserve), Tasche, Monsterdex und Aufgaben.
+- **Team-Menü:** Team (bis zu 6 Monster plus Reserve), Tasche und Aufgaben.
+- **Handy:** Der Held hat ein Handy mit vier Apps:
+  - **Karte** mit Zoom, bekannten Orten und Wegpunkt; ein Pfeil oben zeigt Richtung und Entfernung zum Ziel.
+  - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
+  - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
+  - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
 - **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
 - **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus.
 - **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
@@ -34,6 +40,8 @@ Aktueller Stand: **Prototyp 0.5** mit 31 Monsterarten und einer endlosen, prozed
 - `src/world.js`: Welt und Wegfindung. Value-Noise für Höhe, Feuchte und Temperatur, Siedlungen und Straßen in einem 64er-Raster, Höhlen in einem eigenen Koordinatenbereich, Cache für bereits berechnete Kacheln.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
+- `src/online.js`: Online-Rangliste über Supabase (Namensprüfung, Werte melden, Bestenliste). Die Datenbank-Funktionen stehen in `supabase/rangliste.sql`; die Tabelle ist nur über diese geprüften Funktionen erreichbar.
+- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten und Rangliste.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
 

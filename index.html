@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172d29">
 <title>Monster World — Sonnenruh</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="src/world.js"></script>
-<script defer src="src/monsters.js?v=5"></script>
-<script defer src="src/monster-ui.js?v=5"></script>
-<script defer src="src/game.js?v=5"></script>
+<script defer src="src/monsters.js?v=7"></script>
+<script defer src="src/online.js?v=7"></script>
+<script defer src="src/monster-ui.js?v=7"></script>
+<script defer src="src/game.js?v=7"></script>
+<script defer src="src/phone.js?v=7"></script>
 </head>
 <body>
 <main id="game">
 <canvas id="world" aria-label="Spielwelt. Tippe auf einen Ort, um dorthin zu laufen."></canvas>
-<header><div class="brand"><span class="emblem">◆</span><div><strong>MONSTER WORLD</strong><small>Prototyp 0.5</small></div></div><div class="header-actions"><button id="teamToggle" aria-label="Monsterteam öffnen">Team 0/6</button><button id="mapToggle" aria-label="Weltkarte öffnen" aria-expanded="false">▧ <span>Karte</span></button></div></header>
+<header><div class="brand"><span class="emblem">◆</span><div><strong>MONSTER WORLD</strong><small>Prototyp 0.6</small></div></div><div class="header-actions"><button id="teamToggle" aria-label="Monsterteam öffnen">Team 0/6</button><button id="phoneToggle" aria-label="Handy öffnen">📱 <span>Handy</span></button></div></header>
 <section class="location"><span class="dot"></span><span id="region">Sonnenruh</span><small id="coords"></small></section>
-<aside id="mapPanel" hidden><div class="mapTitle"><strong id="mapTitle">Weltkarte</strong><button id="mapClose" aria-label="Karte schließen">✕</button></div><canvas id="map" width="256" height="256" aria-label="Übersichtskarte"></canvas><div class="legend"><span>◆ Du</span><span>● Dorf/Stadt</span><span class="cave-key">■ Höhle</span><span class="boss-key">● Boss</span></div></aside>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <footer><div class="quest-info"><strong id="questTitle">Entdecke Sonnenruh</strong><small id="monsterHint">Tippe auf einen Ort, um loszulaufen.</small></div><div class="footer-actions"><div class="purse"><span id="goldCount" aria-label="Taler">🪙 0</span><span id="stoneCount" aria-label="Fangsteine">◆ 10</span></div><button id="home" aria-label="Zum Heilhaus">✚ Heilen</button></div></footer>
+<section id="phoneOverlay" class="phone-overlay" hidden><div class="phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="phone-status"><span id="phoneTime"></span><span class="notch"></span><span>📶 87%</span></div><div id="phoneScreen" class="phone-screen"></div><div class="phone-bar"><button data-p="back" aria-label="Zurück">‹</button><button data-p="home" class="home-btn" aria-label="Startbildschirm"></button><button data-p="close" aria-label="Handy schließen">✕</button></div></div></section>
 <section id="monsterOverlay" class="monster-overlay" role="dialog" aria-modal="true" aria-label="Monster World" hidden><div id="monsterContent" class="monster-dialog"></div></section>
 </main>
 </body>
