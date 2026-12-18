@@ -2,7 +2,7 @@ name: Sonnenruh web
 on:
   push:
     branches: [main]
-    paths: ['godot/**', 'godot-v7/**', '.github/workflows/sonnenruh.yml']
+    paths: ['index.html', 'style.css', 'src/**', 'assets/**', 'godot/**', 'godot-v7/**', '.github/workflows/sonnenruh.yml']
   workflow_dispatch:
 permissions:
   contents: read

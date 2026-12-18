@@ -9,3 +9,54 @@ footer{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12
 #toast{position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 12px;font-size:12px;max-width:90%;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none}#toast.show{opacity:1}
 #mapPanel{position:absolute;top:calc(76px + env(safe-area-inset-top));right:12px;width:min(310px,calc(100% - 24px));padding:10px;z-index:3}.mapTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapTitle button{min-height:36px;padding:4px 10px}#map{width:100%;height:auto;image-rendering:pixelated;border:1px solid #879879}.legend{display:flex;justify-content:space-between;font-size:10px;padding-top:6px;color:#d6e5bb}[hidden]{display:none!important}
 @media(min-width:700px){header{left:20px;right:20px}.brand strong{font-size:15px}footer{max-width:460px;margin:auto}.location{left:20px}}
+
+.header-actions,.footer-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.header-actions button{padding:9px 10px;white-space:nowrap}
+#stoneCount{color:#f6dfa3;font-size:12px;white-space:nowrap;font-weight:700}
+@media(max-width:370px){.brand{padding:7px;gap:5px}.brand strong{font-size:10px;letter-spacing:.6px}.brand .emblem{font-size:18px}.header-actions button{padding:8px;font-size:11px}}
+.monster-overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:#0b211cc4;overflow:auto;touch-action:pan-y}
+.monster-dialog{width:min(100%,460px);max-height:100%;overflow:auto;background:#172d29;border:1px solid #91ad82;border-radius:16px;box-shadow:0 12px 40px #071a15b8;padding:15px;overscroll-behavior:contain}
+.dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dialog-heading h2{font-size:23px;margin:0;color:#f7efd5;line-height:1.12;letter-spacing:-.4px}
+.dialog-heading h2 small{font-size:13px;color:#a6c3a7}
+.eyebrow{margin:0 0 4px;color:#bce699;font-size:11px;font-weight:750;letter-spacing:.6px}
+.dialog-sub{font-size:13px;line-height:1.45;color:#d0dfc8;margin:0 0 14px}
+.close-dialog{min-height:36px;padding:4px 11px;background:#314f3f}
+.starter-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.starter-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:154px;background:#294b3b;border-color:#789574;padding:9px 3px;gap:5px;text-align:center;min-width:0}
+.starter-card strong{font-size:12px;overflow-wrap:anywhere}.starter-card small{font-size:10px;font-weight:500;color:#d0dfc8;line-height:1.4}
+.monster-art{display:block;width:76px;height:76px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #10271e55)}
+.starter-card .monster-art{width:64px;height:64px;max-width:100%}
+.type{display:inline-block;width:max-content;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:750;line-height:1;color:#18291e;background:#c9d4c2;white-space:nowrap}
+.type.nature{background:#a9df75}.type.fire{background:#f5a078}.type.water{background:#9cdcef}.type.bug{background:#f4d37a}.type.rock{background:#c9b8a0}.type.air{background:#d7c6f7}.type.neutral{background:#ced7c8}
+.inventory-line{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#f3dda0;margin:0 0 12px}
+.inventory-line span{color:#b6cbb3}
+.team-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.team-card{display:flex;align-items:center;gap:9px;padding:8px;background:#254437;border:1px solid #55775e;border-radius:10px}
+.team-card .monster-art{width:55px;height:55px;flex-shrink:0}
+.team-info{flex:1;min-width:0;display:grid;gap:5px}
+.team-info strong{font-size:13px}.team-info small{color:#b8d1b3;font-size:10px}.team-info .type{font-size:9px}
+.team-actions{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.team-card button{min-height:31px;font-size:11px;padding:4px 8px;white-space:nowrap}
+.active-tag{color:#bce699;font-size:11px;font-weight:750;padding:4px 2px}.active-tag.faint{color:#f2a99d}
+.hp-caption{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:#d1dfc8}
+.hp-track{height:8px;border-radius:5px;background:#102419;border:1px solid #4d6753;overflow:hidden}
+.hp-track>span{display:block;height:100%;background:#a7d782;transition:width .18s}.hp-track>span.medium{background:#ecd16b}.hp-track>span.low{background:#de806a}
+.battle-region{font-size:10px;color:#b8d1b3;text-align:right;max-width:90px}
+.arena{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:230px;padding:15px 12px 11px;border:1px solid #77906d;border-radius:12px;background:radial-gradient(ellipse at 75% 23%,#a7ca83 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#78a962 0 18%,transparent 19%),linear-gradient(180deg,#527f59,#315743);overflow:hidden}
+.arena-enemy,.arena-player{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:99px}
+.battle-stat{flex:1;min-width:0;display:grid;gap:5px;background:#132d25e8;border:1px solid #92ad81;padding:9px;border-radius:9px;max-width:180px}
+.battle-name{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.battle-name strong{font-size:13px;overflow-wrap:anywhere}.battle-name span{font-size:11px;color:#c5d6b7;white-space:nowrap}
+.arena .enemy-sprite,.arena .player-sprite{width:106px;height:106px;flex-shrink:0}
+.arena .player-sprite{transform:scaleX(-1)}
+.battle-log{min-height:56px;display:flex;align-items:center;padding:10px 12px;background:#0f281f;border:1px solid #52735a;border-radius:9px;font-size:13px;line-height:1.35;color:#f4e8c9;margin:12px 0}
+.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.battle-actions button{min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#294b3b;padding:8px 6px}
+.battle-actions .attack-button strong{font-size:13px}
+.battle-actions .catch-button{background:#615635;color:#fff0b0;border-color:#bca16b}
+.battle-actions .catch-button small{font-size:11px}
+.primary-action{width:100%;background:#3a704c;border-color:#8eb474;font-size:15px}
+button:disabled{opacity:.5;cursor:default}
+.switch-row{display:flex;gap:6px;margin-top:8px}.switch-row select{flex:1;min-width:0;background:#243f33;color:#f5f2d9;border:1px solid #758a67;border-radius:8px;padding:8px;font:inherit;font-size:12px}.switch-row button{min-height:39px;padding:7px 10px;font-size:12px}
+.capture-hint{margin:8px 0 0;font-size:10px;color:#a6c3a7;text-align:center}
+@media(max-height:650px){.monster-dialog{padding:12px}.arena{min-height:190px;padding:5px 9px}.arena .enemy-sprite,.arena .player-sprite{width:84px;height:84px}.arena-enemy,.arena-player{min-height:82px}.dialog-heading{margin-bottom:8px}.battle-log{min-height:45px;margin:7px 0}.battle-actions button{min-height:43px}.capture-hint{margin-top:5px}}
