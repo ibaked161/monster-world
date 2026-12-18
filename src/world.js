@@ -1,50 +1,282 @@
-/* Deterministic chunked world and platform-independent pathfinding. */
+/* Deterministic chunked world and platform-independent pathfinding.
+   The hand-made home map (0..255) is surrounded by an endless procedural world:
+   biomes from noise, settlements with roads, mountains with caves. */
 (function(root){
 'use strict';
 const SIZE=256, CHUNK=32, TILE=16, START={x:111,y:130};
-const T={GRASS:0,PATH:1,WATER:2,SAND:3,BRIDGE:4};
+const T={GRASS:0,PATH:1,WATER:2,SAND:3,BRIDGE:4,ROCK:5,LAVA:6};
+const LIMIT=4000000;
 const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'}];
 for(const b of houses){b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};}
 const npcs=[
  {id:'ruben',name:'Ältester Ruben',x:112,y:124,dir:'down',pal:{shirt:'#7a5b9a',trim:'#c9a6e8',hair:'#e8e4dc',skin:'#e2b893',pants:'#3d3550',beard:true}},
- {id:'lina',name:'Heilerin Lina',x:108,y:123,dir:'down',pal:{shirt:'#e8e1d4',trim:'#d9574f',hair:'#c0643f',skin:'#efc6a0',pants:'#6b5a52'}},
- {id:'mira',name:'Händlerin Mira',x:117,y:122,dir:'down',pal:{shirt:'#3f6f9e',trim:'#f0c45c',hair:'#3a2b26',skin:'#c99673',pants:'#2f3a4a'}},
+ {id:'lina',name:'Heilerin Lina',x:108,y:123,dir:'down',role:'healer',pal:{shirt:'#e8e1d4',trim:'#d9574f',hair:'#c0643f',skin:'#efc6a0',pants:'#6b5a52'}},
+ {id:'mira',name:'Händlerin Mira',x:117,y:122,dir:'down',role:'merchant',pal:{shirt:'#3f6f9e',trim:'#f0c45c',hair:'#3a2b26',skin:'#c99673',pants:'#2f3a4a'}},
  {id:'tom',name:'Tom',x:114,y:131,dir:'left',small:true,pal:{shirt:'#d9763f',trim:'#f6d27a',hair:'#e1b65a',skin:'#f0c9a3',pants:'#3f5f8a'}},
  {id:'jost',name:'Fischer Jost',x:136,y:125,dir:'right',pal:{shirt:'#4f7d5c',trim:'#e9e0b8',hair:'#7a7a72',skin:'#d7a77f',pants:'#4a4136',hat:'#c8a05a'}}
 ];
-const npcAt=(x,y)=>npcs.find(n=>n.x===x&&n.y===y);
 const hash=(x,y,s=0)=>{let n=Math.imul(x+12345,374761393)^Math.imul(y+6789,668265263)^Math.imul(s+9,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
-const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<SIZE&&y<SIZE;
+const isHome=(x,y)=>x>=0&&y>=0&&x<SIZE&&y<SIZE;
+const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(x)<LIMIT&&Math.abs(y)<LIMIT;
 function river(y){return 144+Math.round(9*Math.sin(y*.045)+4*Math.sin(y*.11))}
-function terrain(x,y){
- if(!inside(x,y))return T.WATER;
+/* ---------- Home map (unchanged layout, main roads now reach the map edges) ---------- */
+function homeTerrain(x,y){
  const d=Math.abs(x-river(y));
  if(d<=3)return y>=125&&y<=129?T.BRIDGE:T.WATER;
  if(d===4)return y>=125&&y<=129?T.PATH:T.SAND;
- const horizontal=Math.abs(y-127)<=1&&x>=70&&x<=203;
- const vertical=Math.abs(x-111)<=1&&y>=75&&y<=186;
+ const horizontal=Math.abs(y-127)<=1;
+ const vertical=Math.abs(x-111)<=1;
  const village=x>=106&&x<=115&&y>=122&&y<=136;
  const trail=Math.abs(y-(Math.round(89+7*Math.sin(x*.09))))<=1&&x>=52&&x<=111;
  return horizontal||vertical||village||trail?T.PATH:T.GRASS;
 }
-function cell(x,y){
- const t=terrain(x,y);
- if(!inside(x,y))return {t,object:'',blocked:true};
- let house=houses.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
- if(house)return {t,object:'house',blocked:true,house};
- const npc=npcAt(x,y);
- if(npc)return {t,object:'npc',blocked:true,npc};
- if(t!==T.GRASS)return {t,object:'',blocked:t===T.WATER};
+function homeObject(x,y){
  const village=x>94&&x<125&&y>111&&y<145;
  const forest=(Math.sin(x*.051)+Math.cos(y*.075)+Math.sin((x+y)*.031))*.075+.22;
  const n=hash(x,y,1);
- let object='';
- if(!village&&n<forest)object=hash(x,y,2)<.18?'pine':'tree';
- else if(!village&&n>.975)object='rock';
- else if(hash(x,y,3)>.94)object='flower';
- return {t,object,blocked:object==='tree'||object==='pine'||object==='rock'};
+ if(!village&&n<forest)return hash(x,y,2)<.18?'pine':'tree';
+ if(!village&&n>.975)return 'rock';
+ if(hash(x,y,3)>.94)return 'flower';
+ return '';
 }
+/* ---------- Noise ---------- */
+function vnoise(x,y,seed){
+ const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+ const a=hash(xi,yi,seed),b=hash(xi+1,yi,seed),c=hash(xi,yi+1,seed),d=hash(xi+1,yi+1,seed);
+ return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*2-1;
+}
+function fbm(x,y,seed,oct){let s=0,amp=1,norm=0;for(let i=0;i<oct;i++){s+=vnoise(x,y,seed+i*31)*amp;norm+=amp;amp*=.5;x*=2.03;y*=2.03;}return s/norm;}
+/* ---------- Caves live in their own far-away coordinate space ---------- */
+const CAVE0=2000000, CAVE_CELL=32, CAVE_ROOM=96, CAVE_OFF=10000;
+const isCave=(x,y)=>x>=CAVE0-CAVE_ROOM;
+/* ---------- Biomes ---------- */
+const BIOMES=['Wiese','Wald','Tannenwald','Schneefeld','Wüste','Vulkanland','Sumpf','Blütenwiese','Bergland','See','Höhle'];
+function homeDistance(x,y){const dx=x<0?-x:x>=SIZE?x-SIZE+1:0,dy=y<0?-y:y>=SIZE?y-SIZE+1:0;return Math.max(dx,dy);}
+function climate(x,y){
+ const f=Math.min(1,homeDistance(x,y)/48);
+ const e=fbm(x/85,y/85,101,4)*1.35*f;
+ const m=fbm(x/110,y/110,202,3)*1.4;
+ const t=fbm(x/170,y/170,303,3)*0.95-(128-y)/900;
+ return {e,m,t};
+}
+function biomeOf(c){
+ if(c.e<-0.42)return 'See';
+ if(c.e>0.3)return c.t<-0.26?'Schneefeld':c.t>0.3?'Vulkanland':'Bergland';
+ if(c.t<-0.3)return 'Schneefeld';
+ if(c.t<-0.14)return 'Tannenwald';
+ if(c.t>0.32)return c.m<0.05?'Wüste':'Sumpf';
+ if(c.e<-0.16&&c.m>0.1)return 'Sumpf';
+ if(c.m>0.2)return 'Wald';
+ if(c.m<-0.22)return 'Blütenwiese';
+ return 'Wiese';
+}
+/* ---------- Settlements and roads ---------- */
+const CELL=64;
+const P1=['Birken','Eichen','Stein','Fels','Wind','Sonnen','Mond','Nebel','Gold','Silber','Kalt','Hoch','Tann','Rot','Weiß','Grün','Lind','Mühl','Kiesel','Moor','Falken','Rosen','Eis','Glut','Sturm','Bären','Wolfs','Sternen'];
+const P2=['dorf','hausen','feld','bach','brück','heim','tal','hain','burg','au','furt','berg','see','wald','stedt','grund','hof','eck'];
+const ROOFS=['#bb674d','#d59d57','#748eaa','#b76b55','#9b8361','#6e8f5a','#8a5f8f','#c4824a','#5f7f9e'];
+const SHIRTS=['#4f7d5c','#7a5b9a','#3f6f9e','#d9763f','#b5484a','#5d8a8a','#8a6a3a','#c9a03f','#6b5aa8'];
+const HAIRS=['#3a2b26','#c0643f','#e1b65a','#7a7a72','#5d4035','#e8e4dc','#1f1a24','#9a5a2a'];
+const SKINS=['#efc6a0','#e2b893','#c99673','#a8754f','#f0c9a3','#8a5a3a'];
+const homeCell=(ci,cj)=>ci>=0&&ci<=3&&cj>=0&&cj<=3;
+const FORCED={'-1,1':1,'1,-1':1,'4,1':1,'1,4':1};
+const EXITS={'-1,1':{x:-2,y:127},'1,-1':{x:111,y:-2},'4,1':{x:257,y:127},'1,4':{x:111,y:257}};
+const settlementCache=new Map();
+const pick=(list,h)=>list[Math.floor(h*list.length)%list.length];
+function palette(h1,h2,h3,h4){return {shirt:pick(SHIRTS,h1),trim:'#e9e0b8',hair:pick(HAIRS,h2),skin:pick(SKINS,h3),pants:pick(['#3d3550','#2f3a4a','#4a4136','#3f5f8a','#5a4a3a'],h4)};}
+const SLOTS=[[-8,-6],[3,-6],[-8,3],[3,3],[-14,-5],[9,-5],[-14,4],[9,4],[-3,-12],[-3,8]];
+function settlement(ci,cj){
+ const key=ci+','+cj;
+ if(settlementCache.has(key))return settlementCache.get(key);
+ let s=null;
+ const cx0=ci*CELL+18+Math.floor(hash(ci,cj,403)*28),cy0=cj*CELL+18+Math.floor(hash(ci,cj,404)*28);
+ if(!homeCell(ci,cj)&&(FORCED[key]||(hash(ci,cj,401)<0.45&&Math.abs(cx0-river(cy0))>22))){
+  const town=hash(ci,cj,402)<0.3;
+  const x=ci*CELL+18+Math.floor(hash(ci,cj,403)*28),y=cj*CELL+18+Math.floor(hash(ci,cj,404)*28);
+  const name=pick(P1,hash(ci,cj,405))+pick(P2,hash(ci,cj,406));
+  const r=town?15:13,count=town?8+Math.floor(hash(ci,cj,407)*3):4+Math.floor(hash(ci,cj,408)*2);
+  const slots=town?SLOTS.slice(0,count):[...SLOTS.slice(0,4),SLOTS[8]].slice(0,count);
+  const hs=slots.map(([dx,dy],i)=>{const b={x:x+dx,y:y+dy,w:5,h:4,roof:pick(ROOFS,hash(ci*7+i,cj,409))};
+   if(i===0){b.kind='heal';b.name='Heilhaus';b.roof='#bb674d';}else if(i===1){b.kind='shop';b.name='Laden';b.roof='#748eaa';}
+   b.door={x:b.x+2,y:b.y+b.h};return b;});
+  s={key:'s'+key,ci,cj,x,y,r,town,name,label:(town?'Stadt ':'Dorf ')+name,houses:hs,npcs:[],roads:[]};
+  const heal=hs[0],shop=hs[1];
+  s.npcs.push({id:'heal@'+key,role:'healer',name:'Heiler'+(hash(ci,cj,410)<.5?'in ':' ')+pick(['Ida','Ole','Mara','Fenja','Jon','Lotte','Bruno','Wila'],hash(ci,cj,411)),x:heal.door.x+1,y:heal.door.y,dir:'down',pal:{...palette(.1,hash(ci,cj,412),hash(ci,cj,413),.3),shirt:'#e8e1d4',trim:'#d9574f'},home:s});
+  s.npcs.push({id:'shop@'+key,role:'merchant',name:'Händler'+(hash(ci,cj,414)<.5?'in ':' ')+pick(['Edda','Kurt','Senta','Paul','Rike','Hagen','Nele','Theo'],hash(ci,cj,415)),x:shop.door.x+1,y:shop.door.y,dir:'down',pal:{...palette(.5,hash(ci,cj,416),hash(ci,cj,417),.6),shirt:'#3f6f9e',trim:'#f0c45c'},home:s});
+  const spots=[[2,2],[-3,-3],[6,2],[-11,1],[2,-6]].slice(0,town?4:2);
+  spots.forEach(([dx,dy],i)=>s.npcs.push({id:'v'+i+'@'+key,role:'villager',name:pick(['Bauer','Wanderin','Jägerin','Schmied','Gelehrte','Kind','Fischerin','Hirte'],hash(ci+i,cj,418)),x:x+dx,y:y+dy,dir:pick(['down','left','right'],hash(ci,cj+i,419)),small:hash(ci+i,cj,420)<.2,pal:palette(hash(ci+i,cj,421),hash(ci+i,cj,422),hash(ci+i,cj,423),hash(ci+i,cj,424)),seed:Math.floor(hash(ci+i,cj,425)*1000),home:s}));
+  if(town)s.npcs.push({id:'elder@'+key,role:'elder',name:(hash(ci,cj,426)<.5?'Bürgermeisterin ':'Bürgermeister ')+pick(['Hilde','Gustav','Frieda','Konrad','Ottilie','Arno','Greta','Walter'],hash(ci,cj,430)),x:x-2,y:y-2,dir:'down',pal:{...palette(hash(ci,cj,427),.9,hash(ci,cj,428),.1),shirt:'#8a3a4a',trim:'#f0c45c',beard:hash(ci,cj,429)<.5},home:s});
+ }
+ settlementCache.set(key,s);
+ if(s){
+  const link=(b,horizontalFirst)=>{
+   const a=s,pts=horizontalFirst?[{x:a.x,y:a.y},{x:b.x,y:a.y},{x:b.x,y:b.y}]:[{x:a.x,y:a.y},{x:a.x,y:b.y},{x:b.x,y:b.y}];
+   for(let i=0;i<2;i++){const p=pts[i],q=pts[i+1];s.roads.push({x0:Math.min(p.x,q.x)-1,x1:Math.max(p.x,q.x)+1,y0:Math.min(p.y,q.y)-1,y1:Math.max(p.y,q.y)+1});}
+  };
+  const east=homeCell(ci+1,cj)?null:settlement(ci+1,cj),south=homeCell(ci,cj+1)?null:settlement(ci,cj+1);
+  if(east)link(east,true);
+  if(south)link(south,false);
+  if(key==='-1,1')link(EXITS[key],true);
+  if(key==='4,1')link(EXITS[key],true);
+  if(key==='1,-1')link(EXITS[key],false);
+  if(key==='1,4')link(EXITS[key],false);
+ }
+ return s;
+}
+function settlementsNear(x,y){
+ const ci=Math.floor(x/CELL),cj=Math.floor(y/CELL),out=[];
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const s=settlement(ci+i,cj+j);if(s)out.push(s);}
+ return out;
+}
+function settlementAt(x,y){
+ if(isHome(x,y)||isCave(x,y))return null;
+ const s=settlement(Math.floor(x/CELL),Math.floor(y/CELL));
+ return s&&(x-s.x)**2+(y-s.y)**2<=s.r*s.r?s:null;
+}
+/* ---------- Caves ---------- */
+const caveCache=new Map();
+function caveEntrance(ci,cj){
+ const key=ci+','+cj;
+ if(caveCache.has(key))return caveCache.get(key);
+ let found=null;
+ if(hash(ci,cj,501)<0.6){
+  const x0=ci*CAVE_CELL,y0=cj*CAVE_CELL,start=Math.floor(hash(ci,cj,502)*CAVE_CELL*CAVE_CELL);
+  for(let k=0;k<CAVE_CELL*CAVE_CELL&&!found;k+=3){
+   const idx=(start+k)%(CAVE_CELL*CAVE_CELL),x=x0+idx%CAVE_CELL,y=y0+Math.floor(idx/CAVE_CELL);
+   if(isHome(x,y)||homeDistance(x,y)<4)continue;
+   const b=rawBiome(x,y);if(b!=='Bergland'&&b!=='Schneefeld'&&b!=='Vulkanland')continue;
+   if(baseTerrain(x,y)===T.GRASS&&baseTerrain(x,y-1)===T.ROCK&&baseTerrain(x,y+1)===T.GRASS&&baseTerrain(x-1,y-1)===T.ROCK&&baseTerrain(x+1,y-1)===T.ROCK)found={x,y,ci,cj,key:'c'+key};
+  }
+ }
+ caveCache.set(key,found);return found;
+}
+function caveOrigin(ci,cj){return {x:CAVE0+(ci+CAVE_OFF)*CAVE_ROOM,y:CAVE0+(cj+CAVE_OFF)*CAVE_ROOM};}
+function caveFromPoint(x,y){
+ const ci=Math.floor((x-CAVE0)/CAVE_ROOM)-CAVE_OFF,cj=Math.floor((y-CAVE0)/CAVE_ROOM)-CAVE_OFF;
+ const o=caveOrigin(ci,cj);return {ci,cj,lx:x-o.x,ly:y-o.y,entrance:caveEntrance(ci,cj),origin:o};
+}
+const caveWave=(lx,ci,cj)=>24+Math.round(8*Math.sin(lx*0.14+hash(ci,cj,503)*6));
+function caveInfo(entrance){
+ const o=caveOrigin(entrance.ci,entrance.cj);
+ const chestX=58,chestY=caveWave(chestX,entrance.ci,entrance.cj);
+ return {spawn:{x:o.x+6,y:o.y+caveWave(6,entrance.ci,entrance.cj)},exit:{x:o.x+4,y:o.y+caveWave(4,entrance.ci,entrance.cj)},chest:{x:o.x+chestX,y:o.y+chestY,key:entrance.key}};
+}
+function caveCell(x,y){
+ const c=caveFromPoint(x,y);
+ if(!c.entrance)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
+ const {lx,ly,ci,cj}=c;
+ if(lx<3||lx>61||ly<2||ly>46)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
+ const wave=caveWave(lx,ci,cj),corridor=lx>=4&&lx<=59&&Math.abs(ly-wave)<=1;
+ const ell=((lx-32)/29)**2+((ly-24)/21)**2<1&&fbm(x/7,y/7,601,2)>-0.05;
+ if(!corridor&&!ell)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
+ if(lx===4&&ly===wave)return {t:T.PATH,object:'exit',blocked:false,biome:'Höhle'};
+ if(lx===58&&ly===caveWave(58,ci,cj))return {t:T.GRASS,object:'chest',blocked:true,biome:'Höhle',chest:c.entrance.key};
+ if(!corridor&&hash(x,y,602)<0.035)return {t:T.GRASS,object:'crystal',blocked:true,biome:'Höhle'};
+ if(!corridor&&fbm(x/4,y/4,603,1)>0.55)return {t:T.WATER,object:'',blocked:true,biome:'Höhle'};
+ return {t:T.GRASS,object:'',blocked:false,biome:'Höhle'};
+}
+/* ---------- Procedural overworld ---------- */
+function rawBiome(x,y){return biomeOf(climate(x,y));}
+function baseTerrain(x,y){
+ const d=Math.abs(x-river(y));
+ if(d<=3)return T.WATER;
+ if(d===4)return T.SAND;
+ const c=climate(x,y),b=biomeOf(c);
+ if(b==='See')return c.e<-0.47?T.WATER:T.SAND;
+ if(c.e>0.42)return b==='Vulkanland'&&fbm(x/9,y/9,701,2)>0.25?T.LAVA:T.ROCK;
+ if(b==='Sumpf'&&fbm(x/6,y/6,702,2)>0.32)return T.WATER;
+ if(b==='Vulkanland'&&fbm(x/7,y/7,703,2)>0.5)return T.LAVA;
+ return T.GRASS;
+}
+function onRoad(x,y,list){for(const s of list)for(const r of s.roads)if(x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return true;return false;}
+const OBJ={
+ 'Wiese':[['tree',.04],['flower',.1],['rock',.012]],
+ 'Wald':[['tree',.42],['pine',.08],['flower',.05]],
+ 'Tannenwald':[['pine',.38],['rock',.02]],
+ 'Schneefeld':[['pine',.1],['rock',.02]],
+ 'Wüste':[['cactus',.035],['rock',.02],['bones',.006]],
+ 'Vulkanland':[['rock',.06],['deadtree',.03]],
+ 'Sumpf':[['swamptree',.12],['reed',.14]],
+ 'Blütenwiese':[['flower',.3],['tree',.025]],
+ 'Bergland':[['rock',.08],['pine',.06]],
+ 'See':[]
+};
+function proceduralCell(x,y){
+ const near=settlementsNear(x,y);
+ const ci=Math.floor(x/CELL),cj=Math.floor(y/CELL),own=settlement(ci,cj);
+ const c=climate(x,y),biome=biomeOf(c);
+ if(own&&(x-own.x)**2+(y-own.y)**2<=own.r*own.r){
+  const house=own.houses.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+  if(house)return {t:T.GRASS,object:'house',blocked:true,house,biome,settlement:own};
+  const npc=own.npcs.find(n=>n.x===x&&n.y===y);
+  if(npc)return {t:T.PATH,object:'npc',blocked:true,npc,biome,settlement:own};
+  const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
+  if(own.town&&dx===0&&dy===0)return {t:T.PATH,object:'well',blocked:true,biome,settlement:own};
+  if(plaza||onRoad(x,y,near))return {t:T.PATH,object:'',blocked:false,biome,settlement:own};
+  return {t:T.GRASS,object:hash(x,y,3)>.9?'flower':'',blocked:false,biome,settlement:own};
+ }
+ let t=baseTerrain(x,y);
+ if(onRoad(x,y,near))return {t:t===T.WATER||t===T.LAVA?T.BRIDGE:T.PATH,object:'',blocked:false,biome};
+ if(t!==T.GRASS)return {t,object:'',blocked:t===T.WATER||t===T.ROCK||t===T.LAVA,biome};
+ const cave=caveEntrance(Math.floor(x/CAVE_CELL),Math.floor(y/CAVE_CELL));
+ if(cave&&cave.x===x&&cave.y===y)return {t,object:'cave',blocked:false,biome,cave};
+ const n=hash(x,y,1);let acc=0,object='';
+ for(const [o,p] of OBJ[biome]||[]){acc+=p;if(n<acc){object=o;break;}}
+ if(object&&baseTerrain(x,y+1)===T.ROCK&&cave)object='';
+ return {t,object,blocked:['tree','pine','rock','cactus','deadtree','swamptree'].includes(object),biome};
+}
+/* ---------- Cell lookup with cache ---------- */
+const npcAt=(x,y)=>{const c=cell(x,y);return c.object==='npc'?c.npc:null};
+const cache=new Map();
+function computeCell(x,y){
+ if(!inside(x,y))return {t:T.WATER,object:'',blocked:true};
+ if(isCave(x,y))return caveCell(x,y);
+ if(isHome(x,y)){
+  const t=homeTerrain(x,y);
+  const house=houses.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+  if(house)return {t,object:'house',blocked:true,house};
+  const npc=npcs.find(n=>n.x===x&&n.y===y);
+  if(npc)return {t,object:'npc',blocked:true,npc};
+  if(t!==T.GRASS)return {t,object:'',blocked:t===T.WATER};
+  const object=homeObject(x,y);
+  return {t,object,blocked:object==='tree'||object==='pine'||object==='rock'};
+ }
+ return proceduralCell(x,y);
+}
+function cell(x,y){
+ const key=x*8388608+y;let c=cache.get(key);
+ if(c)return c;
+ c=computeCell(x,y);
+ if(cache.size>250000)cache.clear();
+ cache.set(key,c);return c;
+}
+const terrain=(x,y)=>cell(x,y).t;
 const walk=(x,y)=>inside(x,y)&&!cell(x,y).blocked;
+function biome(x,y){return isHome(x,y)?null:cell(x,y).biome||null;}
+function housesIn(x0,y0,x1,y1){
+ const out=houses.filter(b=>b.x<=x1&&b.x+b.w>=x0&&b.y<=y1&&b.y+b.h>=y0),seen=new Set();
+ for(let cj=Math.floor(y0/CELL)-1;cj<=Math.floor(y1/CELL)+1;cj++)for(let ci=Math.floor(x0/CELL)-1;ci<=Math.floor(x1/CELL)+1;ci++){
+  const s=settlement(ci,cj);if(!s||seen.has(s))continue;seen.add(s);
+  for(const b of s.houses)if(b.x<=x1&&b.x+b.w>=x0&&b.y<=y1&&b.y+b.h>=y0)out.push(b);
+ }
+ return out;
+}
+function npcsIn(x0,y0,x1,y1){
+ const out=npcs.filter(n=>n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1);
+ if(x1-x0>400||y1-y0>400)return out;
+ for(let cj=Math.floor(y0/CELL);cj<=Math.floor(y1/CELL);cj++)for(let ci=Math.floor(x0/CELL);ci<=Math.floor(x1/CELL);ci++){
+  const s=settlement(ci,cj);if(s)for(const n of s.npcs)if(n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1)out.push(n);
+ }
+ return out;
+}
+function nearestHeal(x,y){
+ if(isCave(x,y)){const c=caveFromPoint(x,y);if(c.entrance){x=c.entrance.x;y=c.entrance.y;}}
+ let best=houses[0],dist=(x-best.door.x)**2+(y-best.door.y)**2;
+ const ci=Math.floor(x/CELL),cj=Math.floor(y/CELL);
+ for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const s=settlement(ci+i,cj+j);if(!s)continue;const b=s.houses[0],d=(x-b.door.x)**2+(y-b.door.y)**2;if(d<dist){dist=d;best=b;}}
+ return best;
+}
+/* ---------- Pathfinding ---------- */
 function nearest(x,y){if(walk(x,y))return{x,y};for(let r=1;r<=5;r++){let best=null,dist=Infinity;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r||!walk(x+i,y+j))continue;let d=i*i+j*j;if(d<dist){dist=d;best={x:x+i,y:y+j}}}if(best)return best}return null}
 class Heap{
  constructor(){this.a=[]}
@@ -52,20 +284,24 @@ class Heap{
  pop(){const a=this.a,r=a[0],v=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let c=i*2+1;if(c+1<a.length&&a[c+1].f<a[c].f)c++;if(a[c].f>=v.f)break;a[i]=a[c];i=c}a[i]=v}return r}
  get size(){return this.a.length}
 }
+const OFF=4194304,SPAN=8388608;
 function path(sx,sy,tx,ty){
  const goal=nearest(tx,ty);if(!goal||!walk(sx,sy))return null;
- const id=(x,y)=>y*SIZE+x, start=id(sx,sy),end=id(goal.x,goal.y);
+ const id=(x,y)=>(x+OFF)*SPAN+(y+OFF), start=id(sx,sy),end=id(goal.x,goal.y);
  if(start===end)return [];
- const open=new Heap(),g=new Map([[start,0]]),parent=new Map(),closed=new Set();
+ const open=new Heap(),g=new Map([[start,0]]),parent=new Map(),closed=new Set(),pos=new Map([[start,[sx,sy]]]);
  const h=(x,y)=>Math.abs(x-goal.x)+Math.abs(y-goal.y);
  open.push({id:start,f:h(sx,sy)});let found=false;
  while(open.size&&closed.size<18000){let cur=open.pop().id;if(closed.has(cur))continue;if(cur===end){found=true;break}closed.add(cur);
- const x=cur%SIZE,y=Math.floor(cur/SIZE);
- for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!walk(nx,ny))continue;const n=id(nx,ny),cost=g.get(cur)+1;if(cost<(g.get(n)??Infinity)){g.set(n,cost);parent.set(n,cur);open.push({id:n,f:cost+h(nx,ny)})}}
+ const [x,y]=pos.get(cur);
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!walk(nx,ny))continue;const n=id(nx,ny),cost=g.get(cur)+1;if(cost<(g.get(n)??Infinity)){g.set(n,cost);parent.set(n,cur);pos.set(n,[nx,ny]);open.push({id:n,f:cost+h(nx,ny)})}}
  }
- if(!found)return null;const p=[];for(let cur=end;cur!==start;cur=parent.get(cur))p.push({x:cur%SIZE,y:Math.floor(cur/SIZE)});return p.reverse();
+ if(!found)return null;const p=[];for(let cur=end;cur!==start;cur=parent.get(cur)){const [x,y]=pos.get(cur);p.push({x,y})}return p.reverse();
 }
-function region(x,y){if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
-root.MW={SIZE,CHUNK,TILE,START,T,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region};
+function region(x,y){
+ if(isCave(x,y))return 'Höhle';
+ if(!isHome(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
+ if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(y<62)return'Frosthang';if(y>200)return'Glutsenke';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
+root.MW={SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

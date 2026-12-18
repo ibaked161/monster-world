@@ -141,3 +141,13 @@ button:disabled{opacity:.5;cursor:default}
 .evolve-stage.done .evolve-glow{animation:none;opacity:.5;transform:scale(1.8)}
 .evolve-final{animation:evoFinal .6s ease-out}@keyframes evoFinal{from{filter:brightness(0) invert(1);transform:scale(1.2)}to{filter:none;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+.type.electric{background:#ffe066}.type.ice{background:#bfe8f7}
+.burst.electric{--fx:#ffe14d}.burst.ice{--fx:#bfe8f7}
+.arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fb9cc,#6d8aa3)}
+.arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
+.legend .cave-key{color:#ff8fe0}
+.face-chest{background:radial-gradient(circle at 50% 58%,#ffe28a 0 8%,transparent 9%),linear-gradient(#7a4a24 0 30%,#e0b04a 30% 38%,#a5652f 38%)!important}
+.arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
+.arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#7a9a5a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#5d7a4a 0 18%,transparent 19%),linear-gradient(180deg,#45603a,#283a24)}
+.arena.area-mountain{background:radial-gradient(ellipse at 75% 23%,#b0b6a0 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9aa088 0 18%,transparent 19%),linear-gradient(180deg,#7d8a8f,#4f5a5e)}
+.arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#5a5268 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a4356 0 18%,transparent 19%),linear-gradient(180deg,#2a2532,#141118);border-color:#7f78a0}

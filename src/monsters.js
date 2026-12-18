@@ -15,9 +15,26 @@ const SPECIES = {
  blubbon:{name:'Blubbon',type:'Wasser',hp:10,attack:6,defense:6,move:'Flutwelle',power:16,from:'blubbi',dex:'Herrscht über die Blasen des Silberflusses mit ruhiger Würde.'},
  pilzmeister:{name:'Pilzmeister',type:'Natur',hp:9,attack:5,defense:6,move:'Sporenwolke',power:15,from:'pilzknirps',dex:'Kennt jeden Pilz im Südwald beim Namen.'},
  honigfuerstin:{name:'Honigfürstin',type:'Insekt',hp:5,attack:7,defense:4,move:'Goldstich',power:15,from:'honigwirr',dex:'Ihr Honig gilt in Sonnenruh als das Beste, was es gibt.'},
+ zitterigel:{name:'Zitterigel',type:'Elektro',hp:4,attack:6,defense:3,move:'Funkenstachel',power:13,evolve:{into:'donnerigel',level:12},dex:'Seine Stacheln knistern, wenn man es streichelt. Es mag das trotzdem.'},
+ donnerigel:{name:'Donnerigel',type:'Elektro',hp:6,attack:9,defense:5,move:'Donnerrolle',power:18,from:'zitterigel',dex:'Rollt sich bei Gewitter zusammen und lädt seine Stacheln mit Blitzen auf.'},
+ flockenrobbe:{name:'Flockenrobbe',type:'Eis',hp:8,attack:4,defense:4,move:'Schneeball',power:12,evolve:{into:'gletscherrobbe',level:13},dex:'Rutscht auf dem Bauch über verschneite Hänge und quiekt dabei vor Freude.'},
+ gletscherrobbe:{name:'Gletscherrobbe',type:'Eis',hp:11,attack:7,defense:6,move:'Eiszahn',power:17,from:'flockenrobbe',dex:'Seine Eiszacken schmelzen nie, nicht einmal im Hochsommer.'},
+ kieselkatz:{name:'Kieselkatz',type:'Stein',hp:5,attack:6,defense:5,move:'Kieselkralle',power:13,dex:'Sammelt glatte Steine und legt sie sich als Panzer auf den Rücken.'},
+ wolkenschaf:{name:'Wolkenschaf',type:'Luft',hp:7,attack:3,defense:5,move:'Wattewirbel',power:12,dex:'Seine Wolle ist so leicht, dass es an windigen Tagen davonschwebt.'},
+ teichkroet:{name:'Teichkröt',type:'Wasser',hp:7,attack:5,defense:4,move:'Zungenpeitsche',power:13,dex:'Trägt ein Seerosenblatt als Hut und quakt bei Regen besonders laut.'},
+ rankennatter:{name:'Rankennatter',type:'Natur',hp:5,attack:7,defense:3,move:'Rankenbiss',power:14,dex:'Tarnt sich als Ranke und wartet geduldig zwischen den Büschen.'},
+ glutferkel:{name:'Glutferkel',type:'Feuer',hp:6,attack:5,defense:3,move:'Glutschnaube',power:13,evolve:{into:'glutkeiler',level:12},dex:'Wühlt in heißer Asche nach Leckereien. Riecht immer nach Lagerfeuer.'},
+ glutkeiler:{name:'Glutkeiler',type:'Feuer',hp:9,attack:9,defense:5,move:'Flammenstoß',power:18,from:'glutferkel',dex:'Seine flammende Mähne lodert umso heller, je wütender er ist.'},
+ raureiffuchs:{name:'Raureiffuchs',type:'Eis',hp:4,attack:7,defense:3,move:'Frostbiss',power:15,dex:'Wo er durch den Schnee läuft, bleiben glitzernde Raureif-Spuren zurück.'},
+ sturmfalke:{name:'Sturmfalke',type:'Luft',hp:4,attack:8,defense:3,move:'Sturzflug',power:15,dex:'Jagt im Sturm und lässt sich von starken Böen weit nach oben tragen.'},
+ hornkaefer:{name:'Hornkäfer',type:'Insekt',hp:6,attack:6,defense:6,move:'Hornstoß',power:14,dex:'Sein goldenes Horn ist härter als Stein. Er trägt es mit Stolz.'},
+ felsbrock:{name:'Felsbrock',type:'Stein',hp:10,attack:5,defense:8,move:'Felsklotz',power:14,dex:'Schläft oft tagelang. Auf seinem Kopf sprießt dann ein kleiner Keimling.'},
+ schleimschneck:{name:'Schleimschneck',type:'Wasser',hp:9,attack:3,defense:6,move:'Schleimspritzer',power:11,dex:'Hinterlässt eine glänzende Spur, die im Mondlicht schimmert.'},
+ glimmraupe:{name:'Glimmraupe',type:'Insekt',hp:5,attack:4,defense:3,move:'Glimmfaden',power:11,evolve:{into:'funkenfalter',level:10},dex:'Ihre Fühler leuchten nachts wie zwei kleine Laternen.'},
+ funkenfalter:{name:'Funkenfalter',type:'Elektro',hp:6,attack:8,defense:4,move:'Funkenstaub',power:17,from:'glimmraupe',dex:'Verstreut beim Flattern knisternde Funken. Ein seltener Anblick!'},
  schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'}
 };
-const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','schattenflaum'];
+const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattenflaum'];
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
 const ITEMS={
@@ -35,7 +52,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id){
  return {id,species,level,hp:maxHP(species,level),xp:0};
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},seen:[],caught:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -56,6 +73,8 @@ function normalize(raw){
  const list=(value,extra)=>[...new Set([...(Array.isArray(value)?value:[]),...extra])].filter(id=>SPECIES[id]);
  result.caught=list(raw.caught,owned);
  result.seen=list(raw.seen,result.caught);
+ const keys=v=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&k.length<40))].slice(0,5000):[];
+ result.visited=keys(raw.visited);result.opened=keys(raw.opened);
  if(raw.stats&&typeof raw.stats==='object')for(const key of Object.keys(result.stats))result.stats[key]=Math.max(0,Number.isInteger(raw.stats[key])?raw.stats[key]:0);
  if(raw.quest&&typeof raw.quest==='object')result.quest={index:clamp(Number.isInteger(raw.quest.index)?raw.quest.index:0,0,QUESTS.length),accepted:!!raw.quest.accepted,base:Math.max(0,Number.isInteger(raw.quest.base)?raw.quest.base:0)};
  return result;
@@ -86,8 +105,8 @@ function moves(mon){
  list.push({name:s.move,type:s.type,power:s.power});
  return list;
 }
-const STRONG={Feuer:['Natur','Insekt'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Luft','Feuer'],Luft:['Insekt','Natur'],Insekt:['Natur']};
-const WEAK={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Luft','Insekt'],Stein:['Wasser','Natur'],Luft:['Stein'],Insekt:['Feuer','Luft']};
+const STRONG={Feuer:['Natur','Insekt','Eis'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Luft','Feuer','Eis'],Luft:['Insekt','Natur'],Insekt:['Natur'],Elektro:['Wasser','Luft'],Eis:['Natur','Luft']};
+const WEAK={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Luft','Insekt'],Stein:['Wasser','Natur'],Luft:['Stein','Elektro'],Insekt:['Feuer','Luft'],Elektro:['Natur','Stein'],Eis:['Feuer','Wasser','Eis']};
 function effectiveness(type,target){return STRONG[type]?.includes(target)?1.5:WEAK[type]?.includes(target)?0.65:1;}
 function strike(attacker,defender,move,random=Math.random){
  const a=SPECIES[attacker.species],d=SPECIES[defender.species],factor=effectiveness(move.type,d.type);
@@ -119,6 +138,18 @@ function evolve(state,mon){
  return {from,into};
 }
 function reward(level){return 6+level*3;}
+function chestLoot(key,level){
+ const h=[...key].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
+ const items=['superpotion','superstone','revive','potion'];
+ return {gold:40+level*6,items:{[items[h%items.length]]:1+(h>>3)%2,stone:2}};
+}
+function openChest(state,key,level){
+ if(state.opened.includes(key))return null;
+ const loot=chestLoot(key,level);state.opened.push(key);state.gold+=loot.gold;
+ for(const [k,v] of Object.entries(loot.items)){if(k==='stone')state.stones=Math.min(99,state.stones+v);else state.items[k]=Math.min(99,state.items[k]+v);}
+ return loot;
+}
+function visit(state,key){if(state.visited.includes(key))return false;state.visited.push(key);return true;}
 function buy(state,item,count=1){
  const data=ITEMS[item];
  if(!data||!Number.isInteger(count)||count<1)return false;
@@ -145,7 +176,10 @@ const QUESTS=[
  {title:'Erste Kämpfe',giver:'ruben',need:3,relative:true,count:s=>s.wins,goal:'Gewinne Kämpfe gegen wilde Monster',offer:'Die wilden Monster rund um Sonnenruh sind munterer als sonst. Zeig mir, dass du und dein Partner zusammenhaltet: Gewinne drei Kämpfe!',done:'Ausgezeichnet! Ihr seid ein richtiges Team. Nimm das als Belohnung.',reward:{gold:60,items:{potion:2}}},
  {title:'Sammelfieber',giver:'ruben',need:4,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Ein guter Abenteurer kennt viele Arten. Fange so viele verschiedene Monster, dass du vier Arten besitzt. Der Monsterdex im Team-Menü hilft dir dabei.',done:'Vier Arten! Dein Monsterdex füllt sich. Diese Supersteine werden dir helfen.',reward:{gold:40,items:{superstone:3}}},
  {title:'Verwandlung',giver:'ruben',need:1,relative:true,count:s=>s.stats.evolutions,goal:'Lass ein Monster sich entwickeln',offer:'Manche Monster verwandeln sich, wenn sie stark genug werden. Trainiere ein Monster, bis es sich entwickelt. Starter schaffen das ab Level 9.',done:'Was für eine prächtige Verwandlung! Jetzt seid ihr bereit für etwas Großes.',reward:{gold:100,items:{superpotion:2}}},
- {title:'Schatten im Mooswald',giver:'ruben',need:1,relative:true,count:s=>s.stats.boss,goal:'Besiege den Schattenflaum im Mooswald',offer:'Seit Tagen liegt ein Schatten über dem Mooswald im Nordwesten. Folge dem Pfad nach Westen. Dort wartet der Schattenflaum. Heile dein Team vorher bei Lina!',done:'Der Mooswald ist wieder hell! Ganz Sonnenruh ist dir dankbar, Held.',reward:{gold:250,items:{revive:2}}}
+ {title:'Schatten im Mooswald',giver:'ruben',need:1,relative:true,count:s=>s.stats.boss,goal:'Besiege den Schattenflaum im Mooswald',offer:'Seit Tagen liegt ein Schatten über dem Mooswald im Nordwesten. Folge dem Pfad nach Westen. Dort wartet der Schattenflaum. Heile dein Team vorher bei Lina!',done:'Der Mooswald ist wieder hell! Ganz Sonnenruh ist dir dankbar, Held.',reward:{gold:250,items:{revive:2}}},
+ {title:'Monsterforscher',giver:'ruben',need:15,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Weißt du, wie viele Monsterarten es inzwischen gibt? Ich habe gehört, im verschneiten Frosthang im Norden und in der heißen Glutsenke im Süden leben ganz neue Arten. Bring deinen Monsterdex auf 15 gefangene Arten!',done:'Fünfzehn Arten! Du bist ein echter Monsterforscher. Hier, die hast du dir verdient.',reward:{gold:300,items:{superstone:5,superpotion:2}}},
+ {title:'Weltenbummler',giver:'ruben',need:3,count:s=>s.visited.length,goal:'Besuche fremde Dörfer oder Städte',offer:'Hinter den Grenzen unseres Tals geht die Welt immer weiter! Folge den Straßen und besuche drei andere Dörfer oder Städte.',done:'Drei neue Orte! Erzähl mir später mehr davon. Hier, für die nächste Reise.',reward:{gold:200,items:{potion:5,revive:2}}},
+ {title:'Höhlenforscher',giver:'ruben',need:2,count:s=>s.opened.length,goal:'Öffne Schatztruhen in Höhlen',offer:'In den Bergen gibt es dunkle Höhlen. Man sagt, ganz hinten in jeder Höhle steht eine Schatztruhe. Öffne zwei davon!',done:'Du hast wirklich Mut! Mit dieser Ausrüstung kommst du überall hin.',reward:{gold:400,items:{superstone:5,superpotion:3}}}
 ];
 function questInfo(state){
  const q=QUESTS[state.quest.index];
@@ -175,36 +209,51 @@ const fixed=[
  {x:111,y:110,species:'daemmerflaum',level:4}
 ];
 const POOLS={
- Silberfluss:['honigwirr','minzhopp','mooskrabb'],
- Mooswald:['pilzknirps','mooskrabb','daemmerflaum'],
- 'Südwald':['pilzknirps','daemmerflaum','minzhopp'],
- Ostweiden:['honigwirr','mooskrabb','daemmerflaum','minzhopp'],
- default:['honigwirr','minzhopp','mooskrabb','pilzknirps']
+ Silberfluss:['teichkroet','teichkroet','schleimschneck','schleimschneck','honigwirr','minzhopp','mooskrabb','flockenrobbe'],
+ Mooswald:['pilzknirps','pilzknirps','mooskrabb','daemmerflaum','rankennatter','rankennatter','hornkaefer','glimmraupe'],
+ 'Südwald':['pilzknirps','daemmerflaum','minzhopp','rankennatter','hornkaefer','hornkaefer','glimmraupe','glutferkel'],
+ Ostweiden:['wolkenschaf','wolkenschaf','zitterigel','zitterigel','sturmfalke','kieselkatz','honigwirr','felsbrock'],
+ Frosthang:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','kieselkatz','felsbrock'],
+ Glutsenke:['glutferkel','glutferkel','felsbrock','felsbrock','kieselkatz','hornkaefer','glimmraupe','zitterigel'],
+ default:['honigwirr','minzhopp','mooskrabb','pilzknirps','glimmraupe','wolkenschaf','zitterigel','teichkroet'],
+ Wiese:['honigwirr','minzhopp','wolkenschaf','glimmraupe','zitterigel','pilzknirps','teichkroet','kieselkatz'],
+ Wald:['pilzknirps','rankennatter','hornkaefer','glimmraupe','minzhopp','daemmerflaum','pilzknirps','leafenn'],
+ Tannenwald:['daemmerflaum','sturmfalke','kieselkatz','pilzknirps','hornkaefer','raureiffuchs','rankennatter'],
+ Schneefeld:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','felsbrock'],
+ 'Wüste':['glutferkel','felsbrock','kieselkatz','hornkaefer','zitterigel','honigwirr','glutferkel'],
+ Vulkanland:['glutferkel','glutferkel','glutferkel','felsbrock','kieselkatz','glutling','zitterigel'],
+ Sumpf:['teichkroet','teichkroet','schleimschneck','schleimschneck','rankennatter','glimmraupe','pilzknirps','blubbi'],
+ 'Blütenwiese':['honigwirr','honigwirr','minzhopp','wolkenschaf','glimmraupe','leafenn','zitterigel'],
+ Bergland:['felsbrock','kieselkatz','mooskrabb','sturmfalke','wolkenschaf','zitterigel','felsbrock'],
+ See:['teichkroet','schleimschneck','blubbi','flockenrobbe'],
+ 'Höhle':['felsbrock','kieselkatz','mooskrabb','daemmerflaum','zitterigel','schleimschneck','daemmerflaum']
 };
 function wilds(world,x0,y0,x1,y1,options={}){
  const result=[], used=new Set();
  const push=(x,y,species,level,extra)=>{
   const key=extra?.key||x+','+y;
   if(x<x0||x>x1||y<y0||y>y1||used.has(x+','+y)||!world.walk(x,y)||world.terrain(x,y)!==world.T.GRASS)return;
-  used.add(x+','+y);result.push({key,x,y,species,level,...extra});
+  const c=world.cell(x,y);if(c.settlement)return;
+  used.add(x+','+y);result.push({key,x,y,species,level,biome:c.biome||null,...extra});
  };
  if(options.boss)push(BOSS.x,BOSS.y,BOSS.species,BOSS.level,{key:BOSS.key,boss:true});
  for(const mon of fixed)push(mon.x,mon.y,mon.species,mon.level);
  const gap=8;
- for(let by=Math.max(0,Math.floor(y0/gap));by<=Math.floor(y1/gap);by++)for(let bx=Math.max(0,Math.floor(x0/gap));bx<=Math.floor(x1/gap);bx++){
+ for(let by=Math.floor(y0/gap);by<=Math.floor(y1/gap);by++)for(let bx=Math.floor(x0/gap);bx<=Math.floor(x1/gap);bx++){
   if(world.hash(bx,by,71)<0.20)continue;
   const x=bx*gap+1+Math.floor(world.hash(bx,by,72)*6),y=by*gap+1+Math.floor(world.hash(bx,by,73)*6);
-  if(x>=world.SIZE||y>=world.SIZE)continue;
-  const area=world.region(x,y),pool=POOLS[area]||POOLS.default;
+  const cave=world.isCave(x,y);
+  const area=cave?'Höhle':world.isHome(x,y)?world.region(x,y):world.biome(x,y),pool=POOLS[area]||POOLS.default;
   let species=pool[Math.floor(world.hash(bx,by,74)*pool.length)];
-  const distance=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);
-  const level=clamp(2+Math.floor(distance/22)+Math.floor(world.hash(bx,by,75)*2),2,14);
+  let ref={x,y};if(cave){const c=world.caveFromPoint(x,y);if(!c.entrance)continue;ref=c.entrance;}
+  const distance=Math.abs(ref.x-world.START.x)+Math.abs(ref.y-world.START.y);
+  const level=clamp(2+Math.floor(distance/24)+Math.floor(world.hash(bx,by,75)*3)+(cave?3:0),2,70);
   const evo=SPECIES[species].evolve;
-  if(evo&&level>=evo.level&&world.hash(bx,by,76)<0.35)species=evo.into;
+  if(evo&&level>=evo.level&&world.hash(bx,by,76)<0.45)species=evo.into;
   push(x,y,species,level);
  }
  return result;
 }
-const api={SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

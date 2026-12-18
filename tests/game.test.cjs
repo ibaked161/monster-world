@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const noop=()=>{};
-const ctx={fillRect:noop,drawImage:noop,strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop};
+const ctx={fillRect:noop,drawImage:noop,strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop}}}
 let raf,stored;

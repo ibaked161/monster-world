@@ -19,7 +19,7 @@ function updateHUD(){
  else if(q.complete){title.textContent=q.quest.title+' ✓';hint.textContent='Zurück zu Ruben für deine Belohnung!';}
  else{title.textContent=q.quest.title;hint.textContent=q.quest.goal+': '+q.progress+'/'+q.quest.need;}
 }
-const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Neutral:'neutral'}[type]||'neutral');
+const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
 function art(id,cls=''){return '<img class="monster-art '+cls+'" src="'+sprite(id)+'" alt="'+name(id)+'">';}
 function hp(mon){
@@ -90,41 +90,86 @@ function renderMenu(tab=menuTab){
 }
 function renderTeam(){renderMenu('team');}
 /* ---------- NPC dialogs ---------- */
-const NPC_NAMES={ruben:'Ältester Ruben',lina:'Heilerin Lina',mira:'Händlerin Mira',tom:'Tom',jost:'Fischer Jost'};
-function dialog(id,text,buttons){
- show('talk','<div class="talk"><div class="talk-face face-'+id+'"></div><div class="talk-box"><p class="eyebrow">'+NPC_NAMES[id]+'</p><p>'+text+'</p></div></div><div class="talk-buttons">'+buttons.map(([action,label,primary])=>'<button data-action="'+action+'" class="'+(primary?'primary-action':'')+'">'+label+'</button>').join('')+'</div>');
+let talking=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function face(npc){
+ if(!npc)return '<div class="talk-face face-chest"></div>';
+ const p=npc.pal||{};return '<div class="talk-face face-'+esc(npc.id.split('@')[0].replace(/\d/g,''))+'" style="--hair:'+esc(p.hat||p.hair||'#5d4035')+';--skin:'+esc(p.skin||'#e7bd94')+';--shirt:'+esc(p.shirt||'#4b9d89')+'"></div>';
+}
+function dialog(npc,text,buttons,title){
+ show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(title||npc.name)+'</p><p>'+text+'</p></div></div><div class="talk-buttons">'+buttons.map(([action,label,primary])=>'<button data-action="'+action+'" class="'+(primary?'primary-action':'')+'">'+label+'</button>').join('')+'</div>');
 }
 function rewardText(r){return [r.gold?'🪙 '+r.gold+' Taler':'',...Object.entries(r.items||{}).map(([k,v])=>v+'× '+M.ITEMS[k].name)].filter(Boolean).join(', ');}
-function talk(id){
+const homeNpc=id=>MW.npcs.find(n=>n.id===id);
+function caveHint(npc){
+ const W=MW,x=npc.x,y=npc.y,ci=Math.floor(x/32),cj=Math.floor(y/32);let best=null,dist=Infinity;
+ for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const c=W.caveEntrance(ci+i,cj+j);if(!c)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<dist){dist=d;best=c;}}
+ if(!best)return 'Von Höhlen in der Nähe weiß ich nichts. Such in den Bergen!';
+ const dx=best.x-x,dy=best.y-y,dir=(dy<-dist*0.38?'nord':dy>dist*0.38?'süd':'')+(dx>dist*0.38?'ost':dx<-dist*0.38?'west':'');
+ const word=dir?dir.charAt(0).toUpperCase()+dir.slice(1)+'en':'der Nähe';
+ return 'Etwa '+Math.round(dist/10)*10+' Schritte Richtung '+word+' liegt eine Höhle in den Felsen. Ganz hinten soll eine Schatztruhe stehen!';
+}
+const VILLAGER_LINES=[
+ s=>'Willkommen in '+esc(s.name)+'! Hier ist es ruhig, aber draußen in der Wildnis wird es gefährlich.',
+ s=>'Folge einfach den Straßen. Sie verbinden alle Dörfer und Städte miteinander.',
+ s=>'Je weiter du von Sonnenruh weg bist, desto stärker werden die wilden Monster.',
+ s=>'Im Norden wird es immer kälter, im Süden immer heißer. Dort leben ganz andere Monster!',
+ s=>'In unserem Heilhaus wird dein Team kostenlos versorgt. Vergiss das nicht!',
+ s=>'Ich habe einmal einen Glutling in einem Vulkanland gesehen. Wilde Starter sind sehr selten!',
+ s=>'In den Sümpfen soll es wilde Blubbis geben. Ich habe aber noch nie einen gesehen.',
+ s=>'Auf den Blütenwiesen sieht man manchmal einen wilden Laubfenn.'
+];
+function talk(arg){
  if(!state.team.length){renderStarter();return;}
+ const npc=typeof arg==='string'?homeNpc(arg):arg;if(!npc)return;
+ talking=npc;const id=npc.id;
  if(id==='ruben'){
   const q=M.questInfo(state);
-  if(q.finished)dialog('ruben','Dank dir ist Sonnenruh wieder ein friedlicher Ort. Ich bin stolz auf dich! Wie viele Arten hast du schon in deinem Monsterdex?',[['close','Bis bald!',true]]);
-  else if(!q.accepted)dialog('ruben','<strong>'+q.quest.title+'</strong><br>'+q.quest.offer,[['accept','Mach ich!',true],['close','Später']]);
-  else if(q.complete){const r=M.completeQuest(state);setSave();dialog('ruben',q.quest.done+'<span class="reward">Belohnung: '+rewardText(r)+'</span>',[[M.questInfo(state).finished?'close':'nextquest',M.questInfo(state).finished?'Danke!':'Gibt es noch mehr zu tun?',true]]);hooks.say?.('Aufgabe erledigt: '+q.quest.title);}
-  else dialog('ruben','Wie läuft es mit „'+q.quest.title+'“? '+q.quest.goal+': '+q.progress+' von '+q.quest.need+'.',[['close','Ich bin dran!',true]]);
- }else if(id==='lina'){
+  if(q.finished)dialog(npc,'Dank dir ist Sonnenruh wieder ein friedlicher Ort. Ich bin stolz auf dich! Wie viele Arten hast du schon in deinem Monsterdex?',[['close','Bis bald!',true]]);
+  else if(!q.accepted)dialog(npc,'<strong>'+q.quest.title+'</strong><br>'+q.quest.offer,[['accept','Mach ich!',true],['close','Später']]);
+  else if(q.complete){const r=M.completeQuest(state);setSave();dialog(npc,q.quest.done+'<span class="reward">Belohnung: '+rewardText(r)+'</span>',[[M.questInfo(state).finished?'close':'nextquest',M.questInfo(state).finished?'Danke!':'Gibt es noch mehr zu tun?',true]]);hooks.say?.('Aufgabe erledigt: '+q.quest.title);}
+  else dialog(npc,'Wie läuft es mit „'+q.quest.title+'“? '+q.quest.goal+': '+q.progress+' von '+q.quest.need+'.',[['close','Ich bin dran!',true]]);
+ }else if(npc.role==='healer'){
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  dialog('lina',hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit. Komm jederzeit wieder.',hurt?[['heal','Ja, bitte heilen',true],['close','Nein danke']]:[['heal','Trotzdem durchchecken',true],['close','Tschüss!']]);
- }else if(id==='mira'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!');}
+  dialog(npc,hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit. Komm jederzeit wieder.',hurt?[['heal','Ja, bitte heilen',true],['close','Nein danke']]:[['heal','Trotzdem durchchecken',true],['close','Tschüss!']]);
+ }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc);}
  else if(id==='tom'){
-  const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Ich hab gehört, im Osten hinter dem Silberfluss sind die Monster richtig stark.','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!'];
-  dialog('tom',tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
+  const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
+  dialog(npc,tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
  }else if(id==='jost'){
-  const tips=['Der Silberfluss ist heute ruhig. Weiter weg vom Dorf triffst du stärkere Monster, manchmal sogar schon entwickelte!','Im Mooswald im Nordwesten war es lange ganz dunkel. Ruben weiß mehr darüber.','Ein Tipp vom alten Jost: Ein Beleber weckt ein erschöpftes Monster auch mitten im Kampf wieder auf.'];
-  dialog('jost',tips[jostTip++%tips.length],[['close','Petri Heil!',true]]);
+  const tips=['Der Silberfluss fließt endlos nach Norden und Süden. Weiter weg vom Dorf triffst du stärkere Monster, manchmal sogar schon entwickelte!','Im Mooswald im Nordwesten war es lange ganz dunkel. Ruben weiß mehr darüber.','Ein Tipp vom alten Jost: Ein Beleber weckt ein erschöpftes Monster auch mitten im Kampf wieder auf.','Am Ufer quaken die Teichkröts, und bei Regen kriechen Schleimschnecks heraus.','In den Bergen gibt es Höhlen. Tipp auf den dunklen Eingang in der Felswand, dann gehst du hinein.'];
+  dialog(npc,tips[jostTip++%tips.length],[['close','Petri Heil!',true]]);
+ }else if(npc.role==='elder'){
+  dialog(npc,'Willkommen in '+esc(npc.home.label)+', Reisender! '+caveHint(npc),[['close','Danke für den Tipp!',true]]);
+ }else if(npc.role==='villager'){
+  const s=npc.home,line=VILLAGER_LINES[(npc.seed+(talkCount++))%VILLAGER_LINES.length](s);
+  dialog(npc,(npc.seed%3===0&&talkCount%2?caveHint(npc):line),[['close','Danke!',true]]);
  }
 }
+let talkCount=0;
 function npcMarker(id){
  if(id!=='ruben'||!state.team.length)return '';
  const q=M.questInfo(state);
  if(q.finished)return '';
  return !q.accepted||q.complete?'!':'?';
 }
-function openBuilding(kind){if(kind==='heal')talk('lina');else if(kind==='shop')renderShop('Willkommen im Laden von Sonnenruh!');}
+function openBuilding(kind,npc){
+ if(kind==='heal')talk(npc||'lina');
+ else if(kind==='shop')renderShop('Willkommen im Laden!',npc||homeNpc('mira'));
+}
+function chestOpened(key){return state.opened.includes(key);}
+function openChest(key,level){
+ if(!key)return;
+ if(state.opened.includes(key)){hooks.say?.('Die Truhe ist leer.');return;}
+ const loot=M.openChest(state,key,level);setSave();talking=null;
+ dialog(null,'Du öffnest die Truhe und findest:<span class="reward">'+rewardText({gold:loot.gold,items:Object.fromEntries(Object.entries(loot.items).filter(([k])=>k!=='stone'))})+', '+loot.items.stone+'× Fangstein</span>',[['close','Super!',true]],'Schatztruhe');
+}
+function visit(s){const first=M.visit(state,s.key);if(first)setSave();return first;}
 /* ---------- Shop ---------- */
-function renderShop(greeting){
- show('shop',heading('Händlerin Mira','Laden',closeBtn)+'<div class="talk compact"><div class="talk-face face-mira"></div><div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p><div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>');
+let shopNpc=null;
+function renderShop(greeting,npc){
+ if(npc)shopNpc=npc;const who=shopNpc||homeNpc('mira');
+ show('shop',heading(esc(who.name),'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p><div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>');
 }
 /* ---------- Battle ---------- */
 function statCard(mon,side){
@@ -161,17 +206,17 @@ function battleButtons(ours){
 }
 function renderBattle(){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=M.SPECIES[enemy.species].boss;
- show('battle',heading(boss?'Bosskampf':'Wilde Begegnung',name(enemy.species),'<span class="battle-region">'+battle.area+'</span>')+'<div class="arena'+(boss?' boss':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy'))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player'))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite">'+battle.log+'</p>'+battleButtons(ours));
+ show('battle',heading(boss?'Bosskampf':'Wilde Begegnung',name(enemy.species),'<span class="battle-region">'+esc(battle.area)+'</span>')+'<div class="arena'+(boss?' boss':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy'))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player'))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite">'+battle.log+'</p>'+battleButtons(ours));
  battle.intro=false;
 }
-const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow'};
+const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow',Frosthang:'snow',Glutsenke:'ash',Wiese:'meadow',Wald:'forest',Tannenwald:'forest',Schneefeld:'snow','Wüste':'sand',Vulkanland:'ash',Sumpf:'swamp','Blütenwiese':'village',Bergland:'mountain',See:'river','Höhle':'cave'};
 function startEncounter(wild,area){
  if(!state.team.length){renderStarter();return false;}
  const ours=M.active(state);
  if(!ours){M.heal(state);setSave();hooks.onDefeat?.();return false;}
  state.activeId=ours.id;M.see(state,wild.species);setSave();
  const boss=M.SPECIES[wild.species].boss;
- battle={wild,enemy:M.creature(wild.species,wild.level,0),area,areaClass:AREA_CLASS[area]||'meadow',log:boss?'Der Schattenflaum stellt sich dir in den Weg!':'Ein wildes '+name(wild.species)+' erscheint!',finishing:false,outcome:'',intro:true,locked:false,fx:null,bag:false};
+ battle={wild,enemy:M.creature(wild.species,wild.level,0),area,areaClass:AREA_CLASS[wild.biome||area]||AREA_CLASS[area]||'meadow',log:boss?'Der Schattenflaum stellt sich dir in den Weg!':'Ein wildes '+name(wild.species)+' erscheint!',finishing:false,outcome:'',intro:true,locked:false,fx:null,bag:false};
  renderBattle();return true;
 }
 function finish(outcome,message){
@@ -310,7 +355,7 @@ content.addEventListener('click',event=>{
  if(screen==='talk'){
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
-  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog('lina','Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke, Lina!',true]]);}
+  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke, Lina!',true]]);}
   return;
  }
  if(screen==='shop'){
@@ -341,5 +386,5 @@ function init(callbacks){
  updateHUD();
  if(!state.team.length)renderStarter();
 }
-window.MonsterUI={init,startEncounter,talk,openBuilding,npcMarker,bossActive:()=>M.bossActive(state),busy:()=>!overlay.hidden,hasTeam:()=>state.team.length>0};
+window.MonsterUI={init,startEncounter,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),busy:()=>!overlay.hidden,hasTeam:()=>state.team.length>0};
 })();

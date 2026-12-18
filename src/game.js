@@ -1,19 +1,38 @@
 (() => {
 'use strict';
 const {SIZE,CHUNK,TILE,START,T,houses,hash,terrain,cell,walk,path,region}=MW;
+const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
-const chunkCache=new Map(), worldPixels=SIZE*TILE;
+const chunkCache=new Map();let visitedKey='';
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 for(const id of Object.keys(MWMonsters.SPECIES)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img)}
-const colors=['#73a65a','#c3a16c','#478c9d','#c5c38a','#aa7950'];
+const colors=['#73a65a','#c3a16c','#478c9d','#c5c38a','#aa7950','#7d7a74','#e0582a'];
 const rect=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
+const ZONES={'':['#78aa60','#6c9e57','#73a45b','#83b66c','#628f50'],snow:['#eef4f8','#d9e6ee','#e4eef4','#ffffff','#bccfdc'],ash:['#a9865a','#93714a','#9e7c52','#c49a62','#7a5a3a'],
+ Wald:['#5f9450','#558a48','#5a8f4c','#6aa35a','#4a7a40'],Tannenwald:['#5a8a62','#4f7f58','#55855d','#6a9a70','#44704c'],Schneefeld:['#eef4f8','#d9e6ee','#e4eef4','#ffffff','#bccfdc'],
+ 'Wüste':['#e3c98d','#d9bd7f','#dec386','#efd9a3','#c4a56a'],Vulkanland:['#6f5a4c','#645044','#6a5548','#80695a','#4e3e34'],Sumpf:['#5d7a4a','#536f42','#587546','#6b8a55','#46603a'],
+ 'Blütenwiese':['#8cbc64','#80b05a','#86b65f','#9cc874','#6e9a4e'],Bergland:['#8f9a78','#85906e','#8a9573','#a0aa88','#717b5e'],'Höhle':['#4a4552','#433e4a','#47424e','#56505e','#36323c']};
+function zone(wx,wy){
+ if(!MW.isHome(wx,wy)){const b=cell(wx,wy).biome;return ZONES[b]?b:'';}
+ const r=region(wx,wy+Math.floor(hash(wx,wy,11)*5)-2);return r==='Frosthang'?'snow':r==='Glutsenke'?'ash':'';
+}
+const snowy=z=>z==='snow'||z==='Schneefeld';
 function ground(c,x,y,wx,wy){
- const t=terrain(wx,wy), n=hash(wx,wy,5);
- rect(c,x,y,16,16,t===T.GRASS?(n>.66?'#78aa60':n<.27?'#6c9e57':'#73a45b'):colors[t]);
- if(t===T.GRASS){let xx=x+2+Math.floor(n*10),yy=y+3+Math.floor(hash(wx,wy,6)*9);rect(c,xx,yy,1,2,'#83b66c');rect(c,xx+2,yy-1,1,2,'#628f50')}
+ const t=terrain(wx,wy), n=hash(wx,wy,5), zn=zone(wx,wy), z=ZONES[t===T.GRASS||t===T.ROCK?zn:''];
+ if(t===T.ROCK){
+  const cave=zn==='Höhle',snow=snowy(zn),up=terrain(wx,wy-1)!==T.ROCK,down=terrain(wx,wy+1)!==T.ROCK;
+  const base=cave?'#2b2732':snow?'#c4ced6':zn==='Vulkanland'?'#5a4a42':'#7d7a74',dark=cave?'#1d1a22':snow?'#9aa8b4':zn==='Vulkanland'?'#3e322c':'#5f5c57',light=cave?'#3a3542':snow?'#ffffff':zn==='Vulkanland'?'#76625a':'#a19d95';
+  rect(c,x,y,16,16,base);rect(c,x+2+Math.floor(n*8),y+3,5,3,light);rect(c,x+8,y+9+Math.floor(n*3),6,3,dark);
+  if(up)rect(c,x,y,16,4,cave?'#3a3542':snow?'#ffffff':light);
+  if(down){rect(c,x,y+11,16,5,dark);rect(c,x+3,y+12,1,4,base);rect(c,x+10,y+12,1,4,base)}
+  return;
+ }
+ if(t===T.LAVA){rect(c,x,y,16,16,'#d4501f');rect(c,x+2+Math.floor(n*6),y+3,6,3,'#ff9a3c');rect(c,x+8,y+10,5,2,'#ffd36a');rect(c,x+1,y+12,4,2,'#a8361a');return;}
+ rect(c,x,y,16,16,t===T.GRASS?(n>.66?z[0]:n<.27?z[1]:z[2]):t===T.WATER&&zn==='Höhle'?'#2c4f6a':colors[t]);
+ if(t===T.GRASS){let xx=x+2+Math.floor(n*10),yy=y+3+Math.floor(hash(wx,wy,6)*9);rect(c,xx,yy,1,2,z[3]);rect(c,xx+2,yy-1,1,2,z[4]);if((zn==='ash'||zn==='Vulkanland')&&n>.93){rect(c,x+6,y+7,2,2,'#ff8a3a');rect(c,x+7,y+7,1,1,'#ffd36a')}if(zn==='Höhle'&&n>.9){rect(c,x+5,y+6,2,2,'#7f78a0')}}
  if(t===T.PATH){rect(c,x+3+Math.floor(n*7),y+4,2,1,'#d7bb84');rect(c,x+11,y+12,2,1,'#ab8b60')}
  if(t===T.WATER){rect(c,x+2+Math.floor(n*4),y+4,5,1,'#65abba');rect(c,x+9,y+12,4,1,'#38798d')}
  if(t===T.BRIDGE){rect(c,x,y,16,1,'#77553b');rect(c,x+3,y+3,12,1,'#c89a64');rect(c,x,y+14,16,2,'#76563f')}
@@ -34,6 +53,17 @@ function tree(x,y,pine,variant){
   rect(ctx,x-12,y-19,24,12,'#2d5840');rect(ctx,x-9,y-24,18,18,'#356f46');rect(ctx,x-11,y-20,20,10,'#4a8b4e');rect(ctx,x-6,y-27,12,13,'#5e9d55');rect(ctx,x-8,y-21,6,6,'#75ae61');rect(ctx,x+3,y-17,7,5,'#3a7545');if(variant>.65){rect(ctx,x-5,y-17,2,2,'#f1ac58');rect(ctx,x+6,y-12,2,2,'#e9ad58')}
  }
 }
+function snowcap(x,y,pine){if(pine){rect(ctx,x-2,y-27,4,2,'#ffffff');rect(ctx,x-4,y-20,8,2,'#f2f7fb');rect(ctx,x-6,y-13,12,2,'#e6eff6')}else{rect(ctx,x-6,y-27,12,3,'#ffffff');rect(ctx,x-9,y-24,6,2,'#eef5fa');rect(ctx,x+4,y-23,5,2,'#e6eff6')}}
+function cactus(x,y){rect(ctx,x-6,y-2,12,3,'#00000022');rect(ctx,x-2,y-18,5,18,'#3f8a4a');rect(ctx,x-1,y-17,1,16,'#6cbf6a');rect(ctx,x-7,y-12,4,3,'#3f8a4a');rect(ctx,x-7,y-16,3,6,'#3f8a4a');rect(ctx,x+4,y-10,4,3,'#3f8a4a');rect(ctx,x+6,y-14,3,6,'#3f8a4a');rect(ctx,x,y-20,2,2,'#f28ab0')}
+function deadtree(x,y){rect(ctx,x-6,y-2,12,3,'#00000033');rect(ctx,x-2,y-20,4,20,'#3b2e28');rect(ctx,x-8,y-16,7,2,'#3b2e28');rect(ctx,x+2,y-13,7,2,'#3b2e28');rect(ctx,x-8,y-19,2,4,'#3b2e28');rect(ctx,x+7,y-17,2,5,'#3b2e28')}
+function swamptree(x,y){rect(ctx,x-9,y-2,18,4,'#3a5232');rect(ctx,x-3,y-12,6,12,'#4a3a2c');rect(ctx,x-12,y-22,24,12,'#3f6a3c');rect(ctx,x-9,y-26,18,8,'#4f7c46');for(const ox of [-10,-4,3,9])rect(ctx,x+ox,y-11,1,7,'#6f9a5a')}
+function reed(x,y,v){for(const ox of [-3,0,3]){rect(ctx,x+ox,y-8-(ox===0?3:0),1,9,'#6b8a3a');}rect(ctx,x-1,y-12-(v>.5?2:0),2,4,'#7a5232')}
+function bones(x,y){rect(ctx,x-4,y-3,8,2,'#efe6d2');rect(ctx,x-5,y-4,2,4,'#efe6d2');rect(ctx,x+3,y-4,2,4,'#efe6d2')}
+function crystal(x,y,v){const c=v>.5?['#9ad8ff','#d8f3ff','#4f8fd0']:['#d4a6ff','#f1e0ff','#8a5fd0'];rect(ctx,x-7,y-2,14,3,'#00000044');rect(ctx,x-3,y-16,6,15,c[0]);rect(ctx,x-1,y-15,2,12,c[1]);rect(ctx,x-7,y-9,4,8,c[2]);rect(ctx,x+3,y-11,4,10,c[0]);const g=Math.sin(last*0.004+v*9)>.7;if(g)rect(ctx,x-1,y-18,2,2,'#ffffff')}
+function chest(x,y,open){rect(ctx,x-8,y-2,16,3,'#00000044');rect(ctx,x-7,y-11,14,10,'#7a4a24');rect(ctx,x-6,y-10,12,8,'#a5652f');rect(ctx,x-7,y-7,14,2,'#e0b04a');if(open){rect(ctx,x-7,y-16,14,5,'#5a3418');rect(ctx,x-5,y-12,10,2,'#ffe28a')}else{rect(ctx,x-7,y-14,14,4,'#8a5428');rect(ctx,x-1,y-8,2,3,'#ffe28a');if(Math.sin(last*0.006)>.6)rect(ctx,x+5,y-15,2,2,'#ffffff')}}
+function caveMouth(x,y){rect(ctx,x-8,y-15,16,15,'#1a1620');rect(ctx,x-6,y-17,12,3,'#1a1620');rect(ctx,x-9,y-15,2,15,'#4a4540');rect(ctx,x+7,y-15,2,15,'#4a4540');rect(ctx,x-7,y-18,14,2,'#4a4540');rect(ctx,x-4,y-5,8,4,'#2a2430')}
+function caveExit(x,y){const a=0.25+Math.sin(last*0.003)*0.08;ctx.fillStyle='rgba(255,240,190,'+a+')';ctx.fillRect(Math.round(x-9),Math.round(y-40),18,40);rect(ctx,x-5,y-14,2,14,'#8a6a3a');rect(ctx,x+3,y-14,2,14,'#8a6a3a');for(let i=0;i<4;i++)rect(ctx,x-5,y-13+i*4,10,1,'#b08a4a')}
+function well(x,y){rect(ctx,x-8,y-2,16,3,'#00000033');rect(ctx,x-7,y-9,14,8,'#8a8a90');rect(ctx,x-5,y-8,10,3,'#3a6a8a');rect(ctx,x-7,y-19,2,10,'#6b4a30');rect(ctx,x+5,y-19,2,10,'#6b4a30');rect(ctx,x-9,y-21,18,3,'#a8553a')}
 function flower(x,y,v){rect(ctx,x,y-2,1,3,'#4d8845');rect(ctx,x-1,y-4,3,2,v>.5?'#f7d8aa':'#efb3bf');rect(ctx,x,y-4,1,1,'#fbeb86')}
 function rock(x,y){rect(ctx,x-5,y-2,11,3,'#537948');rect(ctx,x-5,y-6,10,6,'#6d8078');rect(ctx,x-3,y-8,6,4,'#a4afa0');rect(ctx,x-5,y-5,3,3,'#89998f')}
 function house(b){
@@ -89,8 +119,8 @@ function wildPosition(mon){
  return {x:(mon.x+.5)*TILE-camera.x+Math.sin(phase)*2,y:(mon.y+.65)*TILE-camera.y-Math.abs(Math.sin(phase*1.4))*2};
 }
 function visibleWilds(){
- const x0=Math.max(0,Math.floor(camera.x/TILE)-2),x1=Math.min(SIZE-1,Math.floor((camera.x+vw)/TILE)+2);
- const y0=Math.max(0,Math.floor(camera.y/TILE)-2),y1=Math.min(SIZE-1,Math.floor((camera.y+vh)/TILE)+3);
+ const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2;
+ const y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  const now=Date.now();
  for(const [key,until] of cooldowns)if(until<=now)cooldowns.delete(key);
  return MWMonsters.wilds(MW,x0,y0,x1,y1,{boss:MonsterUI.bossActive()}).filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
@@ -102,15 +132,16 @@ function drawWild(mon){
  if(img?.complete&&img.naturalWidth)ctx.drawImage(img,Math.round(p.x-size/2),Math.round(p.y-size),size,size);
  else{rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
  const sway=Math.round(Math.sin(last*0.008+mon.x)*1.2),gx=(mon.x+.5)*TILE-camera.x,gy=(mon.y+.95)*TILE-camera.y;
- for(const [ox,h,c] of [[-7,5,'#5e9a4f'],[-4,7,'#77b062'],[-1,4,'#5e9a4f'],[3,6,'#77b062'],[6,5,'#5e9a4f']]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
+ const zc=ZONES[zone(mon.x,mon.y)]||ZONES[''];
+ for(const [ox,h,c] of [[-7,5,zc[4]],[-4,7,zc[3]],[-1,4,zc[4]],[3,6,zc[3]],[6,5,zc[4]]]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
  if(mon.boss)bubble(p.x,p.y-size-2,'!','#d6a8ff');
 }
 function sparkles(x0,y0,x1,y1){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-  if(terrain(x,y)!==T.WATER)continue;const h=hash(x,y,8);if(h<.7)continue;
+  const tt=terrain(x,y);if(tt!==T.WATER&&tt!==T.LAVA)continue;const h=hash(x,y,8);if(h<.7)continue;
   const t=(last*0.0012+h*7)%3;if(t>1)continue;
   const sx=x*TILE-camera.x+2+Math.floor(h*9),sy=y*TILE-camera.y+3+Math.floor(hash(x,y,9)*10);
-  rect(ctx,sx+Math.round(t*3),sy,t<.5?3:2,1,'#c8f0f2');if(t>.3&&t<.7)rect(ctx,sx+1+Math.round(t*3),sy-1,1,1,'#ffffff');
+  rect(ctx,sx+Math.round(t*3),sy,t<.5?3:2,1,tt===T.LAVA?'#ffe08a':'#c8f0f2');if(t>.3&&t<.7)rect(ctx,sx+1+Math.round(t*3),sy-1,1,1,'#ffffff');
  }
 }
 function butterflies(x0,y0,x1,y1){
@@ -124,27 +155,35 @@ function butterflies(x0,y0,x1,y1){
 function draw(){
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
  const n=CHUNK*TILE;
- for(let cy=Math.max(0,Math.floor(camera.y/n));cy<=Math.min(SIZE/CHUNK-1,Math.floor((camera.y+vh)/n));cy++)for(let cx=Math.max(0,Math.floor(camera.x/n));cx<=Math.min(SIZE/CHUNK-1,Math.floor((camera.x+vw)/n));cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y));
+ for(let cy=Math.floor(camera.y/n);cy<=Math.floor((camera.y+vh)/n);cy++)for(let cx=Math.floor(camera.x/n);cx<=Math.floor((camera.x+vw)/n);cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y));
  if(marker){let x=(marker.x+.5)*TILE-camera.x,y=(marker.y+.5)*TILE-camera.y;ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-5),Math.round(y-5),10,10);rect(ctx,x-1,y-1,2,2,'#fff0a2')}
  const drawable=[];
- const x0=Math.max(0,Math.floor(camera.x/TILE)-2),x1=Math.min(SIZE-1,Math.floor((camera.x+vw)/TILE)+2),y0=Math.max(0,Math.floor(camera.y/TILE)-2),y1=Math.min(SIZE-1,Math.floor((camera.y+vh)/TILE)+3);
+ const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let {object}=cell(x,y);let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
  if(object==='flower')flower(sx,sy,hash(x,y,7));
- else if(object==='tree'||object==='pine')drawable.push({y:sy,fn:()=>tree(sx,sy,object==='pine',hash(x,y,4))});
+ else if(object==='tree'||object==='pine'){const z=zone(x,y);drawable.push({y:sy,fn:()=>{tree(sx,sy,object==='pine',hash(x,y,4));if(snowy(z))snowcap(sx,sy,object==='pine');}})}
  else if(object==='rock')drawable.push({y:sy,fn:()=>rock(sx,sy)});
+ else if(object==='reed')reed(sx,sy,hash(x,y,7));
+ else if(object==='bones')bones(sx,sy);
+ else if(object==='cave')caveMouth(sx,sy);
+ else if(object==='exit')drawable.push({y:sy-30,fn:()=>caveExit(sx,sy)});
+ else if(object){const fn={cactus,deadtree,swamptree,well,crystal:(a,b)=>crystal(a,b,hash(x,y,7)),chest:(a,b)=>chest(a,b,MonsterUI.chestOpened(cell(x,y).chest))}[object];if(fn)drawable.push({y:sy,fn:()=>fn(sx,sy)});}
  }
  sparkles(x0,y0,x1,y1);
- for(const n of MW.npcs)if(n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1)drawable.push({y:(n.y+.8)*TILE-camera.y,fn:()=>drawNpc(n)});
- for(const b of houses)if(b.x<x1+1&&b.x+b.w>x0&&b.y<y1+1&&b.y+b.h>y0)drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>house(b)});
+ for(const n of MW.npcsIn(x0,y0,x1,y1))drawable.push({y:(n.y+.8)*TILE-camera.y,fn:()=>drawNpc(n)});
+ for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>house(b)});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
  drawable.push({y:hero.y-camera.y,fn:drawHero});drawable.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
- butterflies(x0,y0,x1,y1);
+ const here=zone(hero.tx,hero.ty);
+ if(snowy(here))weather('#ffffff',0.03,1);else if(here==='Vulkanland'||here==='ash')weather('#ff9a3c',-0.02,0.6);
+ else if(here!=='Höhle'&&here!=='Wüste')butterflies(x0,y0,x1,y1);
 }
+function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2=hash(i,9,92);const x=((h*vw*1.3+last*0.01*(1+h2))%(vw+20))-10,y=((h2*vh+last*speed*(1+h))%vh+vh)%vh;rect(ctx,x,y,size>0.8?2:1,size>0.8?2:1,color)}}
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;follow();draw()}
-function follow(){camera.x=Math.round(Math.max(0,Math.min(worldPixels-vw,hero.x-vw/2)));camera.y=Math.round(Math.max(0,Math.min(worldPixels-vh,hero.y-vh/2)))}
+function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
 function save(){try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty}))}catch{}}
-const HEAL=houses.find(b=>b.kind==='heal');
+
 function adjacentTo(x,y){
  const options=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>walk(p.x,p.y));
  const o=next||{x:hero.tx,y:hero.ty};
@@ -164,12 +203,18 @@ function runAction(){
  const a=pendingAction;pendingAction=null;route=[];next=null;marker=null;
  if(!a)return;
  if(a.type==='wild'){MonsterUI.startEncounter(a.mon,region(a.mon.x,a.mon.y));}
- else if(a.type==='npc'){face(a.npc.x,a.npc.y);MonsterUI.talk(a.npc.id);}
- else if(a.type==='door'){hero.dir='up';MonsterUI.openBuilding(a.house.kind);}
+ else if(a.type==='npc'){face(a.npc.x,a.npc.y);MonsterUI.talk(a.npc);}
+ else if(a.type==='door'){hero.dir='up';const s=cell(a.house.door.x,a.house.door.y).settlement;MonsterUI.openBuilding(a.house.kind,s?s.npcs.find(n=>n.role===(a.house.kind==='heal'?'healer':'merchant')):null);}
+ else if(a.type==='chest'){face(a.x2,a.y2);MonsterUI.openChest(a.key,levelHere(a.x2,a.y2));}
+ else if(a.type==='cave'){const info=MW.caveInfo(a.cave);teleport(info.spawn.x,info.spawn.y);hero.dir='right';say('Du betrittst eine dunkle Höhle …');}
+ else if(a.type==='exit'){const c=MW.caveFromPoint(hero.tx,hero.ty).entrance;if(c){teleport(c.x,c.y+1);hero.dir='down';say('Wieder an der frischen Luft!');}}
 }
+function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||START:{x,y};return Math.max(2,2+Math.floor((Math.abs(r.x-START.x)+Math.abs(r.y-START.y))/24));}
+function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b){move(b.door.x,b.door.y,{type:'door',house:b})}
-function teleport(x,y){route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();$('region').textContent=region(x,y);$('coords').textContent=x+' / '+y;follow()}
+function teleport(x,y){route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();$('region').textContent=region(x,y);$('coords').textContent=coordText(x,y);checkVisit();follow();if(!$('mapPanel').hidden)drawMap()}
+function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  if(MonsterUI.busy()){follow();return;}
  let remaining=dt*54;
@@ -177,7 +222,7 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=hero.tx+' / '+hero.ty;if(!$('mapPanel').hidden)drawMap();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty);checkVisit();if(!$('mapPanel').hidden&&(Math.abs(hero.tx-mapCenter.x)>40||Math.abs(hero.ty-mapCenter.y)>40))drawMap();else if(!$('mapPanel').hidden)drawMapMarkers();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  }
  follow();
@@ -189,26 +234,51 @@ canvas.addEventListener('pointerdown',e=>{
  let selected=null,dist=Infinity;
  for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
- for(const n of MW.npcs){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-26&&py<ny+3){interactNpc(n);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
+ for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-26&&py<ny+3){interactNpc(n);return}}
  if(c.object==='house'&&c.house.kind){enterHouse(c.house);return}
- const roof=houses.find(b=>b.kind&&tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
+ const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>b.kind&&tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
+ const below=cell(tx,ty+1);
+ if(c.object==='cave'||below.object==='cave'){const cv=c.cave||below.cave;move(cv.x,cv.y,{type:'cave',cave:cv});return}
+ if(c.object==='exit'){move(tx,ty,{type:'exit'});return}
+ if(c.object==='chest'||below.object==='chest'){const cy=c.object==='chest'?ty:ty+1;interactChest(tx,cy,cell(tx,cy).chest);return}
  move(tx,ty);
 });
-$('home').addEventListener('click',()=>{if(MonsterUI.busy())return;enterHouse(HEAL);if(hero.tx!==HEAL.door.x||hero.ty!==HEAL.door.y)say('Auf zum Heilhaus!')});
+$('home').addEventListener('click',()=>{if(MonsterUI.busy())return;if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle (Leiter am Eingang).');return}const h=MW.nearestHeal(hero.tx,hero.ty);enterHouse(h);if(hero.tx!==h.door.x||hero.ty!==h.door.y)say('Auf zum nächsten Heilhaus!')});
 window.addEventListener('keydown',e=>{if(MonsterUI.busy())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
-const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=SIZE;let mc=mapBase.getContext('2d');
-for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){const c=cell(x,y);rect(mc,x,y,1,1,c.object==='tree'||c.object==='pine'?'#345e43':c.object==='house'?'#a16c4e':colors[c.t])}
-function drawMap(){let c=$('map').getContext('2d');c.drawImage(mapBase,0,0);rect(c,109,125,5,5,'#f1c47b');if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;rect(c,B.x-3,B.y-3,7,7,'#1d0f2c');rect(c,B.x-2,B.y-2,5,5,'#b884ff')}rect(c,hero.tx-2,hero.ty-2,5,5,'#263831');rect(c,hero.tx-1,hero.ty-1,3,3,'#fff1a7')}
+const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=256;const mc=mapBase.getContext('2d');let mapCenter={x:1e9,y:1e9};
+function mapColor(c,x,y){
+ if(c.object==='house')return '#b5523f';if(c.object==='cave')return '#ff5fd2';if(c.object==='chest')return '#ffd24a';
+ if(c.t===T.WATER)return '#478c9d';if(c.t===T.ROCK)return c.biome==='Höhle'?'#1d1a22':snowy(c.biome||'')?'#b8c4cc':'#6e6a64';if(c.t===T.LAVA)return '#e0582a';
+ if(c.t===T.PATH||c.t===T.BRIDGE)return '#d6b67a';if(c.t===T.SAND)return '#c5c38a';
+ const z=ZONES[zone(x,y)]||ZONES[''];return c.object==='tree'||c.object==='pine'||c.object==='swamptree'?(snowy(zone(x,y))?'#8fb0a6':'#345e43'):z[2];
+}
+function drawMap(){
+ mapCenter={x:hero.tx,y:hero.ty};const ox=hero.tx-128,oy=hero.ty-128,img=mc.createImageData(256,256),d=img.data;
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const col=mapColor(cell(ox+x,oy+y),ox+x,oy+y),i=(y*256+x)*4,v=parseInt(col.slice(1),16);d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255;d[i+3]=255;}
+ mc.putImageData(img,0,0);drawMapMarkers();
+}
+function drawMapMarkers(){
+ const c=$('map').getContext('2d'),ox=mapCenter.x-128,oy=mapCenter.y-128;c.drawImage(mapBase,0,0);
+ const dot=(x,y,col,r=2)=>{rect(c,x-ox-r-1,y-oy-r-1,r*2+3,r*2+3,'#1a2b25');rect(c,x-ox-r,y-oy-r,r*2+1,r*2+1,col)};
+ if(!MW.isCave(hero.tx,hero.ty)){
+  dot(111,127,'#f1c47b');
+  for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+255)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+255)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
+  if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
+ }
+ dot(hero.tx,hero.ty,'#fff1a7',1);
+ $('mapTitle').textContent=region(hero.tx,hero.ty);
+}
 function toggleMap(show){$('mapPanel').hidden=!show;$('mapToggle').setAttribute('aria-expanded',String(show));if(show)drawMap()}
 $('mapToggle').addEventListener('click',()=>toggleMap($('mapPanel').hidden));$('mapClose').addEventListener('click',()=>toggleMap(false));
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
-$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=hero.tx+' / '+hero.ty;
+$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
  onEncounterEnd:(mon,outcome)=>cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000)),
- onDefeat:()=>{teleport(HEAL.door.x,HEAL.door.y);say('Lina hat dein Team im Heilhaus versorgt.');},
+ onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
  say
 });
+visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();

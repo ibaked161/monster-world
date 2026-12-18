@@ -1,33 +1,50 @@
 # Monster World
 
-Eigenständiges 2D-Pixelart-Kreaturenabenteuer — spielbarer Browser-Prototyp (0.3).
+Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
+Aktueller Stand: **Prototyp 0.5** mit 31 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
-[Spiel öffnen (GitHub Pages, sobald aktiviert)](https://ibaked161.github.io/monster-world/)
+**[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
 ## Spielen
-- Auf eine begehbare Stelle tippen oder klicken: Der Held findet per A* einen Weg.
-- Karte öffnen, Umgebung erkunden, über den Silberfluss laufen.
-- Der Heilen-Knopf schickt den Helden ins Heilhaus von Sonnenruh.
-- Dorfbewohner antippen: Ruben vergibt Aufgaben, Lina heilt, Mira verkauft Gegenstände, Tom und Jost geben Tipps.
-- Wilde Monster antippen, kämpfen, mit Fangsteinen fangen; Siege bringen Taler und EP.
-- Starter und einige wilde Monster entwickeln sich; das Team-Menü enthält Tasche, Monsterdex und Aufgaben.
-- Aufgabenkette mit Bosskampf gegen den Schattenflaum im Mooswald.
-- Die letzte erreichte Position wird lokal im Browser gespeichert.
+
+- **Bewegen:** Auf eine Stelle tippen oder klicken, der Held läuft per A*-Wegfindung dorthin. Pfeiltasten gehen auch.
+- **Kämpfen und Fangen:** Wilde Monster antippen. Mit Attacken schwächen und dann mit Fangsteinen oder Supersteinen fangen. Siege bringen Taler und Erfahrung.
+- **Team-Menü:** Team (bis zu 6 Monster plus Reserve), Tasche, Monsterdex und Aufgaben.
+- **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
+- **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus.
+- **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
+- **Speichern:** Spielstand und Position werden automatisch lokal im Browser gespeichert.
+
+## Die Welt
+
+- **Startgebiet Sonnenruh:** handgebaute Karte mit Silberfluss, Mooswald, Südwald, Ostweiden, dem verschneiten Frosthang und der heißen Glutsenke.
+- **Endlose Welt drumherum:** Sie wird beim Laufen erzeugt und ist für denselben Ort immer gleich.
+  - 10 Biome: Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und Seen. Im Norden wird es kälter, im Süden heißer.
+  - Dörfer und Städte mit eigenen Namen, Heilhaus, Laden und Bewohnern. Straßen verbinden sie miteinander und mit Sonnenruh.
+  - Berge mit Höhlen: Drinnen gibt es Kristalle, Höhlenmonster und eine Schatztruhe.
+  - Wilde Monster werden mit der Entfernung zu Sonnenruh stärker (bis Level 70) und sind dann öfter schon entwickelt.
+
+## Monster
+
+31 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
 
 ## Technik
-- HTML5 Canvas, Vanilla JavaScript, keine externen Abhängigkeiten.
-- 256 × 256 Tiles, deterministisch aus Weltkoordinaten, 32 × 32 Tiles pro gerendertem Chunk, begrenzter Chunk-Cache.
-- Kamera, Kollision, Tiefensortierung und mobile Touch-Steuerung.
-- Eigene prozedural gezeichnete Pixelgrafiken.
 
-Lokal: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
-Tests: `for t in tests/*.cjs; do node $t; done`.
+- HTML5 Canvas und Vanilla JavaScript, keine externen Abhängigkeiten, kein Build-Schritt.
+- `src/world.js`: Welt und Wegfindung. Value-Noise für Höhe, Feuchte und Temperatur, Siedlungen und Straßen in einem 64er-Raster, Höhlen in einem eigenen Koordinatenbereich, Cache für bereits berechnete Kacheln.
+- `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
+- `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
+- `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
+- Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
+
+Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
+Tests: `for t in tests/*.cjs; do node $t; done`
 
 ## Roadmap
-- Eigene hochwertige Tilesets und Charakteranimationen
-- Eigene Grafiken für die Entwicklungsstufen (bisher umgefärbte Platzhalter)
-- Weitere Aufgaben und Regionen
-- Weitere Regionen und persistenter Weltzustand
-- Native mobile Verpackung und später Multiplayer
 
-Dies ist ein technischer Singleplayer-Prototyp, keine fertige App. Die Karte ist endlich; native App-Store-Builds und Multiplayer sind noch nicht umgesetzt.
+- Eigene, hochwertige Grafiken für alle Entwicklungsstufen und neuen Arten
+- Hochwertige Tilesets und mehr Charakteranimationen
+- Mehr Aufgaben, Arenen oder Trainerkämpfe in den Städten
+- Native mobile Verpackung, später Multiplayer
+
+Dies ist ein Singleplayer-Prototyp und keine fertige App.
