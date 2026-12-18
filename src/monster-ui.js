@@ -59,6 +59,7 @@ function checkMessages(){
  if(fights>=25)M.message(state,'f25','Fischer Jost','Erfahrene Kämpferin'.replace('Kämpferin',state.hero.gender==='w'?'Kämpferin':'Kämpfer'),'25 Kämpfe schon! Weiter weg von Sonnenruh werden die Monster stärker. Nimm genug Heiltränke mit.');
  if(state.stats.evolutions>=1)M.message(state,'evo1','Heilerin Lina','Eine Entwicklung!','Ich habe gehört, eines deiner Monster hat sich entwickelt! Bring es ruhig mal zum Durchchecken vorbei.');
  if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
+ if(state.wins>=3)M.message(state,'jostrod','Fischer Jost','Komm mal zum Fluss','Ich stehe am Silberfluss östlich vom Dorf. Ich hätte da etwas, das dir gefallen könnte …');
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
  if(state.opened.length>=1)M.message(state,'o1','Tom','Schatz gefunden?!','Ist das wahr, du hast eine Schatztruhe in einer Höhle gefunden? Das ist so cool!');
 }
@@ -192,6 +193,8 @@ function talk(arg){
  else if(id==='tom'){
   const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
   dialog(npc,tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
+ }else if(id==='jost'&&!state.keyItems.includes('rod')){
+  dialog(npc,'Du siehst aus, als hättest du Geduld. Ich bin zu alt für lange Angeltouren. Hier, nimm meine alte Angel! An jedem See und Fluss kannst du damit Wasser-Monster fangen, die du sonst nirgends findest.',[['getrod','🎣 Angel nehmen',true]]);
  }else if(id==='jost'){
   const tips=['Der Silberfluss fließt endlos nach Norden und Süden. Weiter weg vom Dorf triffst du stärkere Monster, manchmal sogar schon entwickelte!','Im Mooswald im Nordwesten war es lange ganz dunkel. Ruben weiß mehr darüber.','Ein Tipp vom alten Jost: Ein Beleber weckt ein erschöpftes Monster auch mitten im Kampf wieder auf.','Am Ufer quaken die Teichkröts, und bei Regen kriechen Schleimschnecks heraus.','In den Bergen gibt es Höhlen. Tipp auf den dunklen Eingang in der Felswand, dann gehst du hinein.'];
   dialog(npc,tips[jostTip++%tips.length],[['close','Petri Heil!',true]]);
@@ -204,6 +207,7 @@ function talk(arg){
 }
 let talkCount=0;
 function npcMarker(id){
+ if(id==='jost'&&state.team.length&&!state.keyItems.includes('rod'))return '!';
  if(id!=='ruben'||!state.team.length)return '';
  const q=M.questInfo(state);
  if(q.finished)return '';
@@ -273,7 +277,7 @@ function battleButtons(ours){
 function renderBattle(){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
  const title=tr?esc(tr.leader):name(enemy.species);
- const eyebrow=tr?'Arenakampf · '+esc(tr.type)+'-Arena':boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):enemy.shiny?'✦ Schillernde Begegnung':'Wilde Begegnung';
+ const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):enemy.shiny?'✦ Schillernde Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
  show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span>')+'<div class="arena'+(boss?' boss':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
@@ -295,13 +299,22 @@ function startEncounter(wild,area){
  if(boss)battle.wild={...wild,boss:true};
  renderBattle();return true;
 }
-function startArena(arena){
+function startArena(arena){startTrainer({...arena,kind:'arena'});}
+function startTrainer(tr){
  const ours=M.active(state);
- if(!ours){dialog(arenaNpc(arena),'Dein Team ist erschöpft. Lass es zuerst im Heilhaus versorgen!',[['close','Okay',true]]);return;}
- const team=arena.team.map((m,i)=>M.creature(m.species,m.level,-1-i));
+ if(!ours){dialog(trainerNpc(tr),'Dein Team ist erschöpft. Lass es zuerst im Heilhaus versorgen!',[['close','Okay',true]]);return;}
+ const team=tr.team.map((m,i)=>M.creature(m.species,m.level,-1-i));
  for(const m of team)M.see(state,m.species);
- battle=baseBattle({wild:{key:arena.key,trainer:true},trainer:{...arena,team,idx:0},enemy:team[0],area:arena.town,areaClass:'arena',log:esc(arena.leader)+' schickt '+name(team[0].species)+' in den Kampf!'});
+ const areaClass=tr.kind==='arena'?'arena':AREA_CLASS[hooks.biomeHere?.()]||'meadow';
+ battle=baseBattle({wild:{key:tr.key,trainer:true},trainer:{...tr,team,idx:0},enemy:team[0],area:tr.town||hooks.regionHere?.()||'',areaClass,log:esc(tr.leader)+' schickt '+name(team[0].species)+' in den Kampf!'});
  M.count(state.fought,team[0].species);setSave();renderBattle();
+}
+function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',name:tr.leader,pal:tr.pal||{}};}
+let pendingTrainer=null;
+function challenge(tr){
+ const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
+ if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
+ dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Monster · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
  battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;
@@ -328,6 +341,14 @@ function enemyDown(log){
  if(tr&&tr.idx<tr.team.length-1){
   later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},900);
   return;
+ }
+ if(tr&&tr.kind!=='arena'){
+  state.gold+=tr.reward;if(!state.beaten.includes(tr.key))state.beaten.push(tr.key);
+  const statKey={road:'trainers',grunt:'grunts',commander:'commander',morgrim:'morgrim'}[tr.kind];state.stats[statKey]=(state.stats[statKey]||0)+1;
+  const outro={road:'Wow, du bist richtig gut!',grunt:'Argh! Das war nicht das letzte Mal! Team Nebelkralle vergisst nichts!',commander:'Unmöglich … Ich muss dem Nebelfürsten Bericht erstatten. Er wartet am Ende des alten Pfads im Mooswald …',morgrim:'Der Nebel … lichtet sich. Vielleicht war ich im Unrecht. Team Nebelkralle löst sich auf.'}[tr.kind];
+  if(tr.kind==='morgrim')M.message(state,'morgrim','Ältester Ruben','Du hast es geschafft!','Ganz Sonnenruh hat gesehen, wie sich der Nebel lichtet! Komm zu mir, du hast dir eine große Belohnung verdient.');
+  text+='<span class="reward">'+esc(tr.leader)+': „'+esc(outro)+'“ +'+tr.reward+' Taler</span>';
+  later(()=>battle&&finish('trainer',text),700);return;
  }
  if(tr){
   const first=M.addBadge(state,tr),bonus=150+tr.level*10;state.gold+=bonus;
@@ -391,7 +412,7 @@ function capture(kind='stone'){
   if(success){
    const ours=M.active(state),e=battle.enemy,mon=M.recruit(state,e.species,e.level);
    mon.hp=Math.max(1,e.hp);if(e.status)mon.status=e.status;if(e.shiny){mon.shiny=true;if(!state.shinies.includes(e.species))state.shinies.push(e.species);}
-   state.stats.catches++;M.count(state.caughtBy,mon.species);
+   state.stats.catches++;if(battle.wild.fished)state.stats.fished++;M.count(state.caughtBy,mon.species);
    const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earn(ours,8+e.level*2));return;
@@ -415,6 +436,20 @@ function switchMon(id){
  const mon=state.team.find(item=>item.id===id&&item.hp>0);
  if(!mon||mon.id===state.activeId||battle.locked)return;
  state.activeId=mon.id;battle.fx=null;queueEnemy(name(mon.species)+' betritt den Kampf.');
+}
+/* ---------- Story-Gegner ---------- */
+function storyActors(x0,y0,x1,y1){
+ const step=M.storyStep(state),out=[];
+ if(step===7){
+  for(let cj=Math.floor(y0/MW.CELL);cj<=Math.floor(y1/MW.CELL);cj++)for(let ci=Math.floor(x0/MW.CELL);ci<=Math.floor(x1/MW.CELL);ci++){
+   const s=MW.settlement(ci,cj);if(!s||!s.town)continue;const key='g'+s.key;if(state.beaten.includes(key))continue;
+   const x=s.x+5,y=s.y,dist=Math.abs(s.x-111)+Math.abs(s.y-127);if(x<x0||x>x1||y<y0||y>y1)continue;
+   out.push({...M.villain('grunt',key,Math.max(8,6+Math.floor(dist/22))),x,y});
+  }
+ }
+ if(step===8){const s=MW.settlement(4,1),x=s.x+5,y=s.y;if(!state.beaten.includes('vesna')&&x>=x0&&x<=x1&&y>=y0&&y<=y1)out.push({...M.villain('commander','vesna',18),x,y,town:s.label});}
+ if(step===9){const x=54,y=82;if(!state.beaten.includes('morgrim')&&x>=x0&&x<=x1&&y>=y0&&y<=y1)out.push({...M.villain('morgrim','morgrim',27),x,y,town:'Mooswald'});}
+ return out;
 }
 /* ---------- Arena ---------- */
 function arenaNpc(arena){return {id:'arena',name:arena.leader,pal:{hair:'#2a2230',skin:'#e2b893',shirt:typeColor(arena.type)}};}
@@ -504,6 +539,8 @@ content.addEventListener('click',event=>{
   return;
  }
  if(screen==='talk'){
+  if(action==='trainerfight'){if(pendingTrainer)startTrainer(pendingTrainer);return;}
+  if(action==='getrod'){if(!state.keyItems.includes('rod')){state.keyItems.push('rod');M.message(state,'rod','Fischer Jost','Deine Angel','Stell dich ans Ufer eines Sees oder Flusses. Dann erscheint unten der Knopf „🎣 Angeln“. Wenn der Schwimmer zuckt und „!“ erscheint, schnell ziehen! Ganz tief unten soll der seltene Laternfisch leben.');setSave();}dialog(talking,'Viel Spaß beim Angeln! Wenn der Schwimmer zuckt, musst du schnell sein.',[['close','Danke, Jost!',true]]);return;}
   if(action==='arenafight'){if(currentArena)startArena(currentArena);return;}
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
@@ -542,5 +579,5 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();

@@ -326,3 +326,8 @@ button:disabled{opacity:.5;cursor:default}
 .item-icon.hyperpotion{color:#ff7a5a}.item-icon.burnheal{color:#f5a078}.item-icon.poisonheal{color:#b57ae0}.item-icon.iceheal{color:#7fc3e0}.item-icon.paraheal{color:#d9b82f}.item-icon.antidote{color:#3f8f6a}
 .mini-hp{display:block;width:110px;height:5px;border-radius:3px;background:#e2ddd2;overflow:hidden;margin-top:3px}.mini-hp b{display:block;height:100%;background:#3f8f6a}
 .phone-screen .item-target:disabled{opacity:.45}
+/* ---- 1.0: Angeln ---- */
+.fish-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;min-width:150px;background:#1f4f6a;border-color:#9fd3ec;font-size:15px}
+.fish-btn.bite{background:#c9573f;border-color:#ffd84a;animation:bitePulse .25s infinite alternate}
+@keyframes bitePulse{to{transform:translateX(-50%) scale(1.08)}}
+.camera-mode .fish-btn{display:none}

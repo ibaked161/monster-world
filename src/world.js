@@ -279,6 +279,32 @@ function nearestHeal(x,y){
  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const s=settlement(ci+i,cj+j);if(!s)continue;const b=s.houses[0],d=(x-b.door.x)**2+(y-b.door.y)**2;if(d<dist){dist=d;best=b;}}
  return best;
 }
+/* ---------- Trainer an den Wegen ---------- */
+const HOME_TRAINERS=[{x:112,y:99},{x:85,y:126},{x:112,y:168},{x:180,y:126}];
+const TBLOCK=22,trainerCache=new Map();
+function trainerBlock(bx,by){
+ const key=bx+','+by;if(trainerCache.has(key))return trainerCache.get(key);
+ let t=null;
+ const x0=bx*TBLOCK,y0=by*TBLOCK;
+ if(isHome(x0,y0)&&isHome(x0+TBLOCK-1,y0+TBLOCK-1)){t=null;}
+ else if(!isCave(x0,y0)&&hash(bx,by,901)<0.5){
+  const start=Math.floor(hash(bx,by,902)*TBLOCK*TBLOCK);
+  for(let k=0;k<TBLOCK*TBLOCK;k+=7){
+   const i=(start+k)%(TBLOCK*TBLOCK),x=x0+i%TBLOCK,y=y0+Math.floor(i/TBLOCK);
+   if(isHome(x,y))continue;
+   const c=cell(x,y);
+   if(c.t===T.PATH&&!c.settlement&&!c.blocked&&homeDistance(x,y)>2){t={key:'t'+x+','+y,x,y,seed:Math.floor(hash(bx,by,903)*100000)};break;}
+  }
+ }
+ trainerCache.set(key,t);return t;
+}
+function trainersIn(x0,y0,x1,y1){
+ const out=HOME_TRAINERS.filter(t=>t.x>=x0&&t.x<=x1&&t.y>=y0&&t.y<=y1).map(t=>({key:'t'+t.x+','+t.y,x:t.x,y:t.y,seed:t.x*31+t.y,home:true}));
+ if(isCave(x0,y0))return out;
+ for(let by=Math.floor(y0/TBLOCK);by<=Math.floor(y1/TBLOCK);by++)for(let bx=Math.floor(x0/TBLOCK);bx<=Math.floor(x1/TBLOCK);bx++){const t=trainerBlock(bx,by);if(t&&t.x>=x0&&t.x<=x1&&t.y>=y0&&t.y<=y1)out.push(t);}
+ return out;
+}
+const nearWater=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dy])=>cell(x+dx,y+dy).t===T.WATER)||null;
 /* ---------- Pathfinding ---------- */
 function nearest(x,y){if(walk(x,y))return{x,y};for(let r=1;r<=5;r++){let best=null,dist=Infinity;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r||!walk(x+i,y+j))continue;let d=i*i+j*j;if(d<dist){dist=d;best={x:x+i,y:y+j}}}if(best)return best}return null}
 class Heap{
@@ -305,6 +331,6 @@ function region(x,y){
  if(isCave(x,y)){const c=caveFromPoint(x,y);return c.levels>1?'Höhle · Ebene '+(c.L+1)+'/'+c.levels:'Höhle';}
  if(!isHome(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
  if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(y<62)return'Frosthang';if(y>200)return'Glutsenke';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
-root.MW={SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

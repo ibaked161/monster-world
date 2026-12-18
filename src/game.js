@@ -120,6 +120,90 @@ function drawPerson(x,y,dir,moving,walkTime,pal,small){
  else if(!back)rect(ctx,x-5,y-12-bob+k,10,2,pal.trim);
 }
 const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',hair2:'#b0683a',skin:'#efc6a0',arm:'#e2b893',pants:'#3a3550',pack:'#8a6ab8',long:true};
+/* ---------- Begleiter ---------- */
+let trail=[];
+function recordTrail(){const l=trail[trail.length-1];if(!l||Math.hypot(l.x-hero.x,l.y-hero.y)>=2)trail.push({x:hero.x,y:hero.y});if(trail.length>60)trail.shift();}
+function companionPos(){
+ const mon=MonsterUI.activeMon?.();if(!mon||trail.length<2)return null;
+ let need=18,i=trail.length-1,px=hero.x,py=hero.y;
+ while(i>=0){const t=trail[i],d=Math.hypot(px-t.x,py-t.y);if(d>=need){const f=need/d;return {x:px+(t.x-px)*f,y:py+(t.y-py)*f,mon,dx:hero.x-(px+(t.x-px)*f)};}need-=d;px=t.x;py=t.y;i--;}
+ const t=trail[0];return {x:t.x,y:t.y,mon,dx:hero.x-t.x};
+}
+let compFace=1;
+function drawCompanion(c){
+ const img=(c.mon.shiny&&shinySprite(c.mon.species))||wildSprites.get(c.mon.species);if(!img)return;
+ if(Math.abs(c.dx)>2)compFace=c.dx>0?-1:1;
+ const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=18;
+ rect(ctx,x-6,y+2,12,3,'#00000033');
+ if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);ctx.drawImage(img,-size/2,-size,size,size);ctx.restore();}
+}
+/* ---------- Trainer und Story-Gegner ---------- */
+const actorCache=new Map();
+function actorsIn(x0,y0,x1,y1){
+ const st=MonsterUI.getState(),out=[];
+ for(const t of MW.trainersIn(x0,y0,x1,y1)){let a=actorCache.get(t.key);if(!a){a={...MWMonsters.roadTrainer(t,Math.max(3,levelHere(t.x,t.y)+1)),x:t.x,y:t.y};actorCache.set(t.key,a);}out.push(a);}
+ for(const a of MonsterUI.storyActors(x0,y0,x1,y1))out.push(a);
+ for(const a of out)a.beaten=st.beaten.includes(a.key);
+ return out;
+}
+function drawActor(a){
+ const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,dx=hero.tx-a.x,dy=hero.ty-a.y,near=Math.abs(dx)+Math.abs(dy)<=6;
+ const dir=near?(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')):'down';
+ drawPerson(x,y,dir,false,0,{...a.pal,dark:'#2b2f3a',arm:a.pal.skin},false);
+ if(a.kind!=='road'){rect(ctx,x-2,y-11,4,3,'#c9a6e8');}
+ if(!a.beaten&&near)bubble(x,y-24,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
+}
+function checkSight(){
+ if(MonsterUI.busy()||camOn||!MonsterUI.hasTeam())return;
+ for(const a of actorsIn(hero.tx-4,hero.ty-4,hero.tx+4,hero.ty+4)){
+  if(a.beaten)continue;const dx=a.x-hero.tx,dy=a.y-hero.ty;
+  if((dx===0&&Math.abs(dy)<=3)||(dy===0&&Math.abs(dx)<=3)||(Math.abs(dx)+Math.abs(dy)<=2)){
+   route=[];pendingAction=null;marker=null;face(a.x,a.y);say('!');
+   setTimeout(()=>{if(!MonsterUI.busy())MonsterUI.challenge(a)},350);return true;
+  }
+ }
+ return false;
+}
+/* ---------- Angeln ---------- */
+let fishing=null;
+const fishBtn=$('fishBtn');
+function fishArea(){const c=cell(hero.tx,hero.ty);if(MW.isCave(hero.tx,hero.ty))return 'Höhle';if(c.biome)return c.biome;const r=region(hero.tx,hero.ty);return r==='Frosthang'?'Frosthang':'default';}
+function updateFishBtn(){
+ const st=MonsterUI.getState(),can=st.keyItems.includes('rod')&&!next&&!route.length&&!MonsterUI.busy()&&!camOn&&!!MW.nearWater(hero.tx,hero.ty);
+ const show=can||!!fishing;fishBtn.hidden=!show;
+ if(show)fishBtn.textContent=fishing?(fishing.phase==='bite'?'❗ Jetzt ziehen!':'🎣 Warten …'):'🎣 Angeln';
+ fishBtn.classList.toggle('bite',fishing?.phase==='bite');
+}
+function startFishing(){
+ const w=MW.nearWater(hero.tx,hero.ty);if(!w)return;
+ face(hero.tx+w[0],hero.ty+w[1]);
+ const now=performance.now();fishing={x:hero.tx+w[0],y:hero.ty+w[1],phase:'wait',biteAt:now+1500+Math.random()*3500};
+}
+function reel(){
+ if(!fishing)return;
+ if(fishing.phase!=='bite'){fishing=null;say('Zu früh gezogen! Nichts hat angebissen.');updateFishBtn();return;}
+ fishing=null;updateFishBtn();
+ const area=fishArea(),lvl=levelHere(hero.tx,hero.ty)+1,f=MWMonsters.fishFor(area,lvl);
+ say('Da hängt etwas dran!');
+ MonsterUI.startFishing({key:'fish'+Date.now(),x:hero.tx,y:hero.ty,species:f.species,level:f.level,shiny:f.shiny,biome:area==='default'?'See':area,fished:true},region(hero.tx,hero.ty));
+}
+function tickFishing(){
+ if(!fishing)return;const now=performance.now();
+ if(next||route.length||MonsterUI.busy()){fishing=null;return;}
+ if(fishing.phase==='wait'&&now>=fishing.biteAt){fishing.phase='bite';fishing.until=now+1100;if(navigator.vibrate)try{navigator.vibrate(80)}catch{}}
+ else if(fishing.phase==='bite'&&now>fishing.until){fishing=null;say('Entwischt! Versuch es noch einmal.');}
+}
+function drawFishing(){
+ if(!fishing)return;
+ const bx=(fishing.x+.5)*TILE-camera.x,by=(fishing.y+.5)*TILE-camera.y,hx=hero.x-camera.x,hy=hero.y-camera.y-14;
+ ctx.strokeStyle='#e8e0c8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx+(bx>hx?6:-6),hy-6);ctx.quadraticCurveTo((hx+bx)/2,Math.min(hy,by)-14,bx,by);ctx.stroke();
+ const bite=fishing.phase==='bite',dip=bite?Math.sin(last*0.04)*2+2:Math.sin(last*0.006)*0.8,r=(last*0.02)%10;
+ ctx.strokeStyle='rgba(220,240,255,'+(1-r/10)+')';ctx.beginPath();ctx.ellipse(bx,by+2,4+r,2+r/2,0,0,Math.PI*2);ctx.stroke();
+ rect(ctx,bx-2,by-3+dip,4,3,'#e0402f');rect(ctx,bx-2,by+dip,4,2,'#ffffff');
+ if(bite)bubble(bx,by-8,'!','#ffd84a');
+}
+fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
+setInterval(()=>{tickFishing();updateFishBtn();},120);
 function drawHero(){drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
@@ -208,6 +292,9 @@ function draw(){
  for(const n of MW.npcsIn(x0,y0,x1,y1))drawable.push({y:(n.y+.8)*TILE-camera.y,fn:()=>drawNpc(n)});
  for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>house(b)});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
+ const comp=companionPos();if(comp)drawable.push({y:comp.y-camera.y,fn:()=>drawCompanion(comp)});
+ for(const a of actorsIn(x0,y0,x1,y1))drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawActor(a)});
+ drawFishing();
  drawable.push({y:hero.y-camera.y,fn:drawHero});drawable.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
  const here=zone(hero.tx,hero.ty);
  if(snowy(here))weather('#ffffff',0.03,1);else if(here==='Vulkanland'||here==='ash')weather('#ff9a3c',-0.02,0.6);
@@ -261,6 +348,7 @@ function runAction(){
  if(!a)return;
  if(a.type==='wild'){MonsterUI.startEncounter(a.mon,region(a.mon.x,a.mon.y));}
  else if(a.type==='npc'){face(a.npc.x,a.npc.y);MonsterUI.talk(a.npc);}
+ else if(a.type==='actor'){face(a.actor.x,a.actor.y);MonsterUI.challenge(a.actor);}
  else if(a.type==='door'){hero.dir='up';const s=cell(a.house.door.x,a.house.door.y).settlement;MonsterUI.openBuilding(a.house.kind,s?s.npcs.find(n=>n.role===(a.house.kind==='heal'?'healer':'merchant')):null,s);}
  else if(a.type==='chest'){face(a.x2,a.y2);MonsterUI.openChest(a.key,levelHere(a.x2,a.y2)+4,caveGuard());}
  else if(a.type==='cave'){const info=MW.caveInfo(a.cave);teleport(info.spawn.x,info.spawn.y);hero.dir='right';say('Du betrittst eine dunkle Höhle …');}
@@ -272,7 +360,7 @@ function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||S
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b){move(b.door.x,b.door.y,{type:'door',house:b})}
-function teleport(x,y){route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
+function teleport(x,y){trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  if(MonsterUI.busy()){follow();return;}
@@ -281,8 +369,9 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
+ recordTrail();
  }
  follow();
 }
@@ -294,6 +383,7 @@ canvas.addEventListener('pointerdown',e=>{
  for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
+ for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<10&&py>ay-26&&py<ay+3){const spot=adjacentTo(a.x,a.y);if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
  for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-26&&py<ny+3){interactNpc(n);return}}
  if(c.object==='house'&&c.house.kind){enterHouse(c.house);return}
  const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>b.kind&&tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
@@ -405,7 +495,7 @@ MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
  onEncounterEnd:(mon,outcome)=>cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000)),
  teleport:(x,y,label)=>{teleport(x,y);hero.dir='down';say('Du bist in '+label+' angekommen.');},
- weather:()=>weatherAt(hero.tx,hero.ty),isNight,
+ weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
  say,
  onChange:()=>{window.Phone?.badge();updateLocation();}

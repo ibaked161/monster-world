@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.0** mit 50 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -27,7 +27,10 @@ Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozed
 - **Schillernde Monster:** Mit 1 % Chance erscheint ein Monster in anderer Farbe und funkelt. Gefangene Schillernde sind im Bestiarium markiert.
 - **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
 - **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, und die Heiler verkaufen Heilmittel (Heil-, Hyper- und Supertrank, Beleber, Gegenmittel sowie Brandsalbe, Gegengift, Auftauer und Lähmungsspray). Im Laden gibt es zusätzlich Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus. Jeder Heiler, bei dem du schon warst, wird zum Reiseziel: Von jedem Heiler aus kannst du dich zu allen bekannten Heilhäusern teleportieren.
-- **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
+- **Begleiter:** Dein aktives Monster läuft auf der Karte hinter dir her.
+- **Trainer auf den Wegen:** An Straßen und Pfaden warten Trainer. Wer in ihre Sichtlinie läuft, wird herausgefordert. Siege bringen Taler und doppelte EP.
+- **Angeln:** Fischer Jost schenkt dir eine Angel. Am Ufer von Seen und Flüssen erscheint „🎣 Angeln“. Wenn der Schwimmer zuckt, schnell ziehen. Manche Arten wie der Laternfisch gibt es nur beim Angeln.
+- **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette: Bosskampf gegen den Schattenflaum, Monsterdex-Auftrag, Reisen, Höhlenerkundung und als Story-Finale der Kampf gegen **Team Nebelkralle** (Rüpel in den Städten, Kommandantin Vesna in Bärenburg und Nebelfürst Morgrim am Ende des Mooswald-Pfads).
 - **Speichern:** Spielstand und Position werden automatisch lokal im Browser gespeichert.
 
 ## Die Welt
@@ -43,7 +46,7 @@ Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozed
 
 ## Monster
 
-49 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+50 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
 
 ## Technik
 

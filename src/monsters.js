@@ -50,9 +50,10 @@ const SPECIES = {
  sturmling:{name:'Sturmling',type:'Elektro',hp:5,attack:7,defense:4,move:'Wolkenblitz',power:15,dex:'Eine kleine Gewitterwolke mit schlechter Laune. Bei Sturm ist es am glücklichsten.'},
  kristallis:{name:'Kristallis',type:'Eis',hp:8,attack:5,defense:8,move:'Kristallsplitter',power:14,dex:'Wächst langsam in tiefen Höhlen. Sein Inneres glitzert wie ein Sternenhimmel.'},
  florelle:{name:'Florelle',type:'Natur',hp:5,attack:5,defense:4,move:'Blütenstaub',power:13,dex:'Schwebt über Blumenwiesen und bestäubt jede Blüte, die sie findet.'},
+ laternfisch:{name:'Laternfisch',type:'Wasser',hp:8,attack:7,defense:5,move:'Tiefenlicht',power:16,fishOnly:true,dex:'Lebt tief unten in Seen. Nur wer geduldig angelt, bekommt ihn je zu Gesicht.'},
  schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'}
 };
-const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','schattenflaum'];
+const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum'];
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
@@ -79,7 +80,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -103,6 +104,7 @@ function normalize(raw){
  result.seen=list(raw.seen,result.caught);
  const keys=v=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&k.length<40))].slice(0,5000):[];
  result.badges=Array.isArray(raw.badges)?raw.badges.filter(b=>b&&typeof b.key==='string'&&TYPES.includes(b.type)).slice(0,200).map(b=>({key:b.key.slice(0,40),type:b.type,town:String(b.town||'').slice(0,40),leader:String(b.leader||'').slice(0,40),t:Number.isFinite(b.t)?b.t:0})):[];
+ result.beaten=keys(raw.beaten).slice(-3000);result.keyItems=keys(raw.keyItems).filter(k=>k==='rod');
  result.shinies=keys(raw.shinies).filter(isSpecies);result.photos=keys(raw.photos).filter(isSpecies);result.achievements=keys(raw.achievements);
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
@@ -246,7 +248,10 @@ const ACH=[
  ['trade','🔁','Tauschpartner','Monster getauscht',s=>s.stats.trades,[1,5]],
  ['gold','🪙','Schatzmeister','Taler auf einmal besessen',s=>s.gold,[1000,10000]],
  ['night','🌙','Nachtschwärmer','Nachtmonster gefangen',s=>['schattling','mondflatter'].filter(id=>s.caught.includes(id)).length,[1,2]],
- ['hero','🛡️','Held von Sonnenruh','Schattenflaum besiegt',s=>s.stats.boss,[1]]
+ ['hero','🛡️','Held von Sonnenruh','Schattenflaum besiegt',s=>s.stats.boss,[1]],
+ ['trainer','🤝','Trainerprofi','Trainer besiegt',s=>s.stats.trainers,[1,10,50]],
+ ['fish','🎣','Angler','Monster beim Angeln gefangen',s=>s.stats.fished,[1,10,30]],
+ ['nebel','🌫️','Nebelbrecher','Team Nebelkralle besiegt',s=>s.stats.morgrim,[1]]
 ];
 const ROMAN=['I','II','III','IV','V'];
 function achievements(state){
@@ -258,6 +263,56 @@ function unlockAchievements(state){
  const fresh=[];
  for(const a of achievements(state))if(a.done&&!state.achievements.includes(a.key)){state.achievements.push(a.key);state.gold+=a.reward;fresh.push(a);}
  return fresh;
+}
+/* Trainer an den Wegen */
+const TRAINER_CLASSES=[
+ {title:'Käfersammler',types:['Insekt'],names:['Paul','Linus','Mats','Jonte']},
+ {title:'Anglerin',types:['Wasser'],names:['Marie','Tilda','Ronja','Ella']},
+ {title:'Wanderer',types:null,names:['Erik','Jannis','Theo','Bastian']},
+ {title:'Bergsteigerin',types:['Stein','Luft'],names:['Frida','Hanna','Kira','Luise']},
+ {title:'Gärtner',types:['Natur'],names:['Oskar','Henri','Malte','Fiete']},
+ {title:'Feuerspuckerin',types:['Feuer'],names:['Zoe','Nina','Leni','Mia']},
+ {title:'Forscherin',types:null,names:['Ida','Clara','Wiebke','Romy']},
+ {title:'Eisläufer',types:['Eis'],names:['Sven','Nils','Lasse','Ole']},
+ {title:'Elektrikerin',types:['Elektro'],names:['Jule','Pia','Carla','Ina']},
+ {title:'Vogelfreund',types:['Luft'],names:['Anton','Emil','Kalle','Moritz']}
+];
+const TRAINER_LINES=['Hey, du da! Unsere Blicke haben sich getroffen. Das heißt: Kampf!','Ich trainiere schon den ganzen Tag. Zeig mal, was du drauf hast!','Halt! Niemand kommt hier vorbei, ohne gegen mich zu kämpfen.','Endlich ein Gegner! Ich hab mich schon gelangweilt.','Meine Monster sind bereit. Sind deine es auch?'];
+const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter);
+function roadTrainer(t,level){
+ const r=n=>((Math.imul(t.seed+n*7919,2654435761)>>>0)%100000)/100000;
+ const cls=TRAINER_CLASSES[Math.floor(r(1)*TRAINER_CLASSES.length)];
+ const size=1+Math.floor(r(2)*3),team=[];
+ for(let i=0;i<size;i++){
+  const type=cls.types?cls.types[Math.floor(r(10+i)*cls.types.length)]:TYPES[Math.floor(r(10+i)*TYPES.length)];
+  const pool=POOL_BY_TYPE(type).filter(id=>!SPECIES[id].from||level>=14);
+  team.push({species:pool[Math.floor(r(20+i)*pool.length)],level:Math.max(2,level+i-1)});
+ }
+ return {kind:'road',key:t.key,leader:cls.title+' '+cls.names[Math.floor(r(3)*cls.names.length)],title:cls.title,team,level,intro:TRAINER_LINES[Math.floor(r(4)*TRAINER_LINES.length)],reward:40+level*8,pal:{shirt:['#c9573f','#3f8fc9','#6fae4e','#d9a53f','#8a6ab8'][Math.floor(r(5)*5)],hair:['#3a2b26','#c0643f','#e1b65a','#5d4035'][Math.floor(r(6)*4)],skin:['#efc6a0','#c99673','#e2b893','#a8754f'][Math.floor(r(7)*4)],pants:'#3d3550',trim:'#e9e0b8',hat:r(8)<0.3?'#c8a05a':null}};
+}
+/* Team Nebelkralle */
+const NEBEL_PAL={shirt:'#4a3a6a',trim:'#c9c9d8',hair:'#2a2230',skin:'#e2b893',pants:'#2a2230',hat:'#6a6a7a'};
+function villain(kind,key,level){
+ const T={
+  grunt:{leader:'Nebelkralle-Rüpel',team:[['schattling',0],['kieselkatz',1]],intro:'Hehehe! Team Nebelkralle übernimmt diese Stadt. Verschwinde, oder ich mach dich nebelig!',reward:120},
+  commander:{leader:'Kommandantin Vesna',team:[['mondflatter',1],['glutkeiler',2],['donnerigel',3]],intro:'Du bist also das Kind, das meine Rüpel verprügelt. Jetzt lernst du Team Nebelkralle richtig kennen!',reward:400},
+  morgrim:{leader:'Nebelfürst Morgrim',team:[['schattling',2],['gletscherrobbe',3],['wellenhai',4],['glutdrak',5]],intro:'Ich wollte nur, dass das ganze Land im Nebel versinkt. Du kommst zu spät, '+'Held. Oder vielleicht … gerade richtig?',reward:1200}
+ }[kind];
+ return {kind,key,leader:T.leader,team:T.team.map(([species,plus])=>({species,level:level+plus})),level,intro:T.intro,reward:T.reward,pal:kind==='morgrim'?{...NEBEL_PAL,shirt:'#2a1a3a',hat:'#1a1a1a',trim:'#c9a6e8',beard:true}:kind==='commander'?{...NEBEL_PAL,hair:'#c9c9d8',shirt:'#5a2a4a',hat:null}:NEBEL_PAL};
+}
+/* Angeln */
+const FISH={
+ default:['flossling','flossling','teichkroet','sumpflurch','schleimschneck','blubbi','laternfisch'],
+ Sumpf:['sumpflurch','sumpflurch','teichkroet','schleimschneck','flossling','laternfisch'],
+ Schneefeld:['pingeis','flossling','flockenrobbe','pingeis','laternfisch'],
+ 'Höhle':['laternfisch','laternfisch','schleimschneck','flossling'],
+ Frosthang:['pingeis','flossling','flockenrobbe','laternfisch']
+};
+function fishFor(area,level,random=Math.random){
+ const pool=FISH[area]||FISH.default;let species=pool[Math.floor(random()*pool.length)];
+ if(species==='laternfisch'&&random()<0.6)species='flossling';
+ const evo=SPECIES[species].evolve;if(evo&&level>=evo.level&&random()<0.4)species=evo.into;
+ return {species,level,shiny:random()<0.015};
 }
 /* Arenas: every town has a leader of one type with three monsters of that type */
 const LEADERS=['Arenaleiterin Wilma','Arenaleiter Bosse','Arenaleiterin Juna','Arenaleiter Ferro','Arenaleiterin Kaja','Arenaleiter Lasse','Arenaleiterin Smilla','Arenaleiter Rune'];
@@ -314,7 +369,10 @@ const QUESTS=[
  {title:'Schatten im Mooswald',giver:'ruben',need:1,relative:true,count:s=>s.stats.boss,goal:'Besiege den Schattenflaum im Mooswald',offer:'Seit Tagen liegt ein Schatten über dem Mooswald im Nordwesten. Folge dem Pfad nach Westen. Dort wartet der Schattenflaum. Heile dein Team vorher bei Lina!',done:'Der Mooswald ist wieder hell! Ganz Sonnenruh ist dir dankbar, Held.',reward:{gold:250,items:{revive:2}}},
  {title:'Monsterforscher',giver:'ruben',need:15,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Weißt du, wie viele Monsterarten es inzwischen gibt? Ich habe gehört, im verschneiten Frosthang im Norden und in der heißen Glutsenke im Süden leben ganz neue Arten. Bring deinen Monsterdex auf 15 gefangene Arten!',done:'Fünfzehn Arten! Du bist ein echter Monsterforscher. Hier, die hast du dir verdient.',reward:{gold:300,items:{superstone:5,superpotion:2}}},
  {title:'Weltenbummler',giver:'ruben',need:3,count:s=>s.visited.length,goal:'Besuche fremde Dörfer oder Städte',offer:'Hinter den Grenzen unseres Tals geht die Welt immer weiter! Folge den Straßen und besuche drei andere Dörfer oder Städte.',done:'Drei neue Orte! Erzähl mir später mehr davon. Hier, für die nächste Reise.',reward:{gold:200,items:{potion:5,revive:2}}},
- {title:'Höhlenforscher',giver:'ruben',need:2,count:s=>s.opened.length,goal:'Öffne Schatztruhen in Höhlen',offer:'In den Bergen gibt es dunkle Höhlen. Man sagt, ganz hinten in jeder Höhle steht eine Schatztruhe. Öffne zwei davon!',done:'Du hast wirklich Mut! Mit dieser Ausrüstung kommst du überall hin.',reward:{gold:400,items:{superstone:5,superpotion:3}}}
+ {title:'Höhlenforscher',giver:'ruben',need:2,count:s=>s.opened.length,goal:'Öffne Schatztruhen in Höhlen',offer:'In den Bergen gibt es dunkle Höhlen. Man sagt, ganz hinten in jeder Höhle steht eine Schatztruhe. Öffne zwei davon!',done:'Du hast wirklich Mut! Mit dieser Ausrüstung kommst du überall hin.',reward:{gold:400,items:{superstone:5,superpotion:3}}},
+ {title:'Ärger in der Stadt',giver:'ruben',need:3,relative:true,count:s=>s.stats.grunts,goal:'Besiege Rüpel von Team Nebelkralle in den Städten',offer:'Ich habe beunruhigende Nachrichten. Eine Bande namens <strong>Team Nebelkralle</strong> taucht in den Städten auf und bedroht die Leute. Ihre Rüpel stehen mitten auf den Plätzen. Jag drei von ihnen davon!',done:'Drei Rüpel weniger! Aber die Bande hat eine Anführerin. Sie soll sich in Bärenburg im Osten herumtreiben …',reward:{gold:300,items:{hyperpotion:3}}},
+ {title:'Die Kommandantin',giver:'ruben',need:1,relative:true,count:s=>s.stats.commander,goal:'Besiege Kommandantin Vesna in Bärenburg',offer:'Kommandantin Vesna führt die Rüpel an. Man hat sie auf dem Marktplatz von <strong>Stadt Bärenburg</strong> östlich von hier gesehen. Sei vorsichtig, ihre Monster sind stark!',done:'Du hast Vesna besiegt! Sie hat verraten, wer hinter allem steckt: der Nebelfürst Morgrim. Er versteckt sich am Ende des alten Pfads im Mooswald …',reward:{gold:500,items:{revive:3}}},
+ {title:'Der Nebelfürst',giver:'ruben',need:1,relative:true,count:s=>s.stats.morgrim,goal:'Besiege Nebelfürst Morgrim im Mooswald',offer:'Jetzt gilt es. Folge dem alten Pfad im Mooswald ganz nach Westen bis zu seinem Ende. Dort wartet der Nebelfürst Morgrim mit vier starken Monstern. Heile dein Team und nimm genug Tränke mit!',done:'Der Nebel lichtet sich! Team Nebelkralle ist geschlagen, und die Menschen in allen Städten feiern dich. Du bist ein wahrer Held, '+'aber die Welt ist groß. Es gibt noch viel zu entdecken!',reward:{gold:2000,items:{superpotion:5,superstone:5}}}
 ];
 function questInfo(state){
  const q=QUESTS[state.quest.index];
@@ -335,6 +393,7 @@ function completeQuest(state){
  return r;
 }
 const BOSS={x:78,y:100,species:'schattenflaum',level:12,key:'boss'};
+function storyStep(state){const q=questInfo(state);return !q.finished&&q.accepted&&!q.complete?q.index:-1;}
 function bossActive(state){const q=questInfo(state);return !q.finished&&q.index===3&&q.accepted&&!q.complete;}
 const fixed=[
  {x:117,y:124,species:'minzhopp',level:2},
@@ -395,6 +454,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

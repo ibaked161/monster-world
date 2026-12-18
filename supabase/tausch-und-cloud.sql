@@ -275,7 +275,7 @@ begin
      'wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel',
      'glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter',
      'flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle',
-     'sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling'])) then
+     'sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch'])) then
     raise exception 'Ungültiges Monster';
   end if;
   begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
