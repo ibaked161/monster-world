@@ -6,7 +6,7 @@ run/main_scene="res://main.tscn"
 window/size/viewport_width=320
 window/size/viewport_height=568
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep_width"
 window/handheld/orientation=1
 [rendering]
 renderer/rendering_method="gl_compatibility"
