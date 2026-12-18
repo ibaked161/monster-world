@@ -171,7 +171,7 @@ func _ready():
 	title_panel.add_child(labels)
 	location_label = Label.new()
 	var title = location_label
-	title.text = CHUNKS[region_coord].area
+	title.text = CHUNKS[region_coord].area + " · V6"
 	title.add_theme_color_override("font_color",Color("#4a5b42"))
 	title.add_theme_font_size_override("font_size",19)
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -234,7 +234,7 @@ func create_world_map(overlay: CanvasLayer, style: StyleBoxFlat):
 	content.add_theme_constant_override("separation",8)
 	panel.add_child(content)
 	var title = Label.new()
-	title.text = "Weltkarte"
+	title.text = "Weltkarte · 9 Gebiete"
 	title.add_theme_color_override("font_color",Color("#405744"))
 	title.add_theme_font_size_override("font_size",20)
 	content.add_child(title)
@@ -363,7 +363,7 @@ func _process(delta):
 	if current != region_coord:
 		region_coord = current
 		navigation_for(current)
-		location_label.text = CHUNKS[current].area
+		location_label.text = CHUNKS[current].area + " · V6"
 	refresh_regions()
 	camera.position = player
 	queue_redraw()
