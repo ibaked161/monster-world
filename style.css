@@ -60,3 +60,84 @@ button:disabled{opacity:.5;cursor:default}
 .switch-row{display:flex;gap:6px;margin-top:8px}.switch-row select{flex:1;min-width:0;background:#243f33;color:#f5f2d9;border:1px solid #758a67;border-radius:8px;padding:8px;font:inherit;font-size:12px}.switch-row button{min-height:39px;padding:7px 10px;font-size:12px}
 .capture-hint{margin:8px 0 0;font-size:10px;color:#a6c3a7;text-align:center}
 @media(max-height:650px){.monster-dialog{padding:12px}.arena{min-height:190px;padding:5px 9px}.arena .enemy-sprite,.arena .player-sprite{width:84px;height:84px}.arena-enemy,.arena-player{min-height:82px}.dialog-heading{margin-bottom:8px}.battle-log{min-height:45px;margin:7px 0}.battle-actions button{min-height:43px}.capture-hint{margin-top:5px}}
+
+/* ---- 0.3: Laden, Heilhaus, NPCs, Dex, Effekte ---- */
+.quest-info{min-width:0}.quest-info strong,.quest-info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.purse{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;font-weight:700;color:#f6dfa3;white-space:nowrap}
+#goldCount{color:#ffe28a}
+.legend .boss-key{color:#c9a4ff}
+.menu-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:-2px 0 12px}
+.menu-tabs button{min-height:36px;padding:6px 4px;font-size:12px;background:#203b31}
+.menu-tabs button.on{background:#3a704c;border-color:#bce699;color:#fff}
+.dialog-heading h3,.monster-dialog h3{font-size:13px;color:#bce699;margin:6px 0 8px}
+.item-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.item-card{display:flex;align-items:center;gap:10px;padding:8px 9px;background:#254437;border:1px solid #55775e;border-radius:10px}
+.item-card>div:not(.buy){flex:1;min-width:0;display:grid;gap:3px}.item-card strong{font-size:13px}.item-card strong small{color:#bce699}.item-card small{font-size:11px;color:#b8d1b3}
+.item-card button{min-height:34px;font-size:11px;padding:5px 9px;white-space:nowrap}
+.item-note{font-size:10px;color:#8fa98c;white-space:nowrap}
+.buy{display:flex;flex-direction:column;gap:4px}
+.item-icon{flex-shrink:0;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;background:#173026;border:1px solid #4c6b52}
+.item-icon.potion{color:#ff8e8e}.item-icon.superpotion{color:#ff5f9a}.item-icon.revive{color:#ffe07a}.item-icon.stone{color:#9fe0ff}.item-icon.superstone{color:#d4a6ff}
+.wide-btn{width:100%;background:#314f3f}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.dex-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:#203b31;border-color:#4d6b54;min-height:auto}
+.dex-cell.caught{background:#294b3b;border-color:#8eb474}
+.dex-cell small{align-self:flex-start;font-size:9px;color:#8fa98c}.dex-cell span{font-size:10px;font-weight:650;overflow-wrap:anywhere}
+.dex-cell .monster-art{width:52px;height:52px}
+.monster-art.silhouette{filter:brightness(0) opacity(.55)}
+.dex-unknown{width:52px;height:52px;display:grid;place-items:center;font-size:24px;color:#4f6d57;border:1px dashed #4f6d57;border-radius:12px}.dex-unknown.big{width:96px;height:96px;font-size:40px}
+.dex-detail{display:flex;gap:12px;align-items:center;margin-bottom:12px;background:#203b31;border:1px solid #55775e;border-radius:12px;padding:12px}
+.dex-detail .dex-big{width:96px;height:96px;flex-shrink:0}.dex-detail strong{font-size:17px}.dex-detail p{font-size:12px;line-height:1.45;color:#d0dfc8;margin:6px 0}.dex-detail small{display:block;font-size:11px;color:#bce699}
+.quest-card{background:#203b31;border:1px solid #8eb474;border-radius:12px;padding:12px;margin-bottom:12px}.quest-card strong{font-size:15px;color:#f6dfa3}.quest-card p{font-size:12px;color:#d0dfc8;margin:6px 0 8px;line-height:1.45}.quest-card small{font-size:11px;color:#bce699}
+.quest-bar{height:9px;border-radius:6px;background:#102419;border:1px solid #4d6753;overflow:hidden;margin-bottom:5px}.quest-bar span{display:block;height:100%;background:linear-gradient(90deg,#a7d782,#f0d36b)}
+.quest-done{list-style:none;padding:0;margin:0;font-size:12px;color:#a6c3a7;display:grid;gap:4px}
+/* dialogs */
+.talk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.talk.compact{margin-bottom:10px}
+.talk-box{flex:1;background:#f4ecd4;color:#2a2a22;border-radius:12px;padding:10px 12px;border:2px solid #8b7a55;position:relative}
+.talk-box .eyebrow{color:#6a7d3f}.talk-box p{margin:0;font-size:14px;line-height:1.45}.talk-box p+p{margin-top:2px}
+.talk-box:before{content:'';position:absolute;left:-8px;top:18px;border:7px solid transparent;border-right-color:#8b7a55;border-left:0}
+.reward{display:block;margin-top:8px;padding:6px 8px;border-radius:8px;background:#e6d9a8;font-weight:700;font-size:13px}
+.talk-buttons{display:flex;flex-direction:column;gap:7px}
+.talk-face{--hair:#5d4035;--skin:#e7bd94;--shirt:#4b9d89;flex-shrink:0;width:58px;height:58px;border-radius:12px;border:2px solid #91ad82;background:
+ radial-gradient(circle at 37% 52%,#262a2c 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#262a2c 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#335b4d,#21402f);image-rendering:pixelated}
+.face-ruben{--hair:#e8e4dc;--skin:#e2b893;--shirt:#7a5b9a}.face-lina{--hair:#c0643f;--skin:#efc6a0;--shirt:#e8e1d4}.face-mira{--hair:#3a2b26;--skin:#c99673;--shirt:#3f6f9e}.face-tom{--hair:#e1b65a;--skin:#f0c9a3;--shirt:#d9763f}.face-jost{--hair:#c8a05a;--skin:#d7a77f;--shirt:#4f7d5c}
+.evolve-btn{background:#6b4f8f!important;border-color:#c9a6e8!important}
+/* battle arenas */
+.arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9fd3c9 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7cc0b8 0 18%,transparent 19%),linear-gradient(180deg,#4b7f86,#2c5560)}
+.arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#7fa66a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#5f8c50 0 18%,transparent 19%),linear-gradient(180deg,#2f5a3d,#1d3a2a)}
+.arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#6f9461,#46704b)}
+.arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#3f2f5a 0 18%,transparent 19%),linear-gradient(180deg,#2a1f3d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
+.sprite-wrap{position:relative;flex-shrink:0}
+.arena .enemy-sprite.intro{animation:slideInR .5s ease-out}.arena .player-sprite.intro{animation:slideInL .5s ease-out}
+@keyframes slideInR{from{transform:translateX(120px);opacity:0}}@keyframes slideInL{from{transform:scaleX(-1) translateX(120px);opacity:0}}
+.arena .enemy-sprite.hit{animation:hitShake .45s}.arena .player-sprite.hit{animation:hitShakeP .45s}
+@keyframes hitShake{0%,100%{transform:none;filter:none}15%{transform:translateX(-6px);filter:brightness(2.2)}35%{transform:translateX(6px)}55%{transform:translateX(-4px);filter:brightness(1.8)}75%{transform:translateX(3px)}}
+@keyframes hitShakeP{0%,100%{transform:scaleX(-1);filter:none}15%{transform:scaleX(-1) translateX(-6px);filter:brightness(2.2)}35%{transform:scaleX(-1) translateX(6px)}55%{transform:scaleX(-1) translateX(-4px);filter:brightness(1.8)}75%{transform:scaleX(-1) translateX(3px)}}
+.arena .player-sprite.lunge{animation:lungeP .35s}.arena .enemy-sprite.lunge{animation:lungeE .35s}
+@keyframes lungeP{50%{transform:scaleX(-1) translate(-18px,-10px)}}@keyframes lungeE{50%{transform:translate(-18px,10px)}}
+.arena .enemy-sprite.fainted{animation:faint .6s forwards}@keyframes faint{to{transform:translateY(20px);opacity:0}}
+.arena .enemy-sprite.captured{animation:captureIn 1.1s forwards}@keyframes captureIn{0%,35%{transform:none;opacity:1}60%{transform:scale(.15);opacity:.6;filter:brightness(3)}100%{transform:scale(.1);opacity:0}}
+.arena .enemy-sprite.breakout{animation:breakout .5s}@keyframes breakout{0%{transform:scale(.2);opacity:.3;filter:brightness(3)}100%{transform:none;opacity:1}}
+.dmg-pop{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;animation:pop .9s ease-out forwards;pointer-events:none;z-index:2}
+.dmg-pop.strong{color:#ffd65a;font-size:24px}.dmg-pop.weak{color:#c7c7c7;font-size:16px}.dmg-pop.heal{color:#9ff5a0}
+@keyframes pop{0%{transform:translate(-50%,10px) scale(.6);opacity:0}25%{transform:translate(-50%,-4px) scale(1.2);opacity:1}100%{transform:translate(-50%,-26px);opacity:0}}
+.burst{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;animation:burst .5s ease-out forwards;background:radial-gradient(circle,#fff 0 15%,var(--fx,#fff) 16% 38%,transparent 60%)}
+.burst.nature{--fx:#a9df75}.burst.fire{--fx:#ff8a4a}.burst.water{--fx:#6fd0ff}.burst.bug{--fx:#f4d37a}.burst.rock{--fx:#c9b8a0}.burst.air{--fx:#d7c6f7}.burst.neutral{--fx:#ffffff}
+@keyframes burst{from{transform:scale(.2);opacity:1}to{transform:scale(1.3);opacity:0}}
+.throw-stone{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff;animation:throwStone 1.1s ease-out forwards;z-index:3}
+.throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
+@keyframes throwStone{0%{transform:translate(-150px,170px) rotate(0);opacity:1}35%{transform:translate(0,0) rotate(360deg)}55%{transform:translate(0,30px) rotate(405deg)}70%{transform:translate(-4px,30px) rotate(390deg)}85%{transform:translate(4px,30px) rotate(420deg)}100%{transform:translate(0,30px) rotate(405deg)}}
+/* evolution */
+.evolve-stage{position:relative;height:220px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 50%,#3c5f7a,#142231);overflow:hidden;border:1px solid #91ad82}
+.evolve-stage .monster-art{position:absolute;width:150px;height:150px}
+.evolve-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%);animation:glow 2.3s ease-in forwards}
+@keyframes glow{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.4);opacity:1}100%{transform:scale(2.2);opacity:1}}
+.evolve-from{animation:evoFrom 2.3s forwards}.evolve-to{opacity:0;animation:evoTo 2.3s forwards}
+@keyframes evoFrom{0%{filter:none}30%{filter:brightness(0) invert(1)}40%,60%,80%{transform:scale(1.15);filter:brightness(0) invert(1)}50%,70%,90%{transform:scale(.9);opacity:1;filter:brightness(0) invert(1)}100%{opacity:0;filter:brightness(0) invert(1)}}
+@keyframes evoTo{0%,45%{opacity:0;filter:brightness(0) invert(1)}50%,70%,90%{opacity:1;transform:scale(1.2);filter:brightness(0) invert(1)}60%,80%{opacity:0}100%{opacity:1;transform:scale(1.15);filter:brightness(0) invert(1)}}
+.evolve-stage.done .evolve-glow{animation:none;opacity:.5;transform:scale(1.8)}
+.evolve-final{animation:evoFinal .6s ease-out}@keyframes evoFinal{from{filter:brightness(0) invert(1);transform:scale(1.2)}to{filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}

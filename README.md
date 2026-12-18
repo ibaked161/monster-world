@@ -1,13 +1,17 @@
 # Monster World
 
-Eigenständiges 2D-Pixelart-Kreaturenabenteuer — erster spielbarer Browser-Prototyp (0.1).
+Eigenständiges 2D-Pixelart-Kreaturenabenteuer — spielbarer Browser-Prototyp (0.3).
 
 [Spiel öffnen (GitHub Pages, sobald aktiviert)](https://ibaked161.github.io/monster-world/)
 
 ## Spielen
 - Auf eine begehbare Stelle tippen oder klicken: Der Held findet per A* einen Weg.
 - Karte öffnen, Umgebung erkunden, über den Silberfluss laufen.
-- Der Dorf-Knopf schickt den Helden zurück nach Sonnenruh.
+- Der Heilen-Knopf schickt den Helden ins Heilhaus von Sonnenruh.
+- Dorfbewohner antippen: Ruben vergibt Aufgaben, Lina heilt, Mira verkauft Gegenstände, Tom und Jost geben Tipps.
+- Wilde Monster antippen, kämpfen, mit Fangsteinen fangen; Siege bringen Taler und EP.
+- Starter und einige wilde Monster entwickeln sich; das Team-Menü enthält Tasche, Monsterdex und Aufgaben.
+- Aufgabenkette mit Bosskampf gegen den Schattenflaum im Mooswald.
 - Die letzte erreichte Position wird lokal im Browser gespeichert.
 
 ## Technik
@@ -17,12 +21,12 @@ Eigenständiges 2D-Pixelart-Kreaturenabenteuer — erster spielbarer Browser-Pro
 - Eigene prozedural gezeichnete Pixelgrafiken.
 
 Lokal: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
-Tests: `node tests/world.test.cjs`.
+Tests: `for t in tests/*.cjs; do node $t; done`.
 
 ## Roadmap
 - Eigene hochwertige Tilesets und Charakteranimationen
-- Kreaturen entdecken, sammeln und trainieren
-- NPCs, Dialoge, Quests und Inventar
+- Eigene Grafiken für die Entwicklungsstufen (bisher umgefärbte Platzhalter)
+- Weitere Aufgaben und Regionen
 - Weitere Regionen und persistenter Weltzustand
 - Native mobile Verpackung und später Multiplayer
 
