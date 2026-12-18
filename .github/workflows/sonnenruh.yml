@@ -1,0 +1,44 @@
+name: Sonnenruh web
+on:
+  push:
+    branches: [main]
+    paths: ['godot/**', '.github/workflows/sonnenruh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8 and web templates
+        run: |
+          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz -o /tmp/templates.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -j /tmp/templates.zip 'templates/web*' 'templates/version.txt' -d ~/.local/share/godot/export_templates/4.8.stable
+      - name: Export web
+        run: |
+          mkdir -p godot/web
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release Web web/index.html
+          mkdir -p publish/sonnenruh
+          cp -a godot/web/. publish/sonnenruh/
+          cp index.html publish/index.html
+          for item in assets src style.css game.js styles.css; do
+            if [ -e "$item" ]; then cp -a "$item" publish/; fi
+          done
+          touch publish/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
