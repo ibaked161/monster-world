@@ -2,7 +2,7 @@ name: Sonnenruh web
 on:
   push:
     branches: [main]
-    paths: ['godot/**', '.github/workflows/sonnenruh.yml']
+    paths: ['godot/**', 'godot-v7/**', '.github/workflows/sonnenruh.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,13 +25,17 @@ jobs:
         run: |
           mkdir -p godot/web
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release Web web/index.html
+          mkdir -p godot-v7/web
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot-v7 --export-release Web web/index.html
+          mkdir -p publish/sonnenruh-grafiktest
+          cp -a godot-v7/web/. publish/sonnenruh-grafiktest/
           mkdir -p publish/monster-world-v6-r2
           cp -a godot/web/. publish/monster-world-v6-r2/
           for alias in sonnenruh sonnenruh-hochformat sonnenruh-v3 sonnenruh-v4 monster-world-v5 monster-world-v6; do
             mkdir -p "publish/$alias"
             printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../monster-world-v6-r2/"><a href="../monster-world-v6-r2/">Monster World spielen</a>' > "publish/$alias/index.html"
           done
-          git archive HEAD | tar -x -C publish --exclude=godot --exclude=.github
+          git archive HEAD | tar -x -C publish --exclude=godot --exclude=godot-v7 --exclude=.github
           for item in assets src style.css game.js styles.css; do
             if [ -e "$item" ]; then cp -a "$item" publish/; fi
           done
