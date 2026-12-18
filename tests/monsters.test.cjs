@@ -13,7 +13,7 @@ assert.ok(!M.useItem(s,'revive',mon),'revive needs fainted');
 mon.hp=0;s.items.revive=1;assert.ok(M.useItem(s,'revive',mon));assert.ok(mon.hp>0);
 // evolution
 M.gainXP(mon,5000);assert.ok(M.canEvolve(mon));
-const r=M.evolve(s,mon);assert.equal(r.into,'hainfenn');assert.equal(mon.species,'hainfenn');assert.equal(M.moves(mon).length,3);
+const r=M.evolve(s,mon);assert.equal(r.into,'hainfenn');assert.equal(mon.species,'hainfenn');assert.equal(M.moves(mon).length,4);assert.ok(M.moves(mon).some(m=>m.name==='Blütensturm'));
 assert.equal(s.stats.evolutions,1);assert.ok(s.caught.includes('hainfenn'));
 // quests
 let q=M.questInfo(s);assert.equal(q.index,0);assert.ok(!q.accepted);
@@ -31,4 +31,18 @@ assert.equal(n.team.length,2);assert.equal(n.wins,7);assert.equal(n.gold,30);ass
 // every species has a sprite and NPCs are reachable
 const fs=require('node:fs');for(const id of M.ORDER)assert.ok(fs.existsSync('assets/monsters/'+id+'.png'),id);
 for(const npc of MW.npcs)assert.ok([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>MW.path(MW.START.x,MW.START.y,npc.x+dx,npc.y+dy)),npc.id);
-console.log('Monster tests passed: shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
+// status effects
+const a=M.creature('glutling',10,90),b=M.creature('leafenn',10,91);
+M.strike(a,b,{name:'Glimmfunke',type:'Feuer',power:9,status:'burn',chance:1},()=>0.5);assert.equal(b.status,'burn');
+const before=b.hp;M.statusAfterTurn(b);assert.ok(b.hp<before);
+const ice=M.creature('flockenrobbe',10,92);ice.status='freeze';assert.ok(M.statusBeforeTurn(ice,()=>0.9).skip);assert.ok(!M.statusBeforeTurn(ice,()=>0.1).skip);assert.equal(ice.status,undefined);
+s.items.antidote=1;b.hp=10;assert.ok(M.useItem(s,'antidote',b));assert.equal(b.status,undefined);
+// arenas
+const MWw=require('../src/world.js');let town=null;for(let j=-8;j<8&&!town;j++)for(let i=-8;i<8&&!town;i++){const t=MWw.settlement(i,j);if(t&&t.town)town=t}
+const arena=M.arenaFor(town,MWw.hash);assert.equal(arena.team.length,3);assert.ok(arena.team.every(m=>M.SPECIES[m.species].type===arena.type));
+assert.ok(M.addBadge(s,arena));assert.ok(!M.addBadge(s,arena));
+// night and shiny spawns
+const night=M.wilds(MWw,-400,-400,400,400,{night:true});assert.ok(night.some(m=>m.species==='schattling'||m.species==='mondflatter'));
+assert.ok(night.some(m=>m.shiny));
+assert.equal(M.normalize(JSON.parse(JSON.stringify({...s,team:[{id:5,species:'blubbi',level:3,hp:10,xp:0,shiny:true,status:'poison'}]}))).team[0].shiny,true);
+console.log('Monster tests passed: learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');

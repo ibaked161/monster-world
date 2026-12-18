@@ -32,33 +32,38 @@ const SPECIES = {
  schleimschneck:{name:'Schleimschneck',type:'Wasser',hp:9,attack:3,defense:6,move:'Schleimspritzer',power:11,dex:'Hinterlässt eine glänzende Spur, die im Mondlicht schimmert.'},
  glimmraupe:{name:'Glimmraupe',type:'Insekt',hp:5,attack:4,defense:3,move:'Glimmfaden',power:11,evolve:{into:'funkenfalter',level:10},dex:'Ihre Fühler leuchten nachts wie zwei kleine Laternen.'},
  funkenfalter:{name:'Funkenfalter',type:'Elektro',hp:6,attack:8,defense:4,move:'Funkenstaub',power:17,from:'glimmraupe',dex:'Verstreut beim Flattern knisternde Funken. Ein seltener Anblick!'},
+ schattling:{name:'Schattling',type:'Luft',hp:6,attack:6,defense:4,move:'Schattenhusch',power:14,night:true,dex:'Taucht nur nachts auf und kichert leise, wenn es Wanderer erschreckt.'},
+ mondflatter:{name:'Mondflatter',type:'Luft',hp:4,attack:7,defense:3,move:'Mondsturz',power:15,night:true,dex:'Schläft tagsüber kopfüber in Höhlen und jagt im Mondlicht nach Motten.'},
  schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'}
 };
-const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattenflaum'];
+const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','schattenflaum'];
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
+const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter'];
 const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚'},
  superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚'},
  revive:{name:'Beleber',price:50,text:'Weckt ein erschöpftes Monster mit halben KP auf.',icon:'✦'},
  stone:{name:'Fangstein',price:12,text:'Fängt geschwächte wilde Monster.',icon:'◆'},
- superstone:{name:'Superstein',price:35,text:'Deutlich höhere Fangchance.',icon:'◈'}
+ superstone:{name:'Superstein',price:35,text:'Deutlich höhere Fangchance.',icon:'◈'},
+ antidote:{name:'Gegenmittel',price:10,text:'Heilt Verbrennung, Gift, Frost und Lähmung.',icon:'❖'}
 };
 const KEY='mw-monsters-v1';
 const MAX_TEAM=6, REFILL=10, GIFT=3;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const maxHP=(id,level)=>20+level*5+SPECIES[id].hp;
 const threshold=level=>12+level*10;
-function creature(species,level,id){
- return {id,species,level,hp:maxHP(species,level),xp:0};
+function creature(species,level,id,shiny=false){
+ const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0,antidote:1},badges:[],shinies:[],caveBosses:[],hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
  const read=list=>Array.isArray(list)?list.filter(m=>m&&SPECIES[m.species]&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
   const level=clamp(Number.isInteger(m.level)?m.level:1,1,100);
-  return {id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
+  const extra={};if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
+  return {...extra,id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
  }):[];
  const team=read(raw.team);
  result.team=team.slice(0,MAX_TEAM);
@@ -74,6 +79,8 @@ function normalize(raw){
  result.caught=list(raw.caught,owned);
  result.seen=list(raw.seen,result.caught);
  const keys=v=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&k.length<40))].slice(0,5000):[];
+ result.badges=Array.isArray(raw.badges)?raw.badges.filter(b=>b&&typeof b.key==='string'&&TYPES.includes(b.type)).slice(0,200).map(b=>({key:b.key.slice(0,40),type:b.type,town:String(b.town||'').slice(0,40),leader:String(b.leader||'').slice(0,40),t:Number.isFinite(b.t)?b.t:0})):[];
+ result.shinies=keys(raw.shinies).filter(id=>SPECIES[id]);result.caveBosses=keys(raw.caveBosses);
  result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.flags=keys(raw.flags);
  if(raw.hero&&typeof raw.hero.name==='string'){const n=cleanName(raw.hero.name);if(n)result.hero={name:n,gender:raw.hero.gender==='w'?'w':'m'};}
  const counts=v=>{const o={};if(v&&typeof v==='object')for(const [k,n] of Object.entries(v))if(SPECIES[k]&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,1e6);return o;};
@@ -110,29 +117,68 @@ function recruit(state,species,level){
  return mon;
 }
 function active(state){return state.team.find(m=>m.id===state.activeId&&m.hp>0)||state.team.find(m=>m.hp>0);}
-function heal(state){for(const mon of [...state.team,...state.reserve])mon.hp=maxHP(mon.species,mon.level);}
+function heal(state){for(const mon of [...state.team,...state.reserve]){mon.hp=maxHP(mon.species,mon.level);delete mon.status;}}
 function gift(state){
  const total=state.stones+state.items.superstone;
  if(total>0||state.gold>=ITEMS.stone.price)return 0;
  state.stones+=GIFT;return GIFT;
 }
-function moves(mon){
- const s=SPECIES[mon.species],list=[{name:'Ansturm',type:'Neutral',power:9}];
- if(s.from){const p=SPECIES[s.from];list.push({name:p.move,type:p.type,power:p.power});}
- list.push({name:s.move,type:s.type,power:s.power});
+const TYPES=['Natur','Feuer','Wasser','Insekt','Stein','Luft','Elektro','Eis'];
+const STATUS={
+ burn:{name:'Verbrannt',short:'BRN',color:'#f5a078'},
+ poison:{name:'Vergiftet',short:'GIF',color:'#c99be8'},
+ freeze:{name:'Eingefroren',short:'EIS',color:'#bfe8f7'},
+ paralyze:{name:'Gelähmt',short:'PAR',color:'#ffe066'}
+};
+const TYPE_MOVES={
+ Feuer:[{name:'Glimmfunke',power:9,status:'burn',chance:.35,level:6},{name:'Feuersturm',power:21,level:16}],
+ Wasser:[{name:'Schwallwelle',power:12,level:6},{name:'Tsunami',power:21,level:16}],
+ Natur:[{name:'Giftranke',power:9,status:'poison',chance:.4,level:6},{name:'Blütensturm',power:21,level:16}],
+ Insekt:[{name:'Giftstachel',power:9,status:'poison',chance:.45,level:6},{name:'Schwarmangriff',power:20,level:16}],
+ Stein:[{name:'Kieselhagel',power:12,level:6},{name:'Bergsturz',power:21,level:16}],
+ Luft:[{name:'Böenschnitt',power:12,level:6},{name:'Orkan',power:21,level:16}],
+ Elektro:[{name:'Funkenschlag',power:9,status:'paralyze',chance:.35,level:6},{name:'Donnerkeil',power:21,level:16}],
+ Eis:[{name:'Frosthauch',power:9,status:'freeze',chance:.25,level:6},{name:'Blizzard',power:21,level:16}]
+};
+const LATE_MOVE={name:'Hyperstoß',type:'Neutral',power:24,level:28};
+function learnset(id){
+ const s=SPECIES[id],list=[{name:'Ansturm',type:'Neutral',power:9,level:1}];
+ if(s.from){const p=SPECIES[s.from];list.push({name:p.move,type:p.type,power:p.power,level:1});}
+ list.push({name:s.move,type:s.type,power:s.power,level:1});
+ for(const m of TYPE_MOVES[s.type]||[])list.push({...m,type:s.type});
+ list.push(LATE_MOVE);
  return list;
+}
+function moves(mon){return learnset(mon.species).filter(m=>m.level<=mon.level).slice(-4);}
+function newMoves(mon,fromLevel){return learnset(mon.species).filter(m=>m.level>fromLevel&&m.level<=mon.level).map(m=>m.name);}
+/* Status: returns text for the start of a turn; may block the action */
+function statusBeforeTurn(mon,random=Math.random){
+ if(mon.status==='freeze'){if(random()<0.35){delete mon.status;return {text:'taut wieder auf!'};}return {text:'ist eingefroren und kann nichts tun.',skip:true};}
+ if(mon.status==='paralyze'&&random()<0.3)return {text:'ist gelähmt und kann sich nicht bewegen!',skip:true};
+ return null;
+}
+function statusAfterTurn(mon){
+ if(mon.hp<=0||(mon.status!=='burn'&&mon.status!=='poison'))return null;
+ const dmg=Math.max(1,Math.round(maxHP(mon.species,mon.level)*(mon.status==='burn'?0.07:0.09)));
+ mon.hp=Math.max(0,mon.hp-dmg);
+ return {damage:dmg,text:mon.status==='burn'?'leidet unter der Verbrennung':'leidet unter dem Gift'};
 }
 const STRONG={Feuer:['Natur','Insekt','Eis'],Wasser:['Feuer','Stein'],Natur:['Wasser','Stein'],Stein:['Luft','Feuer','Eis'],Luft:['Insekt','Natur'],Insekt:['Natur'],Elektro:['Wasser','Luft'],Eis:['Natur','Luft']};
 const WEAK={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Luft','Insekt'],Stein:['Wasser','Natur'],Luft:['Stein','Elektro'],Insekt:['Feuer','Luft'],Elektro:['Natur','Stein'],Eis:['Feuer','Wasser','Eis']};
 function effectiveness(type,target){return STRONG[type]?.includes(target)?1.5:WEAK[type]?.includes(target)?0.65:1;}
-function strike(attacker,defender,move,random=Math.random){
+function strike(attacker,defender,move,random=Math.random,weather=''){
  const a=SPECIES[attacker.species],d=SPECIES[defender.species],factor=effectiveness(move.type,d.type);
- const damage=Math.max(2,Math.round((move.power*0.65+a.attack*0.55+(attacker.level-defender.level)*1.5-d.defense*0.45)*factor*(0.9+random()*0.2)));
+ const boost=(weather==='Regen'&&move.type==='Wasser')||(weather==='Gewitter'&&move.type==='Elektro')||(weather==='Schnee'&&move.type==='Eis')?1.2:1;
+ const burn=attacker.status==='burn'?0.8:1;
+ const damage=Math.max(2,Math.round((move.power*0.65+a.attack*0.55+(attacker.level-defender.level)*1.5-d.defense*0.45)*factor*boost*burn*(0.9+random()*0.2)));
  defender.hp=Math.max(0,defender.hp-damage);
- return {damage,factor};
+ let status=null;
+ if(move.status&&defender.hp>0&&!defender.status&&!(move.status==='freeze'&&d.type==='Eis')&&!(move.status==='burn'&&d.type==='Feuer')&&random()<move.chance){defender.status=move.status;status=move.status;}
+ return {damage,factor,boost,status};
 }
-function captureChance(mon,bonus=0){
- if(SPECIES[mon.species].boss)return 0;
+function captureChance(mon,bonus=0,boss=false){
+ if(boss||SPECIES[mon.species].boss)return 0;
+ if(mon.status)bonus+=0.1;
  const remaining=mon.hp/maxHP(mon.species,mon.level);
  return clamp(0.18+bonus+(1-remaining)*0.75-(mon.level-2)*0.025,0.12,0.95);
 }
@@ -155,6 +201,18 @@ function evolve(state,mon){
  return {from,into};
 }
 function reward(level){return 6+level*3;}
+/* Arenas: every town has a leader of one type with three monsters of that type */
+const LEADERS=['Arenaleiterin Wilma','Arenaleiter Bosse','Arenaleiterin Juna','Arenaleiter Ferro','Arenaleiterin Kaja','Arenaleiter Lasse','Arenaleiterin Smilla','Arenaleiter Rune'];
+function arenaFor(town,hash){
+ const type=TYPES[Math.floor(hash(town.ci,town.cj,801)*TYPES.length)];
+ const pool=Object.keys(SPECIES).filter(id=>SPECIES[id].type===type&&!SPECIES[id].boss);
+ const base=pool.filter(id=>!SPECIES[id].from),evo=pool.filter(id=>SPECIES[id].from);
+ const dist=Math.abs(town.x-111)+Math.abs(town.y-127),lvl=clamp(6+Math.floor(dist/20),6,75);
+ const pickFrom=(list,i)=>list[Math.floor(hash(town.ci+i,town.cj,802)*list.length)%list.length];
+ const team=[pickFrom(base,0),pickFrom(base,1),evo.length?pickFrom(evo,2):pickFrom(base,2)].map((id,i)=>({species:id,level:lvl+i*2}));
+ return {key:'a'+town.ci+','+town.cj,type,leader:LEADERS[Math.floor(hash(town.ci,town.cj,803)*LEADERS.length)],town:town.label,team,level:lvl};
+}
+function addBadge(state,arena){if(state.badges.some(b=>b.key===arena.key))return false;state.badges.push({key:arena.key,type:arena.type,town:arena.town,leader:arena.leader,t:Date.now()});return true;}
 function chestLoot(key,level){
  const h=[...key].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
  const items=['superpotion','superstone','revive','potion'];
@@ -178,6 +236,7 @@ function buy(state,item,count=1){
 }
 function useItem(state,item,mon){
  if(!mon||!(state.items[item]>0))return false;
+ if(item==='antidote'){if(!mon.status||mon.hp<=0)return false;delete mon.status;state.items[item]--;return true;}
  const max=maxHP(mon.species,mon.level);
  if(item==='potion'||item==='superpotion'){
   if(mon.hp<=0||mon.hp>=max)return false;
@@ -246,6 +305,7 @@ const POOLS={
  'Höhle':['felsbrock','kieselkatz','mooskrabb','daemmerflaum','zitterigel','schleimschneck','daemmerflaum']
 };
 function wilds(world,x0,y0,x1,y1,options={}){
+ const RAIN=['teichkroet','schleimschneck','blubbi','teichkroet'],STORM=['zitterigel','funkenfalter','zitterigel','donnerigel'];
  const result=[], used=new Set();
  const push=(x,y,species,level,extra)=>{
   const key=extra?.key||x+','+y;
@@ -265,12 +325,17 @@ function wilds(world,x0,y0,x1,y1,options={}){
   let ref={x,y};if(cave){const c=world.caveFromPoint(x,y);if(!c.entrance)continue;ref=c.entrance;}
   const distance=Math.abs(ref.x-world.START.x)+Math.abs(ref.y-world.START.y);
   const level=clamp(2+Math.floor(distance/24)+Math.floor(world.hash(bx,by,75)*3)+(cave?3:0),2,70);
+  if(options.night&&!cave&&world.hash(bx,by,78)<0.4)species=NIGHT[Math.floor(world.hash(bx,by,79)*NIGHT.length)];
+  else if(options.weather==='Regen'&&!cave&&world.hash(bx,by,80)<0.35)species=RAIN[Math.floor(world.hash(bx,by,81)*RAIN.length)];
+  else if(options.weather==='Gewitter'&&!cave&&world.hash(bx,by,80)<0.4)species=STORM[Math.floor(world.hash(bx,by,81)*STORM.length)];
+  if(species==='donnerigel'&&level<12)species='zitterigel';
   const evo=SPECIES[species].evolve;
   if(evo&&level>=evo.level&&world.hash(bx,by,76)<0.45)species=evo.into;
-  push(x,y,species,level);
+  const shiny=world.hash(bx,by,77+(options.shinySeed||0))<0.01;
+  push(x,y,species,level,shiny?{shiny:true}:undefined);
  }
  return result;
 }
-const api={cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

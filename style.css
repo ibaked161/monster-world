@@ -242,3 +242,34 @@ button:disabled{opacity:.5;cursor:default}
 .travel-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:50vh;overflow:auto}
 .travel-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#294b3b;text-align:left}
 .travel-list small{color:#bce699;font-size:11px;white-space:nowrap}
+
+/* ---- 0.7: Arenen, Status, Schillernd, Wetter ---- */
+.monster-art.shiny,.beast-hero img.shiny,.monster-art.shiny{filter:hue-rotate(150deg) saturate(1.5) brightness(1.08) drop-shadow(0 0 6px #fff6a8)}
+.shiny-star{color:#ffd84a;text-shadow:0 0 6px #ffe98a}
+.shiny-burst{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,#fff8c0aa 0 20%,transparent 60%);animation:shinyBurst 1.2s ease-out forwards;pointer-events:none}
+@keyframes shinyBurst{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.stat-badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.status-chip{display:inline-block;border-radius:8px;padding:3px 6px;font-size:9px;font-weight:800;color:#1d2420;line-height:1}
+.move-list{color:#d6e5bb!important}
+.monster-art.st-burn{filter:sepia(.4) saturate(1.6) hue-rotate(-20deg)}.monster-art.st-poison{filter:hue-rotate(60deg) saturate(1.3)}.monster-art.st-freeze{filter:brightness(1.25) saturate(.4) hue-rotate(160deg)}.monster-art.st-paralyze{animation:zap .4s steps(2) infinite}
+@keyframes zap{50%{transform:translateX(1px)}}
+.arena .player-sprite.st-paralyze{animation:zapP .4s steps(2) infinite}@keyframes zapP{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateX(1px)}}
+.battle-actions.three{grid-template-columns:repeat(3,1fr);margin-top:7px}
+.battle-actions .move-meta{display:flex;gap:4px;align-items:center}.battle-actions .move-meta em{font-style:normal;font-size:9px;font-weight:800;color:#ffe066}
+.weather-chip{display:block;margin-top:2px}
+.trainer-dots{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}.trainer-dots i{width:9px;height:9px;border-radius:50%;background:#f0c45c;border:1px solid #1a2b25}.trainer-dots i.out{background:#4a4a4a}.trainer-dots i.now{box-shadow:0 0 0 2px #fff}
+.arena.area-arena{background:repeating-linear-gradient(90deg,#c9b58a 0 24px,#bfa97c 24px 48px);border-color:#f0c45c}
+.arena.night{box-shadow:inset 0 0 0 999px #0c103066}
+.arena.trainer{border-width:2px}
+.medal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 14px}
+.medal{display:flex;flex-direction:column;align-items:center;gap:4px;background:#e6e2d8;border-radius:14px;padding:10px 4px;color:#8a8f86}
+.medal span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#d4cfc4}
+.medal.got{background:#fff;color:#1d2420}.medal.got span{background:var(--c);box-shadow:0 0 0 3px #f0c45c}
+.medal small{font-size:11px;font-weight:700}
+.medal-mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.beast-hero img+img.shiny{width:70px;height:70px}
+.shiny-owned{color:#c9952f!important}
+.phone-screen .beast.has-shiny{box-shadow:0 0 0 2px #f0c45c inset}
+.move-row{display:flex;align-items:center;gap:6px}.move-row span{width:42px;color:#6b7068;font-size:11px}.move-row small{margin-left:auto;color:#6b7068}.move-row em{font-size:11px;color:#8a4fb5}
+.app-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.battle-log .reward{color:#2a2a22;display:block;margin-top:6px}

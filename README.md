@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Prototyp 0.7** mit 33 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -15,7 +15,11 @@ Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozed
   - **Karte** mit Zoom und bekannten Orten. Per Tippen auf die Karte setzt du einen Wegpunkt (auf ein Dorf oder eine Stadt getippt, wird der Ort zum Ziel). Im Spiel zeigt dann ein roter Pfeil am Helden Richtung und Entfernung; am Ziel steht eine Markierung.
   - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
+  - **Orden** aus den Arenen, nach Typen sortiert.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
+- **Attacken und Statuseffekte:** Monster lernen mit steigendem Level neue Attacken (bis zu 4 gleichzeitig). Manche Attacken verbrennen, vergiften, frieren ein oder lähmen. Ein Gegenmittel aus dem Laden hilft.
+- **Arenen:** In jeder Stadt steht eine Arena. Der Arenaleiter kämpft mit drei Monstern eines Typs. Wer gewinnt, bekommt einen Orden. Gesammelt wird in der Orden-App.
+- **Schillernde Monster:** Mit 1 % Chance erscheint ein Monster in anderer Farbe und funkelt. Gefangene Schillernde sind im Bestiarium markiert.
 - **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
 - **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus. Jeder Heiler, bei dem du schon warst, wird zum Reiseziel: Von jedem Heiler aus kannst du dich zu allen bekannten Heilhäusern teleportieren.
 - **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
@@ -27,12 +31,14 @@ Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozed
 - **Endlose Welt drumherum:** Sie wird beim Laufen erzeugt und ist für denselben Ort immer gleich.
   - 10 Biome: Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und Seen. Im Norden wird es kälter, im Süden heißer.
   - Dörfer und Städte mit eigenen Namen, Heilhaus, Laden und Bewohnern. Straßen verbinden sie miteinander und mit Sonnenruh.
-  - Berge mit Höhlen: Drinnen gibt es Kristalle, Höhlenmonster und eine Schatztruhe.
+  - Berge mit Höhlen über 2–3 Ebenen. Auf der tiefsten Ebene bewacht ein Höhlenwächter die Schatztruhe.
+  - Tag und Nacht (1 echte Minute = 1 Spielstunde): Nachts wird es dunkel, Häuser leuchten, Glühwürmchen fliegen, und Nachtmonster wie Schattling und Mondflatter tauchen auf.
+  - Wetter: Regen und Gewitter (mehr Wasser- und Elektro-Monster, stärkere Attacken dieses Typs) sowie Schnee in kalten Gebieten.
   - Wilde Monster werden mit der Entfernung zu Sonnenruh stärker (bis Level 70) und sind dann öfter schon entwickelt.
 
 ## Monster
 
-31 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+33 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
 
 ## Technik
 
@@ -41,7 +47,7 @@ Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozed
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
 - `src/online.js`: Online-Rangliste über Supabase (Namensprüfung, Werte melden, Bestenliste). Die Datenbank-Funktionen stehen in `supabase/rangliste.sql`; die Tabelle ist nur über diese geprüften Funktionen erreichbar.
-- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten und Rangliste.
+- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten, Rangliste und Orden.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
 
@@ -52,7 +58,7 @@ Tests: `for t in tests/*.cjs; do node $t; done`
 
 - Eigene, hochwertige Grafiken für alle Entwicklungsstufen und neuen Arten
 - Hochwertige Tilesets und mehr Charakteranimationen
-- Mehr Aufgaben, Arenen oder Trainerkämpfe in den Städten
+- Mehr Aufgaben, Weltboss und Tauschen
 - Native mobile Verpackung, später Multiplayer
 
 Dies ist ein Singleplayer-Prototyp und keine fertige App.

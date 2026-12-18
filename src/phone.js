@@ -10,7 +10,8 @@ const APPS=[
  {id:'map',name:'Karte',icon:'🗺️',color:'#3f8f6a'},
  {id:'dex',name:'Bestiarium',icon:'📖',color:'#b5603f'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
- {id:'rank',name:'Rangliste',icon:'🏆',color:'#c9952f'}
+ {id:'rank',name:'Rangliste',icon:'🏆',color:'#c9952f'},
+ {id:'badge',name:'Orden',icon:'🏅',color:'#8a4fb5'}
 ];
 const unread=()=>S().messages.filter(m=>!m.read).length;
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
@@ -55,16 +56,16 @@ function dexApp(){
   const id=detail,sp=M.SPECIES[id],i=M.ORDER.indexOf(id)+1;
   if(!known(id))return bar('#'+String(i).padStart(2,'0')+' ???')+'<div class="beast-unknown">?</div><p class="app-note">Über dieses Monster weißt du noch nichts. Kämpfe gegen es oder fange es, um Infos freizuschalten.</p>';
   const hab=habitats(id),evo=sp.evolve,from=sp.from;
-  return bar('#'+String(i).padStart(2,'0')+' '+esc(sp.name))+'<div class="beast-hero"><img src="assets/monsters/'+id+'.png" alt="'+esc(sp.name)+'"><div>'+badge(sp.type)+(s.caught.includes(id)?'<span class="owned">◆ gefangen</span>':'<span class="owned faint">nur gesehen</span>')+'</div></div>'+
+  return bar('#'+String(i).padStart(2,'0')+' '+esc(sp.name))+'<div class="beast-hero"><img src="assets/monsters/'+id+'.png" alt="'+esc(sp.name)+'">'+(s.shinies.includes(id)?'<img class="shiny" src="assets/monsters/'+id+'.png" alt="Schillernd">':'')+'<div>'+badge(sp.type)+(s.shinies.includes(id)?'<span class="owned shiny-owned">✦ schillernd gefangen</span>':'')+(s.caught.includes(id)?'<span class="owned">◆ gefangen</span>':'<span class="owned faint">nur gesehen</span>')+'</div></div>'+
   '<p class="beast-text">'+esc(sp.dex||'')+'</p>'+
   '<div class="beast-counts"><div><strong>'+(s.fought[id]||0)+'</strong><small>bekämpft</small></div><div><strong>'+(s.defeated[id]||0)+'</strong><small>besiegt</small></div><div><strong>'+(s.caughtBy[id]||0)+'</strong><small>gefangen</small></div></div>'+
   '<h3 class="app-h">Werte</h3>'+statBar('KP',sp.hp)+statBar('Angriff',sp.attack)+statBar('Verteidigung',sp.defense)+
   '<h3 class="app-h">Typ</h3><p class="beast-line">Stark gegen: '+((M.STRONG[sp.type]||[]).map(badge).join(' ')||'–')+'</p><p class="beast-line">Anfällig für: '+(weakTo(sp.type).map(badge).join(' ')||'–')+'</p>'+
-  '<h3 class="app-h">Attacke</h3><p class="beast-line"><strong>'+esc(sp.move)+'</strong> · Stärke '+sp.power+'</p>'+
+  '<h3 class="app-h">Attacken</h3>'+M.learnset(id).map(m=>'<p class="beast-line move-row"><span>Lv. '+m.level+'</span><strong>'+esc(m.name)+'</strong> '+badge(m.type)+(m.status?' <em>'+M.STATUS[m.status].name+'</em>':'')+'<small>'+m.power+'</small></p>').join('')+
   (evo||from?'<h3 class="app-h">Entwicklung</h3><p class="beast-line">'+(from?'Entwickelt sich aus '+(known(from)?esc(M.SPECIES[from].name):'???')+'. ':'')+(evo?'Entwickelt sich ab Lv. '+evo.level+' zu '+(known(evo.into)?esc(M.SPECIES[evo.into].name):'???')+'.':'')+'</p>':'')+
   '<h3 class="app-h">Lebensraum</h3><p class="beast-line">'+(sp.boss?'Mooswald (einzigartig)':hab.length?esc(hab.join(', ')):'Nur durch Entwicklung')+'</p>';
  }
- return bar('Bestiarium','<span class="app-sub">'+found+'/'+total+'</span>')+'<div class="dex-progress"><span style="width:'+Math.round(found/total*100)+'%"></span></div><p class="app-note">Entdeckt '+found+' · Gefangen '+s.caught.length+' von '+total+' Arten</p><div class="beast-grid">'+M.ORDER.map((id,i)=>known(id)?'<button class="beast'+(s.caught.includes(id)?' caught':'')+'" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small><img src="assets/monsters/'+id+'.png" alt=""><span>'+esc(M.SPECIES[id].name)+'</span></button>':'<button class="beast unknown" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small><b>?</b><span>???</span></button>').join('')+'</div>';
+ return bar('Bestiarium','<span class="app-sub">'+found+'/'+total+'</span>')+'<div class="dex-progress"><span style="width:'+Math.round(found/total*100)+'%"></span></div><p class="app-note">Entdeckt '+found+' · Gefangen '+s.caught.length+' von '+total+' Arten</p><div class="beast-grid">'+M.ORDER.map((id,i)=>known(id)?'<button class="beast'+(s.caught.includes(id)?' caught':'')+(s.shinies.includes(id)?' has-shiny':'')+'" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+(s.shinies.includes(id)?' ✦':'')+'</small><img src="assets/monsters/'+id+'.png" alt=""><span>'+esc(M.SPECIES[id].name)+'</span></button>':'<button class="beast unknown" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small><b>?</b><span>???</span></button>').join('')+'</div>';
 }
 /* ---------- Nachrichten ---------- */
 function fmtTime(t){if(!t)return '';const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});}
@@ -95,11 +96,18 @@ function loadRank(force){
  O.refresh(rankTab).then(()=>{if(!overlay.hidden&&app==='rank')render();});
  if(!overlay.hidden&&app==='rank')render();
 }
+/* ---------- Orden ---------- */
+const TYPE_COLORS={Natur:'#6fae4e',Feuer:'#d9603f',Wasser:'#3f8fc9',Insekt:'#c9a53f',Stein:'#8a7a62',Luft:'#8a7ac9',Elektro:'#d9c23f',Eis:'#7fc3e0'};
+function badgeApp(){
+ const s=S(),have=new Set(s.badges.map(b=>b.type));
+ return bar('Orden','<span class="app-sub">'+s.badges.length+' gesammelt</span>')+'<p class="app-note">Besiege Arenaleiter in den Städten. Jede Arena gehört zu einem Typ. Sammle alle 8 Typen!</p><div class="medal-grid">'+M.TYPES.map(t=>'<div class="medal'+(have.has(t)?' got':'')+'" style="--c:'+TYPE_COLORS[t]+'"><span>'+(have.has(t)?'🏅':'?')+'</span><small>'+t+'</small></div>').join('')+'</div>'+
+ '<h3 class="app-h">Deine Orden</h3>'+(s.badges.length?'<div class="place-list">'+[...s.badges].reverse().map(b=>'<div class="place"><div><strong>'+esc(b.type)+'-Orden</strong><small>'+esc(b.town)+' · '+esc(b.leader)+'</small></div><span class="medal-mini" style="background:'+TYPE_COLORS[b.type]+'">🏅</span></div>').join('')+'</div>':'<p class="app-note">Noch keine Orden. Die nächste Arena findest du in einer Stadt. Städte sind auf der Karte größer markiert.</p>');
+}
 /* ---------- Rendering and input ---------- */
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
- screenEl.innerHTML=app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }

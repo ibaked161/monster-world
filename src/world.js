@@ -5,7 +5,7 @@
 'use strict';
 const SIZE=256, CHUNK=32, TILE=16, START={x:111,y:130};
 const T={GRASS:0,PATH:1,WATER:2,SAND:3,BRIDGE:4,ROCK:5,LAVA:6};
-const LIMIT=4000000;
+const LIMIT=12000000;
 const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'}];
 for(const b of houses){b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};}
 const npcs=[
@@ -89,16 +89,17 @@ function settlement(ci,cj){
  const key=ci+','+cj;
  if(settlementCache.has(key))return settlementCache.get(key);
  let s=null;
+ if(ci*CELL>=CAVE0-CAVE_ROOM*2){settlementCache.set(key,null);return null;}
  const cx0=ci*CELL+18+Math.floor(hash(ci,cj,403)*28),cy0=cj*CELL+18+Math.floor(hash(ci,cj,404)*28);
  if(!homeCell(ci,cj)&&(FORCED[key]||(hash(ci,cj,401)<0.45&&Math.abs(cx0-river(cy0))>22))){
-  const town=hash(ci,cj,402)<0.3;
+  const town=key==='4,1'||key==='1,-1'||hash(ci,cj,402)<0.3;
   const x=ci*CELL+18+Math.floor(hash(ci,cj,403)*28),y=cj*CELL+18+Math.floor(hash(ci,cj,404)*28);
   const name=pick(P1,hash(ci,cj,405))+pick(P2,hash(ci,cj,406));
   const r=town?15:13,count=town?8+Math.floor(hash(ci,cj,407)*3):4+Math.floor(hash(ci,cj,408)*2);
   const slots=town?SLOTS.slice(0,count):[...SLOTS.slice(0,4),SLOTS[8]].slice(0,count);
   const hs=slots.map(([dx,dy],i)=>{const b={x:x+dx,y:y+dy,w:5,h:4,roof:pick(ROOFS,hash(ci*7+i,cj,409))};
-   if(i===0){b.kind='heal';b.name='Heilhaus';b.roof='#bb674d';}else if(i===1){b.kind='shop';b.name='Laden';b.roof='#748eaa';}
-   b.door={x:b.x+2,y:b.y+b.h};return b;});
+   if(i===0){b.kind='heal';b.name='Heilhaus';b.roof='#bb674d';}else if(i===1){b.kind='shop';b.name='Laden';b.roof='#748eaa';}else if(i===2&&town){b.kind='arena';b.name='Arena';b.roof='#c9952f';b.w=7;b.x-=1;}
+   b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};return b;});
   s={key:'s'+key,ci,cj,x,y,r,town,name,label:(town?'Stadt ':'Dorf ')+name,houses:hs,npcs:[],roads:[]};
   const heal=hs[0],shop=hs[1];
   s.npcs.push({id:'heal@'+key,role:'healer',name:'Heiler'+(hash(ci,cj,410)<.5?'in ':' ')+pick(['Ida','Ole','Mara','Fenja','Jon','Lotte','Bruno','Wila'],hash(ci,cj,411)),x:heal.door.x+1,y:heal.door.y,dir:'down',pal:{...palette(.1,hash(ci,cj,412),hash(ci,cj,413),.3),shirt:'#e8e1d4',trim:'#d9574f'},home:s});
@@ -150,27 +151,29 @@ function caveEntrance(ci,cj){
  }
  caveCache.set(key,found);return found;
 }
-function caveOrigin(ci,cj){return {x:CAVE0+(ci+CAVE_OFF)*CAVE_ROOM,y:CAVE0+(cj+CAVE_OFF)*CAVE_ROOM};}
+const caveLevels=(ci,cj)=>2+(hash(ci,cj,504)<0.5?1:0);
+function caveOrigin(ci,cj,L=0){return {x:CAVE0+(ci+CAVE_OFF)*CAVE_ROOM,y:CAVE0+((cj+CAVE_OFF)*4+L)*CAVE_ROOM};}
 function caveFromPoint(x,y){
- const ci=Math.floor((x-CAVE0)/CAVE_ROOM)-CAVE_OFF,cj=Math.floor((y-CAVE0)/CAVE_ROOM)-CAVE_OFF;
- const o=caveOrigin(ci,cj);return {ci,cj,lx:x-o.x,ly:y-o.y,entrance:caveEntrance(ci,cj),origin:o};
+ const ci=Math.floor((x-CAVE0)/CAVE_ROOM)-CAVE_OFF,ry=Math.floor((y-CAVE0)/CAVE_ROOM),cj=Math.floor(ry/4)-CAVE_OFF,L=((ry%4)+4)%4;
+ const o=caveOrigin(ci,cj,L),entrance=caveEntrance(ci,cj);
+ return {ci,cj,L,levels:entrance?caveLevels(ci,cj):0,lx:x-o.x,ly:y-o.y,entrance,origin:o};
 }
-const caveWave=(lx,ci,cj)=>24+Math.round(8*Math.sin(lx*0.14+hash(ci,cj,503)*6));
-function caveInfo(entrance){
- const o=caveOrigin(entrance.ci,entrance.cj);
- const chestX=58,chestY=caveWave(chestX,entrance.ci,entrance.cj);
- return {spawn:{x:o.x+6,y:o.y+caveWave(6,entrance.ci,entrance.cj)},exit:{x:o.x+4,y:o.y+caveWave(4,entrance.ci,entrance.cj)},chest:{x:o.x+chestX,y:o.y+chestY,key:entrance.key}};
+const caveWave=(lx,ci,cj,L=0)=>24+Math.round(8*Math.sin(lx*0.14+hash(ci,cj+L*7919,503)*6));
+function caveInfo(entrance,L=0){
+ const {ci,cj}=entrance,o=caveOrigin(ci,cj,L),levels=caveLevels(ci,cj),last=L===levels-1;
+ const at=lx=>({x:o.x+lx,y:o.y+caveWave(lx,ci,cj,L)});
+ return {L,levels,last,spawn:at(6),exit:at(4),down:last?null:at(58),chest:last?{...at(58),key:entrance.key}:null,boss:last?{...at(55),key:'b'+entrance.key}:null};
 }
 function caveCell(x,y){
  const c=caveFromPoint(x,y);
- if(!c.entrance)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
- const {lx,ly,ci,cj}=c;
+ if(!c.entrance||c.L>=c.levels)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
+ const {lx,ly,ci,cj,L}=c,last=L===c.levels-1;
  if(lx<3||lx>61||ly<2||ly>46)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
- const wave=caveWave(lx,ci,cj),corridor=lx>=4&&lx<=59&&Math.abs(ly-wave)<=1;
+ const wave=caveWave(lx,ci,cj,L),corridor=lx>=4&&lx<=59&&Math.abs(ly-wave)<=1;
  const ell=((lx-32)/29)**2+((ly-24)/21)**2<1&&fbm(x/7,y/7,601,2)>-0.05;
  if(!corridor&&!ell)return {t:T.ROCK,object:'',blocked:true,biome:'Höhle'};
- if(lx===4&&ly===wave)return {t:T.PATH,object:'exit',blocked:false,biome:'Höhle'};
- if(lx===58&&ly===caveWave(58,ci,cj))return {t:T.GRASS,object:'chest',blocked:true,biome:'Höhle',chest:c.entrance.key};
+ if(lx===4&&ly===wave)return {t:T.PATH,object:L===0?'exit':'up',blocked:false,biome:'Höhle'};
+ if(lx===58&&ly===wave)return last?{t:T.GRASS,object:'chest',blocked:true,biome:'Höhle',chest:c.entrance.key}:{t:T.PATH,object:'down',blocked:false,biome:'Höhle'};
  if(!corridor&&hash(x,y,602)<0.035)return {t:T.GRASS,object:'crystal',blocked:true,biome:'Höhle'};
  if(!corridor&&fbm(x/4,y/4,603,1)>0.55)return {t:T.WATER,object:'',blocked:true,biome:'Höhle'};
  return {t:T.GRASS,object:'',blocked:false,biome:'Höhle'};
@@ -244,7 +247,7 @@ function computeCell(x,y){
  return proceduralCell(x,y);
 }
 function cell(x,y){
- const key=x*8388608+y;let c=cache.get(key);
+ const key=x*33554432+y;let c=cache.get(key);
  if(c)return c;
  c=computeCell(x,y);
  if(cache.size>250000)cache.clear();
@@ -284,7 +287,7 @@ class Heap{
  pop(){const a=this.a,r=a[0],v=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let c=i*2+1;if(c+1<a.length&&a[c+1].f<a[c].f)c++;if(a[c].f>=v.f)break;a[i]=a[c];i=c}a[i]=v}return r}
  get size(){return this.a.length}
 }
-const OFF=4194304,SPAN=8388608;
+const OFF=4194304,SPAN=33554432;
 function path(sx,sy,tx,ty){
  const goal=nearest(tx,ty);if(!goal||!walk(sx,sy))return null;
  const id=(x,y)=>(x+OFF)*SPAN+(y+OFF), start=id(sx,sy),end=id(goal.x,goal.y);
@@ -299,7 +302,7 @@ function path(sx,sy,tx,ty){
  if(!found)return null;const p=[];for(let cur=end;cur!==start;cur=parent.get(cur)){const [x,y]=pos.get(cur);p.push({x,y})}return p.reverse();
 }
 function region(x,y){
- if(isCave(x,y))return 'Höhle';
+ if(isCave(x,y)){const c=caveFromPoint(x,y);return c.levels>1?'Höhle · Ebene '+(c.L+1)+'/'+c.levels:'Höhle';}
  if(!isHome(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
  if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(y<62)return'Frosthang';if(y>200)return'Glutsenke';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
 root.MW={SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
