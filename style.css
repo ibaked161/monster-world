@@ -331,3 +331,4 @@ button:disabled{opacity:.5;cursor:default}
 .fish-btn.bite{background:#c9573f;border-color:#ffd84a;animation:bitePulse .25s infinite alternate}
 @keyframes bitePulse{to{transform:translateX(-50%) scale(1.08)}}
 .camera-mode .fish-btn{display:none}
+.legend-arrow{color:#2f80ed;margin-right:4px;font-size:12px;text-shadow:0 0 2px #fff}

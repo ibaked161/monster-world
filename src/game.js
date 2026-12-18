@@ -414,7 +414,12 @@ function renderMapTo(canvas,zoom){
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
   const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
  }
- dot(hero.tx,hero.ty,'#fff1a7',2);
+ {const px=(hero.tx+.5-ox)/step,py=(hero.ty+.5-oy)/step,a={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[hero.dir]??-Math.PI/2;
+  const pulse=4+Math.sin(performance.now()*0.006)*1.5;c.fillStyle='rgba(47,128,237,.28)';c.beginPath();c.arc(px,py,9+pulse,0,Math.PI*2);c.fill();
+  c.save();c.translate(px,py);c.rotate(a);c.lineJoin='round';
+  const arrow=()=>{c.beginPath();c.moveTo(9,0);c.lineTo(-6,-7);c.lineTo(-2.5,0);c.lineTo(-6,7);c.closePath();};
+  arrow();c.lineWidth=4;c.strokeStyle='#ffffff';c.stroke();arrow();c.fillStyle='#2f80ed';c.fill();c.lineWidth=1;c.strokeStyle='#0b3d8c';c.stroke();
+  c.restore();}
 }
 let mapView=null;
 function mapPick(px,py){
