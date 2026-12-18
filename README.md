@@ -12,7 +12,7 @@ Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozed
 - **Kämpfen und Fangen:** Wilde Monster antippen. Mit Attacken schwächen und dann mit Fangsteinen oder Supersteinen fangen. Siege bringen Taler und Erfahrung.
 - **Team-Menü:** Team (bis zu 6 Monster plus Reserve), Tasche und Aufgaben.
 - **Handy:** Der Held hat ein Handy mit vier Apps:
-  - **Karte** mit Zoom, bekannten Orten und Wegpunkt; ein Pfeil oben zeigt Richtung und Entfernung zum Ziel.
+  - **Karte** mit Zoom und bekannten Orten. Per Tippen auf die Karte setzt du einen Wegpunkt (auf ein Dorf oder eine Stadt getippt, wird der Ort zum Ziel). Im Spiel zeigt dann ein roter Pfeil am Helden Richtung und Entfernung; am Ziel steht eine Markierung.
   - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.

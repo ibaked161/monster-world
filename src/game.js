@@ -179,6 +179,7 @@ function draw(){
  const here=zone(hero.tx,hero.ty);
  if(snowy(here))weather('#ffffff',0.03,1);else if(here==='Vulkanland'||here==='ash')weather('#ff9a3c',-0.02,0.6);
  else if(here!=='Höhle'&&here!=='Wüste')butterflies(x0,y0,x1,y1);
+ drawWaypoint();
 }
 function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2=hash(i,9,92);const x=((h*vw*1.3+last*0.01*(1+h2))%(vw+20))-10,y=((h2*vh+last*speed*(1+h))%vh+vh)%vh;rect(ctx,x,y,size>0.8?2:1,size>0.8?2:1,color)}}
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;follow();draw()}
@@ -224,7 +225,7 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  }
  follow();
@@ -257,6 +258,7 @@ function mapColor(c,x,y){
 }
 function renderMapTo(canvas,zoom){
  const W=canvas.width,step=zoom,ox=Math.round(hero.tx-W*step/2),oy=Math.round(hero.ty-W*step/2),c=canvas.getContext('2d'),img=c.createImageData(W,W),d=img.data;
+ mapView={ox,oy,step,W};
  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const wx=ox+Math.floor(x*step),wy=oy+Math.floor(y*step),col=mapColor(cell(wx,wy),wx,wy),i=(y*W+x)*4,v=parseInt(col.slice(1),16);d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255;d[i+3]=255;}
  c.putImageData(img,0,0);
  const dot=(wx,wy,col,r)=>{const px=(wx-ox)/step,py=(wy-oy)/step;if(px<-4||py<-4||px>W+4||py>W+4)return;rect(c,px-r-1,py-r-1,r*2+3,r*2+3,'#1a2b25');rect(c,px-r,py-r,r*2+1,r*2+1,col)};
@@ -268,6 +270,47 @@ function renderMapTo(canvas,zoom){
  }
  dot(hero.tx,hero.ty,'#fff1a7',2);
 }
+let mapView=null;
+function mapPick(px,py){
+ if(!mapView||MW.isCave(hero.tx,hero.ty))return null;
+ const {ox,oy,step}=mapView,x=Math.round(ox+px*step),y=Math.round(oy+py*step);
+ let best=null,dist=Infinity;
+ const near=(sx,sy)=>Math.hypot((sx-x)/step,(sy-y)/step);
+ const st=MonsterUI.getState();
+ if(near(111,127)<9){best={x:111,y:127,label:'Sonnenruh'};dist=near(111,127);}
+ for(let cj=Math.floor(y/MW.CELL)-1;cj<=Math.floor(y/MW.CELL)+1;cj++)for(let ci=Math.floor(x/MW.CELL)-1;ci<=Math.floor(x/MW.CELL)+1;ci++){
+  const s=MW.settlement(ci,cj);if(!s)continue;const d=near(s.x,s.y);
+  if(d<9&&d<dist){dist=d;best={x:s.x,y:s.y,label:st.visited.includes(s.key)?s.label:(s.town?'Unbekannte Stadt':'Unbekanntes Dorf')};}
+ }
+ return best||{x,y,label:'Markierung'};
+}
+function drawWaypoint(){
+ const wp=MonsterUI.getState().waypoint;
+ if(!wp||MW.isCave(hero.tx,hero.ty)||MonsterUI.busy())return;
+ const dx=wp.x-hero.tx,dy=wp.y-hero.ty,dist=Math.hypot(dx,dy);
+ if(dist<4)return;
+ const tx=(wp.x+.5)*TILE-camera.x,ty=(wp.y+.5)*TILE-camera.y;
+ if(tx>8&&ty>8&&tx<vw-8&&ty<vh-8){
+  const b=Math.abs(Math.sin(last*0.005))*4;
+  ctx.fillStyle='#00000040';ctx.beginPath();ctx.ellipse(tx,ty+5,6,2.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a2b25';ctx.beginPath();ctx.moveTo(tx,ty+3-b);ctx.arc(tx,ty-11-b,7,Math.PI*0.8,Math.PI*0.2);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ff5f5f';ctx.beginPath();ctx.moveTo(tx,ty+1-b);ctx.arc(tx,ty-11-b,5.5,Math.PI*0.78,Math.PI*0.22);ctx.closePath();ctx.fill();
+  rect(ctx,tx-2,ty-13-b,4,4,'#fff3d6');
+ }
+ const a=Math.atan2(dy,dx),hx=hero.x-camera.x,hy=hero.y-camera.y-10,pulse=Math.sin(last*0.006)*2,r=24+pulse;
+ const cx=hx+Math.cos(a)*r,cy=hy+Math.sin(a)*r;
+ ctx.save();ctx.translate(Math.round(cx),Math.round(cy));ctx.rotate(a);
+ ctx.fillStyle='#1a2b25';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-7);ctx.lineTo(-2,0);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ff5f5f';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-3.5,-5);ctx.lineTo(-1,0);ctx.lineTo(-3.5,5);ctx.closePath();ctx.fill();
+ ctx.restore();
+ const label=String(Math.round(dist));ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+ const lx=hx+Math.cos(a)*(r+14),ly=hy+Math.sin(a)*(r+12)+3;
+ ctx.fillStyle='#1a2b25';ctx.fillText(label,lx+1,ly+1);ctx.fillStyle='#fff3d6';ctx.fillText(label,lx,ly);
+}
+function checkWaypoint(){
+ const st=MonsterUI.getState(),wp=st.waypoint;
+ if(wp&&!MW.isCave(hero.tx,hero.ty)&&Math.hypot(wp.x-hero.tx,wp.y-hero.ty)<4){say('Ziel erreicht: '+wp.label+'!');st.waypoint=null;MonsterUI.save();}
+}
 function waypointText(){
  const wp=MonsterUI.getState().waypoint;if(!wp||MW.isCave(hero.tx,hero.ty))return '';
  const dx=wp.x-hero.tx,dy=wp.y-hero.ty,d=Math.round(Math.hypot(dx,dy));
@@ -276,7 +319,7 @@ function waypointText(){
  return ' · '+ar+' '+wp.label+' '+d+' m';
 }
 function updateLocation(){$('region').textContent=region(hero.tx,hero.ty);$('coords').textContent=coordText(hero.tx,hero.ty)+waypointText();}
-window.Game={renderMap:renderMapTo,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>region(hero.tx,hero.ty),updateLocation};
+window.Game={renderMap:renderMapTo,mapPick,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),

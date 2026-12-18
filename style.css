@@ -238,3 +238,4 @@ button:disabled{opacity:.5;cursor:default}
 .rank-list .pos{width:26px;text-align:center;font-weight:800;color:#6b7068}.rank-list .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-note.warn{color:#b5483f;font-weight:600}
 .phone-screen .app-refresh{background:none!important;color:#2f6b55!important;font-size:22px!important;padding:0 6px!important;min-height:36px}
+#phoneMap{cursor:crosshair;touch-action:manipulation}

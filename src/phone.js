@@ -36,7 +36,12 @@ function mapApp(){
  '<div class="map-legend"><span><i style="background:#fff1a7"></i>Du</span><span><i style="background:#f1c47b"></i>Dorf</span><span><i style="background:#ffd36a"></i>Stadt</span><span><i style="background:#ff5fd2"></i>Höhle</span><span><i style="background:#ff5f5f"></i>Ziel</span></div>'+
  (h.cave?'<p class="app-note">In Höhlen gibt es keinen Empfang. Die Karte zeigt nur die Höhle.</p>':'')+
  (wp?'<div class="wp-card"><span>🎯 Ziel: <strong>'+esc(wp.label)+'</strong></span><button data-p="clearwp">Löschen</button></div>':'')+
- '<h3 class="app-h">Bekannte Orte</h3><div class="place-list">'+places().map(p=>'<div class="place"><div><strong>'+esc(p.label)+'</strong><small>'+(h.cave?'':p.d+' m entfernt')+'</small></div><button data-p="setwp" data-x="'+p.x+'" data-y="'+p.y+'" data-label="'+esc(p.label)+'"'+(h.cave?' disabled':'')+'>Als Ziel</button></div>').join('')+'</div><p class="app-note">Neue Orte erscheinen hier, sobald du sie besucht hast.</p>';
+ (h.cave?'':'<p class="app-note">Tipp auf die Karte, um einen Wegpunkt zu setzen. Tippst du auf ein Dorf oder eine Stadt, wird der Ort zum Ziel.</p>')+'<h3 class="app-h">Bekannte Orte</h3><div class="place-list">'+places().map(p=>'<div class="place"><div><strong>'+esc(p.label)+'</strong><small>'+(h.cave?'':p.d+' m entfernt')+'</small></div><button data-p="setwp" data-x="'+p.x+'" data-y="'+p.y+'" data-label="'+esc(p.label)+'"'+(h.cave?' disabled':'')+'>Als Ziel</button></div>').join('')+'</div><p class="app-note">Neue Orte erscheinen hier, sobald du sie besucht hast.</p>';
+}
+function pickOnMap(e){
+ const cv=e.currentTarget,r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+ const wp=Game.mapPick(px,py);if(!wp)return;
+ S().waypoint={x:wp.x,y:wp.y,label:wp.label};MonsterUI.save();render();
 }
 /* ---------- Bestiarium ---------- */
 const known=id=>S().seen.includes(id)||S().caught.includes(id);
@@ -95,7 +100,7 @@ function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  screenEl.innerHTML=app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
- if(app==='map')Game.renderMap($('phoneMap'),zoom);
+ if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
 overlay.addEventListener('click',e=>{
