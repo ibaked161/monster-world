@@ -24,7 +24,7 @@ for(let i=1;i<200;i++)raf(i*16.67);
 assert.ok(!nodes.coords.textContent.includes('111 / 130'));
 assert.ok(stored);
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,false);
-for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
+for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud','items']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
 assert.ok(sandbox.MonsterUI.getState().messages.some(m=>m.id==='welcome'));
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');

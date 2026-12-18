@@ -59,12 +59,17 @@ const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
 const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht'];
 const ITEMS={
- potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚'},
- superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚'},
- revive:{name:'Beleber',price:50,text:'Weckt ein erschöpftes Monster mit halben KP auf.',icon:'✦'},
+ potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
+ hyperpotion:{name:'Hypertrank',price:28,text:'Heilt 60 KP.',icon:'✚',kind:'heal',heal:60},
+ superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚',kind:'heal',heal:9999},
+ revive:{name:'Beleber',price:50,text:'Weckt ein erschöpftes Monster mit halben KP auf.',icon:'✦',kind:'revive'},
+ burnheal:{name:'Brandsalbe',price:6,text:'Heilt Verbrennungen.',icon:'❖',kind:'status',cures:'burn'},
+ poisonheal:{name:'Gegengift',price:6,text:'Heilt Vergiftungen.',icon:'❖',kind:'status',cures:'poison'},
+ iceheal:{name:'Auftauer',price:6,text:'Taut eingefrorene Monster auf.',icon:'❖',kind:'status',cures:'freeze'},
+ paraheal:{name:'Lähmungsspray',price:6,text:'Heilt Lähmungen.',icon:'❖',kind:'status',cures:'paralyze'},
  stone:{name:'Fangstein',price:12,text:'Fängt geschwächte wilde Monster.',icon:'◆'},
  superstone:{name:'Superstein',price:35,text:'Deutlich höhere Fangchance.',icon:'◈'},
- antidote:{name:'Gegenmittel',price:10,text:'Heilt Verbrennung, Gift, Frost und Lähmung.',icon:'❖'}
+ antidote:{name:'Gegenmittel',price:10,text:'Heilt jeden Statuseffekt.',icon:'❖',kind:'status',cures:'all'}
 };
 const KEY='mw-monsters-v1';
 const MAX_TEAM=6, REFILL=10, GIFT=3;
@@ -74,7 +79,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0,antidote:1},badges:[],shinies:[],caveBosses:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -213,6 +218,9 @@ function gainXP(mon,amount){
  if(mon.level===100)mon.xp=Math.min(mon.xp,threshold(100)-1);
  return mon.level-old;
 }
+function canUse(item,mon){const it=ITEMS[item];if(!it||!mon)return false;const max=maxHP(mon.species,mon.level);if(it.kind==='heal')return mon.hp>0&&mon.hp<max;if(it.kind==='revive')return mon.hp===0;if(it.kind==='status')return mon.hp>0&&!!mon.status&&(it.cures==='all'||it.cures===mon.status);return false;}
+const USABLE=Object.keys(ITEMS).filter(k=>ITEMS[k].kind);
+const HEALER_STOCK=['potion','hyperpotion','superpotion','revive','antidote','burnheal','poisonheal','iceheal','paraheal'];
 function canEvolve(mon){const e=SPECIES[mon.species].evolve;return !!e&&mon.level>=e.level;}
 function evolve(state,mon){
  if(!canEvolve(mon))return null;
@@ -286,11 +294,12 @@ function buy(state,item,count=1){
 }
 function useItem(state,item,mon){
  if(!mon||!(state.items[item]>0))return false;
- if(item==='antidote'){if(!mon.status||mon.hp<=0)return false;delete mon.status;state.items[item]--;return true;}
+ const it=ITEMS[item];if(!it)return false;
+ if(it.kind==='status'){if(!mon.status||mon.hp<=0||(it.cures!=='all'&&it.cures!==mon.status))return false;delete mon.status;state.items[item]--;return true;}
  const max=maxHP(mon.species,mon.level);
- if(item==='potion'||item==='superpotion'){
+ if(it.kind==='heal'){
   if(mon.hp<=0||mon.hp>=max)return false;
-  mon.hp=item==='potion'?Math.min(max,mon.hp+25):max;
+  mon.hp=Math.min(max,mon.hp+it.heal);
  }else if(item==='revive'){
   if(mon.hp>0)return false;
   mon.hp=Math.ceil(max/2);
@@ -386,6 +395,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

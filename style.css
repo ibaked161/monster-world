@@ -316,3 +316,13 @@ button:disabled{opacity:.5;cursor:default}
 .trade-offer{display:flex;align-items:center;gap:12px;margin:12px 14px 0;background:#e3f1ec;border-radius:12px;padding:10px}.trade-offer img{width:64px;height:64px}.trade-offer strong{display:block}.trade-offer small{color:#4a5048}
 .phone-screen .wide-app{display:block;width:calc(100% - 28px);margin:10px 14px 0}
 .cloud-card{margin:12px 14px 0;background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 1px 2px #0001}.cloud-card small{color:#6b7068}
+/* ---- Items-App ---- */
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
+.phone-screen .item-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff!important;color:#1d2420!important;padding:10px!important;border-radius:14px!important;min-height:auto;box-shadow:0 1px 2px #0001}
+.item-tile .item-icon{width:30px;height:30px;font-size:16px;background:#f4f1ea;border-color:#e2ddd2}
+.item-tile strong{font-size:13px}.item-tile small{font-size:10px;color:#6b7068;line-height:1.3}
+.item-tile em{position:absolute;top:10px;right:10px;font-style:normal;font-weight:800;font-size:13px;color:#2f6b55}
+.phone-screen .item-tile.empty{opacity:.55}
+.item-icon.hyperpotion{color:#ff7a5a}.item-icon.burnheal{color:#f5a078}.item-icon.poisonheal{color:#b57ae0}.item-icon.iceheal{color:#7fc3e0}.item-icon.paraheal{color:#d9b82f}.item-icon.antidote{color:#3f8f6a}
+.mini-hp{display:block;width:110px;height:5px;border-radius:3px;background:#e2ddd2;overflow:hidden;margin-top:3px}.mini-hp b{display:block;height:100%;background:#3f8f6a}
+.phone-screen .item-target:disabled{opacity:.45}

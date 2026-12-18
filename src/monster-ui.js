@@ -109,12 +109,12 @@ function bagBody(){
  if(bagItem){
   const it=M.ITEMS[bagItem],list=[...state.team,...state.reserve];
   return '<p class="dialog-sub">'+it.icon+' <strong>'+it.name+'</strong>: Für welches Monster?</p><div class="team-list">'+list.map(mon=>{
-   const max=M.maxHP(mon.species,mon.level),ok=bagItem==='revive'?mon.hp===0:bagItem==='antidote'?!!mon.status&&mon.hp>0:mon.hp>0&&mon.hp<max;
+   const ok=M.canUse(bagItem,mon);
    return '<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+hp(mon)+'</div><button data-action="useitem" data-id="'+mon.id+'" '+(ok?'':'disabled')+'>Benutzen</button></article>';
   }).join('')+'</div><button class="wide-btn" data-action="bagback">Zurück</button>';
  }
  return '<div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>{
-  const usable=['potion','superpotion','revive','antidote'].includes(id);
+  const usable=M.USABLE.includes(id);
   return '<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div>'+(usable?'<button data-action="pickitem" data-id="'+id+'" '+(itemCount(id)?'':'disabled')+'>Benutzen</button>':'<span class="item-note">im Kampf</span>')+'</article>';
  }).join('')+'</div><p class="dialog-sub">Neue Gegenstände gibt es bei Händlerin Mira im Laden.</p>';
 }
@@ -186,9 +186,9 @@ function talk(arg){
  }else if(npc.role==='healer'){
   const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  const travel=state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[];
+  const travel=[['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
- }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc);}
+ }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(id==='tom'){
   const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
   dialog(npc,tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
@@ -212,7 +212,7 @@ function npcMarker(id){
 function openBuilding(kind,npc,settlement){
  if(kind==='arena'){openArena(settlement);return;}
  if(kind==='heal')talk(npc||'lina');
- else if(kind==='shop')renderShop('Willkommen im Laden!',npc||homeNpc('mira'));
+ else if(kind==='shop')renderShop('Willkommen im Laden!',npc||homeNpc('mira'),null);
 }
 function chestOpened(key){return state.opened.includes(key);}
 function openChest(key,level,guard){
@@ -225,9 +225,11 @@ function openChest(key,level,guard){
 function visit(s){const first=M.visit(state,s.key);if(first)setSave();return first;}
 /* ---------- Shop ---------- */
 let shopNpc=null;
-function renderShop(greeting,npc){
- if(npc)shopNpc=npc;const who=shopNpc||homeNpc('mira');
- show('shop',heading(esc(who.name),'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p><div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>');
+let shopStock=null;
+function renderShop(greeting,npc,stock){
+ if(npc){shopNpc=npc;shopStock=stock||null;}const who=shopNpc||homeNpc('mira');
+ const entries=Object.entries(M.ITEMS).filter(([id])=>!shopStock||shopStock.includes(id));
+ show('shop',heading(esc(who.name),shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p><div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>');
 }
 /* ---------- Battle ---------- */
 function statCard(mon,side){
@@ -262,7 +264,7 @@ function battleButtons(ours){
  if(battle.finishing)return '<button class="primary-action" data-action="end">'+(battle.outcome==='defeat'?'Zurück ins Heilhaus':evolveQueue.length?'Weiter …':'Weiter erkunden')+'</button>';
  const lock=battle.locked?' disabled':'';
  if(battle.bag){
-  const usable=['potion','superpotion','revive','antidote','superstone'].filter(id=>itemCount(id)>0&&!(id==='superstone'&&(battle.trainer||isBoss())));
+  const usable=[...M.USABLE,'superstone'].filter(id=>itemCount(id)>0&&!(id==='superstone'&&(battle.trainer||isBoss())));
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
@@ -402,12 +404,12 @@ function battleItem(id){
  if(id==='superstone'){capture('superstone');return;}
  const ours=M.active(state);
  let target=ours;
- if(id==='revive')target=state.team.find(m=>m.hp===0);
+ if(M.ITEMS[id].kind==='revive')target=state.team.find(m=>m.hp===0);
  const before=target?target.hp:0;
- if(!M.useItem(state,id,target)){battle.log=id==='revive'?'Kein Monster in deinem Team ist erschöpft.':id==='antidote'?name(ours.species)+' hat keinen Statuseffekt.':name(ours.species)+' hat schon volle KP.';renderBattle();return;}
+ if(!M.useItem(state,id,target)){battle.log=M.ITEMS[id].kind==='revive'?'Kein Monster in deinem Team ist erschöpft.':M.ITEMS[id].kind==='status'?(ours.status?M.ITEMS[id].name+' hilft nicht gegen „'+M.STATUS[ours.status].name+'“.':name(ours.species)+' hat keinen Statuseffekt.'):name(ours.species)+' hat schon volle KP.';renderBattle();return;}
  battle.bag=false;
  battle.fx=target===ours&&target.hp>before?{on:'player',heal:target.hp-before}:null;
- queueEnemy('Du benutzt '+M.ITEMS[id].name+'. '+name(target.species)+(id==='revive'?' ist wieder wach!':id==='antidote'?' ist wieder gesund!':' erholt sich (+'+(target.hp-before)+' KP).'));
+ queueEnemy('Du benutzt '+M.ITEMS[id].name+'. '+name(target.species)+(M.ITEMS[id].kind==='revive'?' ist wieder wach!':M.ITEMS[id].kind==='status'?' ist wieder gesund!':' erholt sich (+'+(target.hp-before)+' KP).'));
 }
 function switchMon(id){
  const mon=state.team.find(item=>item.id===id&&item.hp>0);
@@ -505,8 +507,9 @@ content.addEventListener('click',event=>{
   if(action==='arenafight'){if(currentArena)startArena(currentArena);return;}
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
-  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
+  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
   else if(action==='travel')renderTravel();
+  else if(action==='healshop')renderShop('Tränke, Beleber und Mittel gegen jeden Statuseffekt. Was brauchst du?',talking,M.HEALER_STOCK);
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
  }

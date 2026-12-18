@@ -15,6 +15,7 @@ Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozed
   - **Karte** mit Zoom und bekannten Orten. Per Tippen auf die Karte setzt du einen Wegpunkt (auf ein Dorf oder eine Stadt getippt, wird der Ort zum Ziel). Im Spiel zeigt dann ein roter Pfeil am Helden Richtung und Entfernung; am Ziel steht eine Markierung.
   - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
+  - **Items**: alle Gegenstände nach Heilung, Statuseffekten und Fangsteinen sortiert; Tränke und Statusmittel lassen sich direkt auf ein Monster anwenden.
   - **Orden** aus den Arenen, nach Typen sortiert.
   - **Kamera** mit Sucher über der Spielwelt: Fotografierte Monster landen im Album (eine Seite pro Art). Fotos bleiben auf dem Gerät.
   - **Erfolge**: Abzeichen in mehreren Stufen, zum Beispiel 100 Monster gefangen, 10 Höhlen erkundet, alle Arten gesammelt oder schillernde Monster. Jedes Abzeichen bringt Taler.
@@ -25,7 +26,7 @@ Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozed
 - **Arenen:** In jeder Stadt steht eine Arena. Der Arenaleiter kämpft mit drei Monstern eines Typs. Wer gewinnt, bekommt einen Orden. Gesammelt wird in der Orden-App.
 - **Schillernde Monster:** Mit 1 % Chance erscheint ein Monster in anderer Farbe und funkelt. Gefangene Schillernde sind im Bestiarium markiert.
 - **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
-- **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus. Jeder Heiler, bei dem du schon warst, wird zum Reiseziel: Von jedem Heiler aus kannst du dich zu allen bekannten Heilhäusern teleportieren.
+- **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, und die Heiler verkaufen Heilmittel (Heil-, Hyper- und Supertrank, Beleber, Gegenmittel sowie Brandsalbe, Gegengift, Auftauer und Lähmungsspray). Im Laden gibt es zusätzlich Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus. Jeder Heiler, bei dem du schon warst, wird zum Reiseziel: Von jedem Heiler aus kannst du dich zu allen bekannten Heilhäusern teleportieren.
 - **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
 - **Speichern:** Spielstand und Position werden automatisch lokal im Browser gespeichert.
 
@@ -51,7 +52,7 @@ Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozed
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
 - `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`; die Tabellen sind nur über diese geprüften Funktionen erreichbar.
-- `src/phone.js`: das Handy mit Karte, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
+- `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
 

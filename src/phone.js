@@ -8,10 +8,11 @@ let app='home',detail=null,zoom=1,rankTab='caught';
 const S=()=>MonsterUI.getState();
 const APPS=[
  {id:'map',name:'Karte',icon:'🗺️',color:'#3f8f6a'},
- {id:'dex',name:'Bestiarium',icon:'📖',color:'#b5603f'},
+ {id:'dex',name:'Bestiarium',icon:'📖',color:'#a0522d'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
  {id:'rank',name:'Rangliste',icon:'🏆',color:'#c9952f'},
  {id:'badge',name:'Orden',icon:'🏅',color:'#8a4fb5'},
+ {id:'items',name:'Items',icon:'🎒',color:'#b5603f'},
  {id:'cam',name:'Kamera',icon:'📷',color:'#4a5560'},
  {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
@@ -107,6 +108,21 @@ function badgeApp(){
  return bar('Orden','<span class="app-sub">'+s.badges.length+' gesammelt</span>')+'<p class="app-note">Besiege Arenaleiter in den Städten. Jede Arena gehört zu einem Typ. Sammle alle 8 Typen!</p><div class="medal-grid">'+M.TYPES.map(t=>'<div class="medal'+(have.has(t)?' got':'')+'" style="--c:'+TYPE_COLORS[t]+'"><span>'+(have.has(t)?'🏅':'?')+'</span><small>'+t+'</small></div>').join('')+'</div>'+
  '<h3 class="app-h">Deine Orden</h3>'+(s.badges.length?'<div class="place-list">'+[...s.badges].reverse().map(b=>'<div class="place"><div><strong>'+esc(b.type)+'-Orden</strong><small>'+esc(b.town)+' · '+esc(b.leader)+'</small></div><span class="medal-mini" style="background:'+TYPE_COLORS[b.type]+'">🏅</span></div>').join('')+'</div>':'<p class="app-note">Noch keine Orden. Die nächste Arena findest du in einer Stadt. Städte sind auf der Karte größer markiert.</p>');
 }
+/* ---------- Items ---------- */
+let itemPick=null,itemMsg='';
+const ITEM_GROUPS=[['Heilung',['potion','hyperpotion','superpotion','revive']],['Statuseffekte',['antidote','burnheal','poisonheal','iceheal','paraheal']],['Fangsteine',['stone','superstone']]];
+const count=id=>id==='stone'?S().stones:(S().items[id]||0);
+function itemsApp(){
+ const s=S(),note=itemMsg?'<p class="app-note">'+itemMsg+'</p>':'';
+ if(itemPick){
+  const it=M.ITEMS[itemPick],all=[...s.team,...s.reserve];
+  return bar(esc(it.name))+note+'<p class="app-note">'+esc(it.text)+' Du hast noch <strong>'+count(itemPick)+'</strong>. Für welches Monster?</p><div class="trade-list">'+all.map(m=>{const ok=M.canUse(itemPick,m),max=M.maxHP(m.species,m.level),st=m.status?M.STATUS[m.status]:null;
+   return '<button class="trade-mon item-target" data-p="useon" data-id="'+m.id+'"'+(ok&&count(itemPick)?'':' disabled')+'><img src="assets/monsters/'+m.species+'.png" alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+esc(M.SPECIES[m.species].name)+' · Lv. '+m.level+'</strong><small>'+m.hp+' / '+max+' KP'+(st?' · '+st.name:'')+'</small><i class="mini-hp"><b style="width:'+Math.round(m.hp/max*100)+'%"></b></i></span></button>';}).join('')+'</div>';
+ }
+ return bar('Items','<span class="app-sub">🪙 '+s.gold+'</span>')+note+ITEM_GROUPS.map(([title,ids])=>'<h3 class="app-h">'+title+'</h3><div class="item-grid">'+ids.map(id=>{const it=M.ITEMS[id],n=count(id),usable=M.USABLE.includes(id);
+  return '<button class="item-tile'+(n?'':' empty')+'" data-p="'+(usable?'pickitem':'iteminfo')+'" data-id="'+id+'"><span class="item-icon '+id+'">'+it.icon+'</span><strong>'+esc(it.name)+'</strong><small>'+esc(it.text)+'</small><em>×'+n+'</em></button>';}).join('')+'</div>').join('')+
+ '<p class="app-note">Heiltränke und Statusmittel gibt es bei jedem Heiler und im Laden. Fangsteine benutzt du im Kampf.</p>';
+}
 /* ---------- Kamera und Album ---------- */
 const PHOTO_KEY='mw-photos-v1';
 const safeImg=v=>typeof v==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
@@ -177,7 +193,7 @@ async function copy(text){try{await navigator.clipboard.writeText(text);return t
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
- screenEl.innerHTML=app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
@@ -185,7 +201,7 @@ overlay.addEventListener('click',e=>{
  if(e.target===overlay){close();return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
- if(b.dataset.app){app=b.dataset.app;detail=null;photoView=null;tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
+ if(b.dataset.app){app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
  if(b.dataset.beast){detail=b.dataset.beast;render();return;}
  if(b.dataset.msg){detail=b.dataset.msg;render();return;}
@@ -193,8 +209,11 @@ overlay.addEventListener('click',e=>{
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;render();return;}
- if(p==='back'){if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else app='home';render();return;}
+ if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else app='home';render();return;}
  if(p==='camera'){close();Game.camera(true);return;}
+ if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
+ if(p==='iteminfo'){itemMsg=esc(M.ITEMS[b.dataset.id].name)+' benutzt du im Kampf über „Fangen“ oder die Tasche.';render();return;}
+ if(p==='useon'){const s=S(),m=[...s.team,...s.reserve].find(x=>x.id===+b.dataset.id),before=m?m.hp:0;if(m&&M.useItem(s,itemPick,m)){const it=M.ITEMS[itemPick];itemMsg=it.kind==='status'?esc(M.SPECIES[m.species].name)+' ist wieder gesund!':it.kind==='revive'?esc(M.SPECIES[m.species].name)+' ist wieder wach!':esc(M.SPECIES[m.species].name)+' erholt sich (+'+(m.hp-before)+' KP).';MonsterUI.save();if(!count(itemPick))itemPick=null;}render();return;}
  if(p==='tradeoffer'){tradeMode='offer';tradeMsg='';render();return;}
  if(p==='offerpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster, um eines anzubieten.';render();return;}

@@ -52,4 +52,9 @@ assert.equal(M.normalize(JSON.parse(JSON.stringify({...st2,trades:[{code:'ABC234
 // hostile save data is cleaned
 const evil=M.normalize({version:1,team:[{id:1,species:'constructor',level:5},{id:2,species:'__proto__',level:5},{id:3,species:'blubbi',level:5,hp:5,xp:0}],fought:JSON.parse('{"__proto__":5,"toString":3,"blubbi":2}'),caught:['hasOwnProperty','blubbi'],hero:{name:'<script>x',gender:'m'}});
 assert.deepEqual(evil.team.map(m=>m.species),['blubbi']);assert.deepEqual(Object.keys(evil.fought),['blubbi']);assert.ok(!evil.caught.includes('hasOwnProperty'));assert.ok(!/[<>]/.test(evil.hero.name));
-console.log('Monster tests passed: hostile saves, achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
+// specific status items
+const st3=M.fresh(),pm=M.creature('blubbi',5,7);pm.status='burn';st3.items.poisonheal=1;st3.items.burnheal=1;
+assert.ok(!M.canUse('poisonheal',pm));assert.ok(!M.useItem(st3,'poisonheal',pm));assert.ok(M.useItem(st3,'burnheal',pm));assert.equal(pm.status,undefined);
+pm.hp=10;st3.items.hyperpotion=1;assert.ok(M.useItem(st3,'hyperpotion',pm));assert.equal(pm.hp,Math.min(70,M.maxHP('blubbi',5)));
+st3.gold=100;assert.ok(M.buy(st3,'iceheal',5));assert.equal(st3.items.iceheal,5);
+console.log('Monster tests passed: status items, hostile saves, achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
