@@ -29,6 +29,8 @@ jobs:
           cp -a godot/web/. publish/sonnenruh/
           mkdir -p publish/sonnenruh-hochformat
           cp -a godot/web/. publish/sonnenruh-hochformat/
+          mkdir -p publish/sonnenruh-v3
+          cp -a godot/web/. publish/sonnenruh-v3/
           git archive HEAD | tar -x -C publish --exclude=godot --exclude=.github
           for item in assets src style.css game.js styles.css; do
             if [ -e "$item" ]; then cp -a "$item" publish/; fi
