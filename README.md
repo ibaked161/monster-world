@@ -17,7 +17,7 @@ Aktueller Stand: **Prototyp 0.6** mit 31 Monsterarten und einer endlosen, prozed
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
 - **Entwicklungen:** Starter und einige wilde Monster entwickeln sich ab einem bestimmten Level und lernen dabei eine dritte Attacke.
-- **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus.
+- **Dörfer:** In jedem Heilhaus wird das Team kostenlos geheilt, im Laden gibt es Tränke, Beleber und Fangsteine. Der Knopf „✚ Heilen“ führt zum nächsten Heilhaus. Jeder Heiler, bei dem du schon warst, wird zum Reiseziel: Von jedem Heiler aus kannst du dich zu allen bekannten Heilhäusern teleportieren.
 - **Aufgaben:** Ältester Ruben in Sonnenruh vergibt eine Aufgabenkette, unter anderem einen Bosskampf gegen den Schattenflaum, einen Monsterdex-Auftrag, Reisen in fremde Orte und Höhlenerkundung.
 - **Speichern:** Spielstand und Position werden automatisch lokal im Browser gespeichert.
 

@@ -52,7 +52,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id){
  return {id,species,level,hp:maxHP(species,level),xp:0};
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},hero:null,online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,superpotion:0,revive:0,superstone:0},hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -81,6 +81,7 @@ function normalize(raw){
  if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read}));
  if(raw.online&&typeof raw.online.id==='string'&&/^[0-9a-f-]{36}$/i.test(raw.online.id)&&typeof raw.online.secret==='string'&&/^[0-9a-f]{48}$/.test(raw.online.secret))result.online={id:raw.online.id,secret:raw.online.secret};
  result.onlineJoined=!!raw.onlineJoined&&!!result.online;
+ if(Array.isArray(raw.healers))result.healers=raw.healers.filter(h=>h&&typeof h.key==='string'&&Number.isInteger(h.x)&&Number.isInteger(h.y)).slice(0,500).map(h=>({key:h.key.slice(0,40),label:String(h.label||'Heilhaus').slice(0,40),x:h.x,y:h.y}));
  if(raw.waypoint&&Number.isInteger(raw.waypoint.x)&&Number.isInteger(raw.waypoint.y))result.waypoint={x:raw.waypoint.x,y:raw.waypoint.y,label:String(raw.waypoint.label||'Ziel').slice(0,40)};
  if(raw.stats&&typeof raw.stats==='object')for(const key of Object.keys(result.stats))result.stats[key]=Math.max(0,Number.isInteger(raw.stats[key])?raw.stats[key]:0);
  if(raw.quest&&typeof raw.quest==='object')result.quest={index:clamp(Number.isInteger(raw.quest.index)?raw.quest.index:0,0,QUESTS.length),accepted:!!raw.quest.accepted,base:Math.max(0,Number.isInteger(raw.quest.base)?raw.quest.base:0)};
@@ -91,6 +92,7 @@ function message(state,id,from,title,text){
  if(state.messages.some(m=>m.id===id))return false;
  state.messages.push({id,from,title,text,t:Date.now(),read:false});if(state.messages.length>80)state.messages.shift();return true;
 }
+function learnHealer(state,key,label,x,y){if(state.healers.some(h=>h.key===key))return false;state.healers.push({key,label,x,y});return true;}
 function flag(state,id){if(state.flags.includes(id))return false;state.flags.push(id);return true;}
 function count(map,id){map[id]=(map[id]||0)+1;}
 const sum=map=>Object.values(map).reduce((a,b)=>a+b,0);
@@ -269,6 +271,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={cleanName,message,flag,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

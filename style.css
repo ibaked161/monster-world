@@ -239,3 +239,6 @@ button:disabled{opacity:.5;cursor:default}
 .app-note.warn{color:#b5483f;font-weight:600}
 .phone-screen .app-refresh{background:none!important;color:#2f6b55!important;font-size:22px!important;padding:0 6px!important;min-height:36px}
 #phoneMap{cursor:crosshair;touch-action:manipulation}
+.travel-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:50vh;overflow:auto}
+.travel-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#294b3b;text-align:left}
+.travel-list small{color:#bce699;font-size:11px;white-space:nowrap}

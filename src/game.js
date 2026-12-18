@@ -324,6 +324,7 @@ window.addEventListener('resize',resize);window.addEventListener('pagehide',save
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
  onEncounterEnd:(mon,outcome)=>cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000)),
+ teleport:(x,y,label)=>{teleport(x,y);hero.dir='down';say('Du bist in '+label+' angekommen.');},
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
  say,
  onChange:()=>{window.Phone?.badge();updateLocation();}

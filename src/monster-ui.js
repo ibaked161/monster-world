@@ -35,6 +35,16 @@ function close(){
  overlay.hidden=true;screen='';battle=null;
  hooks.onClose?.();
 }
+/* ---------- Healer travel ---------- */
+function healerPlace(npc){
+ if(npc.home){const b=npc.home.houses[0];return {key:npc.home.key,label:npc.home.label,x:b.door.x,y:b.door.y};}
+ const b=MW.houses.find(h=>h.kind==='heal');return {key:'home',label:'Sonnenruh',x:b.door.x,y:b.door.y};
+}
+function renderTravel(){
+ const npc=talking,here=healerPlace(npc),pos=window.Game?.hero()||here;
+ const list=state.healers.filter(h=>h.key!==here.key).map(h=>({...h,d:Math.round(Math.hypot(h.x-pos.x,h.y-pos.y))})).sort((a,b)=>a.d-b.d);
+ show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(npc.name)+'</p><p>Wohin soll es gehen? Ich schicke dich direkt ins Heilhaus dort.</p></div></div><div class="travel-list">'+list.map(h=>'<button data-action="goto" data-id="'+esc(h.key)+'"><strong>'+esc(h.label)+'</strong><small>'+h.d+' m</small></button>').join('')+'</div><div class="talk-buttons"><button data-action="close">Doch nicht</button></div>');
+}
 /* ---------- Messages ---------- */
 function checkMessages(){
  if(!state.hero)return;
@@ -153,8 +163,10 @@ function talk(arg){
   else if(q.complete){const r=M.completeQuest(state);setSave();dialog(npc,q.quest.done+'<span class="reward">Belohnung: '+rewardText(r)+'</span>',[[M.questInfo(state).finished?'close':'nextquest',M.questInfo(state).finished?'Danke!':'Gibt es noch mehr zu tun?',true]]);hooks.say?.('Aufgabe erledigt: '+q.quest.title);}
   else dialog(npc,'Wie läuft es mit „'+q.quest.title+'“? '+q.quest.goal+': '+q.progress+' von '+q.quest.need+'.',[['close','Ich bin dran!',true]]);
  }else if(npc.role==='healer'){
+  const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  dialog(npc,hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit. Komm jederzeit wieder.',hurt?[['heal','Ja, bitte heilen',true],['close','Nein danke']]:[['heal','Trotzdem durchchecken',true],['close','Tschüss!']]);
+  const travel=state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[];
+  dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc);}
  else if(id==='tom'){
   const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
@@ -396,7 +408,9 @@ content.addEventListener('click',event=>{
  if(screen==='talk'){
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
-  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke, Lina!',true]]);}
+  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
+  else if(action==='travel')renderTravel();
+  else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
  }
  if(screen==='shop'){
