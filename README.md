@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Prototyp 0.8** mit 33 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Prototyp 0.9** mit 49 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -42,7 +42,7 @@ Aktueller Stand: **Prototyp 0.8** mit 33 Monsterarten und einer endlosen, prozed
 
 ## Monster
 
-33 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+49 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
 
 ## Technik
 

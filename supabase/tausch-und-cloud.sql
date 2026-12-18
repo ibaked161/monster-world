@@ -264,3 +264,23 @@ $$;
 revoke execute on function public.mw_trade_cleanup() from public, anon, authenticated;
 drop trigger if exists mw_trades_cleanup on public.mw_trades;
 create trigger mw_trades_cleanup after insert on public.mw_trades for each statement execute function public.mw_trade_cleanup();
+
+-- ---------- 16 neue Arten (Prototyp 0.9) ----------
+create or replace function public.mw_clean_monster(p jsonb) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare sp text := p ->> 'species'; lv int;
+begin
+  if sp is null or not (sp = any (array['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin',
+     'pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel',
+     'wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel',
+     'glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter',
+     'flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle',
+     'sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling'])) then
+    raise exception 'Ungültiges Monster';
+  end if;
+  begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
+  if lv is null or lv < 1 or lv > 100 then raise exception 'Ungültiges Level'; end if;
+  return jsonb_build_object('species', sp, 'level', lv, 'shiny', coalesce((p ->> 'shiny')::boolean, false));
+end;
+$$;
+revoke execute on function public.mw_clean_monster(jsonb) from public, anon, authenticated;

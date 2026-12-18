@@ -34,14 +34,30 @@ const SPECIES = {
  funkenfalter:{name:'Funkenfalter',type:'Elektro',hp:6,attack:8,defense:4,move:'Funkenstaub',power:17,from:'glimmraupe',dex:'Verstreut beim Flattern knisternde Funken. Ein seltener Anblick!'},
  schattling:{name:'Schattling',type:'Luft',hp:6,attack:6,defense:4,move:'Schattenhusch',power:14,night:true,dex:'Taucht nur nachts auf und kichert leise, wenn es Wanderer erschreckt.'},
  mondflatter:{name:'Mondflatter',type:'Luft',hp:4,attack:7,defense:3,move:'Mondsturz',power:15,night:true,dex:'Schläft tagsüber kopfüber in Höhlen und jagt im Mondlicht nach Motten.'},
+ flossling:{name:'Flossling',type:'Wasser',hp:5,attack:5,defense:3,move:'Flossenschlag',power:12,evolve:{into:'wellenhai',level:14},dex:'Springt bei Sonnenschein aus dem Wasser, um Luftblasen zu fangen.'},
+ wellenhai:{name:'Wellenhai',type:'Wasser',hp:9,attack:9,defense:5,move:'Haizahn',power:19,from:'flossling',dex:'Zieht pfeilschnell durch Seen und Flüsse. Sein Grinsen sieht gefährlicher aus, als er ist.'},
+ pingeis:{name:'Pingeis',type:'Eis',hp:7,attack:4,defense:5,move:'Eisrutscher',power:12,evolve:{into:'kaiserpingeis',level:15},dex:'Watschelt tapsig über das Eis und rutscht am liebsten auf dem Bauch.'},
+ kaiserpingeis:{name:'Kaiserpingeis',type:'Eis',hp:11,attack:7,defense:7,move:'Kaiserfrost',power:18,from:'pingeis',dex:'Trägt eine Krone aus ewigem Eis und führt ganze Kolonien an.'},
+ kaktling:{name:'Kaktling',type:'Natur',hp:7,attack:5,defense:6,move:'Stachelregen',power:13,dex:'Speichert Wasser für Wochen. Seine Blüte öffnet sich nur bei Vollmond.'},
+ sandskorp:{name:'Sandskorp',type:'Insekt',hp:5,attack:7,defense:5,move:'Stachelhieb',power:14,dex:'Gräbt sich tagsüber in heißen Sand ein und lauert auf Beute.'},
+ sumpflurch:{name:'Sumpflurch',type:'Wasser',hp:8,attack:4,defense:4,move:'Schlammspritzer',power:12,dex:'Lächelt immer. Niemand weiß genau, warum.'},
+ eichhorni:{name:'Eichhorni',type:'Natur',hp:4,attack:6,defense:3,move:'Eichelwurf',power:12,dex:'Versteckt Eicheln im ganzen Wald und vergisst die Hälfte davon.'},
+ rindenbaer:{name:'Rindenbär',type:'Natur',hp:11,attack:8,defense:6,move:'Rindenprankenschlag',power:17,dex:'Auf seinem Kopf wächst ein kleiner Baum. Er schläft im Winter unter dem Laub.'},
+ felsbock:{name:'Felsbock',type:'Stein',hp:7,attack:7,defense:6,move:'Hornramme',power:15,dex:'Klettert sicher über die steilsten Felsen und stößt gern mit dem Kopf.'},
+ maulwurz:{name:'Maulwurz',type:'Stein',hp:7,attack:6,defense:5,move:'Grabkralle',power:13,dex:'Trägt eine kleine Grubenlampe auf dem Kopf und kennt jeden Tunnel.'},
+ irrlicht:{name:'Irrlicht',type:'Feuer',hp:4,attack:7,defense:3,move:'Geisterflamme',power:15,night:true,dex:'Ein kühles, blaues Licht, das Wanderer nachts in die Irre führt.'},
+ magmolch:{name:'Magmolch',type:'Feuer',hp:6,attack:6,defense:5,move:'Magmaspritzer',power:14,dex:'Badet in Lava und glüht danach stundenlang nach.'},
+ sturmling:{name:'Sturmling',type:'Elektro',hp:5,attack:7,defense:4,move:'Wolkenblitz',power:15,dex:'Eine kleine Gewitterwolke mit schlechter Laune. Bei Sturm ist es am glücklichsten.'},
+ kristallis:{name:'Kristallis',type:'Eis',hp:8,attack:5,defense:8,move:'Kristallsplitter',power:14,dex:'Wächst langsam in tiefen Höhlen. Sein Inneres glitzert wie ein Sternenhimmel.'},
+ florelle:{name:'Florelle',type:'Natur',hp:5,attack:5,defense:4,move:'Blütenstaub',power:13,dex:'Schwebt über Blumenwiesen und bestäubt jede Blüte, die sie findet.'},
  schattenflaum:{name:'Schattenflaum',type:'Luft',hp:9,attack:8,defense:5,move:'Schattenböe',power:16,boss:true,dex:'Ein uraltes Wesen, das den Mooswald in Dunkelheit hüllte.'}
 };
-const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','schattenflaum'];
+const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','schattenflaum'];
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
-const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter'];
+const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht'];
 const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚'},
  superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚'},
@@ -319,27 +335,27 @@ const fixed=[
  {x:111,y:110,species:'daemmerflaum',level:4}
 ];
 const POOLS={
- Silberfluss:['teichkroet','teichkroet','schleimschneck','schleimschneck','honigwirr','minzhopp','mooskrabb','flockenrobbe'],
- Mooswald:['pilzknirps','pilzknirps','mooskrabb','daemmerflaum','rankennatter','rankennatter','hornkaefer','glimmraupe'],
- 'Südwald':['pilzknirps','daemmerflaum','minzhopp','rankennatter','hornkaefer','hornkaefer','glimmraupe','glutferkel'],
- Ostweiden:['wolkenschaf','wolkenschaf','zitterigel','zitterigel','sturmfalke','kieselkatz','honigwirr','felsbrock'],
- Frosthang:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','kieselkatz','felsbrock'],
- Glutsenke:['glutferkel','glutferkel','felsbrock','felsbrock','kieselkatz','hornkaefer','glimmraupe','zitterigel'],
- default:['honigwirr','minzhopp','mooskrabb','pilzknirps','glimmraupe','wolkenschaf','zitterigel','teichkroet'],
- Wiese:['honigwirr','minzhopp','wolkenschaf','glimmraupe','zitterigel','pilzknirps','teichkroet','kieselkatz'],
- Wald:['pilzknirps','rankennatter','hornkaefer','glimmraupe','minzhopp','daemmerflaum','pilzknirps','leafenn'],
- Tannenwald:['daemmerflaum','sturmfalke','kieselkatz','pilzknirps','hornkaefer','raureiffuchs','rankennatter'],
- Schneefeld:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','felsbrock'],
- 'Wüste':['glutferkel','felsbrock','kieselkatz','hornkaefer','zitterigel','honigwirr','glutferkel'],
- Vulkanland:['glutferkel','glutferkel','glutferkel','felsbrock','kieselkatz','glutling','zitterigel'],
- Sumpf:['teichkroet','teichkroet','schleimschneck','schleimschneck','rankennatter','glimmraupe','pilzknirps','blubbi'],
- 'Blütenwiese':['honigwirr','honigwirr','minzhopp','wolkenschaf','glimmraupe','leafenn','zitterigel'],
- Bergland:['felsbrock','kieselkatz','mooskrabb','sturmfalke','wolkenschaf','zitterigel','felsbrock'],
- See:['teichkroet','schleimschneck','blubbi','flockenrobbe'],
- 'Höhle':['felsbrock','kieselkatz','mooskrabb','daemmerflaum','zitterigel','schleimschneck','daemmerflaum']
+ Silberfluss:['teichkroet','teichkroet','schleimschneck','schleimschneck','honigwirr','minzhopp','mooskrabb','flockenrobbe','flossling','flossling','sumpflurch'],
+ Mooswald:['pilzknirps','pilzknirps','mooskrabb','daemmerflaum','rankennatter','rankennatter','hornkaefer','glimmraupe','eichhorni','rindenbaer'],
+ 'Südwald':['pilzknirps','daemmerflaum','minzhopp','rankennatter','hornkaefer','hornkaefer','glimmraupe','glutferkel','eichhorni','florelle'],
+ Ostweiden:['wolkenschaf','wolkenschaf','zitterigel','zitterigel','sturmfalke','kieselkatz','honigwirr','felsbrock','felsbock','sturmling'],
+ Frosthang:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','kieselkatz','felsbrock','pingeis','pingeis','kristallis'],
+ Glutsenke:['glutferkel','glutferkel','felsbrock','felsbrock','kieselkatz','hornkaefer','glimmraupe','zitterigel','magmolch','magmolch','sandskorp'],
+ default:['honigwirr','minzhopp','mooskrabb','pilzknirps','glimmraupe','wolkenschaf','zitterigel','teichkroet','eichhorni','florelle','maulwurz'],
+ Wiese:['honigwirr','minzhopp','wolkenschaf','glimmraupe','zitterigel','pilzknirps','teichkroet','kieselkatz','maulwurz','florelle'],
+ Wald:['pilzknirps','rankennatter','hornkaefer','glimmraupe','minzhopp','daemmerflaum','pilzknirps','leafenn','eichhorni','eichhorni','rindenbaer'],
+ Tannenwald:['daemmerflaum','sturmfalke','kieselkatz','pilzknirps','hornkaefer','raureiffuchs','rankennatter','eichhorni','rindenbaer','felsbock'],
+ Schneefeld:['flockenrobbe','flockenrobbe','raureiffuchs','raureiffuchs','wolkenschaf','sturmfalke','felsbrock','pingeis','pingeis','kristallis'],
+ 'Wüste':['glutferkel','felsbrock','kieselkatz','hornkaefer','zitterigel','honigwirr','glutferkel','kaktling','kaktling','sandskorp','sandskorp'],
+ Vulkanland:['glutferkel','glutferkel','glutferkel','felsbrock','kieselkatz','glutling','zitterigel','magmolch','magmolch','maulwurz'],
+ Sumpf:['teichkroet','teichkroet','schleimschneck','schleimschneck','rankennatter','glimmraupe','pilzknirps','blubbi','sumpflurch','sumpflurch','flossling'],
+ 'Blütenwiese':['honigwirr','honigwirr','minzhopp','wolkenschaf','glimmraupe','leafenn','zitterigel','florelle','florelle','eichhorni'],
+ Bergland:['felsbrock','kieselkatz','mooskrabb','sturmfalke','wolkenschaf','zitterigel','felsbrock','felsbock','felsbock','maulwurz','sturmling'],
+ See:['teichkroet','schleimschneck','blubbi','flockenrobbe','flossling','flossling','sumpflurch','pingeis'],
+ 'Höhle':['felsbrock','kieselkatz','mooskrabb','daemmerflaum','zitterigel','schleimschneck','daemmerflaum','maulwurz','kristallis','kristallis']
 };
 function wilds(world,x0,y0,x1,y1,options={}){
- const RAIN=['teichkroet','schleimschneck','blubbi','teichkroet'],STORM=['zitterigel','funkenfalter','zitterigel','donnerigel'];
+ const RAIN=['teichkroet','schleimschneck','blubbi','teichkroet','sumpflurch','flossling'],STORM=['zitterigel','funkenfalter','zitterigel','donnerigel','sturmling','sturmling'];
  const result=[], used=new Set();
  const push=(x,y,species,level,extra)=>{
   const key=extra?.key||x+','+y;
