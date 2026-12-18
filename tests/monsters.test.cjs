@@ -49,4 +49,7 @@ assert.equal(M.normalize(JSON.parse(JSON.stringify({...s,team:[{id:5,species:'bl
 const st2=M.fresh();st2.stats.catches=12;const g0=st2.gold;const got=M.unlockAchievements(st2);
 assert.ok(got.some(a=>a.key==='catch0')&&got.some(a=>a.key==='catch1'));assert.ok(st2.gold>g0);assert.equal(M.unlockAchievements(st2).length,0);
 assert.equal(M.normalize(JSON.parse(JSON.stringify({...st2,trades:[{code:'ABC234',mon:{species:'blubbi',level:4},t:1}],cloudCode:'ABCD-EFGH-JKLM-NP23'}))).trades[0].code,'ABC234');
-console.log('Monster tests passed: achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
+// hostile save data is cleaned
+const evil=M.normalize({version:1,team:[{id:1,species:'constructor',level:5},{id:2,species:'__proto__',level:5},{id:3,species:'blubbi',level:5,hp:5,xp:0}],fought:JSON.parse('{"__proto__":5,"toString":3,"blubbi":2}'),caught:['hasOwnProperty','blubbi'],hero:{name:'<script>x',gender:'m'}});
+assert.deepEqual(evil.team.map(m=>m.species),['blubbi']);assert.deepEqual(Object.keys(evil.fought),['blubbi']);assert.ok(!evil.caught.includes('hasOwnProperty'));assert.ok(!/[<>]/.test(evil.hero.name));
+console.log('Monster tests passed: hostile saves, achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');

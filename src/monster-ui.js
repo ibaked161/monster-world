@@ -76,6 +76,7 @@ function giveAway(id){
  return mon;
 }
 function receive(data){
+ if(!data||!M.isSpecies(data.species)||M.SPECIES[data.species].boss)throw new Error('Ungültiges Monster vom Server.');
  const mon=M.recruit(state,data.species,Math.max(1,Math.min(100,data.level|0)));
  if(data.shiny){mon.shiny=true;if(!state.shinies.includes(data.species))state.shinies.push(data.species);}
  return mon;

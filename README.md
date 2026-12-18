@@ -18,7 +18,7 @@ Aktueller Stand: **Prototyp 0.8** mit 33 Monsterarten und einer endlosen, prozed
   - **Orden** aus den Arenen, nach Typen sortiert.
   - **Kamera** mit Sucher über der Spielwelt: Fotografierte Monster landen im Album (eine Seite pro Art). Fotos bleiben auf dem Gerät.
   - **Erfolge**: Abzeichen in mehreren Stufen, zum Beispiel 100 Monster gefangen, 10 Höhlen erkundet, alle Arten gesammelt oder schillernde Monster. Jedes Abzeichen bringt Taler.
-  - **Tausch**: Ein Monster anbieten und dafür einen 6-stelligen Code bekommen. Ein Freund gibt den Code ein und gibt eines seiner Monster dafür. Angebote lassen sich zurückziehen und laufen nach 7 Tagen ab.
+  - **Tausch**: Ein Monster anbieten und dafür einen 8-stelligen Code bekommen. Ein Freund gibt den Code ein und gibt eines seiner Monster dafür. Angebote lassen sich zurückziehen und laufen nach 7 Tagen ab.
   - **Cloud**: Spielstand online sichern (automatisch alle paar Minuten). Mit dem Cloud-Code geht es auf einem anderen Gerät weiter, auch direkt beim Start über „Ich habe schon einen Spielstand“.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
 - **Attacken und Statuseffekte:** Monster lernen mit steigendem Level neue Attacken (bis zu 4 gleichzeitig). Manche Attacken verbrennen, vergiften, frieren ein oder lähmen. Ein Gegenmittel aus dem Laden hilft.
@@ -57,6 +57,13 @@ Aktueller Stand: **Prototyp 0.8** mit 33 Monsterarten und einer endlosen, prozed
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
 Tests: `for t in tests/*.cjs; do node $t; done`
+
+## Sicherheit
+
+- Die Datenbank-Tabellen sind für das Spiel nicht direkt lesbar oder schreibbar. Alles läuft über geprüfte Funktionen mit Schlüssel-Prüfung, Plausibilitäts-Grenzen und Tageslimits.
+- Spielernamen sind eindeutig und gefiltert. Tauschcodes (8 Zeichen) und Cloud-Codes (16 Zeichen) entstehen aus kryptografischem Zufall, Cloud-Codes werden nur als Hash gespeichert.
+- Alle Daten von Server, Spielstand und Fotos werden vor der Anzeige geprüft und maskiert. Eine Content-Security-Policy erlaubt nur eigene Skripte und Verbindungen zum eigenen Supabase-Projekt.
+- Grenze: Der Spielstand liegt im Browser. Wer ihn bewusst manipuliert, kann sich Vorteile verschaffen. Der Server begrenzt Ranglisten-Sprünge, kann aber nicht jeden Wert nachprüfen.
 
 ## Roadmap
 

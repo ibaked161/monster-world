@@ -197,3 +197,70 @@ grant execute on function public.mw_trade_view(text) to anon, authenticated;
 grant execute on function public.mw_trade_accept(uuid, text, text, jsonb) to anon, authenticated;
 grant execute on function public.mw_trade_collect(uuid, text, text) to anon, authenticated;
 grant execute on function public.mw_trade_cancel(uuid, text, text) to anon, authenticated;
+
+-- ---------- Härtung (Sicherheitsprüfung) ----------
+-- 8-stellige Codes aus kryptografischem Zufall, Tageslimits, Aufräumen alter Tausche
+create index if not exists mw_trades_taker_idx on public.mw_trades (taker, updated_at);
+
+create or replace function public.mw_trade_create(p_player uuid, p_secret text, p_mon jsonb) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text; m jsonb; i int; alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; b bytea;
+begin
+  perform public.mw_check_player(p_player, p_secret);
+  m := public.mw_clean_monster(p_mon);
+  if (select count(*) from public.mw_trades where offerer = p_player and status in ('open', 'done')) >= 5 then
+    raise exception 'Du hast schon 5 offene Tausch-Angebote';
+  end if;
+  if (select count(*) from public.mw_trades where offerer = p_player and created_at > now() - interval '1 day') >= 30 then
+    raise exception 'Zu viele Tausch-Angebote heute';
+  end if;
+  loop
+    b := extensions.gen_random_bytes(8); c := '';
+    for i in 0..7 loop c := c || substr(alphabet, 1 + (get_byte(b, i) % 32), 1); end loop;
+    exit when not exists (select 1 from public.mw_trades where code = c);
+  end loop;
+  insert into public.mw_trades (code, offerer, offer) values (c, p_player, m);
+  return c;
+end;
+$$;
+
+create or replace function public.mw_trade_accept(p_player uuid, p_secret text, p_code text, p_mon jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t public.mw_trades; m jsonb;
+begin
+  perform public.mw_check_player(p_player, p_secret);
+  m := public.mw_clean_monster(p_mon);
+  if (select count(*) from public.mw_trades where taker = p_player and updated_at > now() - interval '1 day') >= 20 then
+    raise exception 'Zu viele Tausche heute. Versuch es morgen wieder.';
+  end if;
+  select * into t from public.mw_trades where code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')) for update;
+  if not found then raise exception 'Code nicht gefunden'; end if;
+  if t.offerer = p_player then raise exception 'Das ist dein eigenes Angebot'; end if;
+  if t.status <> 'open' or t.created_at < now() - interval '7 days' then raise exception 'Dieses Angebot ist nicht mehr verfügbar'; end if;
+  update public.mw_trades set taker = p_player, taken = m, status = 'done', updated_at = now() where code = t.code;
+  return t.offer;
+end;
+$$;
+
+create or replace function public.mw_trade_view(p_code text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare t public.mw_trades; n text;
+begin
+  select * into t from public.mw_trades where code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  if not found then return null; end if;
+  select name into n from public.mw_leaderboard where player_id = t.offerer;
+  return jsonb_build_object('offer', t.offer, 'from', coalesce(n, '?'), 'status',
+    case when t.status = 'open' and t.created_at < now() - interval '7 days' then 'expired' else t.status end);
+end;
+$$;
+
+create or replace function public.mw_trade_cleanup() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.mw_trades where status in ('collected', 'cancelled') and updated_at < now() - interval '30 days';
+  return new;
+end;
+$$;
+revoke execute on function public.mw_trade_cleanup() from public, anon, authenticated;
+drop trigger if exists mw_trades_cleanup on public.mw_trades;
+create trigger mw_trades_cleanup after insert on public.mw_trades for each statement execute function public.mw_trade_cleanup();

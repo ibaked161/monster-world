@@ -109,9 +109,18 @@ function badgeApp(){
 }
 /* ---------- Kamera und Album ---------- */
 const PHOTO_KEY='mw-photos-v1';
-function loadPhotos(){try{const p=JSON.parse(localStorage.getItem(PHOTO_KEY));if(p&&typeof p==='object')return {species:p.species||{},recent:Array.isArray(p.recent)?p.recent:[]};}catch{}return {species:{},recent:[]};}
+const safeImg=v=>typeof v==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
+function loadPhotos(){
+ const out={species:{},recent:[]};
+ try{const p=JSON.parse(localStorage.getItem(PHOTO_KEY));if(p&&typeof p==='object'){
+  for(const [id,v] of Object.entries(p.species||{}))if(M.isSpecies(id)&&v&&safeImg(v.img))out.species[id]={img:v.img,t:+v.t||0,place:String(v.place||'').slice(0,40)};
+  for(const r of Array.isArray(p.recent)?p.recent.slice(0,9):[])if(r&&safeImg(r.img))out.recent.push({img:r.img,t:+r.t||0,place:String(r.place||'').slice(0,40),species:(Array.isArray(r.species)?r.species:[]).filter(M.isSpecies)});
+ }}catch{}
+ return out;
+}
 function savePhotos(p){try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));return true;}catch{p.recent=p.recent.slice(0,3);try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));}catch{}return false;}}
 function addPhoto(img,species,place){
+ if(!safeImg(img))return [];
  const p=loadPhotos(),s=S(),t=Date.now(),fresh=[];
  for(const id of species){if(!p.species[id]){p.species[id]={img,t,place};fresh.push(id);}if(!s.photos.includes(id))s.photos.push(id);}
  p.recent.unshift({img,t,place,species});p.recent=p.recent.slice(0,9);
@@ -140,8 +149,8 @@ function tradeApp(){
  if(tradeMode==='accept'&&tradeView){const o=tradeView.offer;return bar('Tausch annehmen')+note+'<div class="trade-offer"><img src="assets/monsters/'+o.species+'.png" alt=""'+(o.shiny?' class="shiny"':'')+'><div><strong>'+(o.shiny?'✦ ':'')+esc(M.SPECIES[o.species]?.name||o.species)+' · Lv. '+o.level+'</strong><small>Angebot von '+esc(tradeView.from)+'</small></div></div><p class="app-note">Was gibst du dafür?</p><div class="trade-list">'+all.map(m=>monRow(m,'acceptpick')).join('')+'</div>';}
  return bar('Tausch')+note+
  '<div class="trade-actions"><button data-p="tradeoffer">Monster anbieten</button></div>'+
- '<h3 class="app-h">Code von Freunden eingeben</h3><div class="code-row"><input id="tradeCode" maxlength="6" placeholder="z. B. K7QF2M" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="tradelook">Ansehen</button></div>'+
- '<h3 class="app-h">Deine Angebote</h3>'+(s.trades.length?'<div class="place-list">'+s.trades.map(t=>'<div class="place trade-pending"><img src="assets/monsters/'+t.mon.species+'.png" alt=""><div><strong>'+esc(M.SPECIES[t.mon.species].name)+' · Lv. '+t.mon.level+'</strong><small>Code: <b class="code">'+t.code+'</b></small></div><div class="trade-btns"><button data-p="tradecopy" data-code="'+t.code+'">Kopieren</button><button data-p="tradecancel" data-code="'+t.code+'">Zurück</button></div></div>').join('')+'</div><button class="wide-app" data-p="tradecheck">Status prüfen</button>':'<p class="app-note">Keine offenen Angebote. Biete ein Monster an und schick den Code an einen Freund. Er gibt dir dafür eines seiner Monster.</p>')+
+ '<h3 class="app-h">Code von Freunden eingeben</h3><div class="code-row"><input id="tradeCode" maxlength="9" placeholder="z. B. K7QF-2MXA" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="tradelook">Ansehen</button></div>'+
+ '<h3 class="app-h">Deine Angebote</h3>'+(s.trades.length?'<div class="place-list">'+s.trades.map(t=>'<div class="place trade-pending"><img src="assets/monsters/'+t.mon.species+'.png" alt=""><div><strong>'+esc(M.SPECIES[t.mon.species].name)+' · Lv. '+t.mon.level+'</strong><small>Code: <b class="code">'+fmtCode(t.code)+'</b></small></div><div class="trade-btns"><button data-p="tradecopy" data-code="'+t.code+'">Kopieren</button><button data-p="tradecancel" data-code="'+t.code+'">Zurück</button></div></div>').join('')+'</div><button class="wide-app" data-p="tradecheck">Status prüfen</button>':'<p class="app-note">Keine offenen Angebote. Biete ein Monster an und schick den Code an einen Freund. Er gibt dir dafür eines seiner Monster.</p>')+
  '<p class="app-note">Tauschen braucht eine Internetverbindung. Angebote laufen nach 7 Tagen ab.</p>';
 }
 async function tradeRun(fn){if(tradeBusy)return;tradeBusy=true;tradeMsg='Bitte warten …';render();try{await fn();}catch(e){const m=String(e.message||e);tradeMsg=/fetch|Network|Load failed/i.test(m)?'Keine Verbindung zum Server.':esc(m);}tradeBusy=false;if(!overlay.hidden&&app==='trade')render();}
@@ -162,6 +171,7 @@ function cloudApp(){
  (s.cloudCode?'<div class="cloud-card"><small>Dein Cloud-Code</small><strong class="code big">'+s.cloudCode+'</strong><button data-p="cloudcopy">Code kopieren</button></div><p class="app-note">Dein Spielstand wird automatisch alle paar Minuten gesichert.'+(s.cloudSavedAt?' Zuletzt: '+fmtTime(s.cloudSavedAt)+'.':'')+' Mit diesem Code kannst du auf einem anderen Gerät weiterspielen: Beim Start auf „Ich habe schon einen Spielstand“ tippen.</p><button class="wide-app" data-p="cloudsave">Jetzt sichern</button><p class="app-note warn">Gib den Code niemandem! Wer ihn hat, kann deinen Spielstand laden.</p>':'<p class="app-note">Sichere deinen Spielstand online. Du bekommst einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p><button class="wide-app" data-p="cloudon">Cloud-Speicher einschalten</button>')+
  '<h3 class="app-h">Anderen Spielstand laden</h3><div class="code-row"><input id="cloudLoadCode" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="cloudload">Laden</button></div><p class="app-note">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>';
 }
+const fmtCode=c=>c.length===8?c.slice(0,4)+'-'+c.slice(4):c;
 async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{return false;}}
 /* ---------- Rendering and input ---------- */
 function render(){
@@ -188,15 +198,15 @@ overlay.addEventListener('click',e=>{
  if(p==='tradeoffer'){tradeMode='offer';tradeMsg='';render();return;}
  if(p==='offerpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster, um eines anzubieten.';render();return;}
-  tradeRun(async()=>{const code=await MWOnline.Trade.create(mon);MonsterUI.giveAway(id);s.trades.push({code,mon:{species:mon.species,level:mon.level,shiny:!!mon.shiny},t:Date.now()});MonsterUI.save();tradeMode='';tradeMsg='Angebot erstellt! Schick deinem Freund den Code <b class="code">'+code+'</b>.';});return;}
- if(p==='tradelook'){const code=($('tradeCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){tradeMsg='Ein Tauschcode hat 6 Zeichen.';render();return;}
-  tradeRun(async()=>{const v=await MWOnline.Trade.view(code);if(!v){tradeMsg='Zu diesem Code gibt es kein Angebot.';return;}if(v.status!=='open'){tradeMsg='Dieses Angebot ist nicht mehr verfügbar.';return;}tradeView={...v,code};tradeMode='accept';tradeMsg='';});return;}
+  tradeRun(async()=>{const code=await MWOnline.Trade.create(mon);if(!/^[A-Z2-9]{6,8}$/.test(String(code)))throw new Error('Ungültige Antwort vom Server.');MonsterUI.giveAway(id);s.trades.push({code,mon:{species:mon.species,level:mon.level,shiny:!!mon.shiny},t:Date.now()});MonsterUI.save();tradeMode='';tradeMsg='Angebot erstellt! Schick deinem Freund den Code <b class="code">'+fmtCode(code)+'</b>.';});return;}
+ if(p==='tradelook'){const code=($('tradeCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==8&&code.length!==6){tradeMsg='Ein Tauschcode hat 8 Zeichen (z. B. K7QF-2MXA).';render();return;}
+  tradeRun(async()=>{const v=await MWOnline.Trade.view(code);if(!v){tradeMsg='Zu diesem Code gibt es kein Angebot.';return;}if(v.status!=='open'){tradeMsg='Dieses Angebot ist nicht mehr verfügbar.';return;}if(!v.offer||!M.isSpecies(v.offer.species)){tradeMsg='Ungültiges Angebot.';return;}v.offer.level=Math.max(1,Math.min(100,v.offer.level|0));v.from=String(v.from||'?').slice(0,14);tradeView={...v,code};tradeMode='accept';tradeMsg='';});return;}
  if(p==='acceptpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon||!tradeView)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster zum Tauschen.';render();return;}
   tradeRun(async()=>{const got=await MWOnline.Trade.accept(tradeView.code,mon);MonsterUI.giveAway(id);const m=MonsterUI.receive(got);s.stats.trades++;M.message(s,'ta'+tradeView.code,'Tauschbörse','Tausch abgeschlossen!','Du hast '+M.SPECIES[mon.species].name+' an '+tradeView.from+' gegeben und '+M.SPECIES[m.species].name+' (Lv. '+m.level+') bekommen!');MonsterUI.save();tradeMode='';tradeView=null;tradeMsg='Getauscht! '+esc(M.SPECIES[m.species].name)+' ist jetzt bei dir.';});return;}
  if(p==='tradecancel'){const code=b.dataset.code;tradeRun(async()=>{const s=S(),t=s.trades.find(x=>x.code===code);try{await MWOnline.Trade.cancel(code);}catch(e){if(/angenommen/.test(e.message)){await checkTrades();return;}throw e;}if(t){MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==code);MonsterUI.save();tradeMsg=esc(M.SPECIES[t.mon.species].name)+' ist wieder bei dir.';}});return;}
  if(p==='tradecheck'){tradeRun(()=>checkTrades(false));return;}
- if(p==='tradecopy'){copy(b.dataset.code).then(ok=>{tradeMsg=ok?'Code kopiert!':'Code: '+b.dataset.code;render();});return;}
+ if(p==='tradecopy'){copy(fmtCode(b.dataset.code)).then(ok=>{tradeMsg=ok?'Code kopiert!':'Code: '+b.dataset.code;render();});return;}
  if(p==='cloudon'||p==='cloudsave'){cloudMsg='Sichere …';render();(p==='cloudon'?MWOnline.Cloud.enable():MWOnline.Cloud.save(true)).then(ok=>{cloudMsg=ok?'Gesichert!':'Sichern hat nicht geklappt: '+(MWOnline.Cloud.error||'keine Verbindung');MonsterUI.save();if(app==='cloud')render();});return;}
  if(p==='cloudcopy'){copy(S().cloudCode).then(ok=>{cloudMsg=ok?'Code kopiert!':'Bitte notiere den Code von Hand.';render();});return;}
  if(p==='cloudload'){const code=$('cloudLoadCode').value;cloudMsg='Lade …';render();MWOnline.Cloud.load(code).then(()=>{cloudMsg='Geladen! Das Spiel startet neu …';render();setTimeout(()=>location.reload(),700);}).catch(e=>{const m=String(e.message||e);cloudMsg=/fetch|Network|Load failed/i.test(m)?'Keine Verbindung zum Server.':esc(m);render();});return;}
