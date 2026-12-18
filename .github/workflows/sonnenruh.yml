@@ -33,6 +33,8 @@ jobs:
           cp -a godot/web/. publish/sonnenruh-v3/
           mkdir -p publish/sonnenruh-v4
           cp -a godot/web/. publish/sonnenruh-v4/
+          mkdir -p publish/monster-world-v5
+          cp -a godot/web/. publish/monster-world-v5/
           git archive HEAD | tar -x -C publish --exclude=godot --exclude=.github
           for item in assets src style.css game.js styles.css; do
             if [ -e "$item" ]; then cp -a "$item" publish/; fi
