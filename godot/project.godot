@@ -3,9 +3,11 @@ config_version=5
 config/name="Monster World - Sonnenruh"
 run/main_scene="res://main.tscn"
 [display]
-window/size/viewport_width=480
-window/size/viewport_height=270
+window/size/viewport_width=320
+window/size/viewport_height=568
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
