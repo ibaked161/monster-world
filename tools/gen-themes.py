@@ -28,7 +28,23 @@ GB=[(0x0f,0x38,0x0f),(0x30,0x62,0x30),(0x6f,0x94,0x1a),(0x9b,0xbc,0x0f),(0xc8,0x
 def retro_rgb(r,g,b):
     y=0.3*r+0.59*g+0.11*b;i=0 if y<0.25 else 1 if y<0.75 else 2 if y<0.9 else 3 if y<0.97 else 4
     return tuple(v/255 for v in GB[i])
-THEMES={'dunkel':dark,'nacht':night,'sakura':sakura,'ozean':ocean,'retro':None}
+def light_hue(H,mn=0.3):
+    def f(h,l,s):
+        if s<0.22:return H,l,max(s,mn if l>0.5 else 0.25)
+        return H,l,s
+    return f
+def dark_hue(H,ns=0.28,acc=None,asat=None):
+    def f(h,l,s):
+        h2,l2,s2=dark(h,l,s)
+        if not(s>0.3 and 0.22<l<0.62):return H,l2,ns
+        return (acc if acc is not None else H),l2,(max(s2,asat) if asat else s2)
+    return f
+def marble(h,l,s):
+    if s<0.22:return 0.6,l,0.06
+    return 0.6,max(0.18,l-0.12),0.18
+THEMES={'dunkel':dark,'nacht':night,'sakura':sakura,'ozean':ocean,'retro':None,
+ 'lavendel':light_hue(0.74),'sonne':light_hue(0.11,0.45),'minze':light_hue(0.44),
+ 'gold':dark_hue(0.11,0.12,0.12,0.75),'aurora':dark_hue(0.5,0.3,0.42,0.6),'cyber':dark_hue(0.78,0.35,0.88,0.85),'smaragd':dark_hue(0.4,0.3,0.4,0.6),'marmor':marble}
 def conv(fn,c):
     r,g,b,a=hx(c)
     if fn is None:r,g,b=retro_rgb(r,g,b);return out(r,g,b,a)
@@ -44,7 +60,7 @@ for name,fn in THEMES.items():
         if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue
         if not any(t in sel for t in TOK):continue
         if any(k in sel for k in ('phone-bar','phone-status')):continue
-        if name in('dunkel','nacht') and any(k in sel for k in ('app-home','phone-bar','phone-status','home-','app-icon','phone-overlay')) or re.match(r'^\.phone\s*$',sel):continue
+        if name in('dunkel','nacht','gold','aurora','cyber','smaragd') and any(k in sel for k in ('app-home','phone-bar','phone-status','home-','app-icon','phone-overlay')) or re.match(r'^\.phone\s*$',sel):continue
         decls=[]
         for d in body.split(';'):
             if ':' not in d:continue
@@ -65,7 +81,11 @@ def m_dark(h,l,s):return (h,l,s*0.12) if is_theme_hue(h,l,s) else (h,l,s)
 def m_night(h,l,s):return (0.62,l,max(0.22,min(0.45,s))) if is_theme_hue(h,l,s) else (h,l,s)
 def m_sakura(h,l,s):return (0.93,l,max(0.25,min(0.5,s))) if is_theme_hue(h,l,s) else (h,l,s)
 def m_ocean(h,l,s):return (0.54,l,max(0.25,min(0.55,s))) if is_theme_hue(h,l,s) else (h,l,s)
-MENU={'dunkel':m_dark,'nacht':m_night,'sakura':m_sakura,'ozean':m_ocean,'retro':None}
+def m_hue(H,a=0.25,b=0.5):return lambda h,l,s:(H,l,max(a,min(b,s))) if is_theme_hue(h,l,s) else (h,l,s)
+def m_marble(h,l,s):return (0.6,l,0.05) if is_theme_hue(h,l,s) else (h,l,s)
+MENU={'dunkel':m_dark,'nacht':m_night,'sakura':m_sakura,'ozean':m_ocean,'retro':None,
+ 'lavendel':m_hue(0.74),'sonne':m_hue(0.1,0.3,0.55),'minze':m_hue(0.45),
+ 'gold':m_hue(0.11,0.35,0.7),'aurora':m_hue(0.48,0.3,0.55),'cyber':m_hue(0.85,0.4,0.75),'smaragd':m_hue(0.39,0.3,0.6),'marmor':m_marble}
 for name,fn in MENU.items():
     for sel,body in rules:
         if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue

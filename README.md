@@ -108,6 +108,11 @@ Wenn ein Wegpunkt gesetzt ist (in der Karten-App, über das Kopfgeld-Brett oder 
 
 Ein Tipp irgendwo auf den Bildschirm oder „⏹ Anhalten“ stoppt den Auto-Lauf. Stellt sich unterwegs ein Trainer in den Weg, wird gekämpft. Danach geht es automatisch weiter.
 
+### Neue Designs & Händler-Kollektion
+
+Kostenlos: 3 weitere Designs (Lavendel, Sonnig, Minze) und 4 Hintergründe (Herbstlaub, Wüste, Lavendelfeld, Regenbogen).
+Beim Händler (Reiter „📱 Handy“) gibt es 10 edle Stücke zu kaufen – Designs: Goldrausch 6000, Polarlicht 4500, Cyber 4500, Smaragd 3500, Marmor 3000; Hintergründe: Goldregen 4000, Galaxie 3500, Nordlichter 3000, Kirschblütenmond 2500, Kristallhöhle 2000 Taler. Gekaufte Stücke gehören zum Spielstand (auch in der Cloud).
+
 ## Lebendige Welt
 
 - **Reisende & Händlerkarren** ziehen tagsüber auf den Straßen zwischen Dörfern und Städten hin und her. Reisende geben Tipps, beim Karren kann man einkaufen. Ein Weedmon zieht den Karren.

@@ -33,7 +33,15 @@ const THEMES=[
  {id:'nacht',name:'Mitternacht',text:'Dunkelblau',sw:['#141a2e','#4a6fc9','#e6eaf6']},
  {id:'retro',name:'Retro',text:'Wie ein alter Handheld',sw:['#9bbc0f','#306230','#0f380f']},
  {id:'sakura',name:'Sakura',text:'Rosa',sw:['#f6e9ee','#b5486f','#2d1d23']},
- {id:'ozean',name:'Ozean',text:'Blau',sw:['#e8f1f4','#2f7f9e','#1b2a30']}
+ {id:'ozean',name:'Ozean',text:'Blau',sw:['#e8f1f4','#2f7f9e','#1b2a30']},
+ {id:'lavendel',name:'Lavendel',text:'Zartlila',sw:['#f1ecf7','#7a52b3','#251d2e']},
+ {id:'sonne',name:'Sonnig',text:'Warmes Orange',sw:['#fbf1e2','#c9741e','#2b2118']},
+ {id:'minze',name:'Minze',text:'Frisch',sw:['#e9f6f1','#2e9b7a','#1a2a25']},
+ {id:'gold',name:'Goldrausch',text:'Schwarz & Gold',sw:['#16130d','#d4a53a','#f3e7c8']},
+ {id:'aurora',name:'Polarlicht',text:'Nachtblau & Türkis',sw:['#0f1a20','#3cd6b0','#e2f4f0']},
+ {id:'cyber',name:'Cyber',text:'Neon-Pink',sw:['#140c22','#ff3df0','#f1e6ff']},
+ {id:'smaragd',name:'Smaragd',text:'Edles Grün',sw:['#0e1a14','#2fbf7a','#e3f2ea']},
+ {id:'marmor',name:'Marmor',text:'Elegant & schlicht',sw:['#f3f3f2','#3d4654','#1d2026']}
 ];
 const THEME_KEY='mw-theme-v1',WALL_KEY='mw-wall-v1';
 /* Hintergründe für den Startbildschirm – unabhängig vom Design */
@@ -49,15 +57,27 @@ const WALLS=[
  {id:'candy',name:'Bonbon',bg:'repeating-linear-gradient(45deg,#ff9fc5 0 18px,#ffd1e3 18px 36px)'},
  {id:'snow',name:'Schnee',bg:STARS.replace(/#fffbe0|#fff/g,'#ffffff')+',linear-gradient(180deg,#9fc3e8,#dfeefa 70%,#ffffff)'},
  {id:'neon',name:'Neon',bg:'linear-gradient(90deg,#ff2bd61f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#2bf0ff1f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#140a2e,#2a0f4a 60%,#4a1060)'}
+ {id:'herbst',name:'Herbstlaub',bg:'radial-gradient(circle,#ffb347 0 5px,transparent 6px) 0 0/80px 110px,radial-gradient(circle,#e2572b 0 4px,transparent 5px) 40px 55px/80px 110px,radial-gradient(circle,#f5c242 0 3px,transparent 4px) 20px 80px/80px 110px,linear-gradient(180deg,#f3c27a,#c8642e 55%,#5a2a1a)'},
+ {id:'wueste',name:'Wüste',bg:'radial-gradient(circle at 75% 22%,#fff3c4 0 7%,#ffd98a55 9%,transparent 14%),radial-gradient(ellipse 90% 30% at 20% 85%,#d99a4e 60%,transparent 61%),radial-gradient(ellipse 80% 25% at 85% 95%,#c4803c 60%,transparent 61%),linear-gradient(180deg,#f7b267,#f4845f 45%,#e8b46a 70%)'},
+ {id:'lavendel',name:'Lavendelfeld',bg:'repeating-linear-gradient(80deg,#7d5bb5 0 6px,#a98ad6 6px 14px) 0 100%/100% 42% no-repeat,radial-gradient(circle at 50% 45%,#fff4d6 0 6%,#fff4d655 9%,transparent 14%),linear-gradient(180deg,#f9c5d1,#c6b1e6 58%,#5a3e8a)'},
+ {id:'regenbogen',name:'Regenbogen',bg:'radial-gradient(circle at 50% 100%,transparent 38%,#ff6b6b99 38% 42%,#ffb84d99 42% 46%,#ffe66d99 46% 50%,#6bd98899 50% 54%,#5ab0ff99 54% 58%,#a67bff99 58% 62%,transparent 62%),linear-gradient(180deg,#9fd8ff,#e8f7ff)'},
+ {id:'w-aurora',name:'Nordlichter',bg:STARS+',linear-gradient(170deg,transparent 18%,#3cf5a866 30%,transparent 44%),linear-gradient(195deg,transparent 28%,#8a5cff66 40%,transparent 55%),linear-gradient(160deg,transparent 38%,#2ee6d055 49%,transparent 62%),linear-gradient(180deg,#050a1c,#0c1d3a 60%,#10334a 85%,#0a1a1f)'},
+ {id:'w-galaxy',name:'Galaxie',bg:STARS+',radial-gradient(ellipse 70% 22% at 50% 45%,#ffffffdd 0,#ffd6f5aa 7%,#c96bff77 22%,transparent 60%),radial-gradient(circle at 25% 28%,#4b2bff66,transparent 42%),radial-gradient(circle at 78% 72%,#ff3d9a55,transparent 45%),linear-gradient(180deg,#05030f,#140a33)'},
+ {id:'w-goldrain',name:'Goldregen',bg:'radial-gradient(circle,#ffe08a 0 1.5px,transparent 2px) 0 0/26px 34px,radial-gradient(circle,#ffcf4d99 0 1px,transparent 1.5px) 13px 17px/26px 34px,repeating-linear-gradient(115deg,transparent 0 40px,#d4a53a26 40px 42px),radial-gradient(ellipse at 50% 0,#d4a53a44,transparent 60%),linear-gradient(180deg,#0d0b08,#2a2010 60%,#4a3510)'},
+ {id:'w-sakuramoon',name:'Kirschblütenmond',bg:'radial-gradient(circle at 70% 22%,#fff6f2 0 11%,#ffd9e4aa 12.5%,transparent 20%),radial-gradient(circle,#ffb7cf 0 2px,transparent 2.5px) 0 0/40px 46px,radial-gradient(circle,#ff8fb4 0 1.5px,transparent 2px) 20px 23px/40px 46px,linear-gradient(180deg,#1b1640,#3c2a5e 55%,#6a3a6e)'},
+ {id:'w-crystal',name:'Kristallhöhle',bg:'conic-gradient(from 200deg at 30% 70%,#5ef2ff66,#8a5cff77,#2ad4c066,#ff7ae666,#5ef2ff66),conic-gradient(from 40deg at 75% 30%,#8a5cff55,#5ef2ff55,#ff7ae655,#8a5cff55),linear-gradient(180deg,#0b1026,#1d1550)'},
 ];
-function wall(){try{const w=localStorage.getItem(WALL_KEY);return WALLS.find(x=>x.id===w)||WALLS[0];}catch{return WALLS[0];}}
-function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)?t:'hell';}catch{return 'hell';}}
+const owns=id=>{try{return M.ownsCosmetic(S(),id);}catch{return true;}};
+const price=id=>M.COSMETICS.find(c=>c.id===id)?.price;
+function wall(){try{const w=localStorage.getItem(WALL_KEY),x=WALLS.find(v=>v.id===w);return x&&owns(x.id)?x:WALLS[0];}catch{return WALLS[0];}}
+function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)&&owns(t)?t:'hell';}catch{return 'hell';}}
+function cosmeticPreview(id){const t=THEMES.find(x=>x.id===id);if(t)return '<span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';const w=WALLS.find(x=>x.id===id);return w?'<span class="wall-prev" style="background:'+w.bg+'"></span>':'';}
 function applyTheme(){const mo=document.getElementById?.('monsterOverlay');if(mo?.classList)for(const t of THEMES)mo.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
 let fromSettings=false;
 function settingsApp(){
  const cur=theme();
- return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy, alle Apps und die Spiel-Menüs (Team, Tasche, Läden, Box …).</p><div class="theme-grid">'+THEMES.map(t=>'<button class="theme-card'+(t.id===cur?' on':'')+'" data-p="theme" data-id="'+t.id+'"><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+t.name+'</strong><small>'+(t.id===cur?'✓ Aktiv':t.text)+'</small></button>').join('')+'</div>'+
-  '<h3 class="app-h">🖼️ Hintergrund</h3><p class="app-note">Für den Startbildschirm. Bleibt auch bei Darkmode und anderen Designs.</p><div class="wall-grid">'+WALLS.map(w=>'<button class="wall-card'+(w.id===wall().id?' on':'')+'" data-p="wall" data-id="'+w.id+'"><span class="wall-prev" style="background:'+w.bg+'"></span><small>'+(w.id===wall().id?'✓ ':'')+w.name+'</small></button>').join('')+'</div>'+
+ return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy, alle Apps und die Spiel-Menüs (Team, Tasche, Läden, Box …).</p><div class="theme-grid">'+THEMES.map(t=>{const lock=!owns(t.id);return '<button class="theme-card'+(t.id===cur?' on':'')+(lock?' locked':'')+'" data-p="theme" data-id="'+t.id+'"'+(lock?' disabled':'')+'><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+(price(t.id)?'✨ ':'')+t.name+'</strong><small>'+(lock?'🔒 '+price(t.id)+' 🪙 beim Händler':t.id===cur?'✓ Aktiv':t.text)+'</small></button>';}).join('')+'</div>'+
+  '<h3 class="app-h">🖼️ Hintergrund</h3><p class="app-note">Für den Startbildschirm. Bleibt auch bei Darkmode und anderen Designs.</p><div class="wall-grid">'+WALLS.map(w=>{const lock=!owns(w.id);return '<button class="wall-card'+(w.id===wall().id?' on':'')+(lock?' locked':'')+'" data-p="wall" data-id="'+w.id+'"'+(lock?' disabled':'')+'><span class="wall-prev" style="background:'+w.bg+'">'+(lock?'<b class="lock">🔒</b>':'')+'</span><small>'+(w.id===wall().id?'✓ ':'')+(price(w.id)?'✨ ':'')+w.name+(lock?'<br>'+price(w.id)+' 🪙':'')+'</small></button>';}).join('')+'</div>'+
   '<h3 class="app-h">☁️ Cloud-Speicher</h3><p class="app-note">Sichere deinen Spielstand online und lade ihn auf einem anderen Gerät.</p><div class="settings-row"><button data-p="opencloud">☁️ Cloud-Speicher öffnen</button></div>'+
   '<h3 class="app-h">ℹ️ Über</h3><p class="app-note">Weedmon · '+esc(document.querySelector?.('.brand small')?.textContent||'')+'</p>';
 }
@@ -392,7 +412,7 @@ toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
 applyTheme();
-window.Phone={openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
 

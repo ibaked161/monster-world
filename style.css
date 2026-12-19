@@ -358,7 +358,7 @@ button:disabled{opacity:.5;cursor:default}
 
 /* Hero outfit store and portable wardrobe */
 .hero-preview-img{width:55px;height:77px;object-fit:contain;image-rendering:pixelated;display:block;margin:auto}
-.skin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+.skin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
 .skin-list{display:grid;gap:10px}
 .skin-card{display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid #63795d;border-radius:12px;background:#1e3832}
 .skin-card.active{border-color:#a6e3aa;background:#28453b}
@@ -513,3 +513,8 @@ img{-webkit-user-drag:none}
 .msg-x{border:0;background:none;padding:2px 4px;font-size:12px;opacity:.55;cursor:pointer}
 .msg-count{display:block;margin:4px 0 0 auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3f74b5;color:#fff;font-size:11px;line-height:18px;text-align:center;width:max-content}
 .chat .chat-title .msg-x{background:none!important;border:0!important;box-shadow:none!important;padding:2px 4px!important;min-height:0!important;width:auto!important;color:inherit!important}
+.theme-card.locked,.wall-card.locked{opacity:.72}.theme-card.locked:disabled,.wall-card.locked:disabled{cursor:default}
+.wall-prev{position:relative}.wall-prev .lock{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;background:#0004;border-radius:inherit}
+.cosmetic-card .cos-prev{flex-shrink:0;width:54px;display:grid;place-items:center}
+.cosmetic-card.wall .wall-prev{display:block;width:40px;height:62px;border-radius:8px;box-shadow:0 0 0 2px #ffffff33}
+.cosmetic-card.theme .theme-sw{display:flex;gap:3px}.cosmetic-card.theme .theme-sw i{display:block;width:14px;height:34px;border-radius:5px;box-shadow:0 0 0 1px #0003}
