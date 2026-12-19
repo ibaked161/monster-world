@@ -120,6 +120,19 @@ function drawPerson(x,y,dir,moving,walkTime,pal,small){
  else if(!back)rect(ctx,x-5,y-12-bob+k,10,2,pal.trim);
 }
 const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',hair2:'#b0683a',skin:'#efc6a0',arm:'#e2b893',pants:'#3a3550',pack:'#8a6ab8',long:true};
+/* Hero sprites: 3 directions, mirrored right, idle + two walk frames. */
+const heroSprites=new Map(),HERO_FRAME_W=40,HERO_FRAME_H=56;
+function drawHeroSprite(x,y,dir,moving,walkTime){
+ const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
+ if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);heroSprites.set(key,img);}
+ const img=heroSprites.get(key);
+ if(!img.complete||img.naturalWidth!==HERO_FRAME_W*3){drawPerson(x,y,dir,moving,walkTime,gender==='w'?HEROINE_PAL:HERO_PAL);return;}
+ const row=dir==='up'?1:dir==='left'||dir==='right'?2:0,
+  frame=moving?[0,1,0,2][Math.floor(walkTime*10)%4]:0,w=20,h=28;
+ rect(ctx,x-6,y-2,12,4,'#00000033');
+ ctx.save();ctx.translate(Math.round(x),Math.round(y+1));if(dir==='right')ctx.scale(-1,1);
+ ctx.drawImage(img,frame*HERO_FRAME_W,row*HERO_FRAME_H,HERO_FRAME_W,HERO_FRAME_H,-w/2,-h,w,h);ctx.restore();
+}
 /* ---------- Begleiter ---------- */
 let trail=[];
 function recordTrail(){const l=trail[trail.length-1];if(!l||Math.hypot(l.x-hero.x,l.y-hero.y)>=2)trail.push({x:hero.x,y:hero.y});if(trail.length>60)trail.shift();}
@@ -187,7 +200,7 @@ function drawMounted(){
  if(swim){const w=Math.sin(t*4)*1.5;rect(ctx,x-13+w,top-5,26,2,'#e8f6ff');rect(ctx,x-9-w,top-2,18,1,'#bfe6ff');}
  // Held sitzt oben drauf (ohne Laufanimation)
  const feet=Math.round(top-size*(fly?0.5:swim?0.3:0.45));
- drawPerson(Math.round(x),feet,hero.dir,false,0,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL);
+ drawHeroSprite(Math.round(x),feet,hero.dir,false,0);
  // Beine des Helden verschwinden im Fell/Gefieder: untere Hälfte des Monsters nochmal drüber
  if(!swim){ctx.save();ctx.beginPath();ctx.rect(x-24,feet-6,48,size);ctx.clip();paint();ctx.restore();}
  return true;
@@ -288,7 +301,7 @@ function drawFishing(){
 }
 fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
 setInterval(()=>{tickFishing();updateFishBtn();updateMountBtn();},120);
-function drawHero(){if(drawMounted())return;drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL)}
+function drawHero(){if(drawMounted())return;drawHeroSprite(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
  if(Math.abs(dx)+Math.abs(dy)>4)return n.dir;
@@ -495,7 +508,7 @@ function drawIndoor(){
  const i=indoor,r=i.room,{z,ox,oy}=indoorLayout();
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
- MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawPerson(i.px,i.py,i.dir,!!i.next,i.time,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL),drawActor:(e,x,y)=>{
+ MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawActor:(e,x,y)=>{
   if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img?.complete&&img.naturalWidth)ctx.drawImage(img,x-10,y-20,20,20);return;}
   const original=e.action==='service'?i.settlement?.npcs.find(n=>n.role===(i.building.kind==='heal'?'healer':'merchant')):null;
   const pal=original?.pal||{shirt:e.shirt||(i.building.kind==='heal'?'#e7e0d1':i.building.kind==='arena'?'#b97d44':'#4c81ad'),hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'};

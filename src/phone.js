@@ -16,7 +16,8 @@ const APPS=[
  {id:'cam',name:'Kamera',icon:'📷',color:'#4a5560'},
  {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
- {id:'cloud',name:'Cloud',icon:'☁️',color:'#5f8fd0'}
+ {id:'cloud',name:'Cloud',icon:'☁️',color:'#5f8fd0'},
+ {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'}
 ];
 const unread=()=>S().messages.filter(m=>!m.read).length;
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
@@ -190,11 +191,19 @@ function cloudApp(){
 }
 const fmtCode=c=>c.length===8?c.slice(0,4)+'-'+c.slice(4):c;
 async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{return false;}}
+/* ---------- Wardrobe ---------- */
+function skinsApp(){
+ const s=S(),active=M.heroSkin(s);
+ return bar('Outfits','<span class="app-sub">'+s.ownedSkins.length+'/'+Object.keys(M.HERO_SKINS).length+'</span>')+'<div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
+  const own=s.ownedSkins.includes(id);
+  return '<article class="skin-card'+(active===id?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,s.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small><small>'+(!own?'Im Laden · '+skin.price+' Taler':active===id?'✓ Angelegt':'Freigeschaltet')+'</small></div><button data-p="equipskin" data-id="'+id+'" '+(!own||active===id?'disabled':'')+'>'+(!own?'Gesperrt':active===id?'Aktiv':'Anziehen')+'</button></article>';
+ }).join('')+'</div><p class="app-note">Gekaufte Outfits bleiben dir dauerhaft erhalten. Wechsle sie kostenlos.</p>';
+}
 /* ---------- Rendering and input ---------- */
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
- screenEl.innerHTML=app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
@@ -211,6 +220,7 @@ overlay.addEventListener('click',e=>{
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;render();return;}
  if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else app='home';render();return;}
+ if(p==='equipskin'&&app==='skins'){if(M.equipSkin(S(),b.dataset.id))MonsterUI.save();render();return;}
  if(p==='camera'){close();Game.camera(true);return;}
  if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
  if(p==='iteminfo'){itemMsg=esc(M.ITEMS[b.dataset.id].name)+' benutzt du im Kampf über „Fangen“ oder die Tasche.';render();return;}

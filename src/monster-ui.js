@@ -112,7 +112,7 @@ let pickGender='m',renameNote='';
 function renderHero(){
  if(state.hero)pickGender=state.hero.gender;
  const rename=!!renameNote;
- show('hero',heading(rename?'Online-Rangliste':'Neues Abenteuer',rename?'Neuer Name nötig':'Wer bist du?')+'<p class="dialog-sub">'+(rename?esc(renameNote)+' Bitte wähle einen anderen Namen. Dein Spielstand bleibt erhalten.':'Bevor es losgeht: Wie heißt du, und wer bist du? <strong>Dein Name erscheint in der Online-Rangliste und kann später nicht mehr geändert werden.</strong>')+'</p><label class="hero-label" for="heroName">Dein Name</label><input id="heroName" class="hero-input" maxlength="14" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Name eingeben (2–14 Zeichen)" value="'+esc(rename?'':state.hero?.name||'')+'">'+(rename?'':'<div class="gender-row">'+[['m','Mann'],['w','Frau']].map(([g,l])=>'<button class="gender-card'+(pickGender===g?' on':'')+'" data-action="gender" data-id="'+g+'"><span class="hero-preview '+(g==='w'?'female':'male')+'"></span><strong>'+l+'</strong></button>').join('')+'</div>')+'<button class="primary-action" data-action="herodone">Los geht’s!</button><p class="capture-hint" id="heroError"></p>'+(rename?'':'<button class="link-button" data-action="cloudask">☁️ Ich habe schon einen Spielstand (Cloud-Code)</button>'));
+ show('hero',heading(rename?'Online-Rangliste':'Neues Abenteuer',rename?'Neuer Name nötig':'Wer bist du?')+'<p class="dialog-sub">'+(rename?esc(renameNote)+' Bitte wähle einen anderen Namen. Dein Spielstand bleibt erhalten.':'Bevor es losgeht: Wie heißt du, und wer bist du? <strong>Dein Name erscheint in der Online-Rangliste und kann später nicht mehr geändert werden.</strong>')+'</p><label class="hero-label" for="heroName">Dein Name</label><input id="heroName" class="hero-input" maxlength="14" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Name eingeben (2–14 Zeichen)" value="'+esc(rename?'':state.hero?.name||'')+'">'+(rename?'':'<div class="gender-row">'+[['m','Mann'],['w','Frau']].map(([g,l])=>'<button class="gender-card'+(pickGender===g?' on':'')+'" data-action="gender" data-id="'+g+'"><img class="hero-preview-img" src="'+M.skinAsset('neon',g,true)+'" alt=""><strong>'+l+'</strong></button>').join('')+'</div>')+'<button class="primary-action" data-action="herodone">Los geht’s!</button><p class="capture-hint" id="heroError"></p>'+(rename?'':'<button class="link-button" data-action="cloudask">☁️ Ich habe schon einen Spielstand (Cloud-Code)</button>'));
 }
 /* ---------- Starter ---------- */
 function renderStarter(){
@@ -257,11 +257,19 @@ function openChest(key,level,guard){
 function visit(s){const first=M.visit(state,s.key);if(first)setSave();return first;}
 /* ---------- Shop ---------- */
 let shopNpc=null;
-let shopStock=null;
+let shopStock=null,shopTab='items';
+function shopSkinCards(){
+ return '<div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
+  const own=state.ownedSkins.includes(id),active=M.heroSkin(state)===id;
+  return '<article class="skin-card'+(active?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,state.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small>'+(own?'<small class="skin-owned">'+(active?'✓ Angelegt':'Besitzt du')+'</small>':'<small>🪙 '+skin.price+' Taler · einmalig</small>')+'</div><button data-action="'+(own?'equipskin':'buyskin')+'" data-id="'+id+'" '+(active||!own&&state.gold<skin.price?'disabled':'')+'>'+(active?'Aktiv':own?'Anziehen':'Kaufen')+'</button></article>';
+ }).join('')+'</div><p class="dialog-sub">Outfits verändern nur das Aussehen. Gekaufte Skins kannst du jederzeit im Handy unter „Outfits“ wechseln.</p>';
+}
 function renderShop(greeting,npc,stock){
- if(npc){shopNpc=npc;shopStock=stock||null;}const who=shopNpc||homeNpc('mira');
+ if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
  const entries=Object.entries(M.ITEMS).filter(([id])=>!shopStock||shopStock.includes(id));
- show('shop',heading(esc(who.name),shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p><div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>');
+ const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button></nav>';
+ const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
+ show('shop',heading(esc(who.name),shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():items));
 }
 /* ---------- Battle ---------- */
 function statCard(mon,side){
@@ -591,7 +599,11 @@ content.addEventListener('click',event=>{
   return;
  }
  if(screen==='shop'){
-  if(action==='buy'){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}
+  if(action==='shoptab'&&!shopStock&&['items','skins'].includes(id)){shopTab=id;renderShop();return;}
+  if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
+   const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':'Dieses Outfit kannst du gerade nicht auswählen.');return;
+  }
+  if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}
   return;
  }
  if(screen==='evolve'){if(action==='evolvedone')nextEvolution();return;}

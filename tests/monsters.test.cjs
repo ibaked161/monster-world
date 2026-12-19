@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const MW=require('../src/world.js'),M=require('../src/monsters.js');
 const s=M.fresh();
-M.recruit(s,'leafenn',3);
+M.recruit(s,'leafenn',3,()=>0); // deterministic nature for potion assertion
 assert.deepEqual(s.caught,['leafenn']);
 // shop
 s.gold=100;assert.ok(M.buy(s,'potion',2));assert.equal(s.gold,70);assert.equal(s.items.potion,4);
@@ -90,3 +90,4 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   const re=Mx.normalize(JSON.parse(JSON.stringify(st)));if(re.bounties.length!==2||re.bountyDone.length!==1)throw new Error('Speichern');
   console.log('Wesen/Kopfgeld ok');
 }
+

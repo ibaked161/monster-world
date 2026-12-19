@@ -355,3 +355,20 @@ button:disabled{opacity:.5;cursor:default}
 .rarity.elite{background:#37274c;color:#e0c3ff;border:1px solid #9a72ce}
 .arena.legendary-arena{box-shadow:inset 0 0 0 2px #e9c76a,inset 0 0 32px #d4ae5440}
 .arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}
+
+/* Hero outfit store and portable wardrobe */
+.hero-preview-img{width:55px;height:77px;object-fit:contain;image-rendering:pixelated;display:block;margin:auto}
+.skin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+.skin-list{display:grid;gap:10px}
+.skin-card{display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid #63795d;border-radius:12px;background:#1e3832}
+.skin-card.active{border-color:#a6e3aa;background:#28453b}
+.skin-preview{width:60px;height:84px;object-fit:contain;image-rendering:pixelated;background:#142b27;border-radius:8px}
+.skin-card strong,.skin-card small{display:block;overflow-wrap:anywhere}
+.skin-card strong{font-size:.96rem;color:#f7f2dc}
+.skin-card small{font-size:.72rem;color:#b8cdb8;margin-top:3px}
+.skin-card .skin-owned{color:#a6e3aa}
+.skin-card button{min-width:60px;padding:8px 7px;border-radius:9px;font-size:.75rem}
+.skin-card button:disabled{opacity:.55}
+@media (max-width:380px){.skin-card{grid-template-columns:50px minmax(0,1fr) auto;gap:5px;padding:6px}.skin-preview{width:48px;height:67px}}
+
+.phone-screen .skin-list{margin:12px 10px}

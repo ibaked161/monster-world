@@ -1,17 +1,17 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const noop=()=>{};
-const drawCalls=[], loadedImages=[];
-const ctx={quadraticCurveTo:noop,scale:noop,toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(){drawCalls.push('sprite')},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
+const drawCalls=[], loadedImages=[],spriteDraws=[],scales=[];
+const ctx={quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(...a){drawCalls.push('sprite');spriteDraws.push(a)},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
-let raf,stored;
-const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v}},Image:function(){this.complete=true;this.naturalWidth=64;loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
+let raf,stored,storedMonster;
+const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/heroes/'))this.naturalWidth=120;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/monsters.js','src/online.js','src/monster-ui.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -44,11 +44,36 @@ for(let i=1;i<200;i++)raf(i*16.67);
 assert.ok(!nodes.coords.textContent.includes('111 / 130'));
 assert.ok(stored);
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,false);
-for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud','items']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
+for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud','items','skins']){nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:a}})}});assert.ok(nodes.phoneScreen.innerHTML.length>100,a);}
 assert.ok(sandbox.MonsterUI.getState().messages.some(m=>m.id==='welcome'));
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
 // Opening any house, collecting by tapping, leaving and re-entering.
 const W=sandbox.MW,I=sandbox.MWInteriors,H=sandbox.testHouse;
+const st=sandbox.MonsterUI.getState(),M=sandbox.MWMonsters;
+assert.equal(M.heroSkin(st),'neon');
+spriteDraws.length=0;scales.length=0;sandbox.testHeroSprite(10,20,'right',true,.1);
+const heroDraw=spriteDraws.find(a=>a[0]?.src==='assets/heroes/neon-w.png');
+assert.ok(heroDraw,'new female hero sheet drawn');
+assert.deepEqual(heroDraw.slice(1,5),[40,112,40,56],'walk frame and side view');
+assert.ok(scales.some(a=>a[0]===-1&&a[1]===1),'right side mirrored');
+// Buy successfully, reject duplicate, reject unaffordable, free reskin in phone.
+st.gold=450;sandbox.MonsterUI.openBuilding('shop');click('shoptab','skins');
+assert.ok(nodes.monsterContent.innerHTML.includes('Smaragd-Entdecker'));
+click('buyskin','explorer');assert.equal(st.gold,100);assert.equal(M.heroSkin(st),'explorer');
+assert.ok(nodes.monsterContent.innerHTML.includes('✓ Angelegt'));
+click('buyskin','explorer');assert.equal(st.gold,100);
+click('buyskin','ranger');assert.equal(st.gold,100);assert.equal(M.heroSkin(st),'explorer');
+click('close');
+nodes.phoneToggle.handlers.click();nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:'skins'}})}});
+assert.ok(nodes.phoneScreen.innerHTML.includes('Freigeschaltet')||nodes.phoneScreen.innerHTML.includes('Angelegt'));
+nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'equipskin',id:'neon'}})}});
+assert.equal(M.heroSkin(st),'neon');assert.equal(st.gold,100);
+nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'equipskin',id:'ranger'}})}});
+assert.equal(M.heroSkin(st),'neon');
+nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
+const restored=M.normalize(JSON.parse(storedMonster));assert.ok(restored.ownedSkins.includes('explorer'));assert.equal(M.heroSkin(restored),'neon');
+console.log('Wardrobe purchase/duplicate/insufficient balance/equip/save and animated rendering OK');
+
 const b=W.houses.find(b=>!b.kind);
 H.teleport(b.door.x,b.door.y);H.enterHouse(b);
 assert.ok(H.get(),'residential building opens an actual interior');
