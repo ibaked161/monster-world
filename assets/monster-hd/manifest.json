@@ -1,5 +1,5 @@
 {
-  "revision": 5,
+  "revision": 6,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -960,38 +960,7 @@
     "mw314",
     "mw315",
     "mw317",
-    "mw318"
-  ],
-  "batches": [
-    {
-      "startSheet": 0,
-      "offset": 0,
-      "count": 633
-    },
-    {
-      "startSheet": 26,
-      "offset": 633,
-      "count": 20
-    },
-    {
-      "startSheet": 27,
-      "offset": 653,
-      "count": 100
-    },
-    {
-      "startSheet": 31,
-      "offset": 753,
-      "count": 100
-    },
-    {
-      "startSheet": 35,
-      "offset": 853,
-      "count": 100
-    }
-  ],
-  "restoredCount": 320,
-  "newArtCount": 0,
-  "legacyPendingIds": [
+    "mw318",
     "mw319",
     "mw320",
     "mw321",
@@ -1191,7 +1160,43 @@
     "mw515",
     "mw516",
     "mw517",
-    "mw518",
+    "mw518"
+  ],
+  "batches": [
+    {
+      "startSheet": 0,
+      "offset": 0,
+      "count": 633
+    },
+    {
+      "startSheet": 26,
+      "offset": 633,
+      "count": 20
+    },
+    {
+      "startSheet": 27,
+      "offset": 653,
+      "count": 100
+    },
+    {
+      "startSheet": 31,
+      "offset": 753,
+      "count": 100
+    },
+    {
+      "startSheet": 35,
+      "offset": 853,
+      "count": 100
+    },
+    {
+      "startSheet": 39,
+      "offset": 953,
+      "count": 200
+    }
+  ],
+  "restoredCount": 520,
+  "newArtCount": 0,
+  "legacyPendingIds": [
     "mw519",
     "mw520",
     "mw521",
