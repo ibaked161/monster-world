@@ -1,3 +1,4 @@
+-- HINWEIS: Arten-Obergrenze in mw_submit kommt jetzt aus public.mw_species (siehe supabase/arten.sql).
 -- =========================================================
 -- MONSTER WORLD – Online-Rangliste (Supabase, Projekt "pixel-slay")
 -- Eigene Tabelle mw_leaderboard. Das Spiel kommt nicht direkt an die Tabelle,

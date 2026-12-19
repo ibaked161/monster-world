@@ -1,3 +1,4 @@
+-- HINWEIS: mw_clean_monster wurde durch supabase/arten.sql ersetzt (alle Arten tauschbar).
 -- =========================================================
 -- MONSTER WORLD – Tauschen per Code und Cloud-Spielstand
 -- Tabellen sind nicht direkt erreichbar, nur über die Funktionen.

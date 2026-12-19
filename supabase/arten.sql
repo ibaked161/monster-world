@@ -1,0 +1,32 @@
+-- Monster World: Liste aller tauschbaren Arten (alle außer Bossen).
+-- Ersetzt die alte feste Liste in mw_clean_monster (tausch-und-cloud.sql)
+-- und die Obergrenze 49 Arten in mw_submit (rangliste.sql).
+-- Bei neuen Arten: neue IDs in public.mw_species eintragen (tests/species-sql.test.cjs prüft das).
+
+create table if not exists public.mw_species (id text primary key);
+alter table public.mw_species enable row level security;
+revoke all on public.mw_species from anon, authenticated;
+
+-- 149 benannte Arten + mw151–mw650 + mx0001–mx1826 (insgesamt 2475)
+insert into public.mw_species (id)
+select unnest(array['leafenn','glutling','blubbi','honigwirr','pilzknirps','mooskrabb','daemmerflaum','minzhopp','hainfenn','glutdrak','blubbon','pilzmeister','honigfuerstin','zitterigel','donnerigel','flockenrobbe','gletscherrobbe','kieselkatz','wolkenschaf','teichkroet','rankennatter','glutferkel','glutkeiler','raureiffuchs','sturmfalke','hornkaefer','felsbrock','schleimschneck','glimmraupe','funkenfalter','schattling','mondflatter','flossling','wellenhai','pingeis','kaiserpingeis','kaktling','sandskorp','sumpflurch','eichhorni','rindenbaer','felsbock','maulwurz','irrlicht','magmolch','sturmling','kristallis','florelle','laternfisch','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'])
+union all select 'mw' || g from generate_series(151, 650) g
+union all select 'mx' || lpad(g::text, 4, '0') from generate_series(1, 1826) g
+on conflict do nothing;
+
+create or replace function public.mw_clean_monster(p jsonb)
+ returns jsonb language plpgsql stable set search_path to 'public'
+as $function$
+declare sp text := p ->> 'species'; lv int;
+begin
+  if sp is null or not exists (select 1 from public.mw_species where id = sp) then
+    raise exception 'Ungültiges Monster';
+  end if;
+  begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
+  if lv is null or lv < 1 or lv > 100 then raise exception 'Ungültiges Level'; end if;
+  return jsonb_build_object('species', sp, 'level', lv, 'shiny', coalesce((p ->> 'shiny')::boolean, false));
+end;
+$function$;
+revoke all on function public.mw_clean_monster(jsonb) from public, anon, authenticated;
+
+-- In mw_submit: Obergrenze der Arten jetzt (select count(*) from public.mw_species) statt 49.
