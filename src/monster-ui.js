@@ -36,7 +36,7 @@ function hp(mon){
 }
 const closeBtn='<button class="close-dialog" data-action="close" aria-label="Schließen">✕</button>';
 function heading(eyebrow,title,extra=''){return '<div class="dialog-heading"><div><p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2></div>'+extra+'</div>';}
-function show(next,html){screen=next;overlay.hidden=false;content.innerHTML=html;}
+function show(next,html){screen=next;overlay.hidden=false;content.classList.toggle('battle-dialog',next==='battle');content.innerHTML=html;}
 function close(){
  if(battle&&!battle.finishing)return;
  overlay.hidden=true;screen='';battle=null;
@@ -339,31 +339,40 @@ function renderShop(greeting,npc,stock){
  show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
+function battleHP(mon,side){
+ const max=M.maxHP(mon.species,mon.level),percent=Math.max(0,Math.min(100,Math.round(mon.hp/max*100)));
+ const old=battle.hpVisual?.[side],from=old?.id===mon.id&&old?.species===mon.species?old.percent:percent;
+ (battle.hpVisual??={})[side]={id:mon.id,species:mon.species,percent};
+ const delay=battle.playFx?.damage&&battle.playFx.on===side?'.38s':'0s';
+ return '<div class="hp-caption"><span>KP</span><span>'+mon.hp+' / '+max+'</span></div><div class="hp-track battle-hp" role="progressbar" aria-label="Kraftpunkte" aria-valuenow="'+mon.hp+'" aria-valuemax="'+max+'" style="--hp-from:'+from+'%;--hp-to:'+percent+'%;--hp-delay:'+delay+'"><i></i><span class="'+(percent<25?'low':percent<55?'medium':'')+'"></span></div>';
+}
 function statCard(mon,side){
  const st=mon.status?M.STATUS[mon.status]:null;
- return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+hp(mon)+'</div>';
+ return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
 }
 function fxMarkup(side){
- const fx=battle.fx;let html='';
+ const fx=battle.playFx;let html='';
  if(side==='enemy'&&battle.enemy.shiny&&battle.intro)html+='<span class="shiny-burst"></span>';
  if(!fx||fx.on!==side)return html;
- if(fx.damage)html+='<span class="dmg-pop'+(fx.factor>1?' strong':fx.factor<1?' weak':'')+'">−'+fx.damage+'</span><span class="burst '+typeClass(fx.type)+'"></span>';
+ if(fx.damage)html+='<span class="dmg-pop'+(fx.factor>1?' strong':fx.factor<1?' weak':'')+'">−'+fx.damage+'</span>';
  if(fx.heal)html+='<span class="dmg-pop heal">+'+fx.heal+'</span>';
  if(fx.tick)html+='<span class="dmg-pop weak">−'+fx.tick+'</span>';
- if(fx.throw)html+='<span class="throw-stone '+(fx.kind||'stone')+'"></span>';
- if(fx.breakout)html+='<span class="burst neutral"></span>';
+ 
+ 
  return html;
 }
 function spriteClass(side,mon){
- const fx=battle.fx;let cls=side==='enemy'?'enemy-sprite':'player-sprite';
+ const fx=battle.playFx;let cls=side==='enemy'?'enemy-sprite':'player-sprite';
  if(mon.shiny)cls+=' shiny';
  if(mon.status)cls+=' st-'+mon.status;
  if(battle.intro||(side==='enemy'&&battle.swapIn))cls+=' intro';
  if(fx&&fx.on===side&&fx.damage)cls+=' hit';
  if(fx&&fx.on===side&&fx.throw)cls+=' captured';
+ if(side==='enemy'&&battle.finishing&&battle.outcome==='capture')cls+=' caught-final';
  if(fx&&fx.on===side&&fx.breakout)cls+=' breakout';
  if(fx&&fx.attacker===side)cls+=' lunge';
- if(side==='enemy'&&battle.enemy.hp===0)cls+=' fainted';
+ if(side==='enemy'&&battle.enemy.hp===0)cls+=fx?.damage?' fainted-after':' fainted-final';
+ if(side==='player'&&mon.hp===0)cls+=fx?.damage?' fainted-after':' fainted-final';
  return cls;
 }
 const isBoss=()=>!!(battle.wild.boss||M.SPECIES[battle.enemy.species].boss);
@@ -380,15 +389,18 @@ function battleButtons(ours){
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
- return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
+ return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button attack-'+typeClass(move.type)+'"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
 }
 function renderBattle(){
- const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
+ battle.playFx=battle.fx&&battle.fx!==battle.lastFx&&!battle.finishing?battle.fx:null;
+ if(battle.playFx)battle.lastFx=battle.playFx;
+ const ours=battle.visualOurs||M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
  const title=tr?esc(tr.leader):name(enemy.species);
  const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):M.SPECIES[enemy.species].legendary?'✦ Legendäre Begegnung':M.SPECIES[enemy.species].elite?'◆ Elite-Begegnung':enemy.shiny?'✦ Schillernde Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
- show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
+ show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
+ MWBattleFX.mount(content.querySelector?.('.arena'),{area:battle.areaClass,night:battle.night,weather:battle.weather,fx:battle.playFx});
  battle.intro=false;battle.swapIn=false;
 }
 const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow',Frosthang:'snow',Glutsenke:'ash',Wiese:'meadow',Wald:'forest',Tannenwald:'forest',Schneefeld:'snow','Wüste':'sand',Vulkanland:'ash',Sumpf:'swamp','Blütenwiese':'village',Bergland:'mountain',See:'river','Höhle':'cave'};
@@ -467,7 +479,7 @@ function enemyDown(log){
  if(ours){const up=M.befriend(ours,tr?4:3);text+=tierUp(ours,up);
   if(M.natureOf(ours)==='glueckspilz'&&Math.random()<0.3){const lucky=5+enemy.level*2;state.gold+=lucky;text+=' 🍀 '+name(ours.species)+' hat '+lucky+' Taler gefunden!';}}
  if(tr&&tr.idx<tr.team.length-1){
-  later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},900);
+  later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},1080);
   return;
  }
  if(tr&&tr.kind!=='arena'){
@@ -476,16 +488,16 @@ function enemyDown(log){
   const outro={road:'Wow, du bist richtig gut!',grunt:'Argh! Das war nicht das letzte Mal! Team Nebelkralle vergisst nichts!',commander:'Unmöglich … Ich muss dem Nebelfürsten Bericht erstatten. Er wartet am Ende des alten Pfads im Mooswald …',morgrim:'Der Nebel … lichtet sich. Vielleicht war ich im Unrecht. Team Nebelkralle löst sich auf.'}[tr.kind];
   if(tr.kind==='morgrim')M.message(state,'morgrim','Ältester Ruben','Du hast es geschafft!','Ganz Sonnenruh hat gesehen, wie sich der Nebel lichtet! Komm zu mir, du hast dir eine große Belohnung verdient.');
   text+='<span class="reward">'+esc(tr.leader)+': „'+esc(outro)+'“ +'+tr.reward+' Taler</span>';
-  later(()=>battle&&finish('trainer',text),700);return;
+  later(()=>battle&&finish('trainer',text),1050);return;
  }
  if(tr){
   const first=M.addBadge(state,tr),bonus=150+tr.level*10;state.gold+=bonus;
   if(first)M.message(state,'badge'+tr.key,esc(tr.leader),tr.type+'-Orden erhalten!','Glückwunsch! Du hast mich in '+tr.town+' besiegt. Der '+tr.type+'-Orden gehört jetzt dir. Du findest ihn in der Orden-App auf deinem Handy.');
   text+=first?'<span class="reward">🏅 '+esc(tr.type)+'-Orden von '+esc(tr.town)+' erhalten! +'+bonus+' Taler</span>':' Du hast die Arena erneut gewonnen! +'+bonus+' Taler.';
-  later(()=>battle&&finish('badge',text),700);return;
+  later(()=>battle&&finish('badge',text),1050);return;
  }
  if(battle.wild.boss&&battle.wild.cave){state.caveBosses.push(battle.wild.key);text+=' Der Weg zur Schatztruhe ist frei!';}
- later(()=>battle&&finish('win',text),650);
+ later(()=>battle&&finish('win',text),1050);
 }
 function oursFainted(log){
  const ours=state.team.find(m=>m.id===state.activeId);
@@ -506,16 +518,21 @@ function enemyTurn(prefix){
   const move=chooseMove(enemy,ours),hit=M.strike(enemy,ours,move,Math.random,battle.weather);
   log+=name(enemy.species)+' nutzt '+move.name+' (−'+hit.damage+' KP).'+(hit.factor>1?' Sehr effektiv!':'')+statusText(ours,hit);
   if(ours.hp===0&&(ours.friend|0)>=100&&Math.random()<0.15){ours.hp=1;log+=' 💞 '+name(ours.species)+' hält dir zuliebe durch!';}
-  battle.fx={on:'player',attacker:'enemy',damage:hit.damage,factor:hit.factor,type:move.type};
+  battle.fx={on:'player',attacker:'enemy',damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  }
  const tickE=M.statusAfterTurn(enemy);
  if(tickE)log+=' '+name(enemy.species)+' '+tickE.text+' (−'+tickE.damage+').';
  if(ours.hp>0){const tickO=M.statusAfterTurn(ours);if(tickO)log+=' '+name(ours.species)+' '+tickO.text+' (−'+tickO.damage+').';}
  if(enemy.hp===0){if(ours.hp===0){if(oursFainted(log))return;log=battle.log;}enemyDown(log);return;}
+ if(ours.hp===0&&battle.fx?.damage){
+  const current=battle;battle.visualOurs=ours;battle.log=log;battle.locked=true;setSave();renderBattle();
+  later(()=>{if(battle!==current)return;battle.visualOurs=null;battle.fx=null;if(oursFainted(log))return;battle.locked=false;setSave();renderBattle();},950);return;
+ }
  if(ours.hp===0){if(oursFainted(log))return;}else battle.log=log;
- battle.locked=false;setSave();renderBattle();
+ const current=battle;battle.locked=true;setSave();renderBattle();
+ later(()=>{if(battle!==current||battle.finishing)return;battle.locked=false;battle.fx=null;renderBattle();},battle.fx?.damage?900:300);
 }
-function queueEnemy(log){battle.log=log;battle.locked=true;setSave();renderBattle();later(()=>enemyTurn(log),850);}
+function queueEnemy(log){battle.log=log;battle.locked=true;setSave();renderBattle();later(()=>enemyTurn(log),920);}
 function attack(index){
  const ours=M.active(state),enemy=battle.enemy,move=M.moves(ours)[index];
  if(!move||battle.locked)return;
@@ -526,7 +543,7 @@ function attack(index){
  if(hit.factor>1)log+=' Sehr effektiv!';else if(hit.factor<1)log+=' Wenig effektiv.';
  if(hit.boost>1)log+=' Das Wetter verstärkt die Attacke!';
  log+=statusText(enemy,hit);
- battle.fx={on:'enemy',attacker:'player',damage:hit.damage,factor:hit.factor,type:move.type};
+ battle.fx={on:'enemy',attacker:'player',damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  if(enemy.hp===0){enemyDown(log);return;}
  queueEnemy(log);
 }
@@ -716,6 +733,7 @@ content.addEventListener('click',event=>{
   if(evolveQueue.length){nextEvolution();return;}
   close();return;
  }
+ if(action==='battlesound'){const on=MWBattleFX.toggle();button.textContent='♪ '+(on?'An':'Aus');button.setAttribute('aria-label','Kampf-Sound '+(on?'ausschalten':'einschalten'));return;}
  if(battle.finishing||battle.locked)return;
  if(action==='attack')attack(Number(id));
  else if(action==='catch')capture('stone');
