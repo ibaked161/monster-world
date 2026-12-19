@@ -125,17 +125,22 @@ function dexApp(){
 function fmtTime(t){if(!t)return '';const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});}
 const initials=n=>esc(n.split(' ').map(w=>w[0]).join('').slice(-2));
 function msgApp(){
- const s=S();
- if(detail){
-  const m=s.messages.find(x=>x.id===detail);if(!m)return bar('Nachrichten');
-  if(!m.read){m.read=true;MonsterUI.save();}
-  let extra='';
-  if(m.done)extra='<div class="bubble me">Erledigt! ✅</div><div class="bubble">'+esc(m.done)+'</div>';
-  else if(M.questFor(s,m.id)){const p=M.questProgress(s,m.id);extra='<div class="mq-box"><div class="mq-prog"><span>Fortschritt</span><strong>'+p.cur+' / '+p.goal+'</strong></div><div class="dex-progress"><span style="width:'+Math.round(p.cur/p.goal*100)+'%"></span></div>'+(p.done?'<button class="mq-done" data-p="mqclaim" data-q="'+esc(m.id)+'">✅ Erledigt</button>':'<button class="mq-done" disabled>Noch nicht erledigt</button>')+'</div>';}
-  return bar(esc(m.from))+'<div class="chat"><p class="chat-title">'+esc(m.title)+'</p><div class="bubble">'+esc(m.text)+'<small>'+fmtTime(m.t)+'</small></div>'+extra+(M.canDeleteMessage(s,m.id)?'<button class="msg-del" data-p="msgdel" data-q="'+esc(m.id)+'">🗑️ Nachricht löschen</button>':'')+'</div>';
+ const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));
+ if(detail&&detail.startsWith('chat:')){
+  const from=detail.slice(5),msgs=s.messages.filter(m=>m.from===from);if(!msgs.length){detail=null;return msgApp();}
+  if(msgs.some(m=>!m.read)){msgs.forEach(m=>m.read=true);MonsterUI.save();}
+  const body=msgs.map(m=>{
+   let extra='';
+   if(m.done)extra='<div class="bubble me">Erledigt! ✅</div><div class="bubble">'+esc(m.done)+'</div>';
+   else if(M.questFor(s,m.id)){const p=M.questProgress(s,m.id);extra='<div class="mq-box"><div class="mq-prog"><span>Fortschritt</span><strong>'+p.cur+' / '+p.goal+'</strong></div><div class="dex-progress"><span style="width:'+Math.round(p.cur/p.goal*100)+'%"></span></div>'+(p.done?'<button class="mq-done" data-p="mqclaim" data-q="'+esc(m.id)+'">✅ Erledigt</button>':'<button class="mq-done" disabled>Noch nicht erledigt</button>')+'</div>';}
+   return '<div class="chat-msg"><p class="chat-title">'+esc(m.title)+(M.canDeleteMessage(s,m.id)?' <button class="msg-x" data-p="msgdel" data-q="'+esc(m.id)+'" aria-label="Nachricht löschen">🗑️</button>':'')+'</p><div class="bubble">'+esc(m.text)+'<small>'+fmtTime(m.t)+'</small></div>'+extra+'</div>';
+  }).join('');
+  const deletable=msgs.filter(m=>M.canDeleteMessage(s,m.id)).length;
+  return bar(esc(from))+'<div class="chat">'+body+(deletable?'<button class="msg-del" data-p="msgdelchat">🗑️ Chat leeren ('+deletable+')</button>'+(deletable<msgs.length?'<p class="app-note">Offene Aufträge bleiben stehen.</p>':''):'')+'</div>';
  }
- const list=[...s.messages].reverse(),ready=new Set(M.readyQuests(s).map(q=>q.id)),delRead=s.messages.filter(m=>m.read&&M.canDeleteMessage(s,m.id)).length;
- return bar('Nachrichten',unread()?'<span class="app-sub">'+unread()+' neu</span>':'')+(list.length?'<div class="msg-list">'+list.map(m=>'<button class="msg'+(m.read?'':' new')+'" data-msg="'+esc(m.id)+'"><span class="avatar">'+initials(m.from)+'</span><div><strong>'+esc(m.from)+'</strong><span>'+(ready.has(m.id)?'✅ Bereit zum Abgeben · ':'')+esc(m.title)+'</span></div><small>'+fmtTime(m.t)+'</small></button>').join('')+'</div>':'<p class="app-note">Noch keine Nachrichten.</p>')+(delRead?'<button class="msg-del" data-p="msgdelread">🗑️ Alle gelesenen löschen ('+delRead+')</button><p class="app-note">Offene Aufträge werden nicht gelöscht.</p>':'');
+ const threads=new Map();s.messages.forEach((m,i)=>{const t=threads.get(m.from)||{from:m.from,last:m,i:0,unread:0,ready:0,count:0};t.last=m;t.i=i;t.count++;if(!m.read)t.unread++;if(ready.has(m.id))t.ready++;threads.set(m.from,t);});
+ const list=[...threads.values()].sort((a,b)=>b.i-a.i),delRead=s.messages.filter(m=>m.read&&M.canDeleteMessage(s,m.id)).length;
+ return bar('Nachrichten',unread()?'<span class="app-sub">'+unread()+' neu</span>':'')+(list.length?'<div class="msg-list">'+list.map(t=>'<button class="msg'+(t.unread||t.ready?' new':'')+'" data-chat="'+esc(t.from)+'"><span class="avatar">'+initials(t.from)+'</span><div><strong>'+esc(t.from)+'</strong><span>'+(t.ready?'✅ Bereit zum Abgeben · ':'')+esc(t.last.title)+'</span></div><small>'+fmtTime(t.last.t)+(t.unread?'<b class="msg-count">'+t.unread+'</b>':'')+'</small></button>').join('')+'</div>':'<p class="app-note">Noch keine Nachrichten.</p>')+(delRead?'<button class="msg-del" data-p="msgdelread">🗑️ Alle gelesenen löschen ('+delRead+')</button><p class="app-note">Offene Aufträge werden nicht gelöscht.</p>':'');
 }
 /* ---------- Rangliste (online) ---------- */
 const RANK_LABELS={caught:'Gefangen',fights:'Kämpfe',species:'Arten'};
@@ -343,15 +348,16 @@ overlay.addEventListener('click',e=>{
  if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
  if(b.dataset.beast){listScroll=screenEl.scrollTop;detail=b.dataset.beast;render();return;}
- if(b.dataset.msg){detail=b.dataset.msg;render();return;}
+ if(b.dataset.chat){listScroll=screenEl.scrollTop;detail='chat:'+b.dataset.chat;render();screenEl.scrollTop=screenEl.scrollHeight;return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
  if(p==='adv'&&app==='adventure'){adventureAction(b.dataset.id);return;}
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;fromSettings=false;render();return;}
- if(p==='msgdel'){if(M.deleteMessages(S(),[b.dataset.q])){MonsterUI.save();detail=null;}render();return;}
+ if(p==='msgdel'){const top=screenEl.scrollTop;if(M.deleteMessages(S(),[b.dataset.q]))MonsterUI.save();render();screenEl.scrollTop=top;return;}
+ if(p==='msgdelchat'){const st=S(),from=detail.slice(5);if(M.deleteMessages(st,st.messages.filter(m=>m.from===from).map(m=>m.id)))MonsterUI.save();render();return;}
  if(p==='msgdelread'){const st=S();if(M.deleteMessages(st,st.messages.filter(m=>m.read).map(m=>m.id)))MonsterUI.save();render();return;}
- if(p==='mqclaim'){const r=M.questClaim(S(),b.dataset.q);if(r){MonsterUI.save();}render();return;}
+ if(p==='mqclaim'){const top=screenEl.scrollTop,r=M.questClaim(S(),b.dataset.q);if(r){MonsterUI.save();}render();screenEl.scrollTop=r?screenEl.scrollHeight:top;return;}
  if(p==='wall'){try{localStorage.setItem(WALL_KEY,b.dataset.id);}catch{}render();return;}
  if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
  if(p==='opencloud'){app='cloud';fromSettings=true;render();return;}

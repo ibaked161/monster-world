@@ -141,7 +141,8 @@ function checkMessages(){
  if(state.team.length){const got=M.unlockAchievements(state);if(got.length)later(()=>hooks.say?.('⭐ Erfolg: '+got.map(a=>a.name).join(', ')+' (+'+got.reduce((n,a)=>n+a.reward,0)+' Taler)'),got.length?400:0);}
  const n=heroName(),q=M.questInfo(state),caught=state.stats.catches,species=state.caught.length,fights=M.sum(state.fought);
  if(state.team.length)M.message(state,'welcome','Ältester Ruben','Willkommen in Sonnenruh!','Hallo '+n+'! Schön, dass du da bist. Komm in der Dorfmitte bei mir vorbei, ich habe eine Aufgabe für dich. Über meinem Kopf siehst du ein „!“.');
- if(!q.finished&&q.accepted)M.message(state,'qa'+q.index,'Ältester Ruben','Aufgabe: '+q.quest.title,q.quest.offer+' (Ziel: '+q.quest.goal+', '+q.quest.need+'×)');
+ // Hauptaufgaben kommen als ⭐-Nachricht (storyEnsure); alte doppelte „Aufgabe:“-Nachrichten entfernen
+ state.messages=state.messages.filter(m=>!/^qa\d+$/.test(m.id));
  if(!q.finished&&q.complete)M.message(state,'qc'+q.index,'Ältester Ruben','Geschafft: '+q.quest.title,'Großartig, '+n+'! Du hast „'+q.quest.title+'“ erledigt. Komm zu mir nach Sonnenruh und hol dir deine Belohnung ab!');
  if(caught>=1)M.message(state,'c1','Tom','Dein erster Fang!','Wow, '+n+'! Du hast dein erstes Weedmon gefangen! Ich habe erst zwei. Wollen wir mal tauschen? 😄');
  if(caught>=10)M.message(state,'c10','Tom','10 Fänge!','Zehn gefangene Weedmons! Schau mal in die Rangliste auf deinem Handy, du holst langsam die Profis ein!');

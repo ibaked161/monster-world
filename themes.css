@@ -51,6 +51,7 @@
 .phone.t-dunkel .phone-screen .theme-card{background:#141414!important;color:#ccd2cf!important;border:2px solid #3a362d!important}
 .phone.t-dunkel .phone-screen .theme-card.on{border-color:#48a47a!important;box-shadow:0 0 0 2px #48a47a44!important}
 .phone.t-dunkel .msg-del{border:1px solid #5a3d38;background:#2a110b;color:#b95042}
+.phone.t-dunkel .msg-count{background:#5084c2;color:#141414}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -103,6 +104,7 @@
 .phone.t-nacht .phone-screen .theme-card{background:#0f111a!important;color:#c2c8dd!important;border:2px solid #252b42!important}
 .phone.t-nacht .phone-screen .theme-card.on{border-color:#486da4!important;box-shadow:0 0 0 2px #486da444!important}
 .phone.t-nacht .msg-del{border:1px solid #343d5d;background:#131622;color:#4271b9}
+.phone.t-nacht .msg-count{background:#507ec2;color:#0f111a}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -161,6 +163,7 @@
 .phone.t-sakura .phone-screen .theme-card{background:#ffffff!important;color:#29181e!important;border:2px solid #e7cdd6!important}
 .phone.t-sakura .phone-screen .theme-card.on{border-color:#8f3f61!important;box-shadow:0 0 0 2px #8f3f6144!important}
 .phone.t-sakura .msg-del{border:1px solid #d9a8bd;background:#fff1f7;color:#a23a66}
+.phone.t-sakura .msg-count{background:#b53f71;color:#ffffff}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -219,6 +222,7 @@
 .phone.t-ozean .phone-screen .theme-card{background:#ffffff!important;color:#182429!important;border:2px solid #cfdee5!important}
 .phone.t-ozean .phone-screen .theme-card.on{border-color:#3f728f!important;box-shadow:0 0 0 2px #3f728f44!important}
 .phone.t-ozean .msg-del{border:1px solid #a8c7d9;background:#f1faff;color:#3a7da2}
+.phone.t-ozean .msg-count{background:#3f8bb5;color:#ffffff}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -277,6 +281,7 @@
 .phone.t-retro .phone-screen .theme-card{background:#c8da8a!important;color:#0f380f!important;border:2px solid #6f941a!important}
 .phone.t-retro .phone-screen .theme-card.on{border-color:#306230!important;box-shadow:0 0 0 2px #30623044!important}
 .phone.t-retro .msg-del{border:1px solid #306230;background:#9bbc0f;color:#306230}
+.phone.t-retro .msg-count{background:#306230;color:#c8da8a}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
