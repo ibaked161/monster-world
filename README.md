@@ -138,6 +138,8 @@ Nach dem ersten Sieg schreiben dir Dorfbewohner Aufträge ins Handy (Nachrichten
 
 Ältester Rubens Hauptaufgaben stehen nach dem Annehmen ebenfalls als ⭐-Nachricht im Handy. Ist eine Aufgabe erfüllt, kannst du sie dort mit „Erledigt“ abgeben – oder wie bisher bei Ruben in Sonnenruh. Die nächste Hauptaufgabe kommt dann direkt als neue Nachricht.
 
+Normale Nachrichten und erledigte Aufträge kann man löschen (einzeln oder „Alle gelesenen löschen“). Offene Aufträge bleiben stehen, gelöschte Nachrichten kommen nicht wieder.
+
 ### Bitten von Dorfbewohnern und Reisenden
 
 Manche Leute in Dörfern, Städten, Häusern und auf den Straßen haben ab und zu eine Bitte (etwa 30 %, jeden Tag neu). Nimmst du an, landet die Bitte als 📌-Nachricht im Handy, mit Fortschritt und „Erledigt“-Knopf. Höchstens 3 Bitten gleichzeitig; dieselbe Person fragt höchstens einmal am Tag.

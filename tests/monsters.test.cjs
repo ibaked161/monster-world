@@ -165,3 +165,12 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  st.caught=['a','b','c','d'];M.completeQuest(st);M.acceptQuest(st);M.storyEnsure(st);assert.ok(st.messages.find(m=>m.id==='story1').done);
  console.log('Story via messages OK');
 }
+{ // Nachrichten löschen
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,wins:1,team:[{id:1,species:'hainfenn',level:15,hp:40,xp:0}]});
+ M.message(st,'hi','Tom','Hallo','Text');const q=M.mqEnsure(st);
+ assert.equal(M.deleteMessages(st,['hi',q.id]),1);assert.ok(!st.messages.some(m=>m.id==='hi')&&st.messages.some(m=>m.id===q.id));
+ assert.equal(M.message(st,'hi','Tom','Hallo','Text'),false,'deleted message does not come back');
+ assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(st))).msgDeleted,['hi']);
+ console.log('Delete messages OK');
+}
