@@ -347,3 +347,11 @@ button:disabled{opacity:.5;cursor:default}
 .board-note{background:#2f5d3a;border:1px solid #8fd08a;border-radius:8px;padding:7px 9px;margin:6px 0}
 .bounty-card .primary-action,.bounty-card button{width:auto;flex-shrink:0}
 .bounty-card .team-info strong small{display:block;font-weight:600}
+
+
+/* Expansion: rare tiers are readable without relying solely on color. */
+.rarity{display:inline-flex;align-items:center;font-size:.74em;font-weight:800;border-radius:5px;padding:3px 6px;white-space:nowrap;line-height:1.3}
+.rarity.legendary{background:#46341b;color:#ffe196;border:1px solid #d5ab4f}
+.rarity.elite{background:#37274c;color:#e0c3ff;border:1px solid #9a72ce}
+.arena.legendary-arena{box-shadow:inset 0 0 0 2px #e9c76a,inset 0 0 32px #d4ae5440}
+.arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}

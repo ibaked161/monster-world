@@ -21,6 +21,7 @@ function updateHUD(){
  else{title.textContent=q.quest.title;hint.textContent=q.quest.goal+': '+q.progress+'/'+q.quest.need;}
 }
 const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
+const rarity=id=>M.SPECIES[id].legendary?'<span class="rarity legendary">✦ Legendär</span>':M.SPECIES[id].elite?'<span class="rarity elite">◆ Elite</span>':'';
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
 function art(id,cls=''){return '<img class="monster-art '+cls+'" src="'+sprite(id)+'" alt="'+name(id)+'">';}
 function hp(mon){
@@ -128,7 +129,7 @@ function tierUp(mon,tier){return tier?' <span class="reward">💞 '+name(mon.spe
 function teamBody(){
  const row=mon=>{
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
-  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
+  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
  return '<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+badge(M.SPECIES[mon.species].type)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
 }
@@ -151,7 +152,7 @@ function dexBody(){
  if(dexPick){
   const s=M.SPECIES[dexPick],known=seen.has(dexPick);
   const evo=s.evolve&&seen.has(s.evolve.into)?name(s.evolve.into):'???';
-  return '<div class="dex-detail">'+(known?art(dexPick,'dex-big'):'<div class="dex-unknown big">?</div>')+'<div><strong>'+(known?s.name:'???')+'</strong> '+(known?badge(s.type):'')+'<p>'+(caught.has(dexPick)?s.dex:known?'Gesehen, aber noch nicht gefangen.':'Noch nicht entdeckt.')+'</p>'+(s.evolve&&known?'<small>Entwickelt sich ab Lv. '+s.evolve.level+' zu '+evo+'.</small>':'')+(s.from&&known?'<small>Entwicklung von '+name(s.from)+'.</small>':'')+'</div></div><button class="wide-btn" data-action="dexback">Zurück</button>';
+  return '<div class="dex-detail">'+(known?art(dexPick,'dex-big'):'<div class="dex-unknown big">?</div>')+'<div><strong>'+(known?s.name:'???')+'</strong> '+(known?badge(s.type)+rarity(dexPick):'')+'<p>'+(caught.has(dexPick)?s.dex:known?'Gesehen, aber noch nicht gefangen.':'Noch nicht entdeckt.')+'</p>'+(s.evolve&&known?'<small>Entwickelt sich ab Lv. '+s.evolve.level+' zu '+evo+'.</small>':'')+(s.from&&known?'<small>Entwicklung von '+name(s.from)+'.</small>':'')+'</div></div><button class="wide-btn" data-action="dexback">Zurück</button>';
  }
  return '<p class="inventory-line">Gesehen '+seen.size+' · Gefangen '+caught.size+' <span>von '+M.ORDER.length+'</span></p><div class="dex-grid">'+M.ORDER.map((id,i)=>'<button class="dex-cell'+(caught.has(id)?' caught':'')+'" data-action="dex" data-id="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small>'+(seen.has(id)?art(id,caught.has(id)?'':'silhouette'):'<div class="dex-unknown">?</div>')+'<span>'+(seen.has(id)?name(id):'???')+'</span></button>').join('')+'</div>';
 }
@@ -265,7 +266,7 @@ function renderShop(greeting,npc,stock){
 /* ---------- Battle ---------- */
 function statCard(mon,side){
  const st=mon.status?M.STATUS[mon.status]:null;
- return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+hp(mon)+'</div>';
+ return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+hp(mon)+'</div>';
 }
 function fxMarkup(side){
  const fx=battle.fx;let html='';
@@ -304,10 +305,10 @@ function battleButtons(ours){
 function renderBattle(){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
  const title=tr?esc(tr.leader):name(enemy.species);
- const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):enemy.shiny?'✦ Schillernde Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
+ const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):M.SPECIES[enemy.species].legendary?'✦ Legendäre Begegnung':M.SPECIES[enemy.species].elite?'◆ Elite-Begegnung':enemy.shiny?'✦ Schillernde Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
- show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span>')+'<div class="arena'+(boss?' boss':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
+ show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div></div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
  battle.intro=false;battle.swapIn=false;
 }
 const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow',Frosthang:'snow',Glutsenke:'ash',Wiese:'meadow',Wald:'forest',Tannenwald:'forest',Schneefeld:'snow','Wüste':'sand',Vulkanland:'ash',Sumpf:'swamp','Blütenwiese':'village',Bergland:'mountain',See:'river','Höhle':'cave'};
@@ -321,7 +322,7 @@ function startEncounter(wild,area){
  state.activeId=ours.id;M.see(state,wild.species);M.count(state.fought,wild.species);setSave();
  const enemy=M.creature(wild.species,wild.level,0,!!wild.shiny);
  const boss=wild.boss||M.SPECIES[wild.species].boss;
- const log=wild.bounty?'📋 Gesucht: <strong>'+esc(wild.title)+'</strong>, das '+name(wild.species)+', stellt sich zum Kampf!':M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
+ const log=wild.bounty?'📋 Gesucht: <strong>'+esc(wild.title)+'</strong>, das '+name(wild.species)+', stellt sich zum Kampf!':M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':M.SPECIES[wild.species].legendary?'✦ Das legendäre '+name(wild.species)+' erscheint!':M.SPECIES[wild.species].elite?'◆ Ein Elite-Monster, '+name(wild.species)+', stellt sich dir!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
  battle=baseBattle({wild,enemy,area:String(area).split(' · ')[0],areaClass:AREA_CLASS[wild.biome||area]||(String(area).startsWith('Höhle')?'cave':'')||'meadow',log});
  if(boss)battle.wild={...wild,boss:true};
  renderBattle();return true;
@@ -620,3 +621,4 @@ function init(callbacks){
 }
 window.MonsterUI={activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
+

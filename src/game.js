@@ -8,13 +8,13 @@ const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 const chunkCache=new Map();let visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
-for(const id of Object.keys(MWMonsters.SPECIES)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img)}
+function wildSprite(id){if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
 function shinySprite(id){
  if(shinySprites.has(id))return shinySprites.get(id);
- const img=wildSprites.get(id);if(!img?.complete||!img.naturalWidth)return null;
- const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(img,0,0,64,64);
- try{const d=g.getImageData(0,0,64,64),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2];p[i]=Math.min(255,b*0.9+gg*0.25);p[i+1]=Math.min(255,r*0.75+40);p[i+2]=Math.min(255,gg*0.9+r*0.2)}g.putImageData(d,0,0);}catch{}
+ const img=wildSprite(id);if(!img?.complete||!img.naturalWidth)return null;
+ const n=Math.min(96,img.naturalWidth||64),c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(img,0,0,n,n);
+ try{const d=g.getImageData(0,0,n,n),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2];p[i]=Math.min(255,b*0.9+gg*0.25);p[i+1]=Math.min(255,r*0.75+40);p[i+2]=Math.min(255,gg*0.9+r*0.2)}g.putImageData(d,0,0);}catch{}
  shinySprites.set(id,c);return c;
 }
 /* Spielzeit: 1 echte Minute = 1 Spielstunde */
@@ -173,7 +173,7 @@ function toggleMount(){
 mountBtn?.addEventListener('click',toggleMount);
 function drawMounted(){
  const mon=riddenMon();if(!mon)return false;
- const img=(mon.shiny&&shinySprite(mon.species))||wildSprites.get(mon.species);
+ const img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species);
  if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return false;
  const x=hero.x-camera.x,y=hero.y-camera.y,moving=!!next,fly=mount==='fly',swim=!fly&&onWater(hero.tx,hero.ty);
  const t=last*0.001,lift=fly?18+Math.sin(t*3)*2.5:0,bob=moving?Math.abs(Math.sin(last*0.02))*2:Math.abs(Math.sin(t*2.5))*1;
@@ -210,9 +210,9 @@ function companionPos(){
 }
 let compFace=1;
 function drawCompanion(c){
- const img=(c.mon.shiny&&shinySprite(c.mon.species))||wildSprites.get(c.mon.species);if(!img)return;
+ const img=(c.mon.shiny&&shinySprite(c.mon.species))||wildSprite(c.mon.species);if(!img)return;
  if(Math.abs(c.dx)>2)compFace=c.dx>0?-1:1;
- const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=18;
+ const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=MWMonsters.SPECIES[c.mon.species].legendary?32:MWMonsters.SPECIES[c.mon.species].elite?24:18;
  rect(ctx,x-6,y+2,12,3,'#00000033');
  if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);ctx.drawImage(img,-size/2,-size,size,size);ctx.restore();}
  const t=MWMonsters.friendTier(c.mon);
@@ -329,17 +329,19 @@ function visibleWilds(){
  return list.filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
 }
 function drawWild(mon){
- const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprites.get(mon.species),size=mon.boss?34:mon.bounty?30:22;
+ const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species),sp=MWMonsters.SPECIES[mon.species],size=mon.boss?34:sp.legendary?42:sp.elite?30:mon.bounty?30:22;
+ if(sp.legendary||sp.elite){const pulse=3+Math.sin(last*.004)*2;ctx.beginPath();ctx.ellipse(p.x,p.y-4,size*.46+pulse,size*.20+pulse,0,0,Math.PI*2);ctx.strokeStyle=sp.legendary?'#ffe58daa':'#c8a9ff88';ctx.lineWidth=1.5;ctx.stroke();}
  if(mon.bounty){const pulse=5+Math.sin(last*0.005)*2;ctx.fillStyle='#c9302c44';ctx.beginPath();ctx.ellipse(p.x,p.y-11,size*.55+pulse,size*.42+pulse,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff6b4a99';ctx.lineWidth=1;ctx.stroke();}
  if(mon.boss){const pulse=6+Math.sin(last*0.004)*2;ctx.fillStyle='#3a1f5a55';ctx.beginPath();ctx.ellipse(p.x,p.y-12,size*.55+pulse,size*.45+pulse,0,0,Math.PI*2);ctx.fill()}
  rect(ctx,p.x-size/2+4,p.y-2,size-8,3,'#00000038');
  if(img&&(img.getContext||(img.complete&&img.naturalWidth)))ctx.drawImage(img,Math.round(p.x-size/2),Math.round(p.y-size),size,size);
- else{rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
+ else if(!sp.minLevel){rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
  if(mon.shiny){const t=last*0.006+mon.x;for(let i=0;i<3;i++){const a=t+i*2.1,sx=p.x+Math.cos(a)*12,sy=p.y-12+Math.sin(a)*10;if(Math.sin(t*2+i)>0)rect(ctx,sx,sy,2,2,'#fff6a8')}}
  const sway=Math.round(Math.sin(last*0.008+mon.x)*1.2),gx=(mon.x+.5)*TILE-camera.x,gy=(mon.y+.95)*TILE-camera.y;
  const zc=ZONES[zone(mon.x,mon.y)]||ZONES[''];
  for(const [ox,h,c] of [[-7,5,zc[4]],[-4,7,zc[3]],[-1,4,zc[4]],[3,6,zc[3]],[6,5,zc[4]]]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
  if(mon.boss)bubble(p.x,p.y-size-2,'!','#d6a8ff');
+ if(sp.legendary)bubble(p.x,p.y-size-2,'✦','#ffe58d');else if(sp.elite)bubble(p.x,p.y-size-2,'✦','#c8a9ff');
  if(mon.bounty)bubble(p.x,p.y-size-2,'$','#ff8a5c');
 }
 function sparkles(x0,y0,x1,y1){
@@ -494,7 +496,7 @@ function drawIndoor(){
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawPerson(i.px,i.py,i.dir,!!i.next,i.time,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL),drawActor:(e,x,y)=>{
-  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprites.get(e.species);if(img?.complete&&img.naturalWidth)ctx.drawImage(img,x-10,y-20,20,20);return;}
+  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img?.complete&&img.naturalWidth)ctx.drawImage(img,x-10,y-20,20,20);return;}
   const original=e.action==='service'?i.settlement?.npcs.find(n=>n.role===(i.building.kind==='heal'?'healer':'merchant')):null;
   const pal=original?.pal||{shirt:e.shirt||(i.building.kind==='heal'?'#e7e0d1':i.building.kind==='arena'?'#b97d44':'#4c81ad'),hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'};
   drawPerson(x,y,'down',false,0,{...pal,arm:pal.skin,dark:'#2b2f3a'});
@@ -564,7 +566,7 @@ canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  if(indoor){indoorTap(px,py);return;}
  let selected=null,dist=Infinity;
- for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
+ for(const mon of visibleWilds()){const p=wildPosition(mon),sp=MWMonsters.SPECIES[mon.species],size=sp.legendary?42:mon.boss?34:sp.elite||mon.bounty?30:22,d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected=mon;dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
@@ -700,4 +702,5 @@ restoreInterior();updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();
+
 

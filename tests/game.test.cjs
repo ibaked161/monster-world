@@ -8,7 +8,7 @@ function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,heigh
 let raf,stored;
 const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v}},Image:function(){this.complete=true;this.naturalWidth=64;loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/monsters.js','src/online.js','src/monster-ui.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/monsters.js','src/online.js','src/monster-ui.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
  if(f==='src/game.js')source=source.replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior};\nfunction indoorLayout(){');
@@ -81,4 +81,5 @@ assert.equal(nodes.monsterOverlay.hidden,false,'healer dialog still opens');
 console.log('House integration smoke test passed');
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');
 })().catch(e=>{console.error(e);process.exit(1)});
+
 
