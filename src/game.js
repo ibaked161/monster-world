@@ -204,7 +204,7 @@ function drawMounted(){
  // Held sitzt oben drauf (ohne Laufanimation)
  const feet=Math.round(top-size*(fly?0.5:swim?0.3:0.45));
  drawHeroSprite(Math.round(x),feet,hero.dir,false,0);
- // Beine des Helden verschwinden im Fell/Gefieder: untere Hälfte des Monsters nochmal drüber
+ // Beine des Helden verschwinden im Fell/Gefieder: untere Hälfte des Weedmons nochmal drüber
  if(!swim){ctx.save();ctx.beginPath();ctx.rect(x-24,feet-6,48,size);ctx.clip();paint();ctx.restore();}
  return true;
 }
@@ -524,7 +524,7 @@ function indoorAction(e){
   MonsterUI.save();
   say('Gefunden: '+[loot.gold?'🪙 '+loot.gold+' Taler':'',...Object.entries(loot.items).map(([k,n])=>n+'× '+MWMonsters.ITEMS[k].name)].filter(Boolean).join(' · '));
  }else if(e.action==='monster'){
-  if((cooldowns.get(e.id)||0)>Date.now()){say('Das Monster ist gerade verschwunden.');return;}
+  if((cooldowns.get(e.id)||0)>Date.now()){say('Das Weedmon ist gerade verschwunden.');return;}
   MonsterUI.startEncounter({key:e.id,x:i.building.door.x,y:i.building.door.y,species:e.species,level:Math.max(8,Math.min(70,levelHere(hero.tx,hero.ty)+5)),shiny:hash(i.building.x,i.building.y,997)<.01},'Geheimer Keller');
  }
 }
@@ -759,7 +759,7 @@ const camUI=$('cameraUI');
 function setCamera(on){
  if(on&&indoor){say('Die Kamera ist draußen verfügbar.');return;}
  camOn=!!on;camUI.hidden=!camOn;document.body.classList.toggle('camera-mode',camOn);
- if(camOn){route=[];next=null;marker=null;pendingAction=null;$('camHint').textContent='Richte die Kamera auf Monster und drück den Auslöser.';}
+ if(camOn){route=[];next=null;marker=null;pendingAction=null;$('camHint').textContent='Richte die Kamera auf Weedmons und drück den Auslöser.';}
 }
 function snap(){
  const fx=Math.round(vw*0.08),fy=Math.round(vh*0.2),fw=vw-fx*2,fh=Math.round(vh*0.52);
@@ -773,7 +773,7 @@ function snap(){
  const fresh=window.Phone?Phone.addPhoto(img,species,region(hero.tx,hero.ty),meta):[];
  const jobs=(MonsterUI.photoJobsToday?.()||[]).filter(j=>MWMonsters.photoFits(j,{species,...meta}));
  const names=species.map(id=>MWMonsters.SPECIES[id].name);
- $('camHint').textContent=(jobs.length?'📷 Passt zu Ellis Auftrag! ':'')+(fresh.length?'📸 Neu im Album: '+fresh.map(id=>MWMonsters.SPECIES[id].name).join(', ')+'!':species.length?'📸 Foto von '+names.join(', ')+' gespeichert.':'📸 Foto gespeichert. Kein Monster im Bild.');
+ $('camHint').textContent=(jobs.length?'📷 Passt zu Ellis Auftrag! ':'')+(fresh.length?'📸 Neu im Album: '+fresh.map(id=>MWMonsters.SPECIES[id].name).join(', ')+'!':species.length?'📸 Foto von '+names.join(', ')+' gespeichert.':'📸 Foto gespeichert. Kein Weedmon im Bild.');
 }
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));

@@ -71,7 +71,7 @@ const SPECIES = {
  sonnenskink:{"name":"Sonnenskink","type":"Feuer","hp":4,"attack":7,"defense":3,"move":"Sonnenzahn","power":12,"dex":"Liegt am liebsten auf sonnenwarmen Felsen."},
  glutgeier:{"name":"Glutgeier","type":"Feuer","hp":5,"attack":8,"defense":4,"move":"Ascheflug","power":13,"dex":"Kreist über den Kratern des Vulkanlandes."},
  ofenmaus:{"name":"Ofenmaus","type":"Feuer","hp":6,"attack":7,"defense":2,"move":"Kohlenstoß","power":14,"dex":"Ihr warmer Bauch knistert wie ein kleiner Ofen."},
- fackelfant:{"name":"Fackelfant","type":"Feuer","hp":4,"attack":8,"defense":3,"move":"Flammenrüssel","power":12,"dex":"Leuchtet anderen Monstern durch heiße Höhlen."},
+ fackelfant:{"name":"Fackelfant","type":"Feuer","hp":4,"attack":8,"defense":3,"move":"Flammenrüssel","power":12,"dex":"Leuchtet anderen Weedmons durch heiße Höhlen."},
  tropfenkoala:{"name":"Tropfenkoala","type":"Wasser","hp":6,"attack":4,"defense":5,"move":"Tropfenschlag","power":12,"dex":"Schläft gern in den Bäumen am Silberfluss.","evolve":{"into":"flutkoala","level":12}},
  flutkoala:{"name":"Flutkoala","type":"Wasser","hp":10,"attack":7,"defense":8,"move":"Strömungsfaust","power":17,"dex":"Lenkt kräftige Wasserströmungen mit seinen Armen.","from":"tropfenkoala"},
  perlnudel:{"name":"Perlnudel","type":"Wasser","hp":8,"attack":4,"defense":4,"move":"Perlenstoß","power":14,"dex":"Sammelt kleine Perlen am Flussgrund.","evolve":{"into":"perlwyrm","level":14},"fishOnly":true},
@@ -159,7 +159,7 @@ const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-spec
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
-/* Reittiere: nur voll entwickelte Monster (ohne weitere Entwicklung) */
+/* Reittiere: nur voll entwickelte Weedmons (ohne weitere Entwicklung) */
 const MOUNTS={
  land:['hainfenn','glutdrak','glutkeiler','rindenbaer','felsbock','raureiffuchs','kieselkatz','tannengroll','brandmarder','quarzgeweih','gletscherluchs','hagelhirsch','blitzlaeufer','nachtgalopp','granitkoloss'],
  swim:['blubbon','wellenhai','gletscherrobbe','kaiserpingeis','flutkoala','perlwyrm','riffpanzer','schollenwyrm'],
@@ -180,15 +180,15 @@ const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
  hyperpotion:{name:'Hypertrank',price:28,text:'Heilt 60 KP.',icon:'✚',kind:'heal',heal:60},
  superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚',kind:'heal',heal:9999},
- revive:{name:'Beleber',price:50,text:'Weckt ein erschöpftes Monster mit halben KP auf.',icon:'✦',kind:'revive'},
+ revive:{name:'Beleber',price:50,text:'Weckt ein erschöpftes Weedmon mit halben KP auf.',icon:'✦',kind:'revive'},
  burnheal:{name:'Brandsalbe',price:6,text:'Heilt Verbrennungen.',icon:'❖',kind:'status',cures:'burn'},
  poisonheal:{name:'Gegengift',price:6,text:'Heilt Vergiftungen.',icon:'❖',kind:'status',cures:'poison'},
- iceheal:{name:'Auftauer',price:6,text:'Taut eingefrorene Monster auf.',icon:'❖',kind:'status',cures:'freeze'},
+ iceheal:{name:'Auftauer',price:6,text:'Taut eingefrorene Weedmons auf.',icon:'❖',kind:'status',cures:'freeze'},
  paraheal:{name:'Lähmungsspray',price:6,text:'Heilt Lähmungen.',icon:'❖',kind:'status',cures:'paralyze'},
- stone:{name:'Fangstein',price:12,text:'Fängt geschwächte wilde Monster.',icon:'◆'},
+ stone:{name:'Fangstein',price:12,text:'Fängt geschwächte wilde Weedmons.',icon:'◆'},
  superstone:{name:'Superstein',price:35,text:'Deutlich höhere Fangchance.',icon:'◈'},
  antidote:{name:'Gegenmittel',price:10,text:'Heilt jeden Statuseffekt.',icon:'❖',kind:'status',cures:'all'},
- sternbonbon:{name:'Sternbonbon',price:450,text:'Ein Monster steigt sofort 1 Level auf.',icon:'★',kind:'level',secret:true},
+ sternbonbon:{name:'Sternbonbon',price:450,text:'Ein Weedmon steigt sofort 1 Level auf.',icon:'★',kind:'level',secret:true},
  freundkeks:{name:'Freundschaftskeks',price:180,text:'Stärkt die Freundschaft deutlich (+40).',icon:'🍪',kind:'friend',secret:true}
 };
 /* ---------- Geheimnisvoller Händler (nur nachts) ---------- */
@@ -209,10 +209,10 @@ function eggStep(state){
 }
 /* ---------- Fotografen-Aufträge ---------- */
 const PHOTO_SPECIALS=[
- {id:'night',text:'ein Monster bei Nacht',check:p=>p.night&&p.species.length>0},
- {id:'multi',text:'zwei verschiedene Monster auf einem Bild',check:p=>p.species.length>=2},
- {id:'rain',text:'ein Monster bei Regen, Gewitter oder Schnee',check:p=>['Regen','Gewitter','Schnee'].includes(p.weather)&&p.species.length>0},
- {id:'three',text:'drei verschiedene Monster auf einem Bild',check:p=>p.species.length>=3}
+ {id:'night',text:'ein Weedmon bei Nacht',check:p=>p.night&&p.species.length>0},
+ {id:'multi',text:'zwei verschiedene Weedmons auf einem Bild',check:p=>p.species.length>=2},
+ {id:'rain',text:'ein Weedmon bei Regen, Gewitter oder Schnee',check:p=>['Regen','Gewitter','Schnee'].includes(p.weather)&&p.species.length>0},
+ {id:'three',text:'drei verschiedene Weedmons auf einem Bild',check:p=>p.species.length>=3}
 ];
 function photoJobs(state,day){
  const h=n=>bountyHash('foto~'+day+'~'+n),jobs=[];
@@ -220,7 +220,7 @@ function photoJobs(state,day){
  const sp=pool[h(1)%pool.length];
  jobs.push({key:day+'~a',kind:'species',species:sp,text:'ein wildes '+SPECIES[sp].name,reward:60+h(4)%60,item:'hyperpotion'});
  const ty=TYPES[h(2)%TYPES.length];
- jobs.push({key:day+'~b',kind:'type',type:ty,text:'ein wildes Monster vom Typ '+ty,reward:80+h(5)%50,item:'superstone'});
+ jobs.push({key:day+'~b',kind:'type',type:ty,text:'ein wildes Weedmon vom Typ '+ty,reward:80+h(5)%50,item:'superstone'});
  const sx=PHOTO_SPECIALS[h(3)%PHOTO_SPECIALS.length];
  jobs.push({key:day+'~c',kind:'special',special:sx.id,text:sx.text,reward:150+h(6)%80,item:'freundkeks'});
  for(const j of jobs)j.done=state.photoDone.includes(j.key);
@@ -354,7 +354,7 @@ function recruit(state,species,level,random=Math.random){
  own(state,species);
  return mon;
 }
-/* ---------- Monster-Box (bei Heilern) ---------- */
+/* ---------- Weedmon-Box (bei Heilern) ---------- */
 function findMon(state,id){let i=state.team.findIndex(m=>m.id===id);if(i>=0)return {where:'team',i,mon:state.team[i]};i=state.reserve.findIndex(m=>m.id===id);return i>=0?{where:'reserve',i,mon:state.reserve[i]}:null;}
 function fixActive(state){if(!state.team.some(m=>m.id===state.activeId&&m.hp>0)){const a=state.team.find(m=>m.hp>0)||state.team[0];state.activeId=a?a.id:null;}}
 function boxSwap(state,a,b){
@@ -464,7 +464,7 @@ function reward(level){return 6+level*3;}
 /* Erfolge: jede Stufe ein eigenes Abzeichen */
 const CATCHABLE=ORDER.filter(id=>!SPECIES[id].boss).length;
 const ACH=[
- ['catch','🎯','Fänger','Monster gefangen',s=>s.stats.catches,[1,10,50,100,250]],
+ ['catch','🎯','Fänger','Weedmons gefangen',s=>s.stats.catches,[1,10,50,100,250]],
  ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
  ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,649,1000,1500,2000,CATCHABLE]],
  ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
@@ -472,18 +472,18 @@ const ACH=[
  ['photo','📷','Profi-Fotograf','Fotoaufträge erledigt',s=>s.stats.photojobs||0,[1,10,30]],
  ['egg','🥚','Eierexperte','Eier ausgebrütet',s=>s.stats.eggs||0,[1,5,15]],
  ['bounty','📋','Kopfgeldjäger','Kopfgelder kassiert',s=>s.stats.bounties||0,[1,10,50]],
- ['friend','💖','Beste Freunde','Monster mit bester Freundschaft',s=>[...s.team,...s.reserve].filter(m=>(m.friend|0)>=200).length,[1,6]],
+ ['friend','💖','Beste Freunde','Weedmons mit bester Freundschaft',s=>[...s.team,...s.reserve].filter(m=>(m.friend|0)>=200).length,[1,6]],
  ['chest','🕳️','Höhlenforscher','Höhlen erkundet (Truhen geöffnet)',s=>s.opened.length,[1,5,10,25]],
  ['guard','🗿','Wächterbezwinger','Höhlenwächter besiegt',s=>s.caveBosses.length,[1,5]],
  ['travel','🧭','Weltenbummler','Orte besucht',s=>s.visited.length,[3,10,25]],
  ['evo','🌟','Verwandlungskünstler','Entwicklungen',s=>s.stats.evolutions,[1,5]],
  ['photo','📷','Fotograf','Arten fotografiert',s=>s.photos.length,[5,15,30]],
- ['trade','🔁','Tauschpartner','Monster getauscht',s=>s.stats.trades,[1,5]],
+ ['trade','🔁','Tauschpartner','Weedmons getauscht',s=>s.stats.trades,[1,5]],
  ['gold','🪙','Schatzmeister','Taler auf einmal besessen',s=>s.gold,[1000,10000]],
  ['night','🌙','Nachtschwärmer','Nachtmonster gefangen',s=>['schattling','mondflatter'].filter(id=>s.caught.includes(id)).length,[1,2]],
  ['hero','🛡️','Held von Sonnenruh','Schattenflaum besiegt',s=>s.stats.boss,[1]],
  ['trainer','🤝','Trainerprofi','Trainer besiegt',s=>s.stats.trainers,[1,10,50]],
- ['fish','🎣','Angler','Monster beim Angeln gefangen',s=>s.stats.fished,[1,10,30]],
+ ['fish','🎣','Angler','Weedmons beim Angeln gefangen',s=>s.stats.fished,[1,10,30]],
  ['nebel','🌫️','Nebelbrecher','Team Nebelkralle besiegt',s=>s.stats.morgrim,[1]]
 ];
 const ROMAN=['I','II','III','IV','V'];
@@ -510,7 +510,7 @@ const TRAINER_CLASSES=[
  {title:'Elektrikerin',types:['Elektro'],names:['Jule','Pia','Carla','Ina']},
  {title:'Vogelfreund',types:['Luft'],names:['Anton','Emil','Kalle','Moritz']}
 ];
-const TRAINER_LINES=['Hey, du da! Unsere Blicke haben sich getroffen. Das heißt: Kampf!','Ich trainiere schon den ganzen Tag. Zeig mal, was du drauf hast!','Halt! Niemand kommt hier vorbei, ohne gegen mich zu kämpfen.','Endlich ein Gegner! Ich hab mich schon gelangweilt.','Meine Monster sind bereit. Sind deine es auch?'];
+const TRAINER_LINES=['Hey, du da! Unsere Blicke haben sich getroffen. Das heißt: Kampf!','Ich trainiere schon den ganzen Tag. Zeig mal, was du drauf hast!','Halt! Niemand kommt hier vorbei, ohne gegen mich zu kämpfen.','Endlich ein Gegner! Ich hab mich schon gelangweilt.','Meine Weedmons sind bereit. Sind deine es auch?'];
 const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter&&!SPECIES[id].legendary&&!SPECIES[id].elite);
 function roadTrainer(t,level){
  const r=n=>((Math.imul(t.seed+n*7919,2654435761)>>>0)%100000)/100000;
@@ -644,16 +644,16 @@ function useItem(state,item,mon){
 }
 /* Quests: each has a progress counter. Counters marked relative count from the moment the quest is accepted. */
 const QUESTS=[
- {title:'Erste Kämpfe',giver:'ruben',need:3,relative:true,count:s=>s.wins,goal:'Gewinne Kämpfe gegen wilde Monster',offer:'Die wilden Monster rund um Sonnenruh sind munterer als sonst. Zeig mir, dass du und dein Partner zusammenhaltet: Gewinne drei Kämpfe!',done:'Ausgezeichnet! Ihr seid ein richtiges Team. Nimm das als Belohnung.',reward:{gold:60,items:{potion:2}}},
- {title:'Sammelfieber',giver:'ruben',need:4,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Ein guter Abenteurer kennt viele Arten. Fange so viele verschiedene Monster, dass du vier Arten besitzt. Die Bestiarium-App auf deinem Handy hilft dir dabei.',done:'Vier Arten! Dein Monsterdex füllt sich. Diese Supersteine werden dir helfen.',reward:{gold:40,items:{superstone:3}}},
- {title:'Verwandlung',giver:'ruben',need:1,relative:true,count:s=>s.stats.evolutions,goal:'Lass ein Monster sich entwickeln',offer:'Manche Monster verwandeln sich, wenn sie stark genug werden. Trainiere ein Monster, bis es sich entwickelt. Starter schaffen das ab Level 9.',done:'Was für eine prächtige Verwandlung! Jetzt seid ihr bereit für etwas Großes.',reward:{gold:100,items:{superpotion:2}}},
+ {title:'Erste Kämpfe',giver:'ruben',need:3,relative:true,count:s=>s.wins,goal:'Gewinne Kämpfe gegen wilde Weedmons',offer:'Die wilden Weedmons rund um Sonnenruh sind munterer als sonst. Zeig mir, dass du und dein Partner zusammenhaltet: Gewinne drei Kämpfe!',done:'Ausgezeichnet! Ihr seid ein richtiges Team. Nimm das als Belohnung.',reward:{gold:60,items:{potion:2}}},
+ {title:'Sammelfieber',giver:'ruben',need:4,count:s=>s.caught.length,goal:'Besitze verschiedene Weedmon-Arten',offer:'Ein guter Abenteurer kennt viele Arten. Fange so viele verschiedene Weedmons, dass du vier Arten besitzt. Die Bestiarium-App auf deinem Handy hilft dir dabei.',done:'Vier Arten! Dein Weedmon-Dex füllt sich. Diese Supersteine werden dir helfen.',reward:{gold:40,items:{superstone:3}}},
+ {title:'Verwandlung',giver:'ruben',need:1,relative:true,count:s=>s.stats.evolutions,goal:'Lass ein Weedmon sich entwickeln',offer:'Manche Weedmons verwandeln sich, wenn sie stark genug werden. Trainiere ein Weedmon, bis es sich entwickelt. Starter schaffen das ab Level 9.',done:'Was für eine prächtige Verwandlung! Jetzt seid ihr bereit für etwas Großes.',reward:{gold:100,items:{superpotion:2}}},
  {title:'Schatten im Mooswald',giver:'ruben',need:1,relative:true,count:s=>s.stats.boss,goal:'Besiege den Schattenflaum im Mooswald',offer:'Seit Tagen liegt ein Schatten über dem Mooswald im Nordwesten. Folge dem Pfad nach Westen. Dort wartet der Schattenflaum. Heile dein Team vorher bei Lina!',done:'Der Mooswald ist wieder hell! Ganz Sonnenruh ist dir dankbar, Held.',reward:{gold:250,items:{revive:2}}},
- {title:'Monsterforscher',giver:'ruben',need:15,count:s=>s.caught.length,goal:'Besitze verschiedene Monsterarten',offer:'Weißt du, wie viele Monsterarten es inzwischen gibt? Ich habe gehört, im verschneiten Frosthang im Norden und in der heißen Glutsenke im Süden leben ganz neue Arten. Bring deinen Monsterdex auf 15 gefangene Arten!',done:'Fünfzehn Arten! Du bist ein echter Monsterforscher. Hier, die hast du dir verdient.',reward:{gold:300,items:{superstone:5,superpotion:2}}},
+ {title:'Weedmon-Forscher',giver:'ruben',need:15,count:s=>s.caught.length,goal:'Besitze verschiedene Weedmon-Arten',offer:'Weißt du, wie viele Weedmon-Arten es inzwischen gibt? Ich habe gehört, im verschneiten Frosthang im Norden und in der heißen Glutsenke im Süden leben ganz neue Arten. Bring deinen Weedmon-Dex auf 15 gefangene Arten!',done:'Fünfzehn Arten! Du bist ein echter Weedmon-Forscher. Hier, die hast du dir verdient.',reward:{gold:300,items:{superstone:5,superpotion:2}}},
  {title:'Weltenbummler',giver:'ruben',need:3,count:s=>s.visited.length,goal:'Besuche fremde Dörfer oder Städte',offer:'Hinter den Grenzen unseres Tals geht die Welt immer weiter! Folge den Straßen und besuche drei andere Dörfer oder Städte.',done:'Drei neue Orte! Erzähl mir später mehr davon. Hier, für die nächste Reise.',reward:{gold:200,items:{potion:5,revive:2}}},
  {title:'Höhlenforscher',giver:'ruben',need:2,count:s=>s.opened.length,goal:'Öffne Schatztruhen in Höhlen',offer:'In den Bergen gibt es dunkle Höhlen. Man sagt, ganz hinten in jeder Höhle steht eine Schatztruhe. Öffne zwei davon!',done:'Du hast wirklich Mut! Mit dieser Ausrüstung kommst du überall hin.',reward:{gold:400,items:{superstone:5,superpotion:3}}},
  {title:'Ärger in der Stadt',giver:'ruben',need:3,relative:true,count:s=>s.stats.grunts,goal:'Besiege Rüpel von Team Nebelkralle in den Städten',offer:'Ich habe beunruhigende Nachrichten. Eine Bande namens <strong>Team Nebelkralle</strong> taucht in den Städten auf und bedroht die Leute. Ihre Rüpel stehen mitten auf den Plätzen. Jag drei von ihnen davon!',done:'Drei Rüpel weniger! Aber die Bande hat eine Anführerin. Sie soll sich in Bärenburg im Osten herumtreiben …',reward:{gold:300,items:{hyperpotion:3}}},
- {title:'Die Kommandantin',giver:'ruben',need:1,relative:true,count:s=>s.stats.commander,goal:'Besiege Kommandantin Vesna in Bärenburg',offer:'Kommandantin Vesna führt die Rüpel an. Man hat sie auf dem Marktplatz von <strong>Stadt Bärenburg</strong> östlich von hier gesehen. Sei vorsichtig, ihre Monster sind stark!',done:'Du hast Vesna besiegt! Sie hat verraten, wer hinter allem steckt: der Nebelfürst Morgrim. Er versteckt sich am Ende des alten Pfads im Mooswald …',reward:{gold:500,items:{revive:3}}},
- {title:'Der Nebelfürst',giver:'ruben',need:1,relative:true,count:s=>s.stats.morgrim,goal:'Besiege Nebelfürst Morgrim im Mooswald',offer:'Jetzt gilt es. Folge dem alten Pfad im Mooswald ganz nach Westen bis zu seinem Ende. Dort wartet der Nebelfürst Morgrim mit vier starken Monstern. Heile dein Team und nimm genug Tränke mit!',done:'Der Nebel lichtet sich! Team Nebelkralle ist geschlagen, und die Menschen in allen Städten feiern dich. Du bist ein wahrer Held, '+'aber die Welt ist groß. Es gibt noch viel zu entdecken!',reward:{gold:2000,items:{superpotion:5,superstone:5}}}
+ {title:'Die Kommandantin',giver:'ruben',need:1,relative:true,count:s=>s.stats.commander,goal:'Besiege Kommandantin Vesna in Bärenburg',offer:'Kommandantin Vesna führt die Rüpel an. Man hat sie auf dem Marktplatz von <strong>Stadt Bärenburg</strong> östlich von hier gesehen. Sei vorsichtig, ihre Weedmons sind stark!',done:'Du hast Vesna besiegt! Sie hat verraten, wer hinter allem steckt: der Nebelfürst Morgrim. Er versteckt sich am Ende des alten Pfads im Mooswald …',reward:{gold:500,items:{revive:3}}},
+ {title:'Der Nebelfürst',giver:'ruben',need:1,relative:true,count:s=>s.stats.morgrim,goal:'Besiege Nebelfürst Morgrim im Mooswald',offer:'Jetzt gilt es. Folge dem alten Pfad im Mooswald ganz nach Westen bis zu seinem Ende. Dort wartet der Nebelfürst Morgrim mit vier starken Weedmons. Heile dein Team und nimm genug Tränke mit!',done:'Der Nebel lichtet sich! Team Nebelkralle ist geschlagen, und die Menschen in allen Städten feiern dich. Du bist ein wahrer Held, '+'aber die Welt ist groß. Es gibt noch viel zu entdecken!',reward:{gold:2000,items:{superpotion:5,superstone:5}}}
 ];
 function questInfo(state){
  const q=QUESTS[state.quest.index];

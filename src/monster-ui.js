@@ -14,8 +14,8 @@ function updateHUD(){
  $('stoneCount').textContent='◆ '+state.stones;
  $('goldCount').textContent='🪙 '+state.gold;
  const q=M.questInfo(state),title=$('questTitle'),hint=$('monsterHint');
- if(!state.team.length){title.textContent='Entdecke Sonnenruh';hint.textContent='Wähle dein erstes Monster.';}
- else if(q.finished){title.textContent='Held von Sonnenruh';hint.textContent='Erkunde die Welt und fülle deinen Monsterdex.';}
+ if(!state.team.length){title.textContent='Entdecke Sonnenruh';hint.textContent='Wähle dein erstes Weedmon.';}
+ else if(q.finished){title.textContent='Held von Sonnenruh';hint.textContent='Erkunde die Welt und fülle deinen Weedmon-Dex.';}
  else if(!q.accepted){title.textContent='Neue Aufgabe';hint.textContent='Sprich mit Ältester Ruben im Dorf (!).';}
  else if(q.complete){title.textContent=q.quest.title+' ✓';hint.textContent='Zurück zu Ruben für deine Belohnung!';}
  else{title.textContent=q.quest.title;hint.textContent=q.quest.goal+': '+q.progress+'/'+q.quest.need;}
@@ -60,7 +60,7 @@ function renderBoard(note){
  const dir=(x,y)=>{const dx=x-pos.x,dy=y-pos.y,d=Math.round(Math.hypot(dx,dy)),ns=dy<-d*0.38?'Nord':dy>d*0.38?'Süd':'',ew=dx>d*0.38?'ost':dx<-d*0.38?'west':'';const w=ns?ns+(ew||'en'):ew?ew[0].toUpperCase()+ew.slice(1)+'en':'';return d+' Felder'+(w?' im '+w:'');};
  const card=(b,active)=>'<article class="bounty-card'+(active?' active':'')+'">'+art(b.species)+'<div class="team-info"><strong>'+esc(b.title)+' <small>'+name(b.species)+' · Lv. '+b.level+'</small></strong><small>'+(active?'Aushang aus '+esc(b.town)+' · ':'')+dir(b.x,b.y)+'</small><small class="bounty-reward">🪙 '+b.reward+' Taler + '+M.ITEMS[b.item].name+'</small></div>'+(active?'<div class="team-actions"><button data-action="bountyway" data-id="'+esc(b.key)+'">🧭 Ziel</button><button data-action="bountydrop" data-id="'+esc(b.key)+'" aria-label="Auftrag zurückgeben">✕</button></div>':b.taken?'<span class="active-tag">Angenommen</span>':'<button class="primary-action" data-action="bountytake" data-id="'+esc(b.key)+'"'+(state.bounties.length>=M.BOUNTY_MAX?' disabled':'')+'>Annehmen</button>')+'</article>';
  lastOffers=offers;
- show('board',heading('📋 Kopfgeld-Brett',esc(here.label))+(note?'<p class="board-note">'+note+'</p>':'')+'<p class="dialog-sub">Gefährliche Monster treiben in der Gegend ihr Unwesen. Stelle sie im Kampf – besiegen oder fangen zählt. Jeden Tag gibt es neue Aushänge. Du kannst bis zu '+M.BOUNTY_MAX+' Aufträge gleichzeitig annehmen.</p>'+
+ show('board',heading('📋 Kopfgeld-Brett',esc(here.label))+(note?'<p class="board-note">'+note+'</p>':'')+'<p class="dialog-sub">Gefährliche Weedmons treiben in der Gegend ihr Unwesen. Stelle sie im Kampf – besiegen oder fangen zählt. Jeden Tag gibt es neue Aushänge. Du kannst bis zu '+M.BOUNTY_MAX+' Aufträge gleichzeitig annehmen.</p>'+
   '<h3>Neue Aushänge</h3><div class="team-list">'+(offers.length?offers.map(b=>card(b,false)).join(''):'<p class="dialog-sub">Heute ist hier nichts mehr zu holen. Schau morgen wieder vorbei!</p>')+'</div>'+
   (state.bounties.length?'<h3>Deine Aufträge ('+state.bounties.length+'/'+M.BOUNTY_MAX+')</h3><div class="team-list">'+state.bounties.map(b=>card(b,true)).join('')+'</div>':'')+
   '<div class="talk-buttons"><button data-action="close" class="primary-action">Fertig</button></div>');
@@ -72,20 +72,20 @@ function renderPhotoJobs(note){
  const fit=j=>photos.find(p=>p.t>=dayStart&&M.photoFits(j,p));
  const rows=jobs.map(j=>'<article class="bounty-card photo-job'+(j.done?' active':'')+'"><span class="item-icon">'+(j.kind==='species'?'🐾':j.kind==='type'?'🎨':'✨')+'</span><div class="team-info"><strong>Foto von '+esc(j.text)+'</strong><small class="bounty-reward">🪙 '+j.reward+' Taler + '+M.ITEMS[j.item].name+'</small></div>'+(j.done?'<span class="active-tag">Erledigt ✓</span>':fit(j)?'<button class="primary-action" data-action="photogive" data-id="'+esc(j.key)+'">Foto zeigen</button>':'<span class="active-tag">Noch kein Foto</span>')+'</article>').join('');
  talking=npc;
- show('photo',heading('📷 '+esc(npc.name),'Fotoaufträge',closeBtn)+'<div class="talk compact">'+face(npc)+'<div class="talk-box"><p>'+(note||'Ich mache ein Buch über die Monster unserer Welt! Bring mir heute diese Fotos. Mach sie mit der Kamera-App auf deinem Handy, nur Fotos von heute zählen. Wilde Monster bitte, keine Begleiter!')+'</p></div></div><div class="team-list">'+rows+'</div><p class="dialog-sub">Morgen habe ich neue Wünsche. Fotos zählen, wenn sie unter den letzten 9 in deinem Album sind.</p><div class="talk-buttons"><button data-action="photocam" class="primary-action">📸 Kamera öffnen</button><button data-action="close">Tschüss!</button></div>');
+ show('photo',heading('📷 '+esc(npc.name),'Fotoaufträge',closeBtn)+'<div class="talk compact">'+face(npc)+'<div class="talk-box"><p>'+(note||'Ich mache ein Buch über die Weedmons unserer Welt! Bring mir heute diese Fotos. Mach sie mit der Kamera-App auf deinem Handy, nur Fotos von heute zählen. Wilde Weedmons bitte, keine Begleiter!')+'</p></div></div><div class="team-list">'+rows+'</div><p class="dialog-sub">Morgen habe ich neue Wünsche. Fotos zählen, wenn sie unter den letzten 9 in deinem Album sind.</p><div class="talk-buttons"><button data-action="photocam" class="primary-action">📸 Kamera öffnen</button><button data-action="close">Tschüss!</button></div>');
 }
-/* ---------- Monster-Box ---------- */
+/* ---------- Weedmon-Box ---------- */
 let boxSel=null,boxSwapMode=false,boxSort='new',boxType='all',boxConfirm=false;
 function boxTile(mon,where){
  const sel=boxSel===mon.id,act=where==='team'&&state.activeId===mon.id;
  return '<button class="box-tile'+(sel?' sel':'')+(boxSwapMode&&!sel?' target':'')+(mon.hp<=0?' ko':'')+'" data-action="boxpick" data-id="'+mon.id+'">'+art(mon.species,mon.shiny?'shiny':'')+'<span class="box-lv">'+(mon.shiny?'✦':'')+'Lv '+mon.level+'</span>'+(act?'<span class="box-star">★</span>':'')+'</button>';
 }
 function boxDetail(){
- const f=boxSel!=null&&M.findMon(state,boxSel);if(!f){boxSel=null;return '<p class="dialog-sub box-hint">Tippe ein Monster an, um es anzusehen oder zu tauschen.</p>';}
+ const f=boxSel!=null&&M.findMon(state,boxSel);if(!f){boxSel=null;return '<p class="dialog-sub box-hint">Tippe ein Weedmon an, um es anzusehen oder zu tauschen.</p>';}
  const mon=f.mon,data=M.SPECIES[mon.species],inTeam=f.where==='team',max=M.maxHP(mon.species,mon.level);
  if(boxConfirm)return '<div class="box-detail confirm"><p><strong>'+name(mon.species)+' (Lv. '+mon.level+') wirklich freilassen?</strong><br>Es kehrt in die Wildnis zurück. Das kann man nicht rückgängig machen.</p><div class="talk-buttons"><button data-action="boxreleaseyes" class="danger">Ja, freilassen</button><button data-action="boxreleaseno" class="primary-action">Nein, behalten</button></div></div>';
  let btns='';
- if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Monster aus der Box':'ein Team-Monster')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
+ if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Weedmon aus der Box':'ein Team-Weedmon')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
  else if(inTeam)btns=(mon.hp>0&&state.activeId!==mon.id?'<button data-action="boxlead">★ Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
  else btns='<button data-action="boxwithdraw" class="primary-action"'+(state.team.length>=M.MAX_TEAM?' disabled':'')+'>＋ Ins Team</button><button data-action="boxswap">⇄ Tauschen</button><button data-action="boxrelease" class="danger">Freilassen</button>';
  return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+(inTeam?' · im Team':' · in der Box')+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+btns+'</div>';
@@ -99,13 +99,13 @@ function renderBox(note){
  else if(boxSort==='type')list=[...list].sort((a,b)=>M.SPECIES[a.species].type.localeCompare(M.SPECIES[b.species].type)||b.level-a.level);
  const sorts=[['new','Neueste'],['level','Level'],['name','Name'],['type','Typ']];
  const team='<div class="box-team">'+state.team.map(m=>boxTile(m,'team')).join('')+Array.from({length:M.MAX_TEAM-state.team.length},()=>'<span class="box-tile empty"></span>').join('')+'</div>';
- const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+list.map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Monster landen hier, wenn dein Team voll ist.</p>';
- show('box',heading('📦 Monster-Box',state.team.length+state.reserve.length+' Monster · '+state.caught.length+' Arten',closeBtn)+(note?'<p class="board-note">'+note+'</p>':'')+'<h3>Team ('+state.team.length+'/'+M.MAX_TEAM+')</h3>'+team+boxDetail()+'<h3>Box ('+state.reserve.length+')</h3>'+box);
+ const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+list.map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Weedmons landen hier, wenn dein Team voll ist.</p>';
+ show('box',heading('📦 Weedmon-Box',state.team.length+state.reserve.length+' Weedmons · '+state.caught.length+' Arten',closeBtn)+(note?'<p class="board-note">'+note+'</p>':'')+'<h3>Team ('+state.team.length+'/'+M.MAX_TEAM+')</h3>'+team+boxDetail()+'<h3>Box ('+state.reserve.length+')</h3>'+box);
 }
 function boxAction(action,id){
  const sel=boxSel,mon=sel!=null&&M.findMon(state,sel);let note='';
  if(action==='boxpick'){const pid=Number(id);
-  if(boxSwapMode&&mon&&pid!==sel){const other=M.findMon(state,pid);if(other&&other.where!==mon.where){M.boxSwap(state,sel,pid);setSave();note=name(other.mon.species)+' und '+name(mon.mon.species)+' haben die Plätze getauscht.';boxSel=pid;}else note='Wähle ein Monster aus der anderen Gruppe.';boxSwapMode=false;}
+  if(boxSwapMode&&mon&&pid!==sel){const other=M.findMon(state,pid);if(other&&other.where!==mon.where){M.boxSwap(state,sel,pid);setSave();note=name(other.mon.species)+' und '+name(mon.mon.species)+' haben die Plätze getauscht.';boxSel=pid;}else note='Wähle ein Weedmon aus der anderen Gruppe.';boxSwapMode=false;}
   else{boxSel=sel===pid?null:pid;boxSwapMode=false;}
   boxConfirm=false;
  }
@@ -136,11 +136,11 @@ function checkMessages(){
  if(state.team.length)M.message(state,'welcome','Ältester Ruben','Willkommen in Sonnenruh!','Hallo '+n+'! Schön, dass du da bist. Komm in der Dorfmitte bei mir vorbei, ich habe eine Aufgabe für dich. Über meinem Kopf siehst du ein „!“.');
  if(!q.finished&&q.accepted)M.message(state,'qa'+q.index,'Ältester Ruben','Aufgabe: '+q.quest.title,q.quest.offer+' (Ziel: '+q.quest.goal+', '+q.quest.need+'×)');
  if(!q.finished&&q.complete)M.message(state,'qc'+q.index,'Ältester Ruben','Geschafft: '+q.quest.title,'Großartig, '+n+'! Du hast „'+q.quest.title+'“ erledigt. Komm zu mir nach Sonnenruh und hol dir deine Belohnung ab!');
- if(caught>=1)M.message(state,'c1','Tom','Dein erster Fang!','Wow, '+n+'! Du hast dein erstes Monster gefangen! Ich habe erst zwei. Wollen wir mal tauschen? 😄');
- if(caught>=10)M.message(state,'c10','Tom','10 Fänge!','Zehn gefangene Monster! Schau mal in die Rangliste auf deinem Handy, du holst langsam die Profis ein!');
+ if(caught>=1)M.message(state,'c1','Tom','Dein erster Fang!','Wow, '+n+'! Du hast dein erstes Weedmon gefangen! Ich habe erst zwei. Wollen wir mal tauschen? 😄');
+ if(caught>=10)M.message(state,'c10','Tom','10 Fänge!','Zehn gefangene Weedmons! Schau mal in die Rangliste auf deinem Handy, du holst langsam die Profis ein!');
  if(species>=10)M.message(state,'s10','Händlerin Mira','Sammlerin des Monats','Zehn verschiedene Arten! Wenn du Supersteine brauchst: Ich habe immer welche auf Lager.');
- if(fights>=25)M.message(state,'f25','Fischer Jost','Erfahrene Kämpferin'.replace('Kämpferin',state.hero.gender==='w'?'Kämpferin':'Kämpfer'),'25 Kämpfe schon! Weiter weg von Sonnenruh werden die Monster stärker. Nimm genug Heiltränke mit.');
- if(state.stats.evolutions>=1)M.message(state,'evo1','Heilerin Lina','Eine Entwicklung!','Ich habe gehört, eines deiner Monster hat sich entwickelt! Bring es ruhig mal zum Durchchecken vorbei.');
+ if(fights>=25)M.message(state,'f25','Fischer Jost','Erfahrene Kämpferin'.replace('Kämpferin',state.hero.gender==='w'?'Kämpferin':'Kämpfer'),'25 Kämpfe schon! Weiter weg von Sonnenruh werden die Weedmons stärker. Nimm genug Heiltränke mit.');
+ if(state.stats.evolutions>=1)M.message(state,'evo1','Heilerin Lina','Eine Entwicklung!','Ich habe gehört, eines deiner Weedmons hat sich entwickelt! Bring es ruhig mal zum Durchchecken vorbei.');
  if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
  if(state.wins>=3)M.message(state,'jostrod','Fischer Jost','Komm mal zum Fluss','Ich stehe am Silberfluss östlich vom Dorf. Ich hätte da etwas, das dir gefallen könnte …');
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
@@ -150,7 +150,7 @@ function checkMessages(){
 function renderCloudLoad(){
  show('cloudload',heading('Cloud-Spielstand','Mit Code weiterspielen')+'<p class="dialog-sub">Gib den Cloud-Code von deinem anderen Gerät ein. Du findest ihn dort im Handy unter <strong>☁️ Cloud</strong>. Der Spielstand auf diesem Gerät wird ersetzt.</p><input id="cloudCode" class="hero-input code-input" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="primary-action" data-action="cloudload">Spielstand laden</button><p class="capture-hint" id="cloudError"></p><button class="link-button" data-action="cloudback">Zurück</button>');
 }
-/* ---------- Tauschen: Monster abgeben und empfangen ---------- */
+/* ---------- Tauschen: Weedmons abgeben und empfangen ---------- */
 function giveAway(id){
  const all=[...state.team,...state.reserve],mon=all.find(m=>m.id===id);if(!mon)return null;
  if(state.team.length===1&&state.team[0].id===id&&!state.reserve.length)return null;
@@ -160,7 +160,7 @@ function giveAway(id){
  return mon;
 }
 function receive(data){
- if(!data||!M.isSpecies(data.species)||M.SPECIES[data.species].boss)throw new Error('Ungültiges Monster vom Server.');
+ if(!data||!M.isSpecies(data.species)||M.SPECIES[data.species].boss)throw new Error('Ungültiges Weedmon vom Server.');
  const mon=M.recruit(state,data.species,Math.max(1,Math.min(100,data.level|0)));
  if(data.shiny){mon.shiny=true;if(!state.shinies.includes(data.species))state.shinies.push(data.species);}
  return mon;
@@ -174,7 +174,7 @@ function renderHero(){
 }
 /* ---------- Starter ---------- */
 function renderStarter(){
- show('starter',heading('Dein Abenteuer','Wähle dein erstes Monster')+'<p class="dialog-sub">Hallo '+heroName()+'! Drei Begleiter warten auf dich. Welcher soll mit dir Sonnenruh erkunden?</p><div class="starter-list">'+M.STARTERS.map(id=>'<button class="starter-card" data-action="starter" data-id="'+id+'">'+art(id)+'<strong>'+name(id)+'</strong>'+badge(M.SPECIES[id].type)+'<small>Lv. 3 · '+M.SPECIES[id].move+'</small></button>').join('')+'</div>');
+ show('starter',heading('Dein Abenteuer','Wähle dein erstes Weedmon')+'<p class="dialog-sub">Hallo '+heroName()+'! Drei Begleiter warten auf dich. Welcher soll mit dir Sonnenruh erkunden?</p><div class="starter-list">'+M.STARTERS.map(id=>'<button class="starter-card" data-action="starter" data-id="'+id+'">'+art(id)+'<strong>'+name(id)+'</strong>'+badge(M.SPECIES[id].type)+'<small>Lv. 3 · '+M.SPECIES[id].move+'</small></button>').join('')+'</div>');
 }
 /* ---------- Menu: Team / Tasche / Dex / Aufgabe ---------- */
 function tabs(){
@@ -195,7 +195,7 @@ function itemCount(id){return id==='stone'?state.stones:state.items[id];}
 function bagBody(){
  if(bagItem){
   const it=M.ITEMS[bagItem],list=[...state.team,...state.reserve];
-  return '<p class="dialog-sub">'+it.icon+' <strong>'+it.name+'</strong>: Für welches Monster?</p><div class="team-list">'+list.map(mon=>{
+  return '<p class="dialog-sub">'+it.icon+' <strong>'+it.name+'</strong>: Für welches Weedmon?</p><div class="team-list">'+list.map(mon=>{
    const ok=M.canUse(bagItem,mon);
    return '<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+hp(mon)+'</div><button data-action="useitem" data-id="'+mon.id+'" '+(ok?'':'disabled')+'>Benutzen</button></article>';
   }).join('')+'</div><button class="wide-btn" data-action="bagback">Zurück</button>';
@@ -218,7 +218,7 @@ function questBody(){
  const q=M.questInfo(state);
  const done=M.QUESTS.slice(0,state.quest.index).map(x=>'<li>✓ '+x.title+'</li>').join('');
  let current;
- if(q.finished)current='<div class="quest-card"><strong>Alle Aufgaben erledigt!</strong><p>Du bist der Held von Sonnenruh. Erkunde weiter und fülle deinen Monsterdex.</p></div>';
+ if(q.finished)current='<div class="quest-card"><strong>Alle Aufgaben erledigt!</strong><p>Du bist der Held von Sonnenruh. Erkunde weiter und fülle deinen Weedmon-Dex.</p></div>';
  else if(!q.accepted)current='<div class="quest-card"><strong>Neue Aufgabe wartet</strong><p>Sprich mit Ältester Ruben in der Dorfmitte. Über ihm schwebt ein „!“.</p></div>';
  else current='<div class="quest-card"><strong>'+q.quest.title+'</strong><p>'+q.quest.goal+'.</p><div class="quest-bar"><span style="width:'+Math.round(q.progress/q.quest.need*100)+'%"></span></div><small>'+q.progress+' / '+q.quest.need+(q.complete?' · Abgeschlossen! Kehre zu Ruben zurück.':'')+'</small></div>';
  return current+(done?'<h3>Erledigt</h3><ul class="quest-done">'+done+'</ul>':'');
@@ -226,7 +226,7 @@ function questBody(){
 function renderMenu(tab=menuTab){
  menuTab=tab;
  const body=tab==='bag'?bagBody():tab==='dex'?dexBody():tab==='quest'?questBody():teamBody();
- const titles={team:'Monsterteam <small>'+state.team.length+'/'+M.MAX_TEAM+'</small>',bag:'Tasche',dex:'Monsterdex',quest:'Aufgaben'};
+ const titles={team:'Weedmon-Team <small>'+state.team.length+'/'+M.MAX_TEAM+'</small>',bag:'Tasche',dex:'Weedmon-Dex',quest:'Aufgaben'};
  show('menu',heading('Dein Abenteuer',titles[tab],closeBtn)+tabs()+(tab==='team'||tab==='bag'?purse():'')+body);
 }
 function renderTeam(){renderMenu('team');}
@@ -253,8 +253,8 @@ function caveHint(npc){
 const VILLAGER_LINES=[
  s=>'Willkommen in '+esc(s.name)+'! Hier ist es ruhig, aber draußen in der Wildnis wird es gefährlich.',
  s=>'Folge einfach den Straßen. Sie verbinden alle Dörfer und Städte miteinander.',
- s=>'Je weiter du von Sonnenruh weg bist, desto stärker werden die wilden Monster.',
- s=>'Im Norden wird es immer kälter, im Süden immer heißer. Dort leben ganz andere Monster!',
+ s=>'Je weiter du von Sonnenruh weg bist, desto stärker werden die wilden Weedmons.',
+ s=>'Im Norden wird es immer kälter, im Süden immer heißer. Dort leben ganz andere Weedmons!',
  s=>'In unserem Heilhaus wird dein Team kostenlos versorgt. Vergiss das nicht!',
  s=>'Ich habe einmal einen Glutling in einem Vulkanland gesehen. Wilde Starter sind sehr selten!',
  s=>'In den Sümpfen soll es wilde Blubbis geben. Ich habe aber noch nie einen gesehen.',
@@ -266,24 +266,24 @@ function talk(arg){
  talking=npc;const id=npc.id;
  if(id==='ruben'){
   const q=M.questInfo(state);
-  if(q.finished)dialog(npc,'Dank dir ist Sonnenruh wieder ein friedlicher Ort. Ich bin stolz auf dich! Wie viele Arten hast du schon in deinem Monsterdex?',[['close','Bis bald!',true]]);
+  if(q.finished)dialog(npc,'Dank dir ist Sonnenruh wieder ein friedlicher Ort. Ich bin stolz auf dich! Wie viele Arten hast du schon in deinem Weedmon-Dex?',[['close','Bis bald!',true]]);
   else if(!q.accepted)dialog(npc,'<strong>'+q.quest.title+'</strong><br>'+q.quest.offer,[['accept','Mach ich!',true],['close','Später']]);
   else if(q.complete){const r=M.completeQuest(state);setSave();dialog(npc,q.quest.done+'<span class="reward">Belohnung: '+rewardText(r)+'</span>',[[M.questInfo(state).finished?'close':'nextquest',M.questInfo(state).finished?'Danke!':'Gibt es noch mehr zu tun?',true]]);hooks.say?.('Aufgabe erledigt: '+q.quest.title);}
   else dialog(npc,'Wie läuft es mit „'+q.quest.title+'“? '+q.quest.goal+': '+q.progress+' von '+q.quest.need+'.',[['close','Ich bin dran!',true]]);
  }else if(npc.role==='healer'){
   const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  const travel=[['box','📦 Monster-Box'],['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
-  dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
+  const travel=[['box','📦 Weedmon-Box'],['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
+  dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Weedmons sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(npc.role==='photographer')renderPhotoJobs();
  else if(id==='tom'){
-  const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
+  const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Weedmon nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Weedmons haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Weedmons vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Weedmons sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
   dialog(npc,tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
  }else if(id==='jost'&&!state.keyItems.includes('rod')){
-  dialog(npc,'Du siehst aus, als hättest du Geduld. Ich bin zu alt für lange Angeltouren. Hier, nimm meine alte Angel! An jedem See und Fluss kannst du damit Wasser-Monster fangen, die du sonst nirgends findest.',[['getrod','🎣 Angel nehmen',true]]);
+  dialog(npc,'Du siehst aus, als hättest du Geduld. Ich bin zu alt für lange Angeltouren. Hier, nimm meine alte Angel! An jedem See und Fluss kannst du damit Wasser-Weedmons fangen, die du sonst nirgends findest.',[['getrod','🎣 Angel nehmen',true]]);
  }else if(id==='jost'){
-  const tips=['Der Silberfluss fließt endlos nach Norden und Süden. Weiter weg vom Dorf triffst du stärkere Monster, manchmal sogar schon entwickelte!','Im Mooswald im Nordwesten war es lange ganz dunkel. Ruben weiß mehr darüber.','Ein Tipp vom alten Jost: Ein Beleber weckt ein erschöpftes Monster auch mitten im Kampf wieder auf.','Am Ufer quaken die Teichkröts, und bei Regen kriechen Schleimschnecks heraus.','In den Bergen gibt es Höhlen. Tipp auf den dunklen Eingang in der Felswand, dann gehst du hinein.'];
+  const tips=['Der Silberfluss fließt endlos nach Norden und Süden. Weiter weg vom Dorf triffst du stärkere Weedmons, manchmal sogar schon entwickelte!','Im Mooswald im Nordwesten war es lange ganz dunkel. Ruben weiß mehr darüber.','Ein Tipp vom alten Jost: Ein Beleber weckt ein erschöpftes Weedmon auch mitten im Kampf wieder auf.','Am Ufer quaken die Teichkröts, und bei Regen kriechen Schleimschnecks heraus.','In den Bergen gibt es Höhlen. Tipp auf den dunklen Eingang in der Felswand, dann gehst du hinein.'];
   dialog(npc,tips[jostTip++%tips.length],[['close','Petri Heil!',true]]);
  }else if(npc.role==='elder'){
   dialog(npc,'Willkommen in '+esc(npc.home.label)+', Reisender! '+caveHint(npc),[['close','Danke für den Tipp!',true]]);
@@ -368,7 +368,7 @@ function battleButtons(ours){
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
- return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Monster wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Monster lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Monster, bevor du es fängst. Monster mit Statuseffekt sind leichter zu fangen.')+'</p>';
+ return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
 }
 function renderBattle(){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
@@ -390,7 +390,7 @@ function startEncounter(wild,area){
  state.activeId=ours.id;M.see(state,wild.species);M.count(state.fought,wild.species);setSave();
  const enemy=M.creature(wild.species,wild.level,0,!!wild.shiny);
  const boss=wild.boss||M.SPECIES[wild.species].boss;
- const log=wild.bounty?'📋 Gesucht: <strong>'+esc(wild.title)+'</strong>, das '+name(wild.species)+', stellt sich zum Kampf!':M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':M.SPECIES[wild.species].legendary?'✦ Das legendäre '+name(wild.species)+' erscheint!':M.SPECIES[wild.species].elite?'◆ Ein Elite-Monster, '+name(wild.species)+', stellt sich dir!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
+ const log=wild.bounty?'📋 Gesucht: <strong>'+esc(wild.title)+'</strong>, das '+name(wild.species)+', stellt sich zum Kampf!':M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':M.SPECIES[wild.species].legendary?'✦ Das legendäre '+name(wild.species)+' erscheint!':M.SPECIES[wild.species].elite?'◆ Ein Elite-Weedmon, '+name(wild.species)+', stellt sich dir!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
  battle=baseBattle({wild,enemy,area:String(area).split(' · ')[0],areaClass:AREA_CLASS[wild.biome||area]||(String(area).startsWith('Höhle')?'cave':'')||'meadow',log});
  if(boss)battle.wild={...wild,boss:true};
  renderBattle();return true;
@@ -408,13 +408,13 @@ function startTrainer(tr){
 function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal||{}};}
 let pendingTrainer=null;
 function eggCard(){
- return '<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Monster-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
+ return '<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Weedmon-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
 }
 function challenge(tr){
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
  const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
  if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
- dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Monster · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
+ dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
@@ -426,7 +426,7 @@ function earn(mon,amount){
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
  return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
 }
-/* EP-Teiler: das kämpfende Monster bekommt alles, alle anderen fitten Team-Mitglieder die Hälfte */
+/* EP-Teiler: das kämpfende Weedmon bekommt alles, alle anderen fitten Team-Mitglieder die Hälfte */
 function earnTeam(ours,amount){
  let text=earn(ours,amount);
  const others=state.team.filter(m=>m!==ours&&m.hp>0),share=Math.max(1,Math.round(amount*0.5));
@@ -533,7 +533,7 @@ function capture(kind='stone'){
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earnTeam(ours,8+e.level*2));return;
   }
-  battle.fx={on:'enemy',breakout:true};queueEnemy('Das Monster befreit sich aus dem Stein!');
+  battle.fx={on:'enemy',breakout:true};queueEnemy('Das Weedmon befreit sich aus dem Stein!');
  },1150);
 }
 function battleItem(id){
@@ -543,7 +543,7 @@ function battleItem(id){
  let target=ours;
  if(M.ITEMS[id].kind==='revive')target=state.team.find(m=>m.hp===0);
  const before=target?target.hp:0;
- if(!M.useItem(state,id,target)){battle.log=M.ITEMS[id].kind==='revive'?'Kein Monster in deinem Team ist erschöpft.':M.ITEMS[id].kind==='status'?(ours.status?M.ITEMS[id].name+' hilft nicht gegen „'+M.STATUS[ours.status].name+'“.':name(ours.species)+' hat keinen Statuseffekt.'):name(ours.species)+' hat schon volle KP.';renderBattle();return;}
+ if(!M.useItem(state,id,target)){battle.log=M.ITEMS[id].kind==='revive'?'Kein Weedmon in deinem Team ist erschöpft.':M.ITEMS[id].kind==='status'?(ours.status?M.ITEMS[id].name+' hilft nicht gegen „'+M.STATUS[ours.status].name+'“.':name(ours.species)+' hat keinen Statuseffekt.'):name(ours.species)+' hat schon volle KP.';renderBattle();return;}
  battle.bag=false;
  battle.fx=target===ours&&target.hp>before?{on:'player',heal:target.hp-before}:null;
  queueEnemy('Du benutzt '+M.ITEMS[id].name+'. '+name(target.species)+(M.ITEMS[id].kind==='revive'?' ist wieder wach!':M.ITEMS[id].kind==='status'?' ist wieder gesund!':' erholt sich (+'+(target.hp-before)+' KP).'));
@@ -574,7 +574,7 @@ function openArena(settlement){
  if(!settlement)return;
  const arena=M.arenaFor(settlement,MW.hash),npc=arenaNpc(arena),won=state.badges.some(b=>b.key===arena.key);
  talking=npc;currentArena=arena;
- dialog(npc,'Willkommen in der '+badge(arena.type)+'-Arena von '+esc(arena.town)+'! Ich kämpfe mit drei '+esc(arena.type)+'-Monstern bis Level '+(arena.level+4)+'.'+(won?'<span class="reward">🏅 Du hast meinen Orden schon. Ein Rückkampf bringt trotzdem Taler und EP!</span>':' Besiege alle drei, dann gehört der '+esc(arena.type)+'-Orden dir.'),[['arenafight',won?'Rückkampf!':'Herausfordern!',true],['close','Später']]);
+ dialog(npc,'Willkommen in der '+badge(arena.type)+'-Arena von '+esc(arena.town)+'! Ich kämpfe mit drei '+esc(arena.type)+'-Weedmons bis Level '+(arena.level+4)+'.'+(won?'<span class="reward">🏅 Du hast meinen Orden schon. Ein Rückkampf bringt trotzdem Taler und EP!</span>':' Besiege alle drei, dann gehört der '+esc(arena.type)+'-Orden dir.'),[['arenafight',won?'Rückkampf!':'Herausfordern!',true],['close','Später']]);
 }
 let currentArena=null;
 /* ---------- Evolution ---------- */
@@ -720,7 +720,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Monster-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 
