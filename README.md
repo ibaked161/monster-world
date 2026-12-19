@@ -149,6 +149,10 @@ Nachrichten sind nach Absender zu Chats gebündelt (ein Chat pro Person, neueste
 
 Manche Leute in Dörfern, Städten, Häusern und auf den Straßen haben ab und zu eine Bitte (etwa 30 %, jeden Tag neu). Nimmst du an, landet die Bitte als 📌-Nachricht im Handy, mit Fortschritt und „Erledigt“-Knopf. Höchstens 3 Bitten gleichzeitig; dieselbe Person fragt höchstens einmal am Tag.
 
+### Gerüchte über seltene Weedmons
+
+In weiter entfernten Dörfern und Städten erzählen manche Leute (ca. 1 von 5, täglich neu), wo sie ein seltenes oder sogar legendäres Weedmon gesehen haben – mit Name, Richtung und Entfernung. Mit „📍 Auf die Karte setzen“ wird der Fundort dein Ziel (Auto-Lauf möglich). Dort wartet das Weedmon mit einem goldenen ★ darüber. Höchstens 3 Gerüchte gleichzeitig; nach 3 Tagen ist das Weedmon weitergezogen.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

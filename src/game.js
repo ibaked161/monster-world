@@ -450,7 +450,7 @@ function wildPosition(mon){
  const m=MWLife.wildMotion(mon,lifeTime(),isNight(),reducedMotion,near);
  let dx=m.dx,dy=m.dy,face=m.face;
  // Catchable Weedmons keep their stable spawn IDs, but can walk one clear grass tile away.
- if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!MW.isCave(mon.x,mon.y)){
+ if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!mon.rumor&&!MW.isCave(mon.x,mon.y)){
   const cycle=Math.floor((lifeTime()+MWLife.hash(mon.x,mon.y,317)*9700)/10500),route=wanderRoute(mon,cycle);
   if(route){const r=routeAt(route,m.travel);dx=r.dx*TILE;dy=r.dy*TILE;if(r.sx)face=(r.sx>0)!==m.returning?-1:1;}
  }
@@ -473,6 +473,7 @@ function visibleWilds(){
  for(const [key,until] of cooldowns)if(until<=now)cooldowns.delete(key);
  const list=MWMonsters.wilds(MW,x0,y0,x1,y1,{boss:MonsterUI.bossActive(),night:isNight(),weather:weatherAt(hero.tx,hero.ty),shinySeed:Math.floor(Date.now()/600000)%997});
  const g=caveGuard();if(g&&g.x>=x0&&g.x<=x1&&g.y>=y0&&g.y<=y1)list.push(g);
+ if(!MW.isCave(hero.tx,hero.ty))for(const r of MonsterUI.getState().rumors||[])if(r.x>=x0&&r.x<=x1&&r.y>=y0&&r.y<=y1)list.push({key:'r'+r.key,rumorKey:r.key,rumor:true,species:r.species,level:r.level,x:r.x,y:r.y,biome:cell(r.x,r.y).biome});
  if(!MW.isCave(hero.tx,hero.ty))for(const b of MonsterUI.getState().bounties)if(b.x>=x0&&b.x<=x1&&b.y>=y0&&b.y<=y1)list.push({key:'b'+b.key,bountyKey:b.key,bounty:true,title:b.title,species:b.species,level:b.level,x:b.x,y:b.y,biome:cell(b.x,b.y).biome});
  return list.filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
 }
@@ -501,6 +502,7 @@ function drawWild(mon){
  if(mon.boss)bubble(p.x,p.y-size-2,'!','#d6a8ff');
  if(sp.legendary)bubble(p.x,p.y-size-2,'✦','#ffe58d');else if(sp.elite)bubble(p.x,p.y-size-2,'✦','#c8a9ff');
  if(mon.bounty)bubble(p.x,p.y-size-2,'$','#ff8a5c');
+ if(mon.rumor)bubble(p.x,p.y-size-2,'★','#ffd36a');
 }
 function sparkles(x0,y0,x1,y1){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -1156,6 +1158,7 @@ function renderMapTo(canvas,zoom){
   for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+W*step)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+W*step)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
   for(const b of MonsterUI.getState().bounties)dot(b.x,b.y,'#ff8a3d',3);
+  for(const r of MonsterUI.getState().rumors||[])dot(r.x,r.y,'#ffd36a',3);
  const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
  }
  {const px=(hero.tx+.5-ox)/step,py=(hero.ty+.5-oy)/step,a={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[hero.dir]??-Math.PI/2;

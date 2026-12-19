@@ -174,3 +174,14 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(st))).msgDeleted,['hi']);
  console.log('Delete messages OK');
 }
+{ // Gerüchte
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,wins:3,team:[{id:1,species:'hainfenn',level:15,hp:40,xp:0}]});
+ const place=h=>({x:600+(h%40),y:600,level:10});
+ assert.equal(M.rumorOffer(st,1,{x:115,y:130,label:'Nah'},place),null,'no rumors near the start');
+ let r=null;for(let i=0;i<300&&!r;i++)r=M.rumorOffer(st,i*7919,{x:600,y:600,label:'Fern'},place);
+ assert.ok(r&&(M.SPECIES[r.species].legendary||M.SPECIES[r.species].elite)&&r.level>=(M.SPECIES[r.species].minLevel||1));
+ assert.ok(M.rumorAccept(st,r));assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).rumors.length,1);
+ assert.ok(M.rumorDone(st,r.key));assert.equal(st.rumors.length,0);
+ console.log('Rumors OK');
+}
