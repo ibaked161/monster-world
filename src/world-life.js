@@ -47,6 +47,63 @@ function smoke(c,x,y,t,seed,night){
   c.globalAlpha=(1-p)*(.16+(!night?.12:0));const size=2+Math.floor(p*4);pixel(c,x+dx-size/2,y-p*23,size,size,'#c7d4d7');pixel(c,x+dx-size/2-1,y-p*23+1,size+2,Math.max(1,size-2),'#c7d4d7');
  }c.globalAlpha=1;
 }
+/* Original hand-pixelled bird sprites: body, feathered wings, tail and three flap poses.
+   Each row is a transparent/coloured pixel mask, shared by the species palettes. */
+const BIRD_PALETTES=[
+ {o:'#30252b',d:'#684033',m:'#a96a36',l:'#e2a353',h:'#ffe0a2',b:'#f5c46b',e:'#0e2028'}, // golden woodland hawk
+ {o:'#233344',d:'#416477',m:'#6e9fb3',l:'#c7e4eb',h:'#f4f9ee',b:'#e9ae55',e:'#152630'}, // silver-wing river bird
+ {o:'#203246',d:'#225d78',m:'#249ca3',l:'#67d5c1',h:'#ffc681',b:'#ec9a52',e:'#122231'} // jewel-wing kingfisher
+];
+// The masks are offset from the same wing root. Portraits use a three-quarter overhead angle.
+const BIRD_WINGS=[
+ [ // raised: long tapered silhouette, primaries separated at the outer edge
+  [-7,-9,'oo'],[-7,-8,'odoo'],[-6,-7,'oddoo'],[-6,-6,'odmdoo'],
+  [-5,-5,'odmmdoo'],[-4,-4,'odmlmdo'],[-4,-3,'odmlldo'],[-3,-2,'odmmdo'],[-2,-1,'oddo']
+ ],
+ [ // extended: broad feather fan
+  [-9,-7,'oo'],[-8,-6,'odoo'],[-8,-5,'odmdoo'],[-7,-4,'odmldoo'],
+  [-6,-3,'odmllmdoo'],[-5,-2,'odmllmmdo'],[-4,-1,'odmmddoo']
+ ],
+ [ // lowered: shorter, folded silhouette
+  [-8,-5,'oo'],[-7,-4,'odoo'],[-7,-3,'odmdoo'],[-6,-2,'odmllmdoo'],[-5,-1,'odmmddoo']
+ ]
+];
+const BIRD_BODY=[
+ [-9,-4,'oo'],[-8,-3,'odoo'],[-9,-2,'odmmoooo'],
+ [-10,-1,'odmdommmdoooo'],[-11,0,'odddomllmmlmhoob'],
+ [-10,1,'odmdommlmlhheeob'],[-9,2,'odmdoommlhhmooo'],
+ [-8,3,'odoooodmmdoo'],[-7,4,'oo   ooooo']
+];
+function birdPixels(c,rows,pal,x,y,flipX,flipY){
+ for(const [ox,oy,mask] of rows){
+  for(let i=0;i<mask.length;){
+   const code=mask[i],start=i;while(i<mask.length&&mask[i]===code)i++;
+   if(!pal[code])continue;
+   const left=flipX?x-ox-i+1:x+ox+start;
+   pixel(c,left,y+(flipY?-oy:oy),i-start,1,pal[code]);
+  }
+ }
+}
+function drawBird(c,x,y,phase,direction,species){
+ const pal=BIRD_PALETTES[species],pose=phase>.42?0:phase<-.42?2:1,flip=direction<0;
+ x=Math.round(x);y=Math.round(y);
+ // Far wing, near wing, body: the head and eye always stay above the feather roots.
+ birdPixels(c,BIRD_WINGS[pose],pal,x,y-1,flip,false);
+ birdPixels(c,BIRD_WINGS[pose],pal,x,y+1,flip,true);
+ birdPixels(c,BIRD_BODY,pal,x,y,flip,false);
+}
+function birds(c,zone,t,w,h){
+ const round=Math.floor(t/24000),cycle=mod(t,24000);if(cycle>=13000)return;
+ const direction=round%2===0?1:-1,progress=cycle/13000;
+ const type=zone==='Silberfluss'?1:Math.floor(hash(round,24,810)*BIRD_PALETTES.length);
+ const px=direction>0?-65+progress*(w+130):w+65-progress*(w+130);
+ const py=h*(.28+hash(round,21,811)*.23)+Math.sin(t*.0012)*6;
+ for(let i=2;i>=0;i--){
+  const phase=Math.sin(t*.012+i*.83),x=px-direction*i*25,y=py+(i%2?7:-i*4)+Math.sin(t*.004+i)*2;
+  if(x<-15||x>w+15)continue;
+  drawBird(c,x,y,phase,direction,type);
+ }
+}
 function air(c,zone,t,w,h,night){
  const snow=zone==='snow'||zone==='Schneefeld',desert=zone==='Wüste',lava=zone==='ash'||zone==='Vulkanland',swamp=zone==='Sumpf',cave=zone==='Höhle';
  if(cave)return;
@@ -63,12 +120,12 @@ function air(c,zone,t,w,h,night){
  }
  if(!night&&!lava&&!desert&&!swamp&&!snow){
   // Sparse flocks of birds fly overhead, independent of catchable Weedmons.
-  const cycle=mod(t,24000);if(cycle<13000){const x=-30+cycle/13000*(w+60),y=h*.22+Math.sin(t*.001)*8;for(let i=0;i<3;i++){const bx=x-i*9,by=y+(i%2)*5,flap=Math.sin(t*.013+i)>0?2:0;pixel(c,bx,by,2,1,'#182f39b0');pixel(c,bx-2,by-flap,2,1,'#182f39b0');pixel(c,bx+2,by-flap,2,1,'#182f39b0');}}
+  birds(c,zone,t,w,h);
  }
 }
 function footprint(c,x,y,dir,zone,age){if(age<0||age>7500)return;const snow=zone==='Schneefeld'||zone==='snow';if(!snow&&zone!=='Wüste')return;
  c.globalAlpha=(1-age/7500)*.62;const col=snow?'#819aab':'#b38d4f';const side=dir==='left'||dir==='right';
  pixel(c,x+(side?-2:-3),y+(side?-3:-1),2,side?2:3,col);pixel(c,x+(side?1:2),y+(side?1:-3),2,side?2:3,col);c.globalAlpha=1;
 }
-const api={hash,wind,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
+const api={hash,wind,drawBird,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
