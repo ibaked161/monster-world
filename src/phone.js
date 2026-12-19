@@ -56,7 +56,7 @@ const WALLS=[
  {id:'ocean',name:'Meer',bg:'repeating-radial-gradient(ellipse at 50% 120%,#ffffff14 0 6px,transparent 6px 18px),linear-gradient(180deg,#7fd0f0,#2f8fc0 45%,#13405f)'},
  {id:'candy',name:'Bonbon',bg:'repeating-linear-gradient(45deg,#ff9fc5 0 18px,#ffd1e3 18px 36px)'},
  {id:'snow',name:'Schnee',bg:STARS.replace(/#fffbe0|#fff/g,'#ffffff')+',linear-gradient(180deg,#9fc3e8,#dfeefa 70%,#ffffff)'},
- {id:'neon',name:'Neon',bg:'linear-gradient(90deg,#ff2bd61f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#2bf0ff1f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#140a2e,#2a0f4a 60%,#4a1060)'}
+ {id:'neon',name:'Neon',bg:'linear-gradient(90deg,#ff2bd61f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#2bf0ff1f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#140a2e,#2a0f4a 60%,#4a1060)'},
  {id:'herbst',name:'Herbstlaub',bg:'radial-gradient(circle,#ffb347 0 5px,transparent 6px) 0 0/80px 110px,radial-gradient(circle,#e2572b 0 4px,transparent 5px) 40px 55px/80px 110px,radial-gradient(circle,#f5c242 0 3px,transparent 4px) 20px 80px/80px 110px,linear-gradient(180deg,#f3c27a,#c8642e 55%,#5a2a1a)'},
  {id:'wueste',name:'Wüste',bg:'radial-gradient(circle at 75% 22%,#fff3c4 0 7%,#ffd98a55 9%,transparent 14%),radial-gradient(ellipse 90% 30% at 20% 85%,#d99a4e 60%,transparent 61%),radial-gradient(ellipse 80% 25% at 85% 95%,#c4803c 60%,transparent 61%),linear-gradient(180deg,#f7b267,#f4845f 45%,#e8b46a 70%)'},
  {id:'lavendel',name:'Lavendelfeld',bg:'repeating-linear-gradient(80deg,#7d5bb5 0 6px,#a98ad6 6px 14px) 0 100%/100% 42% no-repeat,radial-gradient(circle at 50% 45%,#fff4d6 0 6%,#fff4d655 9%,transparent 14%),linear-gradient(180deg,#f9c5d1,#c6b1e6 58%,#5a3e8a)'},
