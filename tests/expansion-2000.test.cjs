@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../src/monsters');
-const added=M.ORDER.slice(650),roots=M.ORDER.filter(id=>!M.SPECIES[id].from);
-assert.equal(roots.length,2000);assert.equal(M.ORDER.length,2476);assert.equal(M.CATCHABLE,2475);assert.equal(added.length,1826);
+const added=M.ORDER.slice(650,2476),roots=M.ORDER.slice(0,2476).filter(id=>!M.SPECIES[id].from);
+assert.equal(roots.length,2000);assert.equal(M.ORDER.length,2976);assert.equal(M.CATCHABLE,2975);assert.equal(added.length,1826);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
 const cells=new Set(),chains={3:0,4:0,5:0},sql=fs.readFileSync('supabase/monster-expansion-2000.sql','utf8');
 for(const id of added){

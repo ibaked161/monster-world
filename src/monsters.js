@@ -155,7 +155,7 @@ const SPECIES = {
 };
 const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'];
 /* Neue eigenständige Arten (650 Gesamtarten). */
-const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000)};
+const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies)};
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
@@ -483,7 +483,7 @@ const CATCHABLE=ORDER.filter(id=>!SPECIES[id].boss).length;
 const ACH=[
  ['catch','🎯','Fänger','Weedmons gefangen',s=>s.stats.catches,[1,10,50,100,250]],
  ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
- ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,649,1000,1500,2000,CATCHABLE]],
+ ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,649,1000,1500,2000,2475,2750,CATCHABLE]],
  ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
  ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
  ['photo','📷','Profi-Fotograf','Fotoaufträge erledigt',s=>s.stats.photojobs||0,[1,10,30]],
@@ -503,7 +503,7 @@ const ACH=[
  ['fish','🎣','Angler','Weedmons beim Angeln gefangen',s=>s.stats.fished,[1,10,30]],
  ['nebel','🌫️','Nebelbrecher','Team Nebelkralle besiegt',s=>s.stats.morgrim,[1]]
 ];
-const ROMAN=['I','II','III','IV','V'];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
 function achievements(state){
  const out=[];
  for(const [id,icon,name,desc,value,goals] of ACH){const v=value(state);goals.forEach((goal,i)=>out.push({key:id+i,icon,name:goals.length>1?name+' '+ROMAN[i]:name,desc:goal+' '+desc,goal,value:Math.min(v,goal),done:v>=goal,reward:25*(i+1)*(goal>=100?2:1)}));}
