@@ -702,6 +702,135 @@ function drawAdventure(p){
  else if(p.kind==='duel'){const a=MWAdventure.encounter(p,'first'),b=MWAdventure.encounter(p,'second'),j=reducedMotion?0:Math.sin(last*.006)*3;for(const [m,dx] of [[a,-10+j],[b,10-j]]){const im=wildSprite(m.species);if(im&&(im.getContext||im.complete&&im.naturalWidth))drawWeedmonSprite(im,x+dx-12,y-26,24);}R(-1,-24,2,8,'#ffec99');R(-4,-21,8,2,'#fff4c4');}
  if(!s.done[p.id]){R(-2,3,4,3,'#ffe19b');}
 }
+
+/* ================= Dorfleben: Tagesablauf, Wege, Berufe, Gespräche, Reaktionen, Regen ================= */
+const HOME_FOLK=[
+ {id:'hv1',name:'Bauer Hannes',prof:'farmer',pal:{shirt:'#8a6a3a',trim:'#e7d7a5',hair:'#6a4a2a',skin:'#e0b48f',pants:'#4f4a3a',hat:'#c9a45a'}},
+ {id:'hv2',name:'Fischerin Wiebke',prof:'angler',pal:{shirt:'#3f6f8f',trim:'#e6eef2',hair:'#c9a060',skin:'#f0c9a3',pants:'#34404a'}},
+ {id:'hv3',name:'Kind',prof:'child',small:true,pal:{shirt:'#e06a8a',trim:'#ffe0a0',hair:'#5a3a26',skin:'#f0c9a3',pants:'#4a5f8a'}},
+ {id:'hv4',name:'Kind',prof:'child',small:true,pal:{shirt:'#5fae52',trim:'#f6f0a0',hair:'#e1b65a',skin:'#e0b48f',pants:'#3f4a6a'}},
+ {id:'hv5',name:'Nachbarin Gerda',prof:'social',pal:{shirt:'#9a5f8a',trim:'#f0d0e0',hair:'#c8c0b8',skin:'#e9c09a',pants:'#4a3a46'}},
+ {id:'hv6',name:'Schmied Bernd',prof:'social',pal:{shirt:'#5a4a40',trim:'#c98a4a',hair:'#2a2226',skin:'#d7a77f',pants:'#3a3330'}}
+];
+const PROF_BY_NAME={Bauer:'farmer',Hirte:'farmer',Fischerin:'angler',Kind:'child'};
+const villages=new Map(),agents=new Map();let agentLast=0;
+function homeVillage(){
+ if(villages.has('home'))return villages.get('home');
+ const res=MW.houses.filter(b=>!b.kind);
+ const v={key:'home',label:'Sonnenruh',x:112,y:127,r:12,houses:MW.houses,resid:res.length?res:MW.houses,merchant:null,folk:HOME_FOLK.map((f,i)=>({...f,role:'villager',seed:i*7+3,home:{key:'home',label:'Sonnenruh',name:'Sonnenruh'}}))};
+ villages.set('home',v);return v;
+}
+function settlementVillage(s){
+ if(villages.has(s.key))return villages.get(s.key);
+ const res=s.houses.filter(b=>!b.kind),m=s.npcs.find(n=>n.role==='merchant');
+ const v={key:s.key,label:s.label,x:s.x,y:s.y,r:s.r,houses:s.houses,resid:res.length?res:s.houses,merchant:m,s,
+  folk:s.npcs.filter(n=>n.role==='villager').map((n,i)=>({...n,prof:n.small||n.name==='Kind'?'child':PROF_BY_NAME[n.name]||'social',seed:Math.floor(hash(s.ci+i,s.cj,441)*1000)+i}))};
+ villages.set(s.key,v);if(villages.size>40)villages.delete(villages.keys().next().value);return v;
+}
+function villagesNear(){
+ const out=[];if(indoor||MW.isCave(hero.tx,hero.ty))return out;
+ if(MW.isHome(hero.tx,hero.ty)&&Math.abs(hero.tx-112)<40&&Math.abs(hero.ty-127)<40)out.push(homeVillage());
+ const ci=Math.floor(hero.tx/MW.CELL),cj=Math.floor(hero.ty/MW.CELL);
+ for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const s=MW.settlement(i,j);if(s&&Math.abs(s.x-hero.tx)<s.r+30&&Math.abs(s.y-hero.ty)<s.r+40)out.push(settlementVillage(s));}
+ return out;
+}
+const okTile=(x,y)=>walk(x,y)&&!cell(x,y).object;
+function nearOk(x,y,rad=3){for(let r=0;r<=rad;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(okTile(x+dx,y+dy))return {x:x+dx,y:y+dy};}return null;}
+function villageSpot(v,kind,seed){
+ v.spots=v.spots||{};const key=kind+seed;if(v.spots[key]!==undefined)return v.spots[key];let p=null;
+ if(kind==='plaza')p=nearOk(v.x+Math.round((hash(seed,1,451)-.5)*4),v.y+Math.round((hash(seed,2,452)-.5)*4));
+ else if(kind==='field'){for(let k=0;k<12&&!p;k++){const a=hash(seed,k,453)*Math.PI*2,d=v.r+2+hash(seed,k,454)*4,x=Math.round(v.x+Math.cos(a)*d),y=Math.round(v.y+Math.sin(a)*d);const c=cell(x,y);if(okTile(x,y)&&c.t===T.GRASS)p={x,y};}}
+ else if(kind==='shore'){let best=null,bd=1e9;for(let y=v.y-v.r-16;y<=v.y+v.r+16;y++)for(let x=v.x-v.r-16;x<=v.x+v.r+16;x++){if(!okTile(x,y))continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>cell(x+a,y+b).t===T.WATER))continue;const d=(x-v.x)**2+(y-v.y)**2+hash(x,y,455)*30;if(d<bd){bd=d;best={x,y};}}p=best;}
+ else if(kind==='market')p=v.merchant?nearOk(v.merchant.x,v.merchant.y+1,2):null;
+ else if(kind==='neighbor'){const b=v.resid[seed%v.resid.length];p=b?nearOk(b.door.x+1,b.door.y+1,2):null;}
+ v.spots[key]=p;return p;
+}
+function homeDoor(v,f){const b=v.resid[f.seed%v.resid.length];return nearOk(b.door.x,b.door.y,2)||{x:v.x,y:v.y};}
+const raining=()=>['Regen','Gewitter'].includes(weatherAt(hero.tx,hero.ty));
+function wantsHome(f){const h=gameHour();return h<6.5||h>=21.2||(h>=20.4&&hash(f.seed,3,456)<.6)||(raining()&&hash(f.seed,4,457)<.5);}
+function nextGoal(a){
+ const f=a.f,v=a.v,s=a.seed+(a.step++)*17;
+ if(wantsHome(f))return {to:a.door,act:'home',stay:0};
+ if(f.prof==='farmer')return {to:villageSpot(v,'field',f.seed)||a.door,act:'work',stay:35+hash(s,1,458)*40};
+ if(f.prof==='angler'&&villageSpot(v,'shore',f.seed))return {to:villageSpot(v,'shore',f.seed),act:'fish',stay:50+hash(s,1,459)*50};
+ if(f.prof==='child'){const c=villageSpot(v,'plaza',3);return {to:c?nearOk(c.x+Math.round((hash(s,2,460)-.5)*7),c.y+Math.round((hash(s,3,461)-.5)*5),2):a.door,act:'play',stay:.6+hash(s,4,462)*2.4,run:true};}
+ if(f.prof==='farmer'&&!villageSpot(v,'field',f.seed))f.prof='social';
+ const r=hash(s,5,463),kind=r<.65?'plaza':r<.75&&v.merchant?'market':'neighbor';
+ const base=villageSpot(v,kind,kind==='neighbor'?Math.floor(hash(s,6,464)*9):0)||villageSpot(v,'plaza',0);
+ const idx=v.folk.indexOf(f),off=(idx%2?1:-1)*(1+(Math.floor(idx/2)%2)),spot=base&&okTile(base.x+off,base.y)?{x:base.x+off,y:base.y}:base;
+ return {to:spot,act:kind==='market'?'shop':'chat',stay:14+hash(s,7,465)*24};
+}
+function agentFor(v,f){
+ let a=agents.get(f.id);if(a)return a;
+ a={f,v,id:f.id,seed:f.seed,step:0,path:[],stay:0,act:'idle',dir:'down',moving:false,inside:false,wave:0,talk:null};
+ a.door=homeDoor(v,f);
+ if(wantsHome(f)){a.x=a.door.x;a.y=a.door.y;a.inside=true;a.act='home';}
+ else{const g=nextGoal(a),p=g.to||a.door;a.x=p.x;a.y=p.y;a.act=g.act;a.stay=Date.now()+hash(a.seed,9,466)*g.stay*1000;a.run=g.run;}
+ agents.set(f.id,a);if(agents.size>120)agents.delete(agents.keys().next().value);return a;
+}
+function updateAgents(){
+ const now=Date.now(),dt=Math.min(0.2,(now-(agentLast||now))/1000);agentLast=now;
+ const list=[];for(const v of villagesNear())for(const f of v.folk)list.push(agentFor(v,f));
+ for(const a of list){
+  const near=Math.abs(hero.tx-a.x)+Math.abs(hero.ty-a.y);
+  if(a.inside){if(!wantsHome(a.f)&&hash(a.seed,Math.floor(now/20000),467)<.5){a.inside=false;a.act='idle';a.stay=0;}else continue;}
+  if(a.path.length){
+   if(near<1.6&&!a.run){a.moving=false;continue;}           // bleibt kurz stehen, wenn du im Weg bist
+   const sp=(a.run?2.4:raining()?2.1:1.25)*dt;let left=sp;
+   while(left>0&&a.path.length){const t=a.path[0],dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy);if(d<=left){a.x=t.x;a.y=t.y;a.path.shift();left-=d;}else{a.x+=dx/d*left;a.y+=dy/d*left;left=0;}if(Math.abs(dx)>Math.abs(dy))a.dir=dx>0?'right':'left';else if(dy)a.dir=dy>0?'down':'up';}
+   a.moving=true;
+   if(!a.path.length){a.moving=false;if(a.goal.act==='home'){a.inside=true;a.act='home';}else{a.act=a.goal.act;a.stay=now+a.goal.stay*1000;}}
+   continue;
+  }
+  a.moving=false;
+  if(now<a.stay&&!(wantsHome(a.f)&&a.act!=='home'))continue;
+  const g=nextGoal(a);a.goal=g;a.run=!!g.run;
+  if(!g.to){a.stay=now+5000;continue;}
+  const p=MW.path(Math.round(a.x),Math.round(a.y),g.to.x,g.to.y,'walk',2500);
+  if(p&&p.length)a.path=p;else if(g.act==='home'){a.inside=true;a.act='home';}else{a.act=g.act;a.stay=now+g.stay*1000;}
+ }
+ // Gespräche: zwei Plauderer stehen nah beieinander
+ const chatters=list.filter(a=>!a.inside&&!a.moving&&(a.act==='chat'||a.act==='shop'));
+ for(const a of chatters){a.talk=null;}
+ for(let i=0;i<chatters.length;i++)for(let j=i+1;j<chatters.length;j++){const a=chatters[i],b=chatters[j];if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=2.5&&!a.talk&&!b.talk){a.talk=b;b.talk=a;a.dir=b.x>a.x?'right':b.x<a.x?'left':b.y>a.y?'down':'up';b.dir=a.x>b.x?'right':a.x<b.x?'left':a.y>b.y?'down':'up';}}
+ return list;
+}
+const CHAT_LINES=['…','Haha!','Echt?','Na so was!','Hmm …','Genau!','Ach was!','♪','Hihi','Stimmt!'];
+function speech(x,y,text,col='#fffbe8'){
+ if(!ctx.measureText)return;ctx.font='bold 7px sans-serif';const w=Math.ceil(ctx.measureText(text).width)+7,b=Math.round(Math.sin(last*0.006)*1);
+ const bx=Math.round(x-w/2),by=Math.round(y-12+b);rect(ctx,bx-1,by-1,w+2,11,'#1a2b25');rect(ctx,bx,by,w,9,col);rect(ctx,Math.round(x)-1,by+9,3,2,'#1a2b25');rect(ctx,Math.round(x),by+9,1,1,col);
+ ctx.fillStyle='#1a2b25';ctx.textAlign='center';ctx.fillText(text,Math.round(x)+.5,by+7);
+}
+function drawAgent(a){
+ const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,now=Date.now(),near=Math.abs(hero.tx-a.x)+Math.abs(hero.ty-a.y);
+ let dir=a.dir,bob=a.moving?Math.abs(Math.sin(last*(a.run?0.03:0.018)))*1.3:0,dy=0;
+ if(!a.moving&&near<=3&&!a.talk)dir=hero.tx>a.x+.4?'right':hero.tx<a.x-.4?'left':hero.ty>a.y?'down':'up';
+ if(!a.moving&&a.act==='work'){dy=Math.max(0,Math.sin(last*0.008+a.seed))*2;if(Math.sin(last*0.008+a.seed)>.95)for(let i=0;i<2;i++)rect(ctx,x+(dir==='left'?-8:8)+i*2,y-2-i,2,2,'#7a5a3a');}
+ if(!a.moving&&a.act==='play')bob=Math.abs(Math.sin(last*0.014+a.seed))*3;
+ if(!a.moving&&a.act==='fish'){const water=[[1,0,'right'],[-1,0,'left'],[0,1,'down'],[0,-1,'up']].find(([dx,dy2])=>cell(Math.round(a.x)+dx,Math.round(a.y)+dy2).t===T.WATER);if(water&&near>3)dir=water[2];
+  const wd=water||[0,1],hx=x+(dir==='left'?-4:dir==='right'?4:2),hy=y-14,tx=x+wd[0]*20,ty=y+wd[1]*16-2+Math.sin(last*0.004+a.seed)*1.5;
+  ctx.strokeStyle='#5a4030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.stroke();ctx.strokeStyle='#e8eef0aa';ctx.beginPath();ctx.moveTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.lineTo(tx,ty);ctx.stroke();rect(ctx,tx-1,ty-1,3,3,'#e2533f');}
+ drawNpcArt({...a.f,x:a.x,y:a.y},Math.round(x),Math.round(y-bob+dy),dir,a.f.small);
+ const top=y-(a.f.small?24:29)-bob;
+ if(raining()){const c=['#d9574f','#3f6f9e','#e0b040','#5fae52','#9a5f8a'][a.seed%5];ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,top+2,9,Math.PI,0);ctx.fill();rect(ctx,x-9,top+1,18,2,'#00000033');rect(ctx,x,top+2,1,9,'#3a3030');}
+ if(a.talk&&!a.moving){const k=Math.floor((now+a.seed*311)/1700),mine=(k%2===0)===(a.seed<a.talk.seed);if(mine&&hash(k,a.seed,468)<.8)speech(x,top-(raining()?8:0),CHAT_LINES[Math.floor(hash(k,a.seed,469)*CHAT_LINES.length)]);}
+ else if(near<=4&&!a.moving){
+  if(!a.wave||now-a.wave>45000)a.wave=now;
+  if(now-a.wave<2200){const st=MonsterUI.getState(),badges=new Set(st.badges.map(b=>b.key)).size,nm=(MonsterUI.hero()?.name||'').slice(0,10);
+   speech(x,top-(raining()?8:0),badges&&nm?'Hallo '+nm+'! 👋':['Hallo! 👋','Hi! 👋','Moin! 👋'][a.seed%3]);}
+ }
+}
+function merchantStall(v){
+ const m=v.merchant;if(!m)return null;const sx=m.x+1,sy=m.y;if(!walk(sx,sy))return null;return {x:sx,y:sy,v};
+}
+function drawStall(st){
+ const x=Math.round((st.x+.5)*TILE-camera.x),y=Math.round((st.y+.85)*TILE-camera.y),h=gameHour(),open=h>=7&&h<20,setting=h>=6.3&&h<7;
+ rect(ctx,x-9,y-2,18,3,'#00000033');rect(ctx,x-8,y-10,16,8,'#8a6236');rect(ctx,x-8,y-10,16,2,'#a5733f');
+ if(open||setting){rect(ctx,x-9,y-22,2,12,'#6a4a2a');rect(ctx,x+7,y-22,2,12,'#6a4a2a');for(let i=0;i<5;i++)rect(ctx,x-10+i*4,y-24,4,4,i%2?'#f0e6d0':'#d9574f');
+  if(open){rect(ctx,x-6,y-13,3,3,'#e2533f');rect(ctx,x-2,y-13,3,3,'#f2c94c');rect(ctx,x+2,y-13,3,3,'#7fc06a');}
+  else{const p=(h-6.3)/0.7;rect(ctx,x-6,y-13,Math.round(10*p),3,'#c9a06a');}}
+ else{rect(ctx,x-8,y-13,16,3,'#5f6a5a');rect(ctx,x-7,y-14,14,1,'#7a8574');}
+}
 function draw(){
  if(indoor){drawIndoor();return;}
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
@@ -728,7 +857,9 @@ function draw(){
  sparkles(x0,y0,x1,y1);
  footprints=footprints.filter(f=>last-f.at<7500);
  for(const f of footprints)MWLife.footprint(ctx,(f.x+.5)*TILE-camera.x,(f.y+.5)*TILE-camera.y,f.dir,f.zone,last-f.at);
- for(const n of MW.npcsIn(x0,y0,x1,y1))drawable.push({y:npcPosition(n).y,fn:()=>drawNpc(n)});
+ for(const n of MW.npcsIn(x0,y0,x1,y1))if(n.role!=='villager')drawable.push({y:npcPosition(n).y,fn:()=>drawNpc(n)});
+ for(const a of updateAgents())if(!a.inside&&a.x>=x0-1&&a.x<=x1+1&&a.y>=y0-1&&a.y<=y1+1)drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawAgent(a)});
+ for(const v of villagesNear()){const st=merchantStall(v);if(st&&st.x>=x0&&st.x<=x1&&st.y>=y0&&st.y<=y1)drawable.push({y:(st.y+.85)*TILE-camera.y,fn:()=>drawStall(st)});}
  lampsInView=[];for(const b of MW.housesIn(x0,y0,x1+1,y1+1))for(const l of lampSpots(b)){lampsInView.push(l);drawable.push({y:(l.y+.8)*TILE-camera.y,fn:()=>drawLamp(l)});}
  for(const r of rustlesIn(x0,y0,x1,y1))drawable.push({y:(r.y+.8)*TILE-camera.y,fn:()=>drawRustle(r)});
  for(const e of worldEvents)drawable.push({y:(e.y+.8)*TILE-camera.y,fn:()=>drawWorldEvent(e)});
@@ -985,7 +1116,8 @@ canvas.addEventListener('pointerdown',e=>{
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<(a.kind==='cart'?18:10)&&py>ay-26&&py<ay+3){const spot=adjacentTo(Math.round(a.x),Math.round(a.y));if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
- for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const {x:nx,y:ny}=npcPosition(n);if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
+ for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){if(n.role==='villager')continue;const {x:nx,y:ny}=npcPosition(n);if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
+ for(const a of agents.values()){if(a.inside||!villagesNear().includes(a.v))continue;const nx=(a.x+.5)*TILE-camera.x,ny=(a.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){const rx=Math.round(a.x),ry=Math.round(a.y);a.path=[];a.stay=Date.now()+8000;interactNpc({...a.f,x:rx,y:ry,prof:a.f.prof,act:a.act,home:a.f.home||a.v.s||{label:a.v.label,name:a.v.label}});return}}
  if(c.object==='house'&&c.house){enterHouse(c.house);return}
  const door=MW.housesIn(tx-1,ty-1,tx+1,ty+1).find(b=>b.door.x===tx&&b.door.y===ty);if(door){enterHouse(door);return}
  const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
@@ -1100,7 +1232,7 @@ function snap(){
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));
 $('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
-window.Game={refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),

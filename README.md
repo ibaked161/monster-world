@@ -117,6 +117,19 @@ Ein Tipp irgendwo auf den Bildschirm oder „⏹ Anhalten“ stoppt den Auto-Lau
 - **Raschelndes Gebüsch:** Hier versteckt sich ein seltenes Weedmon, das sich beim Antippen zeigt. Neue Büsche gibt es alle 5 Minuten.
 - **Zufallsereignisse** unterwegs: ein **verletztes Weedmon** (Heiltrank geben, dann schließt es sich dir an), ein **Dieb-Weedmon** mit Beute (fangen oder besiegen, dann gehört dir die Beute) und **verwehte Schätze** (Taler, Fangsteine, Items).
 
+## Dorfleben
+
+Die Bewohner in Sonnenruh und allen Dörfern und Städten haben einen **Tagesablauf**:
+
+- **Morgens** (ab etwa 6:30 Uhr Spielzeit) kommen sie aus ihren Häusern, **abends** (ab etwa 20–21 Uhr) gehen sie heim. **Nachts** sind die Straßen leer, bis auf Heiler, Händler und Wachen.
+- **Berufe:** Bauern arbeiten auf den Feldern am Dorfrand, Anglerinnen sitzen mit Angel am Wasser, Kinder rennen auf dem Dorfplatz herum, andere gehen zum Platz, zum Händler oder zu den Nachbarn.
+- **Gespräche:** Stehen zwei Bewohner nah beieinander, unterhalten sie sich mit kleinen Sprechblasen („Haha!“, „Echt?“ …).
+- **Reaktionen:** Sie drehen sich zu dir um, winken und grüßen dich mit Namen, sobald du einen Orden hast. Im Gespräch sagen sie je nach Tageszeit und Beruf etwas anderes.
+- **Regen:** Ein Teil der Bewohner geht schnell nach Hause, die anderen spannen bunte Schirme auf.
+- **Marktstand:** Neben jedem Händler steht ein Stand, der morgens aufgebaut wird und abends wieder zugedeckt ist.
+
+In Sonnenruh wohnen dafür jetzt auch Bauer Hannes, Fischerin Wiebke, Nachbarin Gerda, Schmied Bernd und zwei Kinder.
+
 ## Reittiere
 
 Voll entwickelte Monster im Team können dich tragen:

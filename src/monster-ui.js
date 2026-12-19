@@ -296,7 +296,11 @@ function talk(arg){
   dialog(npc,'Willkommen in '+esc(npc.home.label)+', Reisender! '+caveHint(npc),[['close','Danke für den Tipp!',true]]);
  }else if(npc.role==='villager'){
   const s=npc.home,line=VILLAGER_LINES[(npc.seed+(talkCount++))%VILLAGER_LINES.length](s);
-  dialog(npc,(npc.seed%3===0&&talkCount%2?caveHint(npc):line),[['close','Danke!',true]]);
+  const h=(Date.now()/60000)%24,badges=new Set(state.badges.map(b=>b.key)).size,hn=esc(state.hero?.name||'');
+  const greet=(h<11?'Guten Morgen':h<17?'Hallo':h<21?'Guten Abend':'Oh, so spät noch unterwegs')+(badges&&hn?', '+hn+'! Du bist doch die Person mit '+badges+' Orden. 🏅':'!');
+  const prof={farmer:['Die Felder machen viel Arbeit, aber die Beeren hier schmecken den Weedmons.','Bei Regen wächst alles doppelt so schnell. Nur ich werde nass.'],angler:['Pssst … sie beißen gerade! Am Wasser findest du mit einer Angel ganz besondere Weedmons.','Morgens im Nebel fängt man die schönsten Fische.'],child:['Fang mich doch! Hihi!','Wenn ich groß bin, werde ich auch Trainer!'],social:['Ich war gerade beim Nachbarn auf einen Plausch.','Habt ihr schon gehört? Auf den Straßen ziehen Händlerkarren von Dorf zu Dorf!']}[npc.prof]||[];
+  const extra=prof.length&&talkCount%2?prof[(npc.seed+talkCount)%prof.length]:(npc.home?.ci!==undefined&&npc.seed%3===0?caveHint(npc):line);
+  dialog(npc,greet+' '+extra,[['close',h<11?'Dir auch einen schönen Tag!':h>=17?'Schönen Abend!':'Danke!',true]]);
  }
 }
 let talkCount=0;

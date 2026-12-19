@@ -212,7 +212,7 @@ function proceduralCell(x,y){
  if(own&&(x-own.x)**2+(y-own.y)**2<=own.r*own.r){
   const house=own.houses.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
   if(house)return {t:T.GRASS,object:'house',blocked:true,house,biome,settlement:own};
-  const npc=own.npcs.find(n=>n.x===x&&n.y===y);
+  const npc=own.npcs.find(n=>n.x===x&&n.y===y&&n.role!=='villager');
   if(npc)return {t:T.PATH,object:'npc',blocked:true,npc,biome,settlement:own};
   const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
   if(own.town&&dx===0&&dy===0)return {t:T.PATH,object:'well',blocked:true,biome,settlement:own};
