@@ -155,7 +155,8 @@ const SPECIES = {
 };
 const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'];
 /* Neue eigenständige Arten (650 Gesamtarten). */
-const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies)};
+const REEF=typeof module!=='undefined'&&module.exports?require('./expansion-reef.js'):(root.MWReefSpecies||{});
+const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies),...REEF};
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
@@ -560,8 +561,11 @@ const FISH={
 };
 // Expansion: keep catch locations compatible with the existing fishing mechanic.
 for(const [area,ids] of Object.entries({"default":["perlnudel","muschelkind","schaumrochen","seifenqualle","funkenkoi"],"Sumpf":["perlnudel","muschelkind","schaumrochen","seifenqualle","funkenkoi"],"Schneefeld":["eissprotte"],"Höhle":["perlnudel","funkenkoi","eissprotte"],"Frosthang":["eissprotte"]}))FISH[area].push(...ids);
+const REEF_FISH={default:Object.keys(REEF),Sumpf:Object.keys(REEF).filter(id=>REEF[id].reefZone==='marsh'),'Höhle':Object.keys(REEF).filter(id=>REEF[id].reefZone==='deep'),Schneefeld:[],Frosthang:[]};
 function fishFor(area,level,random=Math.random){
- const pool=(FISH[area]||FISH.default).filter(id=>(SPECIES[id].minLevel||1)<=level);let species=pool[Math.floor(random()*pool.length)];
+ const pool=(FISH[area]||FISH.default).filter(id=>(SPECIES[id].minLevel||1)<=level),reef=(REEF_FISH[area]||REEF_FISH.default).filter(id=>(SPECIES[id].minLevel||1)<=level);
+ const roll=random(),share=reef.length?0.42:0;
+ let species=roll<share?reef[Math.floor(roll/share*reef.length)]:pool[Math.floor((roll-share)/(1-share)*pool.length)];
  if(species==='laternfisch'&&random()<0.6)species='flossling';
  const evo=SPECIES[species].evolve;if(evo&&level>=evo.level&&random()<0.4)species=evo.into;
  return {species,level,shiny:random()<0.015};
@@ -734,7 +738,7 @@ const MEGA_HABITATS={
 };
 for(const [id,sp] of Object.entries(MEGA)){
  for(const area of MEGA_HABITATS[sp.type])POOLS[area].push(id);
- if(sp.fishOnly){for(const area of ['default','Sumpf','Höhle'])FISH[area].push(id);}
+ if(sp.fishOnly&&!REEF[id]){for(const area of ['default','Sumpf','Höhle'])FISH[area].push(id);}
 }
 const SPAWN_POOLS=Object.fromEntries(Object.entries(POOLS).map(([area,ids])=>[area,{
  byLevel:[],

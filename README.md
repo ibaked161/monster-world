@@ -48,7 +48,7 @@ Aktueller Stand: **Version 1.8** mit 2.400 eigenständigen Monsterarten und 576 
 
 ## Monster
 
-2.976 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 270 Elite-Monster und 90 legendäre Arten.
+3.066 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 270 Elite-Monster und 90 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden.
 
 ### Frontier-Erweiterung
 
@@ -149,10 +149,10 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/npc-art.js`: deterministische NPC-Sprites und passende Gesprächsporträts.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
-- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 2.976 Arten in `supabase/monster-expansion-frontier.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
+- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 3.066 Arten in `supabase/monster-expansion-reef.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
-- Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.326 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
+- Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.416 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
 Tests: `node --test tests/*.test.cjs`
