@@ -84,7 +84,8 @@ Bei jedem Heiler gibt es die **📦 Monster-Box**. Dort siehst du alle deine Mon
 
 - **⇄ Tauschen:** Monster antippen, „Tauschen“ wählen, dann das Monster aus der anderen Gruppe antippen.
 - **＋ Ins Team / 📦 In die Box** verschieben.
-- **◀ ▶** die Reihenfolge im Team ändern, **★ Anführer** bestimmt, wer zuerst kämpft.
+- **◀ ▶** die Reihenfolge im Team ändern. Der **Anführer 👑** steht immer auf Platz 1 und kämpft zuerst. **👑 Anführer** setzt ein Weedmon direkt nach vorne.
+- **☆ Favorit** markiert Lieblinge mit einem Stern. Sie stehen in der Box immer ganz vorne und lassen sich mit „★ Favoriten“ filtern.
 - **Freilassen** (mit Sicherheitsabfrage, das letzte Team-Monster bleibt immer).
 
 ## Auto-Lauf zum Wegpunkt

@@ -413,3 +413,6 @@ input,select,textarea{font-size:16px}
 html,body,#game,button,img,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,.code,.code-row input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img{-webkit-user-drag:none}
+.box-crown{position:absolute;right:2px;top:0;font-size:11px;filter:drop-shadow(0 1px 1px #000)}
+.box-tile .box-crown+.box-star{right:auto;left:3px}
+.fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}

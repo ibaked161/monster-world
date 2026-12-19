@@ -4,6 +4,8 @@ const M=MWMonsters,$=id=>document.getElementById(id);
 const overlay=$('monsterOverlay'),content=$('monsterContent');
 
 const state=M.load(localStorage);
+// Bisheriger Anführer rückt auf Platz 1 (Anführer = erster Platz im Team)
+try{if(!localStorage.getItem('mw-leader-v1')){if(state.team.length&&state.team[0].id!==state.activeId&&state.team.some(m=>m.id===state.activeId&&m.hp>0))M.makeLeader(state,state.activeId);localStorage.setItem('mw-leader-v1','1');}}catch{}
 const later=(fn,ms)=>setTimeout(fn,ms);
 let battle=null,screen='',hooks={},menuTab='team',dexPick=null,bagItem=null,tomTip=0,jostTip=0,evolveQueue=[],evolveStep=null;
 const setSave=()=>{checkMessages();M.save(state,localStorage);updateHUD();hooks.onChange?.();};
@@ -77,8 +79,8 @@ function renderPhotoJobs(note){
 /* ---------- Weedmon-Box ---------- */
 let boxSel=null,boxSwapMode=false,boxSort='new',boxType='all',boxConfirm=false;
 function boxTile(mon,where){
- const sel=boxSel===mon.id,act=where==='team'&&state.activeId===mon.id;
- return '<button class="box-tile'+(sel?' sel':'')+(boxSwapMode&&!sel?' target':'')+(mon.hp<=0?' ko':'')+'" data-action="boxpick" data-id="'+mon.id+'">'+art(mon.species,mon.shiny?'shiny':'')+'<span class="box-lv">'+(mon.shiny?'✦':'')+'Lv '+mon.level+'</span>'+(act?'<span class="box-star">★</span>':'')+'</button>';
+ const sel=boxSel===mon.id,act=where==='team'&&state.team[0]===mon;
+ return '<button class="box-tile'+(sel?' sel':'')+(boxSwapMode&&!sel?' target':'')+(mon.hp<=0?' ko':'')+'" data-action="boxpick" data-id="'+mon.id+'">'+art(mon.species,mon.shiny?'shiny':'')+'<span class="box-lv">'+(mon.shiny?'✦':'')+'Lv '+mon.level+'</span>'+(act?'<span class="box-crown" title="Anführer">👑</span>':'')+(mon.fav?'<span class="box-star">★</span>':'')+'</button>';
 }
 function boxDetail(){
  const f=boxSel!=null&&M.findMon(state,boxSel);if(!f){boxSel=null;return '<p class="dialog-sub box-hint">Tippe ein Weedmon an, um es anzusehen oder zu tauschen.</p>';}
@@ -86,20 +88,20 @@ function boxDetail(){
  if(boxConfirm)return '<div class="box-detail confirm"><p><strong>'+name(mon.species)+' (Lv. '+mon.level+') wirklich freilassen?</strong><br>Es kehrt in die Wildnis zurück. Das kann man nicht rückgängig machen.</p><div class="talk-buttons"><button data-action="boxreleaseyes" class="danger">Ja, freilassen</button><button data-action="boxreleaseno" class="primary-action">Nein, behalten</button></div></div>';
  let btns='';
  if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Weedmon aus der Box':'ein Team-Weedmon')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
- else if(inTeam)btns=(mon.hp>0&&state.activeId!==mon.id?'<button data-action="boxlead">★ Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
+ else if(inTeam)btns=(f.i>0?'<button data-action="boxlead">👑 Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
  else btns='<button data-action="boxwithdraw" class="primary-action"'+(state.team.length>=M.MAX_TEAM?' disabled':'')+'>＋ Ins Team</button><button data-action="boxswap">⇄ Tauschen</button><button data-action="boxrelease" class="danger">Freilassen</button>';
- return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+(inTeam?' · im Team':' · in der Box')+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+btns+'</div>';
+ return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+(inTeam?(f.i===0?' · 👑 Anführer':' · im Team'):' · in der Box')+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+(boxSwapMode||boxConfirm?'':'<button data-action="boxfav" class="fav-btn'+(mon.fav?' on':'')+'">'+(mon.fav?'★ Favorit':'☆ Favorit')+'</button>')+btns+'</div>';
 }
 function renderBox(note){
  const types=[...new Set(state.reserve.map(m=>M.SPECIES[m.species].type))].sort();
- if(boxType!=='all'&&!types.includes(boxType))boxType='all';
- let list=state.reserve.filter(m=>boxType==='all'||M.SPECIES[m.species].type===boxType);
+ if(boxType!=='all'&&!(boxType==='fav'?state.reserve.some(m=>m.fav):types.includes(boxType)))boxType='all';
+ let list=state.reserve.filter(m=>boxType==='all'||(boxType==='fav'?m.fav:M.SPECIES[m.species].type===boxType));
  if(boxSort==='level')list=[...list].sort((a,b)=>b.level-a.level);
  else if(boxSort==='name')list=[...list].sort((a,b)=>name(a.species).localeCompare(name(b.species),'de'));
  else if(boxSort==='type')list=[...list].sort((a,b)=>M.SPECIES[a.species].type.localeCompare(M.SPECIES[b.species].type)||b.level-a.level);
  const sorts=[['new','Neueste'],['level','Level'],['name','Name'],['type','Typ']];
  const team='<div class="box-team">'+state.team.map(m=>boxTile(m,'team')).join('')+Array.from({length:M.MAX_TEAM-state.team.length},()=>'<span class="box-tile empty"></span>').join('')+'</div>';
- const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+list.map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Weedmons landen hier, wenn dein Team voll ist.</p>';
+ const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1||state.reserve.some(m=>m.fav)?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+(state.reserve.some(m=>m.fav)?'<button data-action="boxtype" data-id="fav" class="'+(boxType==='fav'?'on':'')+'">★ Favoriten</button>':'')+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+[...list.filter(m=>m.fav),...list.filter(m=>!m.fav)].map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Weedmons landen hier, wenn dein Team voll ist.</p>';
  show('box',heading('📦 Weedmon-Box',state.team.length+state.reserve.length+' Weedmons · '+state.caught.length+' Arten',closeBtn)+(note?'<p class="board-note">'+note+'</p>':'')+'<h3>Team ('+state.team.length+'/'+M.MAX_TEAM+')</h3>'+team+boxDetail()+'<h3>Box ('+state.reserve.length+')</h3>'+box);
 }
 function boxAction(action,id){
@@ -112,7 +114,8 @@ function boxAction(action,id){
  else if(action==='boxsort')boxSort=id;
  else if(action==='boxtype')boxType=id;
  else if(!mon)return renderBox();
- else if(action==='boxlead'){state.activeId=sel;setSave();note=name(mon.mon.species)+' kämpft jetzt als Erstes.';}
+ else if(action==='boxlead'){if(M.makeLeader(state,sel)){setSave();note=name(mon.mon.species)+' ist jetzt Anführer auf Platz 1 und kämpft als Erstes.';}}
+ else if(action==='boxfav'){M.toggleFav(state,sel);setSave();}
  else if(action==='boxmove'){if(M.boxMove(state,sel,Number(id)))setSave();}
  else if(action==='boxswap')boxSwapMode=true;
  else if(action==='boxswapcancel')boxSwapMode=false;
@@ -187,7 +190,7 @@ function tierUp(mon,tier){return tier?' <span class="reward">💞 '+name(mon.spe
 function teamBody(){
  const row=mon=>{
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
-  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
+  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(state.team[0]===mon?'<span class="active-tag">👑 Anführer</span>':'<button data-action="lead" data-id="'+mon.id+'">👑 Anführer</button>')+(mon.hp>0?'':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
  return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+badge(M.SPECIES[mon.species].type)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
 }
@@ -418,7 +421,7 @@ function challenge(tr){
 }
 function finish(outcome,message){
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
- battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;
+ battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;M.fixActive(state);
  setSave();hooks.onEncounterEnd?.(battle.wild,outcome);renderBattle();
 }
 function earn(mon,amount){
@@ -643,7 +646,7 @@ content.addEventListener('click',event=>{
  if(action==='close'&&screen!=='battle'){close();return;}
  if(screen==='menu'){
   if(action==='tab'){dexPick=null;bagItem=null;renderMenu(id);}
-  else if(action==='lead'){const mon=state.team.find(m=>m.id===Number(id)&&m.hp>0);if(mon){state.activeId=mon.id;setSave();renderTeam();}}
+  else if(action==='lead'){if(M.makeLeader(state,Number(id))){setSave();renderTeam();}}
   else if(action==='reserve')reserveMon(Number(id));
   else if(action==='add')addMon(Number(id));
   else if(action==='evolve'){evolveQueue=[Number(id)];nextEvolution();}

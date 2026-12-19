@@ -122,3 +122,15 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   const one=Mx.normalize({version:1,team:[mk(9,'hainfenn')]});if(Mx.boxRelease(one,9)||Mx.boxDeposit(one,9))throw new Error('letztes Monster');
   console.log('Monster-Box ok');
 }
+
+// Anführer = Platz 1, Favoriten
+{
+  const Mx=require('../src/monsters.js');
+  const mk=(id,sp,hp=10)=>({id,species:sp,level:10,hp,xp:0});
+  const st=Mx.normalize({version:1,team:[mk(1,'hainfenn'),mk(2,'blubbon'),mk(3,'glutling')],reserve:[mk(4,'pingeis')],activeId:1});
+  Mx.makeLeader(st,3);if(st.team[0].id!==3||st.activeId!==3)throw new Error('Anführer');
+  Mx.boxMove(st,3,1);if(st.activeId!==st.team[0].id)throw new Error('Anführer nach Verschieben');
+  Mx.toggleFav(st,4);const re=Mx.normalize(JSON.parse(JSON.stringify(st)));if(re.reserve[0].fav!==true)throw new Error('Favorit speichern');
+  Mx.toggleFav(st,4);if(st.reserve[0].fav)throw new Error('Favorit entfernen');
+  console.log('Anführer/Favoriten ok');
+}
