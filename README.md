@@ -130,6 +130,10 @@ Die Bewohner in Sonnenruh und allen Dörfern und Städten haben einen **Tagesabl
 
 In Sonnenruh wohnen dafür jetzt auch Bauer Hannes, Fischerin Wiebke, Nachbarin Gerda, Schmied Bernd und zwei Kinder.
 
+## Nachrichten-Aufträge
+
+Nach dem ersten Sieg schreiben dir Dorfbewohner Aufträge ins Handy (Nachrichten-App), zum Beispiel: Weedmons fangen, Kämpfe gewinnen, Typen besiegen, angeln, Trainer schlagen, Orte besuchen, Fotos machen oder entwickeln. In der Nachricht siehst du den Fortschritt. Ist der Auftrag geschafft, antwortest du mit **„✅ Erledigt“**, bekommst die Belohnung (Taler + Items, jeder 10. Auftrag ein seltenes Ei) und sofort kommt die nächste Auftragsnachricht. Die Aufträge werden nach und nach größer und lohnender.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

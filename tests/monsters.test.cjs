@@ -134,3 +134,11 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   Mx.toggleFav(st,4);if(st.reserve[0].fav)throw new Error('Favorit entfernen');
   console.log('Anführer/Favoriten ok');
 }
+{ // Nachrichten-Aufträge
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,team:[{id:1,species:'hainfenn',level:5,hp:20,xp:0}]});
+ const q=M.mqEnsure(st);assert.ok(q&&st.messages.some(m=>m.id===q.id));assert.equal(M.mqClaim(st),null);
+ st.stats.catches+=q.goal;const g=st.gold,r=M.mqClaim(st);assert.ok(r&&st.gold>g&&st.mquest.n===1);
+ assert.ok(st.messages.find(m=>m.id===q.id).done);const re=M.normalize(JSON.parse(JSON.stringify(st)));assert.equal(re.mquest.n,1);assert.ok(re.messages.find(m=>m.id===q.id).done);
+ console.log('Message quests OK');
+}

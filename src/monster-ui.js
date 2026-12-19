@@ -151,6 +151,7 @@ function checkMessages(){
  if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
  if(state.wins>=3)M.message(state,'jostrod','Fischer Jost','Komm mal zum Fluss','Ich stehe am Silberfluss östlich vom Dorf. Ich hätte da etwas, das dir gefallen könnte …');
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
+ if(state.wins>=1){M.mqEnsure(state);const p=M.mqProgress(state);if(p&&p.done&&!state.mquest.told){state.mquest.told=true;later(()=>hooks.say?.('📋 Auftrag erledigt! Antworte '+state.mquest.from+' im Handy mit „Erledigt“.'),900);}}
  if(state.opened.length>=1)M.message(state,'o1','Tom','Schatz gefunden?!','Ist das wahr, du hast eine Schatztruhe in einer Höhle gefunden? Das ist so cool!');
 }
 /* ---------- Cloud-Spielstand laden ---------- */

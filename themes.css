@@ -448,6 +448,10 @@
 #monsterOverlay.t-dunkel .box-sorts button.on{background:#ffd36a;color:#21201f;border-color:#ffd36a}
 #monsterOverlay.t-dunkel .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
 #monsterOverlay.t-dunkel .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
+#monsterOverlay.t-dunkel .bubble.me{background:#3f74b5;color:#ffffff}
+#monsterOverlay.t-dunkel .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-dunkel .mq-done{background:#67736b;color:#ffffff}
+#monsterOverlay.t-dunkel .mq-done:disabled{background:#c8c8c8;color:#6c6c6c}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -624,6 +628,10 @@
 #monsterOverlay.t-nacht .box-sorts button.on{background:#ffd36a;color:#161c2a;border-color:#ffd36a}
 #monsterOverlay.t-nacht .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
 #monsterOverlay.t-nacht .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
+#monsterOverlay.t-nacht .bubble.me{background:#3f74b5;color:#ffffff}
+#monsterOverlay.t-nacht .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-nacht .mq-done{background:#3f599b;color:#ffffff}
+#monsterOverlay.t-nacht .mq-done:disabled{background:#bcc3d4;color:#546284}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -800,6 +808,10 @@
 #monsterOverlay.t-sakura .box-sorts button.on{background:#ffd36a;color:#2a161e;border-color:#ffd36a}
 #monsterOverlay.t-sakura .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
 #monsterOverlay.t-sakura .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
+#monsterOverlay.t-sakura .bubble.me{background:#3f74b5;color:#ffffff}
+#monsterOverlay.t-sakura .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-sakura .mq-done{background:#9b3f66;color:#ffffff}
+#monsterOverlay.t-sakura .mq-done:disabled{background:#d6bac6;color:#875168}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -976,6 +988,10 @@
 #monsterOverlay.t-ozean .box-sorts button.on{background:#ffd36a;color:#16252a;border-color:#ffd36a}
 #monsterOverlay.t-ozean .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
 #monsterOverlay.t-ozean .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
+#monsterOverlay.t-ozean .bubble.me{background:#3f74b5;color:#ffffff}
+#monsterOverlay.t-ozean .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-ozean .mq-done{background:#3f859b;color:#ffffff}
+#monsterOverlay.t-ozean .mq-done:disabled{background:#bacfd6;color:#517a87}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -1152,3 +1168,7 @@
 #monsterOverlay.t-retro .box-sorts button.on{background:#6f941a;color:#0f380f;border-color:#6f941a}
 #monsterOverlay.t-retro .fav-btn.on{background:#306230;border-color:#6f941a;color:#6f941a}
 #monsterOverlay.t-retro .milestone-card{background:linear-gradient(135deg,#9bbc0f,#9bbc0f);border:1px solid #6f941a;color:#0f380f}
+#monsterOverlay.t-retro .bubble.me{background:#306230;color:#c8da8a}
+#monsterOverlay.t-retro .mq-box{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+#monsterOverlay.t-retro .mq-done{background:#306230;color:#c8da8a}
+#monsterOverlay.t-retro .mq-done:disabled{background:#6f941a;color:#306230}

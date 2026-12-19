@@ -502,3 +502,9 @@ img{-webkit-user-drag:none}
 .milestone-card strong{display:block;font-size:15px}.milestone-card small{display:block;font-size:11px;opacity:.85}
 .milestone-card .dex-progress{margin:4px 0 0}
 .reward.milestone{background:linear-gradient(135deg,#5a4510,#8a6a1a);border-color:#ffd36a}
+.bubble.me{margin:10px 0 10px auto;background:#3f74b5;color:#fff;border-radius:16px 16px 4px 16px;width:max-content}
+.chat .bubble+.bubble:not(.me){margin-top:10px}
+.mq-box{margin-top:12px;padding:12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px #0001}
+.mq-prog{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.mq-done{display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:#3f9b5a;color:#fff;font-weight:800;font-size:15px}
+.mq-done:disabled{background:#c9ccc4;color:#6b7068}
