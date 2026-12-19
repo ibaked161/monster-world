@@ -92,19 +92,32 @@ function drawBird(c,x,y,phase,direction,species){
  birdPixels(c,BIRD_WINGS[pose],pal,x,y+1,flip,true);
  birdPixels(c,BIRD_BODY,pal,x,y,flip,false);
 }
-function birds(c,zone,t,w,h){
- const round=Math.floor(t/24000),cycle=mod(t,24000);if(cycle>=13000)return;
- const direction=round%2===0?1:-1,progress=cycle/13000;
- const type=zone==='Silberfluss'?1:Math.floor(hash(round,24,810)*BIRD_PALETTES.length);
- const px=direction>0?-65+progress*(w+130):w+65-progress*(w+130);
- const py=h*(.28+hash(round,21,811)*.23)+Math.sin(t*.0012)*6;
- for(let i=2;i>=0;i--){
-  const phase=Math.sin(t*.012+i*.83),x=px-direction*i*25,y=py+(i%2?7:-i*4)+Math.sin(t*.004+i)*2;
-  if(x<-15||x>w+15)continue;
-  drawBird(c,x,y,phase,direction,type);
+/* A flock is born at the edge of the current view, but then travels through
+   the world at a fixed speed. Camera motion never changes its actual path. */
+const BIRD_SPEED=88,BIRD_INTERVAL=24000,BIRD_FLIGHT=13000;
+let flock=null,lastFlockTime=-Infinity,nextFlockAt=0,flockNumber=0;
+function birdPositions(f,t,cameraX,cameraY){
+ const elapsed=t-f.started,px=f.x+f.direction*BIRD_SPEED*elapsed/1000;
+ const py=f.y+Math.sin(elapsed*.0012)*6;
+ return [2,1,0].map(i=>({x:px-f.direction*i*25-cameraX,y:py+(i%2?7:-i*4)+Math.sin(elapsed*.004+i)*2-cameraY,phase:Math.sin(elapsed*.012+i*.83)}));
+}
+function birds(c,zone,t,w,h,cameraX,cameraY,eligible){
+ // A clock restart (e.g. developer preview) must not leave an old flock alive.
+ if(t<lastFlockTime){flock=null;nextFlockAt=t;flockNumber=0;}
+ lastFlockTime=t;
+ if(flock&&t-flock.started>=BIRD_FLIGHT)flock=null;
+ if(!flock&&eligible&&t>=nextFlockAt){
+  const n=flockNumber++,direction=n%2===0?1:-1;
+  flock={started:t,direction,x:cameraX+(direction>0?-65:w+65),y:cameraY+h*(.28+hash(n,21,811)*.23),type:zone==='Silberfluss'?1:Math.floor(hash(n,24,810)*BIRD_PALETTES.length)};
+  nextFlockAt=t+BIRD_INTERVAL;
+ }
+ if(!flock||!eligible)return;
+ for(const p of birdPositions(flock,t,cameraX,cameraY)){
+  if(p.x<-15||p.x>w+15||p.y<-15||p.y>h+15)continue;
+  drawBird(c,p.x,p.y,p.phase,flock.direction,flock.type);
  }
 }
-function air(c,zone,t,w,h,night){
+function air(c,zone,t,w,h,night,cameraX=0,cameraY=0){
  const snow=zone==='snow'||zone==='Schneefeld',desert=zone==='Wüste',lava=zone==='ash'||zone==='Vulkanland',swamp=zone==='Sumpf',cave=zone==='Höhle';
  if(cave)return;
  const count=Math.min(24,Math.max(8,Math.floor(w*h/3700)));
@@ -118,14 +131,12 @@ function air(c,zone,t,w,h,night){
   if(desert){pixel(c,x,y,3+(a>.5?3:0),1,'#f7dda273');continue;}
   if(a>.44){pixel(c,x,y,2,1,a>.8?'#efcd7a':'#b0d27c');pixel(c,x+1,y+1,1,1,'#6d9d54');}
  }
- if(!night&&!lava&&!desert&&!swamp&&!snow){
-  // Sparse flocks of birds fly overhead, independent of catchable Weedmons.
-  birds(c,zone,t,w,h);
- }
+ // Sparse flocks travel independently of catchable Weedmons and the camera.
+ birds(c,zone,t,w,h,cameraX,cameraY,!night&&!lava&&!desert&&!swamp&&!snow);
 }
 function footprint(c,x,y,dir,zone,age){if(age<0||age>7500)return;const snow=zone==='Schneefeld'||zone==='snow';if(!snow&&zone!=='Wüste')return;
  c.globalAlpha=(1-age/7500)*.62;const col=snow?'#819aab':'#b38d4f';const side=dir==='left'||dir==='right';
  pixel(c,x+(side?-2:-3),y+(side?-3:-1),2,side?2:3,col);pixel(c,x+(side?1:2),y+(side?1:-3),2,side?2:3,col);c.globalAlpha=1;
 }
-const api={hash,wind,drawBird,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
+const api={hash,wind,drawBird,birdPositions,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

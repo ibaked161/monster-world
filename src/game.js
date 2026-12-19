@@ -744,7 +744,7 @@ function draw(){
  else if(here!=='Höhle'&&here!=='Wüste'&&!isNight())butterflies(x0,y0,x1,y1);
  atmosphere(here,x0,y0,x1,y1);
  skyEffects(here);
- if(!reducedMotion)MWLife.air(ctx,here,lifeTime(),vw,vh,isNight());
+ if(!reducedMotion)MWLife.air(ctx,here,lifeTime(),vw,vh,isNight(),camera.x,camera.y);
  drawWaypoint();
 }
 const shade=document.createElement('canvas');
