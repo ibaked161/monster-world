@@ -360,7 +360,19 @@ function finish(outcome,message){
 function earn(mon,amount){
  const old=mon.level,levels=M.gainXP(mon,amount),learned=levels?M.newMoves(mon,old):[];const up=levels?M.befriend(mon,2*levels):0;
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
- return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
+ return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
+}
+/* EP-Teiler: das kämpfende Monster bekommt alles, alle anderen fitten Team-Mitglieder die Hälfte */
+function earnTeam(ours,amount){
+ let text=earn(ours,amount);
+ const others=state.team.filter(m=>m!==ours&&m.hp>0),share=Math.max(1,Math.round(amount*0.5));
+ if(!others.length)return text;
+ text+=' Das restliche Team erhält je '+share+' EP.';
+ for(const m of others){const old=m.level,levels=M.gainXP(m,share);if(!levels)continue;
+  const learned=M.newMoves(m,old),up=M.befriend(m,2*levels);
+  if(M.canEvolve(m)&&!evolveQueue.includes(m.id))evolveQueue.push(m.id);
+  text+=' '+name(m.species)+' erreicht Level '+m.level+'!'+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(m,up);}
+ return text;
 }
 function chooseMove(attacker,defender){
  const list=M.moves(attacker),d=M.SPECIES[defender.species].type;
@@ -374,7 +386,7 @@ function enemyDown(log){
  const bossMul=M.SPECIES[enemy.species].boss||battle.wild.boss?4:tr?2:1,gold=M.reward(enemy.level)*bossMul;state.gold+=gold;
  if(M.SPECIES[enemy.species].boss)state.stats.boss++;
  battle.locked=true;battle.log=log;renderBattle();
- let text=log+' '+name(enemy.species)+' ist besiegt! +'+gold+' Taler.'+(ours?earn(ours,(12+enemy.level*4)*(tr?2:1)):'');
+ let text=log+' '+name(enemy.species)+' ist besiegt! +'+gold+' Taler.'+(ours?earnTeam(ours,(12+enemy.level*4)*(tr?2:1)):'');
  if(ours){const up=M.befriend(ours,tr?4:3);text+=tierUp(ours,up);
   if(M.natureOf(ours)==='glueckspilz'&&Math.random()<0.3){const lucky=5+enemy.level*2;state.gold+=lucky;text+=' 🍀 '+name(ours.species)+' hat '+lucky+' Taler gefunden!';}}
  if(tr&&tr.idx<tr.team.length-1){
@@ -455,7 +467,7 @@ function capture(kind='stone'){
    state.stats.catches++;if(battle.wild.fished)state.stats.fished++;M.count(state.caughtBy,mon.species);
    const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';if(ours)M.befriend(ours,1);
    battle.fx={on:'enemy',throw:true,kind};
-   finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earn(ours,8+e.level*2));return;
+   finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earnTeam(ours,8+e.level*2));return;
   }
   battle.fx={on:'enemy',breakout:true};queueEnemy('Das Monster befreit sich aus dem Stein!');
  },1150);

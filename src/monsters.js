@@ -380,8 +380,9 @@ function gainXP(mon,amount){
  mon.xp+=amount;
  while(mon.level<100&&mon.xp>=threshold(mon.level)){
   mon.xp-=threshold(mon.level);const previous=maxHP(mon.species,mon.level);
-  mon.level++;mon.hp+=maxHP(mon.species,mon.level)-previous;
+  mon.level++;
  }
+ if(mon.level>old)mon.hp=maxHP(mon.species,mon.level); // Level-Up heilt vollständig
  if(mon.level===100)mon.xp=Math.min(mon.xp,threshold(100)-1);
  return mon.level-old;
 }
