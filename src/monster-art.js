@@ -9,7 +9,7 @@
   const img=new Image();sheets.set(index,img);
   img.onload=()=>{for(const node of document.querySelectorAll?.('img[data-monster-art]')||[]){const id=node.getAttribute('data-monster-art');if(spec(id)?.atlas===index){const u=url(id);if(u!==blank)node.src=u;}}};
   img.onerror=()=>{sheets.delete(index)};
-  img.src='assets/monster-atlases/exp-'+index+'.png'+(index===31?'?v=ion-3':'');return img;
+  img.src='assets/monster-atlases/exp-'+index+'.png'+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
  }
  function canvas(id){
   const s=spec(id);if(s?.atlas===undefined)return null;

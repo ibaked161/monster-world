@@ -356,6 +356,16 @@ def generate():
             add(typ,theme,kind,0,rarity,stem,200000+ti*10000+j*137,lv)
     assert serial==500
     Path('src/expansion-frontier.js').write_text('/* 500 original Frontier Weedmons; permanent IDs mx1827–mx2326. */\n(function(root){\nconst species='+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\nif(typeof module!=="undefined"&&module.exports)module.exports=species;else root.MWFrontierSpecies=species;\n})(typeof globalThis!=="undefined"?globalThis:this);\n',encoding='utf8')
-    for i,img in enumerate(sheets):img.save(f'assets/monster-atlases/exp-{28+i}.png',optimize=True)
-    print('Generated', serial,'creatures and five transparent atlases.')
+    # Curated artwork is canonical. Never silently replace it with the older
+    # procedural placeholders when the catalog is regenerated.
+    revision=Path('assets/monster-atlases/frontier-art.json')
+    if revision.exists():
+        manifest=json.loads(revision.read_text(encoding='utf8'))
+        assert manifest['count']==serial and manifest['atlases']==list(range(28,33))
+        for index in manifest['atlases']:
+            assert Path(f'assets/monster-atlases/exp-{index}.png').is_file(), f'Missing curated atlas {index}'
+        print('Generated', serial,'creatures; preserved the curated Frontier atlases.')
+    else:
+        for i,img in enumerate(sheets):img.save(f'assets/monster-atlases/exp-{28+i}.png',optimize=True)
+        print('Generated', serial,'creatures and five transparent atlases.')
 if __name__=='__main__':generate()

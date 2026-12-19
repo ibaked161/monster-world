@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
 const M=require('../src/monsters'),W=require('../src/world'),frontier=require('../src/expansion-frontier');
 const ids=Object.keys(frontier), newIds=new Set(ids);
 assert.equal(ids.length,500);
+const artRevision=JSON.parse(fs.readFileSync('assets/monster-atlases/frontier-art.json','utf8'));
+assert.equal(artRevision.count,ids.length);assert.equal(artRevision.revision,2);assert.deepEqual(artRevision.atlases,[28,29,30,31,32]);
 assert.deepEqual(M.ORDER.slice(2476),ids);
 assert.equal(M.ORDER.length,2976);assert.equal(M.CATCHABLE,2975);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,2976);
