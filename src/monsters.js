@@ -173,6 +173,7 @@ const MOUNTS={
  const SWIM=/(hai|wal$|wal[^dl]|robbe|rochen|pingu|pingeis|otter|krake|nautil|narw|hippo|wyrm|drachen|drakon|naga|hydra|levia|flosse|seeschlange|basilisk|kavalier|koala|panzer|schild|koloss|titan|mantavex|thalassor|nepturax|octavyr)/i;
  const FLY=/(falke|falk$|greif|phönix|phoenix|wyvern|rabe|kauz|eule|adler|geier|sperber|kranich|reiher|fasan|schwinge|segler|feder|flatter|aar$|avis|drak|drach|drakon|wyrm|kirin)/i;
  const add=(k,id)=>{if(!MOUNTS[k].includes(id))MOUNTS[k].push(id);};
+ add('land','mx1454'); // Sonnenaraar: fliegen und reiten
  for(const id of ORDER){
   const s=SPECIES[id];if(!s||s.boss||evolving.has(id))continue;const n=s.name,t=s.type;
   if(!s.fishOnly&&t!=='Wasser'&&t!=='Insekt'&&LAND.test(n)&&!/(wyrm|naga|schwinge|segler|flosse)/i.test(n))add('land',id);
