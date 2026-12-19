@@ -524,6 +524,10 @@ function enemyDown(log){
   const first=M.addBadge(state,tr),bonus=150+tr.level*10;state.gold+=bonus;
   if(first)M.message(state,'badge'+tr.key,esc(tr.leader),tr.type+'-Orden erhalten!','Glückwunsch! Du hast mich in '+tr.town+' besiegt. Der '+tr.type+'-Orden gehört jetzt dir. Du findest ihn in der Orden-App auf deinem Handy.');
   text+=first?'<span class="reward">🏅 '+esc(tr.type)+'-Orden von '+esc(tr.town)+' erhalten! +'+bonus+' Taler</span>':' Du hast die Arena erneut gewonnen! +'+bonus+' Taler.';
+  const ms=first?M.badgeMilestone(state):null;
+  if(ms){const items=Object.entries(ms.items).map(([id,c])=>c+'× '+M.ITEMS[id].name).join(', ');
+   text+='<span class="reward milestone">🏆 '+ms.n+' Orden! Neuer Titel: <strong>„'+esc(ms.title)+'“</strong> · +'+ms.gold+' Taler · '+items+(ms.egg?' · 🥚 ein seltenes Ei':'')+'</span>';
+   M.message(state,'milestone'+ms.n,'Arena-Verband','🏆 '+ms.n+' Orden – '+ms.title+'!','Unglaublich! Du hast '+ms.n+' verschiedene Arenen bezwungen. Ab sofort trägst du den Titel „'+ms.title+'“. Als Belohnung: '+ms.gold+' Taler, '+items+(ms.egg?' und ein seltenes Weedmon-Ei, das mit etwas Glück schillert.':'.'));}
   later(()=>battle&&finish('badge',text),1050);return;
  }
  if(battle.wild.boss&&battle.wild.cave){state.caveBosses.push(battle.wild.key);text+=' Der Weg zur Schatztruhe ist frei!';}

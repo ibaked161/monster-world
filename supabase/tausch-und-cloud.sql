@@ -30,7 +30,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare h text; ohash text; r public.mw_saves;
 begin
   if p_code is null or p_code !~ '^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$' then raise exception 'Ungültiger Code'; end if;
-  if p_data is null or jsonb_typeof(p_data) <> 'object' or pg_column_size(p_data) > 300000 then raise exception 'Ungültiger Spielstand'; end if;
+  if p_data is null or jsonb_typeof(p_data) <> 'object' or pg_column_size(p_data) > 1000000 then raise exception 'Ungültiger Spielstand'; end if;
   h := encode(extensions.digest('mw-cloud:' || p_code, 'sha256'), 'hex');
   select * into r from public.mw_saves where key_hash = h;
   if not found then

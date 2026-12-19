@@ -152,9 +152,14 @@ function loadRank(force){
 }
 /* ---------- Orden ---------- */
 const TYPE_COLORS={Natur:'#6fae4e',Feuer:'#d9603f',Wasser:'#3f8fc9',Insekt:'#c9a53f',Stein:'#8a7a62',Luft:'#8a7ac9',Elektro:'#d9c23f',Eis:'#7fc3e0'};
+function milestoneCard(s){
+ const n=M.badgeCount(s),title=M.badgeTitle(s),next=M.BADGE_MILESTONES.find(m=>m.n>n),prev=[...M.BADGE_MILESTONES].reverse().find(m=>m.n<=n);
+ const from=prev?prev.n:0,pct=next?Math.round((n-from)/(next.n-from)*100):100;
+ return '<div class="milestone-card"><div><strong>'+(title?'🏆 '+esc(title):'🏟️ Noch kein Titel')+'</strong><small>'+n+' verschiedene Arenen bezwungen</small></div>'+(next?'<div class="ms-next"><small>Nächster Titel bei '+next.n+' Orden: „'+esc(next.title)+'“ (+'+next.gold+' Taler'+(next.egg?', seltenes Ei':'')+')</small><div class="dex-progress"><span style="width:'+pct+'%"></span></div></div>':'<small>Du hast alle Titel erreicht!</small>')+'</div>';
+}
 function badgeApp(){
  const s=S(),have=new Set(s.badges.map(b=>b.type));
- return bar('Orden','<span class="app-sub">'+s.badges.length+' gesammelt</span>')+'<p class="app-note">Besiege Arenaleiter in den Städten. Jede Arena gehört zu einem Typ. Sammle alle 8 Typen!</p><div class="medal-grid">'+M.TYPES.map(t=>'<div class="medal'+(have.has(t)?' got':'')+'" style="--c:'+TYPE_COLORS[t]+'"><span>'+(have.has(t)?'🏅':'?')+'</span><small>'+t+'</small></div>').join('')+'</div>'+
+ return bar('Orden','<span class="app-sub">'+s.badges.length+' gesammelt</span>')+'<p class="app-note">Besiege Arenaleiter in den Städten. Jede Arena gehört zu einem Typ. Sammle alle 8 Typen!</p>'+milestoneCard(s)+'<div class="medal-grid">'+M.TYPES.map(t=>'<div class="medal'+(have.has(t)?' got':'')+'" style="--c:'+TYPE_COLORS[t]+'"><span>'+(have.has(t)?'🏅':'?')+'</span><small>'+t+'</small></div>').join('')+'</div>'+
  '<h3 class="app-h">Deine Orden</h3>'+(s.badges.length?'<div class="place-list">'+[...s.badges].reverse().map(b=>'<div class="place"><div><strong>'+esc(b.type)+'-Orden</strong><small>'+esc(b.town)+' · '+esc(b.leader)+'</small></div><span class="medal-mini" style="background:'+TYPE_COLORS[b.type]+'">🏅</span></div>').join('')+'</div>':'<p class="app-note">Noch keine Orden. Die nächste Arena findest du in einer Stadt. Städte sind auf der Karte größer markiert.</p>');
 }
 /* ---------- Items ---------- */

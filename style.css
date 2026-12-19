@@ -498,3 +498,7 @@ img{-webkit-user-drag:none}
 @keyframes newGlow{50%{box-shadow:0 0 11px #ffd05ccc}}
 .caught-mark{font-size:15px;line-height:1;vertical-align:1px;filter:none}
 .caught-mark.new-shiny{filter:drop-shadow(0 0 3px #fff6b0)}
+.milestone-card{margin:4px 14px 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;display:flex;flex-direction:column;gap:6px;color:#3a2a10}
+.milestone-card strong{display:block;font-size:15px}.milestone-card small{display:block;font-size:11px;opacity:.85}
+.milestone-card .dex-progress{margin:4px 0 0}
+.reward.milestone{background:linear-gradient(135deg,#5a4510,#8a6a1a);border-color:#ffd36a}

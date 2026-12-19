@@ -130,6 +130,24 @@ Die Bewohner in Sonnenruh und allen Dörfern und Städten haben einen **Tagesabl
 
 In Sonnenruh wohnen dafür jetzt auch Bauer Hannes, Fischerin Wiebke, Nachbarin Gerda, Schmied Bernd und zwei Kinder.
 
+## Orden & Titel
+
+Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:
+
+| Orden | Titel | Belohnung |
+|---|---|---|
+| 12 | Arena-Kenner | 1.000 Taler, 3 Sternbonbons |
+| 25 | Arena-Ass | 2.500 Taler, 5 Sternbonbons, 3 Freundschaftskekse, seltenes Ei |
+| 50 | Arena-Champion | 5.000 Taler, 8 Sternbonbons, 20 Supersteine, seltenes Ei |
+| 100 | Großmeister | 10.000 Taler, 15 Sternbonbons, 10 Beleber, seltenes Ei |
+| 250 | Lebende Legende | 25.000 Taler, 25 Sternbonbons, seltenes Ei |
+| 500 | Mythos der Arenen | 50.000 Taler, 40 Sternbonbons, seltenes Ei |
+| 1.000 | Unsterblicher Champion | 100.000 Taler, 60 Sternbonbons, seltenes Ei |
+| 2.500 | Weltenbezwinger | 250.000 Taler, 99 Sternbonbons, seltenes Ei |
+| 5.000 | Herr aller Arenen | 500.000 Taler, 99 Sternbonbons, seltenes Ei |
+
+Seltene Eier schillern mit 25 % Wahrscheinlichkeit. Titel und Fortschritt zeigt die Orden-App im Handy.
+
 ## Reittiere
 
 Voll entwickelte Monster im Team können dich tragen:
