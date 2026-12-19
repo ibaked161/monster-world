@@ -522,3 +522,6 @@ img{-webkit-user-drag:none}
 .phone .chat .bubble:not(.me),.phone .mq-box,.phone .mq-box .mq-prog span,.phone .mq-box .mq-prog strong{color:#1c2320!important}
 .phone .chat .bubble:not(.me) small{color:#737b77!important}
 .box-sorts .shiny-tab{color:#8a6410;border-color:#e2c060}.box-sorts .shiny-tab.on{background:linear-gradient(135deg,#f6d36a,#e2a93a);color:#3a2a08;border-color:#c99a2e}
+
+/* Native-detail sprites interpolate cleanly on high-DPI screens; the pixelated fallback stays unchanged. */
+.battle-dialog .arena .monster-art[data-monster-art-hd-ready="1"],.monster-art[data-monster-art-hd-ready="1"],.beast-hero img[data-monster-art-hd-ready="1"]{image-rendering:auto}

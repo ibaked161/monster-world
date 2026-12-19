@@ -25,7 +25,7 @@ function updateHUD(){
 const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
 const rarity=id=>M.SPECIES[id].legendary?'<span class="rarity legendary">✦ Legendär</span>':M.SPECIES[id].elite?'<span class="rarity elite">◆ Elite</span>':'';
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
-function art(id,cls=''){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id)+' alt="'+name(id)+'">';}
+function art(id,cls='',detail=false){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id,detail)+' alt="'+name(id)+'">';}
 function xpBar(mon){
  const need=M.threshold(mon.level),max=mon.level>=M.MAX_LEVEL,percent=max?100:Math.max(0,Math.min(100,Math.round(mon.xp/need*100)));
  return '<div class="xp-caption"><span>EP</span><span>'+(max?'Max. Level':mon.xp+' / '+need)+'</span></div><div class="xp-track" role="progressbar" aria-label="Erfahrung" aria-valuenow="'+mon.xp+'" aria-valuemax="'+need+'"><span style="width:'+percent+'%"></span></div>';
@@ -246,7 +246,7 @@ function dexBody(){
  if(dexPick){
   const s=M.SPECIES[dexPick],known=seen.has(dexPick);
   const evo=s.evolve&&seen.has(s.evolve.into)?name(s.evolve.into):'???';
-  return '<div class="dex-detail">'+(known?art(dexPick,'dex-big'):'<div class="dex-unknown big">?</div>')+'<div><strong>'+(known?s.name:'???')+'</strong> '+(known?badge(s.type)+rarity(dexPick):'')+'<p>'+(caught.has(dexPick)?s.dex:known?'Gesehen, aber noch nicht gefangen.':'Noch nicht entdeckt.')+'</p>'+(s.evolve&&known?'<small>Entwickelt sich ab Lv. '+s.evolve.level+' zu '+evo+'.</small>':'')+(s.from&&known?'<small>Entwicklung von '+name(s.from)+'.</small>':'')+'</div></div><button class="wide-btn" data-action="dexback">Zurück</button>';
+  return '<div class="dex-detail">'+(known?art(dexPick,'dex-big',true):'<div class="dex-unknown big">?</div>')+'<div><strong>'+(known?s.name:'???')+'</strong> '+(known?badge(s.type)+rarity(dexPick):'')+'<p>'+(caught.has(dexPick)?s.dex:known?'Gesehen, aber noch nicht gefangen.':'Noch nicht entdeckt.')+'</p>'+(s.evolve&&known?'<small>Entwickelt sich ab Lv. '+s.evolve.level+' zu '+evo+'.</small>':'')+(s.from&&known?'<small>Entwicklung von '+name(s.from)+'.</small>':'')+'</div></div><button class="wide-btn" data-action="dexback">Zurück</button>';
  }
  return '<p class="inventory-line">Gesehen '+seen.size+' · Gefangen '+caught.size+' <span>von '+M.ORDER.length+'</span></p><div class="dex-grid">'+M.ORDER.map((id,i)=>'<button class="dex-cell'+(caught.has(id)?' caught':'')+'" data-action="dex" data-id="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small>'+(seen.has(id)?art(id,caught.has(id)?'':'silhouette'):'<div class="dex-unknown">?</div>')+'<span>'+(seen.has(id)?name(id):'???')+'</span></button>').join('')+'</div>';
 }
@@ -447,7 +447,7 @@ function renderBattle(){
  const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):M.SPECIES[enemy.species].legendary?'✦ Legendäre Begegnung':M.SPECIES[enemy.species].elite?'◆ Elite-Begegnung':enemy.shiny?'✦ Schillernde Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
- show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy))+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours))+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
+ show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy),true)+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours),true)+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
  MWBattleFX.mount(content.querySelector?.('.arena'),{area:battle.areaClass,night:battle.night,weather:battle.weather,fx:battle.playFx});
  battle.intro=false;battle.swapIn=false;
 }
@@ -685,11 +685,11 @@ function runEvolution(id){
  if(!mon||!M.canEvolve(mon)){nextEvolution();return;}
  const from=mon.species,into=M.SPECIES[from].evolve.into;
  evolveStep={id,from,into,done:false};
- show('evolve','<div class="evolve-stage"><div class="evolve-glow"></div>'+art(from,'evolve-from')+art(into,'evolve-to')+'</div><p class="battle-log">Was? '+name(from)+' entwickelt sich!</p>');
+ show('evolve','<div class="evolve-stage"><div class="evolve-glow"></div>'+art(from,'evolve-from',true)+art(into,'evolve-to',true)+'</div><p class="battle-log">Was? '+name(from)+' entwickelt sich!</p>');
  later(()=>{
   if(screen!=='evolve'||evolveStep?.id!==id)return;
   M.evolve(state,mon);setSave();evolveStep.done=true;
-  show('evolve','<div class="evolve-stage done"><div class="evolve-glow"></div>'+art(into,'evolve-final')+'</div><p class="battle-log"><span>Glückwunsch! '+name(from)+' hat sich zu <strong>'+name(into)+'</strong> entwickelt!</span></p><button class="primary-action" data-action="evolvedone">Super!</button>');
+  show('evolve','<div class="evolve-stage done"><div class="evolve-glow"></div>'+art(into,'evolve-final',true)+'</div><p class="battle-log"><span>Glückwunsch! '+name(from)+' hat sich zu <strong>'+name(into)+'</strong> entwickelt!</span></p><button class="primary-action" data-action="evolvedone">Super!</button>');
  },2300);
 }
 function nextEvolution(){
