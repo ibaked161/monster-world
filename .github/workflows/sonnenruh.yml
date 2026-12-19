@@ -2,44 +2,35 @@ name: Sonnenruh web
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'style.css', 'src/**', 'assets/**', 'godot/**', 'godot-v7/**', '.github/workflows/sonnenruh.yml']
+    paths: ['index.html', 'style.css', 'src/**', 'assets/**', 'tests/**', 'supabase/**', '.nojekyll', '.github/workflows/sonnenruh.yml']
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+concurrency:
+  group: weedmon-pages
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Godot 4.8 and web templates
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test browser game
+        run: node --test tests/*.test.cjs
+      - name: Prepare static web game
         run: |
-          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
-          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz -o /tmp/templates.zip
-          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
-          unzip -j /tmp/templates.zip 'templates/web*' 'templates/version.txt' -d ~/.local/share/godot/export_templates/4.8.stable
-      - name: Export web
-        run: |
-          mkdir -p godot/web
-          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release Web web/index.html
-          mkdir -p godot-v7/web
-          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --path godot-v7 --export-release Web web/index.html
-          mkdir -p publish/sonnenruh-grafiktest
-          cp -a godot-v7/web/. publish/sonnenruh-grafiktest/
-          mkdir -p publish/monster-world-v6-r2
-          cp -a godot/web/. publish/monster-world-v6-r2/
-          for alias in sonnenruh sonnenruh-hochformat sonnenruh-v3 sonnenruh-v4 monster-world-v5 monster-world-v6; do
+          mkdir -p publish
+          cp index.html style.css .nojekyll publish/
+          cp -a src assets publish/
+          # Keep old bookmarks working, without publishing retired prototypes.
+          for alias in sonnenruh sonnenruh-hochformat sonnenruh-v3 sonnenruh-v4 monster-world-v5 monster-world-v6 monster-world-v6-r2 sonnenruh-grafiktest; do
             mkdir -p "publish/$alias"
-            printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../monster-world-v6-r2/"><a href="../monster-world-v6-r2/">Monster World spielen</a>' > "publish/$alias/index.html"
+            printf '%s\n' '<!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><title>Weedmon</title><a href="../">Weedmon spielen</a></html>' > "publish/$alias/index.html"
           done
-          git archive HEAD | tar -x -C publish --exclude=godot --exclude=godot-v7 --exclude=.github
-          for item in assets src style.css game.js styles.css; do
-            if [ -e "$item" ]; then cp -a "$item" publish/; fi
-          done
-          touch publish/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: publish

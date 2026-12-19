@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.2** mit 650 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -11,10 +11,11 @@ Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozed
 - **Bewegen:** Auf eine Stelle tippen oder klicken, der Held läuft per A*-Wegfindung dorthin. Pfeiltasten gehen auch.
 - **Kämpfen und Fangen:** Wilde Monster antippen. Mit Attacken schwächen und dann mit Fangsteinen oder Supersteinen fangen. Siege bringen Taler und Erfahrung.
 - **Team-Menü:** Team (bis zu 6 Monster plus Reserve), Tasche und Aufgaben.
-- **Handy:** Der Held hat ein Handy mit vier Apps:
+- **Handy:** Der Held hat ein Handy mit verschiedenen Apps:
   - **Karte** mit Zoom und bekannten Orten. Per Tippen auf die Karte setzt du einen Wegpunkt (auf ein Dorf oder eine Stadt getippt, wird der Ort zum Ziel). Im Spiel zeigt dann ein roter Pfeil am Helden Richtung und Entfernung; am Ziel steht eine Markierung.
   - **Bestiarium** mit Infos zu allen Monstern, gegen die du gekämpft oder die du gefangen hast: Werte, Typen, Attacke, Entwicklung, Lebensraum, Anzahl bekämpft, besiegt und gefangen. Alle anderen erscheinen als „???“.
   - **Nachrichten** von Ruben zu den Aufgaben und von anderen Dorfbewohnern bei besonderen Erfolgen.
+  - **Outfits:** Gekaufte Skins kostenlos wechseln; neue Outfits gibt es im Laden.
   - **Items**: alle Gegenstände nach Heilung, Statuseffekten und Fangsteinen sortiert; Tränke und Statusmittel lassen sich direkt auf ein Monster anwenden.
   - **Orden** aus den Arenen, nach Typen sortiert.
   - **Kamera** mit Sucher über der Spielwelt: Fotografierte Monster landen im Album (eine Seite pro Art). Fotos bleiben auf dem Gerät.
@@ -38,7 +39,8 @@ Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozed
 - **Startgebiet Sonnenruh:** handgebaute Karte mit Silberfluss, Mooswald, Südwald, Ostweiden, dem verschneiten Frosthang und der heißen Glutsenke.
 - **Endlose Welt drumherum:** Sie wird beim Laufen erzeugt und ist für denselben Ort immer gleich.
   - 10 Biome: Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und Seen. Im Norden wird es kälter, im Süden heißer.
-  - Dörfer und Städte mit eigenen Namen, Heilhaus, Laden und Bewohnern. Straßen verbinden sie miteinander und mit Sonnenruh.
+  - Dörfer und Städte mit eigenen Namen, Heilhaus, Laden und prozedural gestalteten Bewohnern. Straßen verbinden sie miteinander und mit Sonnenruh. NPCs behalten ihr individuelles Aussehen.
+  - Begehbare Häuser mit dauerhaft generierten Innenräumen, Beute und gelegentlichen Bewohnern oder geheimen Kellern.
   - Berge mit Höhlen über 2–3 Ebenen. Auf der tiefsten Ebene bewacht ein Höhlenwächter die Schatztruhe.
   - Tag und Nacht (1 echte Minute = 1 Spielstunde): Nachts wird es dunkel, Häuser leuchten, Glühwürmchen fliegen, und Nachtmonster wie Schattling und Mondflatter tauchen auf.
   - Wetter: Regen und Gewitter (mehr Wasser- und Elektro-Monster, stärkere Attacken dieses Typs) sowie Schnee in kalten Gebieten.
@@ -46,7 +48,7 @@ Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozed
 
 ## Monster
 
-150 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+650 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 80 Elite-Monster und 20 legendäre Arten.
 
 ## Wesen & Freundschaft
 
@@ -78,15 +80,20 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 
 - HTML5 Canvas und Vanilla JavaScript, keine externen Abhängigkeiten, kein Build-Schritt.
 - `src/world.js`: Welt und Wegfindung. Value-Noise für Höhe, Feuchte und Temperatur, Siedlungen und Straßen in einem 64er-Raster, Höhlen in einem eigenen Koordinatenbereich, Cache für bereits berechnete Kacheln.
+- `src/interiors.js`: begehbare, deterministisch generierte Innenräume.
+- `src/mega-species.js`: Daten der 500 zusätzlichen Monsterarten.
+- `src/npc-art.js`: deterministische NPC-Sprites und passende Gesprächsporträts.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
-- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`; die Tabellen sind nur über diese geprüften Funktionen erreichbar.
+- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 650 Arten in `supabase/monster-expansion-650.sql`; die Tabellen sind nur über diese geprüften Funktionen erreichbar.
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
-- Monstergrafiken liegen in `assets/monsters/`. Die neuen Arten wurden mit Canvas gezeichnet, die Entwicklungsformen sind teils umgefärbte Varianten.
+- Grafiken liegen in `assets/monsters/` (650 Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
-Tests: `for t in tests/*.cjs; do node $t; done`
+Tests: `node --test tests/*.test.cjs`
+
+GitHub Pages veröffentlicht die reine Browser-Version direkt aus `index.html`, `style.css`, `src/` und `assets/`. Frühere Prototyp-Links leiten auf das aktuelle Spiel weiter; alte Projektdateien bleiben bei Bedarf in der Git-Historie auffindbar.
 
 ## Sicherheit
 
@@ -103,3 +110,4 @@ Tests: `for t in tests/*.cjs; do node $t; done`
 - Native mobile Verpackung, später Multiplayer
 
 Dies ist ein Singleplayer-Prototyp und keine fertige App.
+
