@@ -426,9 +426,10 @@ function sqAccept(state,o){
  message(state,id,o.from,'📌 Bitte: '+o.title,o.ask+' Schreib mir „Erledigt“, wenn du es geschafft hast. Belohnung: '+o.gold+' Taler, '+o.count+'× '+ITEMS[o.item].name+'.');
  return true;
 }
-function questFor(state,id){if(state.mquest&&state.mquest.id===id)return state.mquest;return (state.sideQuests||[]).find(q=>q.id===id)||null;}
-function questProgress(state,id){const q=questFor(state,id);if(!q)return null;const cur=Math.max(0,Math.min(q.goal,MQ_KINDS[q.kind].v(state,q.type)-q.base));return {cur,goal:q.goal,done:cur>=q.goal};}
+function questFor(state,id){if(id===storyId(state)){const i=questInfo(state);return !i.finished&&i.accepted?{id,story:true}:null;}if(state.mquest&&state.mquest.id===id)return state.mquest;return (state.sideQuests||[]).find(q=>q.id===id)||null;}
+function questProgress(state,id){const q=questFor(state,id);if(!q)return null;if(q.story){const i=questInfo(state);return {cur:i.progress,goal:i.quest.need,done:i.complete};}const cur=Math.max(0,Math.min(q.goal,MQ_KINDS[q.kind].v(state,q.type)-q.base));return {cur,goal:q.goal,done:cur>=q.goal};}
 function questClaim(state,id){
+ if(id===storyId(state))return storyClaim(state,id);
  if(state.mquest&&state.mquest.id===id)return mqClaim(state);
  const q=(state.sideQuests||[]).find(x=>x.id===id),p=questProgress(state,id);if(!q||!p.done)return null;
  state.gold+=q.gold;if(q.item==='stone')state.stones=Math.min(99,state.stones+q.count);else state.items[q.item]=Math.min(99,(state.items[q.item]||0)+q.count);
@@ -437,7 +438,7 @@ function questClaim(state,id){
  state.sideQuests=state.sideQuests.filter(x=>x!==q);state.stats.sidequests=(state.stats.sidequests||0)+1;
  return {gold:q.gold,item:q.item,count:q.count,text:txt};
 }
-function readyQuests(state){return [state.mquest,...(state.sideQuests||[])].filter(q=>q&&q.id&&state.messages.some(m=>m.id===q.id)&&questProgress(state,q.id)?.done);}
+function readyQuests(state){return [questFor(state,storyId(state)),state.mquest,...(state.sideQuests||[])].filter(q=>q&&q.id&&state.messages.some(m=>m.id===q.id)&&questProgress(state,q.id)?.done);}
 function message(state,id,from,title,text){
  if(state.messages.some(m=>m.id===id))return false;
  state.messages.push({id,from,title,text,t:Date.now(),read:false});if(state.messages.length>80)state.messages.shift();return true;
@@ -807,6 +808,24 @@ function completeQuest(state){
  state.quest={index:state.quest.index+1,accepted:false,base:0};
  return r;
 }
+/* Hauptaufgaben von Ruben laufen zusätzlich als Nachricht – Abgabe per „Erledigt“ im Handy */
+const plain=t=>String(t||'').replace(/<[^>]+>/g,'');
+function storyId(state){return 'story'+state.quest.index;}
+function storyEnsure(state){
+ for(const m of state.messages)if(m.id.startsWith('story')&&!m.done&&+m.id.slice(5)<state.quest.index){m.done='Danke! Das hast du schon bei mir im Dorf abgegeben. ✅';}
+ const info=questInfo(state);if(info.finished||!info.accepted)return null;
+ const q=info.quest;message(state,storyId(state),'Ältester Ruben','⭐ Hauptaufgabe: '+q.title,plain(q.offer).slice(0,420)+' Ziel: '+q.goal+'. Schreib mir „Erledigt“, wenn du es geschafft hast – du kannst aber auch bei mir in Sonnenruh vorbeikommen.');
+ return storyId(state);
+}
+function storyClaim(state,id){
+ if(id!==storyId(state))return null;const info=questInfo(state);if(!info.complete)return null;
+ const q=info.quest,r=completeQuest(state);
+ const rw=[r.gold?r.gold+' Taler':'',...Object.entries(r.items||{}).map(([k,v])=>v+'× '+(ITEMS[k]?ITEMS[k].name:k))].filter(Boolean).join(', ');
+ const next=QUESTS[state.quest.index];if(next)acceptQuest(state);
+ const txt=plain(q.done)+(rw?' Deine Belohnung: '+rw+'.':'')+(next?' Und ich habe gleich die nächste Aufgabe für dich – schau in deine Nachrichten!':' Du hast alle meine Aufgaben erfüllt. Ich bin stolz auf dich!');
+ const m=state.messages.find(x=>x.id===id);if(m){m.done=txt.slice(0,400);m.read=true;}
+ storyEnsure(state);return {...r,text:txt};
+}
 const BOSS={x:78,y:100,species:'schattenflaum',level:12,key:'boss'};
 function storyStep(state){const q=questInfo(state);return !q.finished&&q.accepted&&!q.complete?q.index:-1;}
 function bossActive(state){const q=questInfo(state);return !q.finished&&q.index===3&&q.accepted&&!q.complete;}
@@ -910,7 +929,7 @@ function areaWild(world,x,y,seed,rare){
  const list=rare?(pool.rare.length?pool.rare:pool.elite.length?pool.elite:normal.length?normal:pool.old):(normal.length?normal:pool.old);
  return {species:list[Math.floor(seed*list.length)%list.length],level};
 }
-const api={SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

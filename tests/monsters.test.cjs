@@ -153,3 +153,15 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  const g=st.gold;assert.ok(M.questClaim(st,q.id)&&st.gold===g+q.gold&&!st.sideQuests.length);
  console.log('Side quests OK');
 }
+{ // Hauptaufgabe per Nachricht abgeben
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,wins:1,team:[{id:1,species:'hainfenn',level:15,hp:40,xp:0}]});
+ assert.equal(M.storyEnsure(st),null,'nothing before accepting at Ruben');
+ M.acceptQuest(st);const id=M.storyEnsure(st);assert.ok(st.messages.some(m=>m.id===id));
+ assert.equal(M.questClaim(st,id),null);st.wins+=3;assert.ok(M.questProgress(st,id).done);
+ const g=st.gold,r=M.questClaim(st,id);assert.ok(r&&st.gold>g&&st.quest.index===1&&st.quest.accepted);
+ assert.ok(st.messages.find(m=>m.id===id).done&&st.messages.some(m=>m.id==='story1'));
+ M.completeQuest(st);// angenommen: bei Ruben abgegeben, wenn erfüllt
+ st.caught=['a','b','c','d'];M.completeQuest(st);M.acceptQuest(st);M.storyEnsure(st);assert.ok(st.messages.find(m=>m.id==='story1').done);
+ console.log('Story via messages OK');
+}
