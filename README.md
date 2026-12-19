@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.2** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.3** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -65,6 +65,18 @@ Tippe auf deinen Begleiter, dann zeigt er dir, wie er zu dir steht. Beste Freund
 ## Kopfgeld-Brett
 
 In jedem Heilhaus hängt ein Kopfgeld-Brett mit jeden Tag 3 neuen Aushängen. Gesuchte Monster sind stärker als die übrigen in ihrer Gegend und tragen einen eigenen Namen wie „Donnerbart“. Du kannst bis zu 3 Aufträge annehmen. Das Ziel erscheint auf der Karte (orange) und als Wegpunkt mit Pfeil. Ob du das Monster besiegst oder fängst: Beides bringt Taler und ein Item.
+
+## Geheimnisvoller Händler
+
+Nachts (20–5 Uhr Spielzeit) taucht manchmal **Wanderer Nox** auf, in Sonnenruh oder neben dem Heilhaus eines Dorfs oder einer Stadt. Du erkennst ihn am violetten Leuchten. Er verkauft Dinge, die es in keinem Laden gibt:
+
+- **Sternbonbon:** Ein Monster steigt sofort 1 Level auf.
+- **Freundschaftskeks:** Die Freundschaft steigt um 40.
+- **Monster-Ei:** Es schlüpft nach etwa 350 Schritten. Das Monster darin ist eine Überraschung und manchmal sogar schillernd. Du kannst bis zu 3 Eier gleichzeitig tragen. Im Team-Menü siehst du, wie weit sie sind.
+
+## Fotografin Elli
+
+Elli steht in Sonnenruh und wünscht sich jeden Tag 3 Fotos: ein bestimmtes Monster, ein Monster eines bestimmten Typs und eine besondere Aufnahme (bei Nacht, bei Regen, mit mehreren Monstern auf einem Bild …). Fotografieren kannst du mit der Kamera-App. Passt ein Foto zu einem Auftrag, zeigt die Kamera das sofort an. Elli zahlt Taler und Items.
 
 ## Reittiere
 

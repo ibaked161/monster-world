@@ -65,6 +65,15 @@ function renderBoard(note){
   (state.bounties.length?'<h3>Deine Aufträge ('+state.bounties.length+'/'+M.BOUNTY_MAX+')</h3><div class="team-list">'+state.bounties.map(b=>card(b,true)).join('')+'</div>':'')+
   '<div class="talk-buttons"><button data-action="close" class="primary-action">Fertig</button></div>');
 }
+/* ---------- Fotografin Elli ---------- */
+function photoDay(){return Math.floor(Date.now()/86400000);}
+function renderPhotoJobs(note){
+ const npc=homeNpc('elli'),jobs=M.photoJobs(state,photoDay()),photos=window.Phone?.recentPhotos?.()||[],dayStart=photoDay()*86400000;
+ const fit=j=>photos.find(p=>p.t>=dayStart&&M.photoFits(j,p));
+ const rows=jobs.map(j=>'<article class="bounty-card photo-job'+(j.done?' active':'')+'"><span class="item-icon">'+(j.kind==='species'?'🐾':j.kind==='type'?'🎨':'✨')+'</span><div class="team-info"><strong>Foto von '+esc(j.text)+'</strong><small class="bounty-reward">🪙 '+j.reward+' Taler + '+M.ITEMS[j.item].name+'</small></div>'+(j.done?'<span class="active-tag">Erledigt ✓</span>':fit(j)?'<button class="primary-action" data-action="photogive" data-id="'+esc(j.key)+'">Foto zeigen</button>':'<span class="active-tag">Noch kein Foto</span>')+'</article>').join('');
+ talking=npc;
+ show('photo',heading('📷 '+esc(npc.name),'Fotoaufträge',closeBtn)+'<div class="talk compact">'+face(npc)+'<div class="talk-box"><p>'+(note||'Ich mache ein Buch über die Monster unserer Welt! Bring mir heute diese Fotos. Mach sie mit der Kamera-App auf deinem Handy, nur Fotos von heute zählen. Wilde Monster bitte, keine Begleiter!')+'</p></div></div><div class="team-list">'+rows+'</div><p class="dialog-sub">Morgen habe ich neue Wünsche. Fotos zählen, wenn sie unter den letzten 9 in deinem Album sind.</p><div class="talk-buttons"><button data-action="photocam" class="primary-action">📸 Kamera öffnen</button><button data-action="close">Tschüss!</button></div>');
+}
 function renderTravel(){
  const npc=talking,here=healerPlace(npc),pos=window.Game?.hero()||here;
  const list=state.healers.filter(h=>h.key!==here.key).map(h=>({...h,d:Math.round(Math.hypot(h.x-pos.x,h.y-pos.y))})).sort((a,b)=>a.d-b.d);
@@ -131,7 +140,7 @@ function teamBody(){
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
   return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
- return '<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+badge(M.SPECIES[mon.species].type)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
+ return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+badge(M.SPECIES[mon.species].type)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
 }
 function itemCount(id){return id==='stone'?state.stones:state.items[id];}
 function bagBody(){
@@ -218,6 +227,7 @@ function talk(arg){
   const travel=[['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
+ else if(npc.role==='photographer')renderPhotoJobs();
  else if(id==='tom'){
   const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Monster nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Monster haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Monster vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Monster sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
   dialog(npc,tips[tomTip++%tips.length],[['close','Danke, Tom!',true]]);
@@ -266,10 +276,10 @@ function shopSkinCards(){
 }
 function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
- const entries=Object.entries(M.ITEMS).filter(([id])=>!shopStock||shopStock.includes(id));
+ const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret);
  const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
- show('shop',heading(esc(who.name),shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():items));
+ show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
 function statCard(mon,side){
@@ -347,7 +357,11 @@ function startTrainer(tr){
 }
 function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal||{}};}
 let pendingTrainer=null;
+function eggCard(){
+ return '<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Monster-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
+}
 function challenge(tr){
+ if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
  const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
  if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Monster · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
@@ -590,6 +604,13 @@ content.addEventListener('click',event=>{
   else if(action==='dexback'){dexPick=null;renderMenu('dex');}
   return;
  }
+ if(screen==='photo'){
+  if(action==='close'){close();return;}
+  if(action==='photocam'){close();window.Game?.camera(true);return;}
+  if(action==='photogive'){const j=M.photoJobs(state,photoDay()).find(x=>x.key===id),photos=window.Phone?.recentPhotos?.()||[],dayStart=photoDay()*86400000;
+   if(j&&!j.done&&photos.some(p=>p.t>=dayStart&&M.photoFits(j,p))&&M.completePhotoJob(state,j)){setSave();renderPhotoJobs('Wow, das ist perfekt! 🤩 Genau so habe ich es mir vorgestellt. Hier, deine Belohnung: '+j.reward+' Taler und 1× '+M.ITEMS[j.item].name+'.');}else renderPhotoJobs();}
+  return;
+ }
  if(screen==='board'){
   if(false){}
   else if(action==='bountytake'){const b=lastOffers.find(x=>x.key===id);if(b&&M.acceptBounty(state,b)){setSave();hooks.setWaypoint?.(b.x,b.y,b.title);renderBoard('Angenommen! Das Ziel ist auf deiner Karte markiert – folge dem Pfeil.');}else renderBoard();}
@@ -615,6 +636,7 @@ content.addEventListener('click',event=>{
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
    const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':'Dieses Outfit kannst du gerade nicht auswählen.');return;
   }
+  if(action==='buyegg'){renderShop(M.buyEgg(state)?'Gute Wahl … Trag es immer bei dir. Wenn du genug läufst, schlüpft es.':'Das geht gerade nicht.');setSave();return;}
   if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}
   return;
  }
@@ -643,7 +665,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Monster-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 

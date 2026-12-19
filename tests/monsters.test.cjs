@@ -92,3 +92,19 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
 }
 
 
+
+// Händler, Eier, Fotoaufträge
+{
+  const Mx=require('../src/monsters.js');
+  const st=Mx.normalize({version:1,gold:5000,team:[{id:1,species:'hainfenn',level:20,hp:50,xp:0}],seen:['hainfenn','blubbon']});
+  if(!Mx.buyEgg(st)||st.gold!==5000-Mx.EGG_PRICE||st.eggs.length!==1)throw new Error('Ei kaufen');
+  let h=[];for(let i=0;i<Mx.EGG_STEPS;i++)h=h.concat(Mx.eggStep(st));
+  if(h.length!==1||st.eggs.length||h[0].level!==5||![...st.team,...st.reserve].includes(h[0]))throw new Error('Ei schlüpfen');
+  const m=st.team[0];st.items.sternbonbon=1;if(!Mx.useItem(st,'sternbonbon',m)||m.level!==21||m.hp!==Mx.maxHP(m.species,21))throw new Error('Sternbonbon');
+  const jobs=Mx.photoJobs(st,500);if(jobs.length!==3)throw new Error('3 Fotoaufträge');
+  if(!Mx.photoFits(jobs[0],{species:[jobs[0].species]})||Mx.photoFits(jobs[0],{species:[]}))throw new Error('Foto prüfen');
+  const g=st.gold;Mx.completePhotoJob(st,jobs[0]);if(st.gold!==g+jobs[0].reward||Mx.completePhotoJob(st,jobs[0]))throw new Error('Fotolohn');
+  if(!Mx.photoJobs(st,500)[0].done)throw new Error('erledigt');
+  if(Mx.ITEMS.sternbonbon.secret!==true)throw new Error('geheim');
+  console.log('Händler/Eier/Fotos ok');
+}

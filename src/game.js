@@ -209,7 +209,7 @@ function drawMounted(){
  return true;
 }
 let friendSteps=0,emote=null;
-function walkFriend(){if(++friendSteps<60)return;friendSteps=0;const m=MonsterUI.activeMon?.();if(m&&m.hp>0)MonsterUI.befriend(m,1);}
+function walkFriend(){MonsterUI.eggStep?.();if(++friendSteps<60)return;friendSteps=0;const m=MonsterUI.activeMon?.();if(m&&m.hp>0)MonsterUI.befriend(m,1);}
 const EMOTES=['…','?','♪','♪','♥'];
 function companionTap(c){
  const m=c.mon,t=MWMonsters.friendTier(m),n=MWMonsters.NATURES[MWMonsters.natureOf(m)];
@@ -242,6 +242,21 @@ function actorsIn(x0,y0,x1,y1){
  for(const t of MW.trainersIn(x0,y0,x1,y1)){let a=actorCache.get(t.key);if(!a){a={...MWMonsters.roadTrainer(t,Math.max(3,levelHere(t.x,t.y)+1)),x:t.x,y:t.y};actorCache.set(t.key,a);}out.push(a);}
  for(const a of MonsterUI.storyActors(x0,y0,x1,y1))out.push(a);
  for(const a of out)a.beaten=st.beaten.includes(a.key);
+ for(const a of nightMerchants(x0,y0,x1,y1))out.push(a);
+ return out;
+}
+/* Geheimnisvoller Händler: erscheint nachts zufällig in Dörfern, Städten und manchmal in Sonnenruh */
+const NOX_PAL={shirt:'#3b2a5c',trim:'#c9a6ff',hair:'#1d1530',skin:'#c9b3d9',pants:'#241a38',hat:'#2a1d44'};
+function nightIndex(){return Math.floor((Date.now()/60000+4)/24);}
+function nightMerchants(x0,y0,x1,y1){
+ if(!isNight()||MW.isCave(hero.tx,hero.ty))return [];
+ const n=nightIndex(),out=[],add=(key,x,y,label)=>{if(x>=x0&&x<=x1&&y>=y0&&y<=y1&&walk(x,y))out.push({key:'nox@'+key,kind:'nightshop',name:'Wanderer Nox',pal:NOX_PAL,x,y,beaten:true,town:label});};
+ if(hash(n,7,771)<0.5)add('home',106,131,'Sonnenruh');
+ for(let cj=Math.floor(y0/MW.CELL);cj<=Math.floor(y1/MW.CELL);cj++)for(let ci=Math.floor(x0/MW.CELL);ci<=Math.floor(x1/MW.CELL);ci++){
+  const s=MW.settlement(ci,cj);if(!s||hash(ci*31+n,cj,772)>0.45)continue;
+  const h=s.npcs.find(p=>p.role==='healer');if(!h)continue;
+  for(const [dx,dy] of [[2,1],[-2,1],[3,0],[-3,0],[0,2]]){const x=h.x+dx,y=h.y+dy;if(walk(x,y)&&!s.npcs.some(p=>p.x===x&&p.y===y)){add(s.key,x,y,s.label);break;}}
+ }
  return out;
 }
 function drawNpcArt(n,x,y,dir,small=false){
@@ -252,7 +267,10 @@ function drawNpcArt(n,x,y,dir,small=false){
 function drawActor(a){
  const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,dx=hero.tx-a.x,dy=hero.ty-a.y,near=Math.abs(dx)+Math.abs(dy)<=6;
  const dir=near?(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')):'down';
+ if(a.kind==='nightshop'){const g=4+Math.sin(last*0.004)*2;ctx.fillStyle='#8f6bff33';ctx.beginPath();ctx.ellipse(x,y-12,11+g,15+g,0,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<3;i++){const t=last*0.002+i*2.1;rect(ctx,x+Math.cos(t)*12,y-18+Math.sin(t*1.3)*9,2,2,'#e6d8ff');}}
  drawNpcArt(a,x,y,dir);
+ if(a.kind==='nightshop'&&near)bubble(x,y-29,'?','#c9a6ff');
  if(!a.beaten&&near)bubble(x,y-29,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
 }
 function checkSight(){
@@ -707,9 +725,11 @@ function snap(){
  let img='';try{g.drawImage(canvas,fx,fy,fw,fh,0,0,fw,fh);img=c.toDataURL('image/jpeg',0.82);}catch{}
  camUI.classList.remove('flash');void camUI.offsetWidth;camUI.classList.add('flash');
  if(!img){say('Foto konnte nicht gespeichert werden.');return;}
- const fresh=window.Phone?Phone.addPhoto(img,species,region(hero.tx,hero.ty)):[];
+ const meta={night:isNight(),weather:weatherAt(hero.tx,hero.ty)};
+ const fresh=window.Phone?Phone.addPhoto(img,species,region(hero.tx,hero.ty),meta):[];
+ const jobs=(MonsterUI.photoJobsToday?.()||[]).filter(j=>MWMonsters.photoFits(j,{species,...meta}));
  const names=species.map(id=>MWMonsters.SPECIES[id].name);
- $('camHint').textContent=fresh.length?'📸 Neu im Album: '+fresh.map(id=>MWMonsters.SPECIES[id].name).join(', ')+'!':species.length?'📸 Foto von '+names.join(', ')+' gespeichert.':'📸 Foto gespeichert. Kein Monster im Bild.';
+ $('camHint').textContent=(jobs.length?'📷 Passt zu Ellis Auftrag! ':'')+(fresh.length?'📸 Neu im Album: '+fresh.map(id=>MWMonsters.SPECIES[id].name).join(', ')+'!':species.length?'📸 Foto von '+names.join(', ')+' gespeichert.':'📸 Foto gespeichert. Kein Monster im Bild.');
 }
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));

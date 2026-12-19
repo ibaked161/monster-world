@@ -132,16 +132,16 @@ function loadPhotos(){
  const out={species:{},recent:[]};
  try{const p=JSON.parse(localStorage.getItem(PHOTO_KEY));if(p&&typeof p==='object'){
   for(const [id,v] of Object.entries(p.species||{}))if(M.isSpecies(id)&&v&&safeImg(v.img))out.species[id]={img:v.img,t:+v.t||0,place:String(v.place||'').slice(0,40)};
-  for(const r of Array.isArray(p.recent)?p.recent.slice(0,9):[])if(r&&safeImg(r.img))out.recent.push({img:r.img,t:+r.t||0,place:String(r.place||'').slice(0,40),species:(Array.isArray(r.species)?r.species:[]).filter(M.isSpecies)});
+  for(const r of Array.isArray(p.recent)?p.recent.slice(0,9):[])if(r&&safeImg(r.img))out.recent.push({img:r.img,t:+r.t||0,place:String(r.place||'').slice(0,40),species:(Array.isArray(r.species)?r.species:[]).filter(M.isSpecies),night:r.night===true,weather:String(r.weather||'').slice(0,12)});
  }}catch{}
  return out;
 }
 function savePhotos(p){try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));return true;}catch{p.recent=p.recent.slice(0,3);try{localStorage.setItem(PHOTO_KEY,JSON.stringify(p));}catch{}return false;}}
-function addPhoto(img,species,place){
+function addPhoto(img,species,place,meta={}){
  if(!safeImg(img))return [];
  const p=loadPhotos(),s=S(),t=Date.now(),fresh=[];
  for(const id of species){if(!p.species[id]){p.species[id]={img,t,place};fresh.push(id);}if(!s.photos.includes(id))s.photos.push(id);}
- p.recent.unshift({img,t,place,species});p.recent=p.recent.slice(0,9);
+ p.recent.unshift({img,t,place,species,night:!!meta.night,weather:String(meta.weather||'').slice(0,12)});p.recent=p.recent.slice(0,9);
  savePhotos(p);MonsterUI.save();return fresh;
 }
 let photoView=null;
@@ -224,7 +224,7 @@ overlay.addEventListener('click',e=>{
  if(p==='camera'){close();Game.camera(true);return;}
  if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
  if(p==='iteminfo'){itemMsg=esc(M.ITEMS[b.dataset.id].name)+' benutzt du im Kampf über „Fangen“ oder die Tasche.';render();return;}
- if(p==='useon'){const s=S(),m=[...s.team,...s.reserve].find(x=>x.id===+b.dataset.id),before=m?m.hp:0;if(m&&M.useItem(s,itemPick,m)){const it=M.ITEMS[itemPick];itemMsg=it.kind==='status'?esc(M.SPECIES[m.species].name)+' ist wieder gesund!':it.kind==='revive'?esc(M.SPECIES[m.species].name)+' ist wieder wach!':esc(M.SPECIES[m.species].name)+' erholt sich (+'+(m.hp-before)+' KP).';MonsterUI.save();if(!count(itemPick))itemPick=null;}render();return;}
+ if(p==='useon'){const s=S(),m=[...s.team,...s.reserve].find(x=>x.id===+b.dataset.id),before=m?m.hp:0;if(m&&M.useItem(s,itemPick,m)){const it=M.ITEMS[itemPick];const old=m.level;itemMsg=it.kind==='level'?esc(M.SPECIES[m.species].name)+' ist jetzt Level '+m.level+'! ★'+MonsterUI.levelItem(m,old-1).map(n=>' Neue Attacke: '+esc(n)+'!').join(''):it.kind==='friend'?esc(M.SPECIES[m.species].name)+' knuspert den Keks und strahlt dich an! ♥':it.kind==='status'?esc(M.SPECIES[m.species].name)+' ist wieder gesund!':it.kind==='revive'?esc(M.SPECIES[m.species].name)+' ist wieder wach!':esc(M.SPECIES[m.species].name)+' erholt sich (+'+(m.hp-before)+' KP).';MonsterUI.save();if(!count(itemPick))itemPick=null;}render();return;}
  if(p==='tradeoffer'){tradeMode='offer';tradeMsg='';render();return;}
  if(p==='offerpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Monster, um eines anzubieten.';render();return;}
@@ -248,7 +248,7 @@ overlay.addEventListener('click',e=>{
 toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
-window.Phone={addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+window.Phone={recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
 
