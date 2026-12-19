@@ -325,7 +325,7 @@ function drawFishing(){
  if(bite)bubble(bx,by-8,'!','#ffd84a');
 }
 fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
-setInterval(()=>{tickFishing();updateFishBtn();updateMountBtn();},120);
+setInterval(()=>{tickFishing();updateFishBtn();updateMountBtn();updateAutoBtn();},120);
 function drawHero(){if(drawMounted())return;drawHeroSprite(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
@@ -573,6 +573,48 @@ function move(tx,ty,action=null){
  route=p;marker=p.length?p[p.length-1]:next;
  if(!next&&!route.length){marker=null;if(pendingAction)runAction();}
 }
+/* ---------- Auto-Lauf zum Wegpunkt ---------- */
+let auto=false,autoBest=Infinity,autoStuck=0;
+const autoBtn=$('autoBtn');
+function autoLabel(){return mount==='fly'?'🪽 Auto-Flug':mount==='ride'?'🐾 Auto-Ritt':'🧭 Auto-Lauf';}
+function stopAuto(msg){if(!auto)return;auto=false;if(msg)say(msg);updateAutoBtn();}
+function startAuto(){
+ const wp=MonsterUI.getState().waypoint;
+ if(!wp){say('Setz zuerst einen Wegpunkt in der Karten-App.');return false;}
+ if(indoor||MW.isCave(hero.tx,hero.ty)){say('Auto-Lauf geht nur draußen.');return false;}
+ if(MonsterUI.busy())return false;
+ auto=true;autoBest=Infinity;autoStuck=0;pendingAction=null;route=[];marker=null;
+ say(autoLabel().slice(2)+' zu '+wp.label+' gestartet. Tippe irgendwo hin zum Anhalten.');
+ autoLeg();updateAutoBtn();return true;
+}
+function autoLeg(){
+ const wp=MonsterUI.getState().waypoint;
+ if(!wp){stopAuto();return;}
+ if(indoor||MW.isCave(hero.tx,hero.ty)){stopAuto('Auto-Lauf angehalten.');return;}
+ const o=next||{x:hero.tx,y:hero.ty},dx=wp.x-o.x,dy=wp.y-o.y,dist=Math.hypot(dx,dy);
+ if(dist<4){checkWaypoint();stopAuto();return;}
+ if(dist<autoBest-0.5){autoBest=dist;autoStuck=0;}else if(++autoStuck>4){stopAuto('Hier komme ich nicht weiter – such dir einen anderen Weg.');return;}
+ const mode=moveMode(),base=Math.atan2(dy,dx);
+ // Lange Strecken in Etappen von bis zu ~110 Feldern, mit gewichtetem A* (schnell, fast optimal)
+ const tryPath=(x,y)=>path(o.x,o.y,x,y,mode,40000,1.6);
+ if(dist<=110){const p=tryPath(wp.x,wp.y);if(p&&p.length){route=p;marker=p[p.length-1];return;}}
+ let best=null,bestD=Infinity;
+ for(const len of [Math.min(dist,110),70,40])for(const turn of [0,0.45,-0.45,0.9,-0.9,1.4,-1.4]){
+  const p=tryPath(Math.round(o.x+Math.cos(base+turn)*len),Math.round(o.y+Math.sin(base+turn)*len));if(!p||!p.length)continue;
+  const e=p[p.length-1],d=Math.hypot(wp.x-e.x,wp.y-e.y);if(d<bestD-0.5){bestD=d;best=p;}
+  if(best&&bestD<dist-len*0.6)break;
+ }
+ if(best&&bestD<dist){route=best;marker=best[best.length-1];return;}
+ stopAuto('Kein Weg zum Ziel gefunden.');
+}
+function updateAutoBtn(){
+ if(!autoBtn)return;
+ const wp=MonsterUI.getState().waypoint,show=!!wp&&!indoor&&!camOn&&!MonsterUI.busy()&&!MW.isCave(hero.tx,hero.ty);
+ if(!wp&&auto)auto=false;
+ autoBtn.hidden=!show;if(!show)return;
+ autoBtn.textContent=auto?'⏹ Anhalten':autoLabel();autoBtn.classList.toggle('on',auto);
+}
+autoBtn?.addEventListener('click',()=>{if(auto)stopAuto('Auto-Lauf angehalten.');else startAuto();});
 function face(x,y){const dx=x-hero.tx,dy=y-hero.ty;if(dx||dy)hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
 function runAction(){
  const a=pendingAction;pendingAction=null;route=[];next=null;marker=null;
@@ -605,6 +647,7 @@ function update(dt){
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  recordTrail();
  }
+ if(auto&&!next&&!route.length&&!MonsterUI.busy())autoLeg();
  follow();
 }
 function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
@@ -612,6 +655,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(camOn||MonsterUI.busy()||(e.button!==0&&e.pointerType==='mouse'))return;
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  if(indoor){indoorTap(px,py);return;}
+ if(auto){stopAuto('Auto-Lauf angehalten.');route=[];marker=null;return;}
  let selected=null,dist=Infinity;
  for(const mon of visibleWilds()){const p=wildPosition(mon),sp=MWMonsters.SPECIES[mon.species],size=sp.legendary?42:mon.boss?34:sp.elite||mon.bounty?30:22,d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected=mon;dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
@@ -734,7 +778,7 @@ function snap(){
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));
 $('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
-window.Game={camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),

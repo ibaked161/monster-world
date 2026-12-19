@@ -15,29 +15,30 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weedmon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script defer src="src/world.js"></script>
-<script defer src="src/interiors.js?v=20"></script>
-<script defer src="src/mega-species.js?v=20"></script>
-<script defer src="src/expansion-2000.js?v=20"></script>
-<script defer src="src/monsters.js?v=20"></script>
-<script defer src="src/online.js?v=20"></script>
-<script defer src="src/npc-art.js?v=20"></script>
-<script defer src="src/monster-art.js?v=20"></script>
-<script defer src="src/monster-ui.js?v=20"></script>
-<script defer src="src/game.js?v=20"></script>
-<script defer src="src/phone.js?v=20"></script>
+<script defer src="src/interiors.js?v=21"></script>
+<script defer src="src/mega-species.js?v=21"></script>
+<script defer src="src/expansion-2000.js?v=21"></script>
+<script defer src="src/monsters.js?v=21"></script>
+<script defer src="src/online.js?v=21"></script>
+<script defer src="src/npc-art.js?v=21"></script>
+<script defer src="src/monster-art.js?v=21"></script>
+<script defer src="src/monster-ui.js?v=21"></script>
+<script defer src="src/game.js?v=21"></script>
+<script defer src="src/phone.js?v=21"></script>
 </head>
 <body>
 <main id="game">
 <canvas id="world" aria-label="Spielwelt. Tippe auf einen Ort, um dorthin zu laufen."></canvas>
-<header><div class="brand"><span class="emblem">◆</span><div><strong>WEEDMON</strong><small>Prototyp 1.3</small></div></div><div class="header-actions"><button id="teamToggle" aria-label="Monsterteam öffnen">Team 0/6</button><button id="phoneToggle" aria-label="Handy öffnen">📱 <span>Handy</span></button></div></header>
+<header><div class="brand"><span class="emblem">◆</span><div><strong>WEEDMON</strong><small>Prototyp 1.4</small></div></div><div class="header-actions"><button id="teamToggle" aria-label="Monsterteam öffnen">Team 0/6</button><button id="phoneToggle" aria-label="Handy öffnen">📱 <span>Handy</span></button></div></header>
 <section class="location"><span class="dot"></span><span id="region">Sonnenruh</span><small id="coords"></small></section>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <footer><div class="quest-info"><strong id="questTitle">Entdecke Sonnenruh</strong><small id="monsterHint">Tippe auf einen Ort, um loszulaufen.</small></div><div class="footer-actions"><div class="purse"><span id="goldCount" aria-label="Taler">🪙 0</span><span id="stoneCount" aria-label="Fangsteine">◆ 10</span></div><button id="home" aria-label="Zum Heilhaus">✚ Heilen</button></div></footer>
 <button id="fishBtn" class="fish-btn" hidden>🎣 Angeln</button>
 <button id="mountBtn" class="mount-btn" hidden>🐾 Reiten</button>
+<button id="autoBtn" class="auto-btn" hidden>🧭 Auto-Lauf</button>
 <section id="cameraUI" class="camera-ui" hidden aria-label="Kamera"><div class="cam-frame"><i></i><i></i><i></i><i></i><span class="cam-rec">● REC</span></div><p id="camHint" class="cam-hint"></p><div class="cam-bar"><button id="camAlbum">Album</button><button id="camShutter" class="shutter" aria-label="Foto aufnehmen"></button><button id="camClose">Schließen</button></div></section>
 <section id="phoneOverlay" class="phone-overlay" hidden><div class="phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="phone-status"><span id="phoneTime"></span><span class="notch"></span><span>📶 87%</span></div><div id="phoneScreen" class="phone-screen"></div><div class="phone-bar"><button data-p="back" aria-label="Zurück">‹</button><button data-p="home" class="home-btn" aria-label="Startbildschirm"></button><button data-p="close" aria-label="Handy schließen">✕</button></div></div></section>
 <section id="monsterOverlay" class="monster-overlay" role="dialog" aria-modal="true" aria-label="Weedmon" hidden><div id="monsterContent" class="monster-dialog"></div></section>

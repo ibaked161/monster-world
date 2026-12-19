@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.3** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.4** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -77,6 +77,12 @@ Nachts (20–5 Uhr Spielzeit) taucht manchmal **Wanderer Nox** auf, in Sonnenruh
 ## Fotografin Elli
 
 Elli steht in Sonnenruh und wünscht sich jeden Tag 3 Fotos: ein bestimmtes Monster, ein Monster eines bestimmten Typs und eine besondere Aufnahme (bei Nacht, bei Regen, mit mehreren Monstern auf einem Bild …). Fotografieren kannst du mit der Kamera-App. Passt ein Foto zu einem Auftrag, zeigt die Kamera das sofort an. Elli zahlt Taler und Items.
+
+## Auto-Lauf zum Wegpunkt
+
+Wenn ein Wegpunkt gesetzt ist (in der Karten-App, über das Kopfgeld-Brett oder per Tippen auf die Karte), erscheint rechts der Knopf **🧭 Auto-Lauf**. Der Held findet dann selbst den Weg zum Ziel, auch über weite Strecken. Reitest du gerade, heißt der Knopf **🐾 Auto-Ritt**, beim Fliegen **🪽 Auto-Flug**. In der Karten-App gibt es dafür außerdem den Knopf „🧭 Hinlaufen“.
+
+Ein Tipp irgendwo auf den Bildschirm oder „⏹ Anhalten“ stoppt den Auto-Lauf. Stellt sich unterwegs ein Trainer in den Weg, wird gekämpft. Danach geht es automatisch weiter.
 
 ## Reittiere
 

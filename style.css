@@ -380,3 +380,8 @@ button:disabled{opacity:.5;cursor:default}
 html,body,#game{touch-action:pan-x pan-y}
 #world{touch-action:none}
 input,select,textarea{font-size:16px}
+.auto-btn{position:absolute;right:12px;bottom:calc(188px + env(safe-area-inset-bottom));z-index:4;background:#5a3a2a;border-color:#ffb38a;font-size:15px;min-width:118px}
+.auto-btn.on{background:#8a2f2f;border-color:#ff9a9a;animation:autoPulse 1.4s ease-in-out infinite}
+@keyframes autoPulse{50%{filter:brightness(1.25)}}
+.camera-mode .auto-btn{display:none}
+.wp-card .wp-go{background:#2f5d3a;border-color:#8fd08a}

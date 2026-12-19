@@ -324,15 +324,15 @@ class Heap{
  get size(){return this.a.length}
 }
 const OFF=4194304,SPAN=33554432;
-function path(sx,sy,tx,ty,mode='walk'){
+function path(sx,sy,tx,ty,mode='walk',limit=18000,weight=1){
  const walk=(a,b)=>passable(a,b,mode);
  const goal=nearest(tx,ty,mode);if(!goal||!walk(sx,sy))return null;
  const id=(x,y)=>(x+OFF)*SPAN+(y+OFF), start=id(sx,sy),end=id(goal.x,goal.y);
  if(start===end)return [];
  const open=new Heap(),g=new Map([[start,0]]),parent=new Map(),closed=new Set(),pos=new Map([[start,[sx,sy]]]);
- const h=(x,y)=>Math.abs(x-goal.x)+Math.abs(y-goal.y);
+ const h=(x,y)=>(Math.abs(x-goal.x)+Math.abs(y-goal.y))*weight;
  open.push({id:start,f:h(sx,sy)});let found=false;
- while(open.size&&closed.size<18000){let cur=open.pop().id;if(closed.has(cur))continue;if(cur===end){found=true;break}closed.add(cur);
+ while(open.size&&closed.size<limit){let cur=open.pop().id;if(closed.has(cur))continue;if(cur===end){found=true;break}closed.add(cur);
  const [x,y]=pos.get(cur);
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!walk(nx,ny))continue;const n=id(nx,ny),cost=g.get(cur)+1;if(cost<(g.get(n)??Infinity)){g.set(n,cost);parent.set(n,cur);pos.set(n,[nx,ny]);open.push({id:n,f:cost+h(nx,ny)})}}
  }
