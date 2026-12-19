@@ -16,14 +16,33 @@ const APPS=[
  {id:'cam',name:'Kamera',icon:'📷',color:'#4a5560'},
  {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
- {id:'cloud',name:'Cloud',icon:'☁️',color:'#5f8fd0'},
- {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'}
+ {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'},
+ {id:'settings',name:'Einstellungen',icon:'⚙️',color:'#5f6b78'}
 ];
 const unread=()=>S().messages.filter(m=>!m.read).length;
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
-function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;render();}
+function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
 function close(){overlay.hidden=true;Game.updateLocation();}
+/* ---------- Einstellungen: Design + Cloud ---------- */
+const THEMES=[
+ {id:'hell',name:'Hell',text:'Standard',sw:['#f4f1ea','#2f6b55','#1d2420']},
+ {id:'dunkel',name:'Dunkel',text:'Darkmode',sw:['#181d1b','#3f8f6a','#e8ece6']},
+ {id:'nacht',name:'Mitternacht',text:'Dunkelblau',sw:['#141a2e','#4a6fc9','#e6eaf6']},
+ {id:'retro',name:'Retro',text:'Wie ein alter Handheld',sw:['#9bbc0f','#306230','#0f380f']},
+ {id:'sakura',name:'Sakura',text:'Rosa',sw:['#f6e9ee','#b5486f','#2d1d23']},
+ {id:'ozean',name:'Ozean',text:'Blau',sw:['#e8f1f4','#2f7f9e','#1b2a30']}
+];
+const THEME_KEY='mw-theme-v1';
+function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)?t:'hell';}catch{return 'hell';}}
+function applyTheme(){const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
+let fromSettings=false;
+function settingsApp(){
+ const cur=theme();
+ return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy und alle Apps, zum Beispiel das Bestiarium.</p><div class="theme-grid">'+THEMES.map(t=>'<button class="theme-card'+(t.id===cur?' on':'')+'" data-p="theme" data-id="'+t.id+'"><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+t.name+'</strong><small>'+(t.id===cur?'✓ Aktiv':t.text)+'</small></button>').join('')+'</div>'+
+  '<h3 class="app-h">☁️ Cloud-Speicher</h3><p class="app-note">Sichere deinen Spielstand online und lade ihn auf einem anderen Gerät.</p><div class="settings-row"><button data-p="opencloud">☁️ Cloud-Speicher öffnen</button></div>'+
+  '<h3 class="app-h">ℹ️ Über</h3><p class="app-note">Weedmon · '+esc(document.querySelector?.('.brand small')?.textContent||'')+'</p>';
+}
 function bar(title,extra=''){return '<div class="app-bar"><button class="app-back" data-p="back" aria-label="Zurück">‹</button><strong>'+title+'</strong>'+extra+'</div>';}
 /* ---------- Home ---------- */
 function home(){
@@ -213,7 +232,7 @@ function skinsApp(){
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
- screenEl.innerHTML=app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
@@ -228,8 +247,10 @@ overlay.addEventListener('click',e=>{
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
- if(p==='home'){app='home';detail=null;render();return;}
- if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else app='home';render();return;}
+ if(p==='home'){app='home';detail=null;fromSettings=false;render();return;}
+ if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
+ if(p==='opencloud'){app='cloud';fromSettings=true;render();return;}
+ if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else if(app==='cloud'&&fromSettings){app='settings';fromSettings=false;}else app='home';render();return;}
  if(p==='equipskin'&&app==='skins'){if(M.equipSkin(S(),b.dataset.id))MonsterUI.save();render();return;}
  if(p==='camera'){close();Game.camera(true);return;}
  if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
@@ -259,7 +280,8 @@ overlay.addEventListener('click',e=>{
 toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
-window.Phone={recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+applyTheme();
+window.Phone={applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
 

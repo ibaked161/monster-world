@@ -24,7 +24,7 @@ jobs:
       - name: Prepare static web game
         run: |
           mkdir -p publish
-          cp index.html style.css manifest.webmanifest .nojekyll publish/
+          cp index.html style.css themes.css manifest.webmanifest .nojekyll publish/
           cp -a src assets publish/
           # Keep old bookmarks working, without publishing retired prototypes.
           for alias in sonnenruh sonnenruh-hochformat sonnenruh-v3 sonnenruh-v4 monster-world-v5 monster-world-v6 monster-world-v6-r2 sonnenruh-grafiktest; do

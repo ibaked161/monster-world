@@ -78,6 +78,15 @@ Nachts (20–5 Uhr Spielzeit) taucht manchmal **Wanderer Nox** auf, in Sonnenruh
 
 Elli steht in Sonnenruh und wünscht sich jeden Tag 3 Fotos: ein bestimmtes Monster, ein Monster eines bestimmten Typs und eine besondere Aufnahme (bei Nacht, bei Regen, mit mehreren Monstern auf einem Bild …). Fotografieren kannst du mit der Kamera-App. Passt ein Foto zu einem Auftrag, zeigt die Kamera das sofort an. Elli zahlt Taler und Items.
 
+## Einstellungen & Designs
+
+Im Handy gibt es die App **⚙️ Einstellungen**. Dort findest du:
+
+- **🎨 Design:** 6 Farbschemata für das Handy und alle Apps: Hell, Dunkel (Darkmode), Mitternacht, Retro (wie ein alter Handheld), Sakura und Ozean. Die Wahl wird auf dem Gerät gespeichert.
+- **☁️ Cloud-Speicher:** Spielstand online sichern und auf einem anderen Gerät laden (vorher eine eigene App).
+
+Die Designs werden aus `style.css` erzeugt: Nach Änderungen an Handy-Styles `python3 tools/gen-themes.py` ausführen.
+
 ## Monster-Box
 
 Bei jedem Heiler gibt es die **📦 Monster-Box**. Dort siehst du alle deine Monster, oben das Team (bis zu 6) und darunter die Box. Die Box lässt sich nach Neueste, Level, Name oder Typ sortieren und nach Typ filtern. Tippe ein Monster an, um Werte, Wesen, Freundschaft und Attacken zu sehen. Dann kannst du:
