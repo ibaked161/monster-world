@@ -409,3 +409,7 @@ input,select,textarea{font-size:16px}
 .box-sorts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .box-sorts button{min-height:30px;padding:4px 9px;font-size:12px;flex-shrink:0}
 .box-sorts button.on{background:#ffd36a;color:#2a2416;border-color:#ffd36a}
+/* Kein Markieren/Kopieren von Text per langem Tippen (außer Eingabefelder und Codes) */
+html,body,#game,button,img,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.code,.code-row input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
