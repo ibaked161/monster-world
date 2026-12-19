@@ -518,3 +518,6 @@ img{-webkit-user-drag:none}
 .cosmetic-card .cos-prev{flex-shrink:0;width:54px;display:grid;place-items:center}
 .cosmetic-card.wall .wall-prev{display:block;width:40px;height:62px;border-radius:8px;box-shadow:0 0 0 2px #ffffff33}
 .cosmetic-card.theme .theme-sw{display:flex;gap:3px}.cosmetic-card.theme .theme-sw i{display:block;width:14px;height:34px;border-radius:5px;box-shadow:0 0 0 1px #0003}
+/* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone .mq-box,.phone .mq-box .mq-prog span,.phone .mq-box .mq-prog strong{color:#1c2320!important}
+.phone .chat .bubble:not(.me) small{color:#737b77!important}
