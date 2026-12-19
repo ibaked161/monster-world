@@ -192,7 +192,7 @@ const threshold=level=>12+level*10;
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0},quest:{index:0,accepted:false,base:0}};}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -221,7 +221,7 @@ function normalize(raw){
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
  if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,100),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
- result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.flags=keys(raw.flags);
+ result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.houseLoot=Array.isArray(raw.houseLoot)?[...new Set(raw.houseLoot.filter(k=>typeof k==='string'&&/^h:-?\d{1,8},-?\d{1,8}:[01]:(gold|item|chest|rare)$/.test(k)))]:[];result.flags=keys(raw.flags);
  if(raw.hero&&typeof raw.hero.name==='string'){const n=cleanName(raw.hero.name);if(n)result.hero={name:n,gender:raw.hero.gender==='w'?'w':'m'};}
  const counts=v=>{const o={};if(v&&typeof v==='object')for(const [k,n] of Object.entries(v))if(isSpecies(k)&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,1e6);return o;};
  result.fought=counts(raw.fought);result.defeated=counts(raw.defeated);result.caughtBy=counts(raw.caughtBy);
@@ -451,6 +451,19 @@ function openChest(state,key,level){
  for(const [k,v] of Object.entries(loot.items)){if(k==='stone')state.stones=Math.min(99,state.stones+v);else state.items[k]=Math.min(99,state.items[k]+v);}
  return loot;
 }
+// House finds are independent of cave chests and are consumed once per save.
+function claimHouseLoot(state,entry){
+ if(!entry||typeof entry.id!=='string'||!/^h:-?\d{1,8},-?\d{1,8}:[01]:(gold|item|chest|rare)$/.test(entry.id)||!entry.reward)return null;
+ const obtained=state.houseLoot||(state.houseLoot=[]);if(obtained.includes(entry.id))return null;
+ const gold=Math.min(Math.max(0,999999-state.gold),Math.max(0,Math.floor(entry.reward.gold||0))),items={};
+ for(const [id,n] of Object.entries(entry.reward.items||{})){
+  if(!Object.prototype.hasOwnProperty.call(ITEMS,id)||!Number.isInteger(n)||n<=0)continue;
+  const before=id==='stone'?state.stones:(state.items[id]||0),gain=Math.min(n,Math.max(0,99-before));
+  if(gain){items[id]=gain;if(id==='stone')state.stones+=gain;else state.items[id]=before+gain;}
+ }
+ if(!gold&&!Object.keys(items).length)return null;
+ state.gold+=gold;obtained.push(entry.id);return {gold,items};
+}
 function visit(state,key){if(state.visited.includes(key))return false;state.visited.push(key);return true;}
 function buy(state,item,count=1){
  const data=ITEMS[item];
@@ -572,6 +585,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
+

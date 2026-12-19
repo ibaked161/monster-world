@@ -100,7 +100,7 @@ const Cloud={
   if(!r||!r.data||typeof r.data!=='object'||!r.data.state)throw new Error('Zu diesem Code gibt es keinen Spielstand.');
   const st=r.data.state;st.cloudCode=c;if(typeof window!=='undefined')window.__mwLoading=true;
   localStorage.setItem('mw-monsters-v1',JSON.stringify(st));
-  if(r.data.pos&&Number.isInteger(r.data.pos.x)&&Number.isInteger(r.data.pos.y))localStorage.setItem('mw-v1',JSON.stringify({x:r.data.pos.x,y:r.data.pos.y}));
+  if(r.data.pos&&Number.isInteger(r.data.pos.x)&&Number.isInteger(r.data.pos.y))localStorage.setItem('mw-v1',JSON.stringify({x:r.data.pos.x,y:r.data.pos.y,interior:r.data.pos.interior}));
   return true;
  }
 };
@@ -126,3 +126,4 @@ if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
 root.MWOnline={Online,Cloud,Trade,normCloud,nameProblem,checkName,nameError,simplify};
 if(typeof module!=='undefined')module.exports=root.MWOnline;
 })(typeof globalThis!=='undefined'?globalThis:window);
+
