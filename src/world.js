@@ -20,11 +20,24 @@ const hash=(x,y,s=0)=>{let n=Math.imul(x+12345,374761393)^Math.imul(y+6789,66826
 const isHome=(x,y)=>x>=0&&y>=0&&x<SIZE&&y<SIZE;
 const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(x)<LIMIT&&Math.abs(y)<LIMIT;
 function river(y){return 144+Math.round(9*Math.sin(y*.045)+4*Math.sin(y*.11))}
+/* Feste Brücken über den Silberfluss: ungefähr alle 90 Felder eine, an zufälliger Stelle im Abschnitt */
+const bridgeRows=new Map();
+function riverBridge(y){
+ const k=Math.floor(y/90);let c=bridgeRows.get(k);
+ if(c===undefined){
+  c=null;const base=k*90+20+Math.floor(hash(k,0,881)*50);
+  for(const o of [0,14,-14,28]){const cy=base+o,rx=river(cy);if(isHome(rx,cy)){if(Math.abs(cy+1-127)>=38){c=cy;break;}continue;}
+   if([-13,13].every(d=>climate(rx+d,cy).e<=0.4)){c=cy;break;}}
+  bridgeRows.set(k,c);
+ }
+ return c!==null&&y>=c&&y<=c+2;
+}
 /* ---------- Home map (unchanged layout, main roads now reach the map edges) ---------- */
 function homeTerrain(x,y){
  const d=Math.abs(x-river(y));
- if(d<=3)return y>=125&&y<=129?T.BRIDGE:T.WATER;
- if(d===4)return y>=125&&y<=129?T.PATH:T.SAND;
+ if(d<=3)return (y>=125&&y<=129)||riverBridge(y)?T.BRIDGE:T.WATER;
+ if(d===4)return (y>=125&&y<=129)||riverBridge(y)?T.PATH:T.SAND;
+ if(d<=10&&riverBridge(y))return T.PATH;
  const horizontal=Math.abs(y-127)<=1;
  const vertical=Math.abs(x-111)<=1;
  const village=x>=106&&x<=115&&y>=122&&y<=136;
@@ -183,8 +196,9 @@ function caveCell(x,y){
 function rawBiome(x,y){return biomeOf(climate(x,y));}
 function baseTerrain(x,y){
  const d=Math.abs(x-river(y));
- if(d<=3)return T.WATER;
- if(d===4)return T.SAND;
+ if(d<=3)return riverBridge(y)?T.BRIDGE:T.WATER;
+ if(d===4)return riverBridge(y)?T.PATH:T.SAND;
+ if(d<=10&&riverBridge(y))return T.PATH;
  const c=climate(x,y),b=biomeOf(c);
  if(b==='See')return c.e<-0.47?T.WATER:T.SAND;
  if(c.e>0.42)return b==='Vulkanland'&&fbm(x/9,y/9,701,2)>0.25?T.LAVA:T.ROCK;
