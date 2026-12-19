@@ -1,8 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const M=require('../src/monsters'),manifest=JSON.parse(fs.readFileSync('assets/monster-hd/manifest.json','utf8')),source=fs.readFileSync('src/monster-art.js','utf8');
-assert.equal(manifest.cellSize,192);assert.equal(manifest.columns,5);assert.equal(manifest.rows,5);assert.equal(manifest.sheetSize,960);assert.equal(manifest.ids.length,633+manifest.restoredCount);assert.equal(new Set(manifest.ids).size,manifest.ids.length);assert.ok(manifest.restoredCount>=20);
-assert.equal(manifest.originalArtCount,625);assert.equal(manifest.remasteredStarterCount,8);
+assert.equal(manifest.cellSize,192);assert.equal(manifest.columns,5);assert.equal(manifest.rows,5);assert.equal(manifest.sheetSize,960);assert.equal(manifest.ids.length,manifest.originalArtCount+manifest.remasteredStarterCount+manifest.restoredCount+manifest.newArtCount);assert.equal(new Set(manifest.ids).size,manifest.ids.length);assert.ok(manifest.restoredCount>=20);
+assert.equal(manifest.originalArtCount,625);assert.equal(manifest.remasteredStarterCount,8);assert.ok(Number.isInteger(manifest.newArtCount)&&manifest.newArtCount>=0);
+// Newly created species must ship with HD art. Only explicitly grandfathered legacy species may use old art.
+const pending=new Set(manifest.legacyPendingIds),hd=new Set(manifest.ids);
+assert.equal(pending.size,manifest.legacyPendingIds.length);
+for(const id of pending){assert.ok(M.SPECIES[id],'Unknown legacy species: '+id);assert.ok(!hd.has(id),'Remove restored HD species from legacy pending list: '+id);}
+for(const id of Object.keys(M.SPECIES))assert.ok(hd.has(id)||pending.has(id),'New Weedmon must ship with a 192px detail sprite: '+id);
+assert.equal(hd.size+pending.size,Object.keys(M.SPECIES).length);
 // Decode the dimensions and alpha bit directly from the lossless WebP header.
 const pages=manifest.batches.flatMap(b=>Array.from({length:Math.ceil(b.count/25)},(_,i)=>b.startSheet+i));
 assert.deepEqual(pages,Array.from({length:pages.length},(_,i)=>i));
@@ -19,7 +25,7 @@ const context={MWMonsters:M,Image:Img,document:{querySelectorAll:s=>nodes.filter
 for(const [i,id] of manifest.ids.entries()){assert.ok(M.SPECIES[id],id);const s=Art.hdSlot(id);const b=manifest.batches.find(b=>i>=b.offset&&i<b.offset+b.count);assert.ok(b);assert.equal(s.sheet,b.startSheet+Math.floor((i-b.offset)/25));assert.equal(s.tile,(i-b.offset)%25);}
 function finish(img){img.complete=true;img.naturalWidth=960;img.naturalHeight=960;img.onload?.();}
 function parseAttrs(s){return Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));}
-const id='mx1827';assert.equal(Art.hdSlot('mx2328'),null);
+const id='mx1827';for(const legacyId of pending)assert.equal(Art.hdSlot(legacyId),null,'legacy HD mapping '+legacyId);
 // Regular world/list art never requests a high resolution page.
 assert.equal(Art.canvas(id),null);assert.equal(images.length,1);assert.ok(images[0].src.includes('monster-atlases'));finish(images[0]);const world=Art.canvas(id);assert.equal(world.width,96);assert.equal(world.height,96);assert.ok(!Art.attrs(id).includes('data-monster-art-hd='));
 // Battle: standard art remains visible until HD has finished loading; only this detail is upgraded.
@@ -27,7 +33,7 @@ const normal=makeNode(parseAttrs(Art.attrs(id))),battle=makeNode(parseAttrs(Art.
 // A late standard image load cannot replace an already loaded high-resolution detail.
 images[0].onload();assert.ok(battle.src.includes('192-'));
 // Individual starter artwork also has an HD variant, while a failed high-res download retains the original.
-const starter=makeNode(parseAttrs(Art.attrs('glutdrak',true)));nodes.push(starter);const starterImg=images.at(-1);assert.ok(starterImg.src.includes('hd-25.webp'));assert.equal(starter.src,'assets/monsters/glutdrak.png');starterImg.onerror();assert.equal(parseAttrs(Art.attrs('glutdrak',true)).src,'assets/monsters/glutdrak.png');assert.equal(images.at(-1),starterImg,'failed HD should not retry each render');assert.equal(parseAttrs(Art.attrs('mw500',true)).src,'assets/monsters/mw500.png');
+const starter=makeNode(parseAttrs(Art.attrs('glutdrak',true)));nodes.push(starter);const starterImg=images.at(-1);assert.ok(starterImg.src.includes('hd-25.webp'));assert.equal(starter.src,'assets/monsters/glutdrak.png');starterImg.onerror();assert.equal(parseAttrs(Art.attrs('glutdrak',true)).src,'assets/monsters/glutdrak.png');assert.equal(images.at(-1),starterImg,'failed HD should not retry each render');const legacyIndividual=[...pending].find(id=>M.SPECIES[id].atlas===undefined);if(legacyIndividual)assert.equal(parseAttrs(Art.attrs(legacyIndividual,true)).src,'assets/monsters/'+legacyIndividual+'.png');
 const restored=makeNode(parseAttrs(Art.attrs('mooskrabb',true)));nodes.push(restored);const restoredImg=images.at(-1);assert.ok(restoredImg.src.includes('hd-26.webp'));assert.equal(restored.src,'assets/monsters/mooskrabb.png');finish(restoredImg);assert.ok(restored.src.includes('192-'));assert.equal(restored.getAttribute('data-monster-art-hd-ready'),'1');
 assert.ok(fs.readFileSync('src/monster-ui.js','utf8').includes("art(enemy.species,spriteClass('enemy',enemy),true)"));assert.ok(fs.readFileSync('src/monster-ui.js','utf8').includes("art(ours.species,spriteClass('player',ours),true)"));assert.ok(fs.readFileSync('src/phone.js','utf8').includes('MWMonsterArt.attrs(id,true)'));
 console.log(manifest.ids.length+' 192px detail sprites, '+pages.length+' lossless sheets, lazy battle/detail loading, 96px world sprites and safe fallback verified.');
