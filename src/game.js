@@ -421,13 +421,25 @@ function drawNpc(n){
  if(mark)bubble(x,y-(MWNpcArt.profile(n).small?24:29),mark,mark==='!'?'#f8d36a':'#bfe3a3');
 }
 const wanderCache=new Map();
-function wanderTile(mon){
- const key=mon.x+','+mon.y;
+/* Wilde Weedmons laufen bei jeder Runde einen anderen kleinen Weg (bis zu 4 Felder) vom Spawnpunkt weg und wieder zurück */
+const WANDER_RANGE=4;
+function wanderRoute(mon,cycle){
+ const key=mon.x+','+mon.y+','+cycle;
  if(wanderCache.has(key))return wanderCache.get(key);
- const dirs=[[1,0],[0,1],[-1,0],[0,-1]],offset=Math.floor(MWLife.hash(mon.x,mon.y,320)*4);
- let result=null;
- for(let i=0;i<4;i++){const [dx,dy]=dirs[(i+offset)%4],x=mon.x+dx,y=mon.y+dy,c=cell(x,y);if(walk(x,y)&&c.t===T.GRASS&&!c.object&&!c.settlement){result={dx,dy};break;}}
- wanderCache.set(key,result);if(wanderCache.size>256)wanderCache.delete(wanderCache.keys().next().value);return result;
+ const ok=(x,y)=>{const c=cell(x,y);return walk(x,y)&&c.t===T.GRASS&&!c.object&&!c.settlement;};
+ let route=null;
+ for(let k=0;k<6&&!route;k++){
+  const a=MWLife.hash(mon.x+cycle*13,mon.y+k*7,321)*Math.PI*2,r=2+Math.floor(MWLife.hash(mon.x,mon.y+cycle,322+k)*(WANDER_RANGE-1)),tx=Math.round(mon.x+Math.cos(a)*r),ty=Math.round(mon.y+Math.sin(a)*r*0.8);
+  if(!ok(tx,ty))continue;
+  const p=MW.path(mon.x,mon.y,tx,ty,'walk',260);
+  if(p&&p.length&&p.length<=WANDER_RANGE+2&&p.every(q=>ok(q.x,q.y)))route=[{x:mon.x,y:mon.y},...p];
+ }
+ if(!route){const dirs=[[1,0],[0,1],[-1,0],[0,-1]],off=Math.floor(MWLife.hash(mon.x,mon.y,320+cycle)*4);for(let i=0;i<4;i++){const [dx,dy]=dirs[(i+off)%4];if(ok(mon.x+dx,mon.y+dy)){route=[{x:mon.x,y:mon.y},{x:mon.x+dx,y:mon.y+dy}];break;}}}
+ wanderCache.set(key,route);if(wanderCache.size>400)wanderCache.delete(wanderCache.keys().next().value);return route;
+}
+function routeAt(route,f){
+ const n=route.length-1,d=Math.max(0,Math.min(1,f))*n,i=Math.min(n-1,Math.floor(d)),u=d-i,a=route[i],b=route[i+1];
+ return {dx:(a.x+(b.x-a.x)*u)-route[0].x,dy:(a.y+(b.y-a.y)*u)-route[0].y,sx:b.x-a.x};
 }
 function wildPosition(mon){
  const target=pendingAction?.type==='wild'&&pendingAction.mon.key===mon.key?pendingAction.mon.renderPos:null;
@@ -437,8 +449,8 @@ function wildPosition(mon){
  let dx=m.dx,dy=m.dy,face=m.face;
  // Catchable Weedmons keep their stable spawn IDs, but can walk one clear grass tile away.
  if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!MW.isCave(mon.x,mon.y)){
-  const step=wanderTile(mon);
-  if(step){dx=step.dx*m.travel*TILE;dy=step.dy*m.travel*TILE;if(step.dx)face=(step.dx>0)!==m.returning?-1:1;}
+  const cycle=Math.floor((lifeTime()+MWLife.hash(mon.x,mon.y,317)*9700)/10500),route=wanderRoute(mon,cycle);
+  if(route){const r=routeAt(route,m.travel);dx=r.dx*TILE;dy=r.dy*TILE;if(r.sx)face=(r.sx>0)!==m.returning?-1:1;}
  }
  const wx=(mon.x+.5)*TILE+dx,wy=(mon.y+.65)*TILE+dy;
  return {...m,face,x:wx-camera.x,y:wy-camera.y-m.bob,tx:Math.floor(wx/TILE),ty:Math.floor(wy/TILE)};
