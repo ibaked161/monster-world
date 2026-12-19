@@ -241,12 +241,16 @@ function actorsIn(x0,y0,x1,y1){
  for(const a of out)a.beaten=st.beaten.includes(a.key);
  return out;
 }
+function drawNpcArt(n,x,y,dir,small=false){
+ if(MWNpcArt.draw(ctx,n,x,y,dir))return;
+ const pal=n.pal||{shirt:'#4c81ad',hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'};
+ drawPerson(x,y,dir,false,0,{...pal,dark:'#2b2f3a',arm:pal.skin},small);
+}
 function drawActor(a){
  const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,dx=hero.tx-a.x,dy=hero.ty-a.y,near=Math.abs(dx)+Math.abs(dy)<=6;
  const dir=near?(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')):'down';
- drawPerson(x,y,dir,false,0,{...a.pal,dark:'#2b2f3a',arm:a.pal.skin},false);
- if(a.kind!=='road'){rect(ctx,x-2,y-11,4,3,'#c9a6e8');}
- if(!a.beaten&&near)bubble(x,y-24,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
+ drawNpcArt(a,x,y,dir);
+ if(!a.beaten&&near)bubble(x,y-29,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
 }
 function checkSight(){
  if(indoor||MonsterUI.busy()||camOn||!MonsterUI.hasTeam())return;
@@ -314,9 +318,9 @@ function bubble(x,y,text,color){
 }
 function drawNpc(n){
  const x=(n.x+.5)*TILE-camera.x,y=(n.y+.8)*TILE-camera.y,idle=Math.sin(last*0.003+n.x)>0.6?1:0;
- drawPerson(x,y-idle,npcFacing(n),false,0,{...n.pal,dark:'#2b2f3a',arm:n.pal.skin},n.small);
+ drawNpcArt(n,x,y-idle,npcFacing(n),n.small);
  const mark=MonsterUI.npcMarker(n.id);
- if(mark)bubble(x,y-(n.small?21:24),mark,mark==='!'?'#f8d36a':'#bfe3a3');
+ if(mark)bubble(x,y-(MWNpcArt.profile(n).small?24:29),mark,mark==='!'?'#f8d36a':'#bfe3a3');
 }
 function wildPosition(mon){
  const phase=last*0.002+mon.x*1.7+mon.y;
@@ -438,6 +442,18 @@ function indoorLayout(){
  const z=Math.max(.35,Math.min(2,(vw-12)/w,(vh-88)/h));
  return {z,ox:(vw-w*z)/2,oy:(vh-h*z)/2};
 }
+const interiorNpcCache=new WeakMap();
+function interiorNpc(i,e){
+ const cached=interiorNpcCache.get(e);if(cached)return cached;
+ const kind=i.building.kind,home=i.settlement||{name:'Sonnenruh',label:'Sonnenruh'};
+ if(e.action==='service'){
+  if(kind==='arena'&&i.settlement){const a=MonsterUI.arenaNpcFor(i.settlement);interiorNpcCache.set(e,a);return a;}
+  const role=kind==='heal'?'healer':'merchant';
+  const n=i.settlement?.npcs.find(n=>n.role===role)||MW.npcs.find(n=>n.id===(kind==='heal'?'lina':'mira'));
+  if(n){interiorNpcCache.set(e,n);return n;}
+ }
+ const n={id:i.room.key+':npc',name:e.name,role:'villager',seed:e.seed,home,x:i.building.door.x,y:i.building.door.y,dir:'down',pal:{shirt:e.shirt||'#4c81ad',hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'}};interiorNpcCache.set(e,n);return n;
+}
 function indoorService(){
  const r=indoor,kind=r.building.kind;
  if(!kind)return;
@@ -478,8 +494,7 @@ function indoorAction(e){
  if(e.action==='service'){indoorService();return;}
  const dx=e.x-i.x,dy=e.y-i.y;if(dx||dy)i.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
  if(e.action==='talk'){
-  const loc=i.settlement||{name:'Sonnenruh',label:'Sonnenruh'};
-  MonsterUI.talk({id:i.room.key+':npc',name:e.name,role:'villager',seed:e.seed,home:loc,x:i.building.door.x,y:i.building.door.y,dir:'down',pal:{shirt:e.shirt,hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'}});
+  MonsterUI.talk(interiorNpc(i,e));
  }else if(e.action==='loot'){
   const st=MonsterUI.getState();
   if(st.houseLoot?.includes(e.id)){say('Hier ist nichts mehr.');return;}
@@ -510,10 +525,8 @@ function drawIndoor(){
  const st=MonsterUI.getState();
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawActor:(e,x,y)=>{
   if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img?.complete&&img.naturalWidth)ctx.drawImage(img,x-10,y-20,20,20);return;}
-  const original=e.action==='service'?i.settlement?.npcs.find(n=>n.role===(i.building.kind==='heal'?'healer':'merchant')):null;
-  const pal=original?.pal||{shirt:e.shirt||(i.building.kind==='heal'?'#e7e0d1':i.building.kind==='arena'?'#b97d44':'#4c81ad'),hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'};
-  drawPerson(x,y,'down',false,0,{...pal,arm:pal.skin,dark:'#2b2f3a'});
-  bubble(x,y-20,'…','#ecd58d');
+  drawNpcArt(interiorNpc(i,e),x,y,'down');
+  bubble(x,y-28,'…','#ecd58d');
  }});
  const target=i.route[i.route.length-1]||i.next;
  if(target){ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(target.x*TILE+3,target.y*TILE+3,10,10);}
@@ -521,7 +534,7 @@ function drawIndoor(){
 }
 function indoorTap(px,py){
  const r=indoor.room,{z,ox,oy}=indoorLayout(),lx=(px-ox)/z,ly=(py-oy)/z,x=Math.floor(lx/TILE),y=Math.floor(ly/TILE);
- const st=MonsterUI.getState(),e=MWInteriors.hit(r,x,y,st.houseLoot||[])||r.entities.find(e=>(e.type==='npc'||e.type==='monster')&&Math.abs(lx-(e.x+.5)*TILE)<8&&ly>(e.y+.8)*TILE-20&&ly<(e.y+1)*TILE);
+ const st=MonsterUI.getState(),e=MWInteriors.hit(r,x,y,st.houseLoot||[])||r.entities.find(e=>(e.type==='npc'||e.type==='monster')&&Math.abs(lx-(e.x+.5)*TILE)<8&&ly>(e.y+.8)*TILE-28&&ly<(e.y+1)*TILE);
  indoorMove(x,y,e||null);
 }
 
@@ -585,7 +598,7 @@ canvas.addEventListener('pointerdown',e=>{
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<10&&py>ay-26&&py<ay+3){const spot=adjacentTo(a.x,a.y);if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
- for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-26&&py<ny+3){interactNpc(n);return}}
+ for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
  if(c.object==='house'&&c.house){enterHouse(c.house);return}
  const door=MW.housesIn(tx-1,ty-1,tx+1,ty+1).find(b=>b.door.x===tx&&b.door.y===ty);if(door){enterHouse(door);return}
  const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
@@ -715,5 +728,6 @@ restoreInterior();updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();
+
 
 

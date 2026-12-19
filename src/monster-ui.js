@@ -177,7 +177,7 @@ let talking=null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function face(npc){
  if(!npc)return '<div class="talk-face face-chest"></div>';
- const p=npc.pal||{};return '<div class="talk-face face-'+esc(npc.id.split('@')[0].replace(/\d/g,''))+'" style="--hair:'+esc(p.hat||p.hair||'#5d4035')+';--skin:'+esc(p.skin||'#e7bd94')+';--shirt:'+esc(p.shirt||'#4b9d89')+'"></div>';
+ return MWNpcArt.portrait(npc);
 }
 function dialog(npc,text,buttons,title){
  show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(title||npc.name)+'</p><p>'+text+'</p></div></div><div class="talk-buttons">'+buttons.map(([action,label,primary])=>'<button data-action="'+action+'" class="'+(primary?'primary-action':'')+'">'+label+'</button>').join('')+'</div>');
@@ -345,7 +345,7 @@ function startTrainer(tr){
  battle=baseBattle({wild:{key:tr.key,trainer:true},trainer:{...tr,team,idx:0},enemy:team[0],area:tr.town||hooks.regionHere?.()||'',areaClass,log:esc(tr.leader)+' schickt '+name(team[0].species)+' in den Kampf!'});
  M.count(state.fought,team[0].species);setSave();renderBattle();
 }
-function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',name:tr.leader,pal:tr.pal||{}};}
+function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal||{}};}
 let pendingTrainer=null;
 function challenge(tr){
  const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
@@ -492,7 +492,7 @@ function storyActors(x0,y0,x1,y1){
  return out;
 }
 /* ---------- Arena ---------- */
-function arenaNpc(arena){return {id:'arena',name:arena.leader,pal:{hair:'#2a2230',skin:'#e2b893',shirt:typeColor(arena.type)}};}
+function arenaNpc(arena){return {id:'arena',key:arena.key,kind:'arena',name:arena.leader,pal:{hair:'#2a2230',skin:'#e2b893',shirt:typeColor(arena.type)}};}
 const typeColor=t=>({Natur:'#6fae4e',Feuer:'#d9603f',Wasser:'#3f8fc9',Insekt:'#c9a53f',Stein:'#8a7a62',Luft:'#8a7ac9',Elektro:'#d9c23f',Eis:'#7fc3e0'}[t]||'#4b9d89');
 function openArena(settlement){
  if(!settlement)return;
@@ -631,6 +631,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
+
 

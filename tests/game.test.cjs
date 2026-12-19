@@ -6,12 +6,12 @@ const ctx={quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',c
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster;
-const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/heroes/'))this.naturalWidth=120;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
+const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/monsters.js','src/online.js','src/monster-ui.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/monsters.js','src/online.js','src/npc-art.js','src/monster-ui.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -102,9 +102,15 @@ H.leaveInterior();
 const heal=W.houses.find(b=>b.kind==='heal');
 H.teleport(heal.door.x,heal.door.y);H.enterHouse(heal,true);
 assert.equal(H.get().room.kind,'heal');
+const healerEntity=H.get().room.entities.find(e=>e.action==='service');
+assert.equal(H.interiorNpc(H.get(),healerEntity).id,'lina','home healer same NPC inside and outside');
+assert.deepEqual(sandbox.MWNpcArt.profile(H.interiorNpc(H.get(),healerEntity)),sandbox.MWNpcArt.profile(W.npcs.find(n=>n.id==='lina')));
+assert.ok(nodes.monsterContent.innerHTML.includes('data-npc-art'),'dialog renders procedural portrait');
+
 assert.equal(nodes.monsterOverlay.hidden,false,'healer dialog still opens');
 console.log('House integration smoke test passed');
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');
 })().catch(e=>{console.error(e);process.exit(1)});
+
 
 
