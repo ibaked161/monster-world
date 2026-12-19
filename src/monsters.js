@@ -166,6 +166,21 @@ const MOUNTS={
  swim:['blubbon','wellenhai','gletscherrobbe','kaiserpingeis','flutkoala','perlwyrm','riffpanzer','schollenwyrm'],
  fly:['sturmfalke','funkenfalter','glutdrak','fahnenwyrm','prismagreif','sonnenphoenix','felswyvern','polarwyrm','donnerrabe','kosmowacht','nachtgalopp']
 };
+/* Automatische Reittiere für alle weiteren voll entwickelten Weedmons (nach Name & Typ) */
+(function autoMounts(){
+ const evolving=new Set();for(const id of ORDER){const s=SPECIES[id];if(s.from)evolving.add(s.from);if(s.evolve)evolving.add(id);}
+ const LAND=/(fenn|drak|drach|keiler|eber|bär|baer|bock|fuchs|katz|groll|marder|geweih|luchs|hirsch|läufer|galopp|löwe|mähn|wolf|wuff|hund|tiger|mammut|fant|rhino|nashorn|yeti|stier|büffel|minotaur|kirin|kitz|reh$|widder|stegor|saur|ceratops|dachs|pangolin|panda|kamel|ross|hengst|fennek|pranke|koloss|kolossis|kolossor)/i;
+ const SWIM=/(hai|wal$|wal[^dl]|robbe|rochen|pingu|pingeis|otter|krake|nautil|narw|hippo|wyrm|drachen|drakon|naga|hydra|levia|flosse|seeschlange|basilisk|kavalier|koala|panzer|schild|koloss|titan|mantavex|thalassor|nepturax|octavyr)/i;
+ const FLY=/(falke|falk$|greif|phönix|phoenix|wyvern|rabe|kauz|eule|adler|geier|sperber|kranich|reiher|fasan|schwinge|segler|feder|flatter|aar$|avis|drak|drach|drakon|wyrm|kirin)/i;
+ const add=(k,id)=>{if(!MOUNTS[k].includes(id))MOUNTS[k].push(id);};
+ for(const id of ORDER){
+  const s=SPECIES[id];if(!s||s.boss||evolving.has(id))continue;const n=s.name,t=s.type;
+  if(!s.fishOnly&&t!=='Wasser'&&t!=='Insekt'&&LAND.test(n)&&!/(wyrm|naga|schwinge|segler|flosse)/i.test(n))add('land',id);
+  if((t==='Wasser'||(t==='Eis'&&/(robbe|pingu|wal|hai|flosse|rochen)/i.test(n)))&&SWIM.test(n))add('swim',id);
+  if(!s.fishOnly&&(t==='Luft'||t==='Feuer'||t==='Elektro'||t==='Eis'||t==='Natur'||t==='Stein')&&FLY.test(n)&&!(t!=='Luft'&&/wyrm/i.test(n)&&t!=='Feuer'&&t!=='Eis'))add('fly',id);
+  if(!s.fishOnly&&t==='Luft'&&/(falter|motte|flitz|geist|titan|krone)/i.test(n)&&s.hp>=7)add('fly',id);
+ }
+})();
 const FLY_BADGES=4;
 function mountTypes(id){return Object.keys(MOUNTS).filter(k=>MOUNTS[k].includes(id));}
 function mountsOf(state){

@@ -156,6 +156,8 @@ Voll entwickelte Monster im Team können dich tragen:
 - **Schwimmen (🌊):** Mit Blubbon, Wellenhai, Gletscherrobbe, Kaiserpingeis, Flutkoala, Perlwyrm, Riffpanzer oder Schollenwyrm im Team läufst du einfach ins Wasser und schwimmst los.
 - **Fliegen (🪽):** z. B. Sturmfalke, Glutdrak, Fahnenwyrm, Prismagreif, Sonnenphönix, Felswyvern, Polarwyrm, Donnerrabe und Kosmowacht (11 Arten) fliegen mit dir über Wälder, Berge und Seen. Das geht erst ab 4 Orden und nicht in Höhlen. Gelandet wird mit „🛬 Landen“ über Land oder Wasser (zum Landen auf Wasser brauchst du ein Schwimm-Monster). In der Luft greifen dich keine Trainer an.
 
+Neben den 32 handverlesenen Reittieren werden alle anderen voll entwickelten Weedmons automatisch nach Typ und Name eingeordnet (z. B. -hirsch, -luchs, -koloss zum Reiten; -hai, -rochen, -flosse zum Schwimmen; -falke, -greif, -schwinge, -kauz zum Fliegen). Insgesamt sind es über 800 Reittiere.
+
 Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster, ob es ein Reittier ist.
 
 ## Technik

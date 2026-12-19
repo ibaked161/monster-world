@@ -217,6 +217,8 @@ const MOUNT_SEATS={
  prismagreif:[.55,.50],sonnenphoenix:[.56,.51],felswyvern:[.56,.50],
  polarwyrm:[.57,.54],donnerrabe:[.53,.49],kosmowacht:[.57,.47]
 };
+// All other mounts get a standard saddle by movement kind (swimmers sit lower in the water).
+for(const [k,list] of Object.entries(MWMonsters.MOUNTS))for(const id of list)if(!MOUNT_SEATS[id])MOUNT_SEATS[id]=k==='swim'?[.56,.45]:k==='fly'?[.55,.50]:[.57,.48];
 const RIDER_PALS={
  neon:['#151c25','#303f4b','#58717a','#111922','#4b8c84'],
  explorer:['#342a22','#674b30','#a77b45','#37251a','#ddbb76'],
