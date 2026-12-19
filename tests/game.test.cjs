@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const noop=()=>{};
-const drawCalls=[], loadedImages=[],spriteDraws=[],scales=[];
-const ctx={quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(...a){drawCalls.push('sprite');spriteDraws.push(a)},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
+const drawCalls=[], loadedImages=[],spriteDraws=[],scales=[],transforms=[];
+const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(...a){drawCalls.push('sprite');spriteDraws.push(a)},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster;
@@ -18,6 +18,14 @@ const wild={species:'minzhopp',x:117,y:124,level:2};
 drawCalls.length=0;sandbox.testDrawWild(wild);
 assert.ok(drawCalls.includes('sprite'),'loaded wild sprite rendered');
 assert.ok(!drawCalls.includes('#e6b45e'),'loaded sprite must not have a yellow placeholder');
+assert.deepEqual(transforms.at(-1),[2,0,0,2,0,0],'world canvas uses twice the logical resolution');
+assert.equal(nodes.world.width,390);
+assert.equal(nodes.world.height,844);
+assert.deepEqual(spriteDraws.at(-1).slice(-2),[25,25],'ordinary Weedmon gets a larger clear silhouette');
+assert.equal(ctx.imageSmoothingEnabled,false,'pixel terrain rendering stays crisp');
+const photoCropStart=spriteDraws.length;nodes.camShutter.handlers.click();
+const photoCrop=spriteDraws.slice(photoCropStart).find(a=>a[0]===nodes.world);
+assert.deepEqual(photoCrop.slice(1),[32,168,326,438,0,0,163,219],'camera samples the correct high-resolution viewport');
 drawCalls.length=0;sandbox.testDrawWild({...wild,shiny:true});
 assert.ok(drawCalls.includes('sprite'),'shiny sprite rendered');
 assert.ok(!drawCalls.includes('#e6b45e'),'shiny sprite must not have a yellow placeholder');

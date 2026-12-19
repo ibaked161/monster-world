@@ -6,6 +6,8 @@ document.addEventListener?.('touchmove',e=>{if(e.touches.length>1)e.preventDefau
 const {SIZE,CHUNK,TILE,START,T,houses,hash,terrain,cell,walk,path,region}=MW;
 const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
+// Draw at twice the logical world resolution; navigation still uses the original tile grid.
+const WORLD_DETAIL=2;
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
@@ -13,6 +15,16 @@ const chunkCache=new Map();let visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
+// Filter only the monster artwork when reducing its original 64/96px texture.
+ // Terrain, text and UI retain their crisp original pixel grid.
+function drawWeedmonSprite(img,x,y,size){
+ const smoothing=ctx.imageSmoothingEnabled,quality=ctx.imageSmoothingQuality;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(img,x,y,size,size);
+ ctx.imageSmoothingEnabled=smoothing;ctx.imageSmoothingQuality=quality||'low';
+}
+function wildSize(mon){const sp=MWMonsters.SPECIES[mon.species];return mon.boss?36:sp.legendary?44:sp.elite||mon.bounty?32:25;}
+function companionSize(mon){const sp=MWMonsters.SPECIES[mon.species];return sp.legendary?34:sp.elite?26:21;}
 function shinySprite(id){
  if(shinySprites.has(id))return shinySprites.get(id);
  const img=wildSprite(id);if(!img||(!img.getContext&&(!img.complete||!img.naturalWidth)))return null;
@@ -199,7 +211,7 @@ function drawMounted(){
  const top=y+5-lift-bob;
  ctx.save();
  if(swim){ctx.beginPath();ctx.rect(x-20,top-size-4,40,size-3);ctx.clip();}
- const paint=()=>{ctx.translate(Math.round(x),Math.round(top));ctx.scale(face,1);ctx.drawImage(img,-size/2,-size,size,size);};paint();ctx.restore();
+ const paint=()=>{ctx.translate(Math.round(x),Math.round(top));ctx.scale(face,1);drawWeedmonSprite(img,-size/2,-size,size);};paint();ctx.restore();
  if(swim){const w=Math.sin(t*4)*1.5;rect(ctx,x-13+w,top-5,26,2,'#e8f6ff');rect(ctx,x-9-w,top-2,18,1,'#bfe6ff');}
  // Held sitzt oben drauf (ohne Laufanimation)
  const feet=Math.round(top-size*(fly?0.5:swim?0.3:0.45));
@@ -228,9 +240,9 @@ let compFace=1;
 function drawCompanion(c){
  const img=(c.mon.shiny&&shinySprite(c.mon.species))||wildSprite(c.mon.species);if(!img)return;
  if(Math.abs(c.dx)>2)compFace=c.dx>0?-1:1;
- const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=MWMonsters.SPECIES[c.mon.species].legendary?32:MWMonsters.SPECIES[c.mon.species].elite?24:18;
+ const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=companionSize(c.mon);
  rect(ctx,x-6,y+2,12,3,'#00000033');
- if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);ctx.drawImage(img,-size/2,-size,size,size);ctx.restore();}
+ if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();}
  const t=MWMonsters.friendTier(c.mon);
  if(!emote&&!moving&&t>=3&&Math.sin(last*0.0011+c.mon.id)>0.995)emote={text:'♥',until:last+1400};
  if(emote){if(last>emote.until)emote=null;else bubble(x,y-size+1,emote.text,emote.text==='♥'?'#ff9fb5':'#cfe8ff');}
@@ -367,12 +379,12 @@ function visibleWilds(){
  return list.filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
 }
 function drawWild(mon){
- const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species),sp=MWMonsters.SPECIES[mon.species],size=mon.boss?34:sp.legendary?42:sp.elite?30:mon.bounty?30:22;
+ const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species),sp=MWMonsters.SPECIES[mon.species],size=wildSize(mon);
  if(sp.legendary||sp.elite){const pulse=3+Math.sin(last*.004)*2;ctx.beginPath();ctx.ellipse(p.x,p.y-4,size*.46+pulse,size*.20+pulse,0,0,Math.PI*2);ctx.strokeStyle=sp.legendary?'#ffe58daa':'#c8a9ff88';ctx.lineWidth=1.5;ctx.stroke();}
  if(mon.bounty){const pulse=5+Math.sin(last*0.005)*2;ctx.fillStyle='#c9302c44';ctx.beginPath();ctx.ellipse(p.x,p.y-11,size*.55+pulse,size*.42+pulse,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff6b4a99';ctx.lineWidth=1;ctx.stroke();}
  if(mon.boss){const pulse=6+Math.sin(last*0.004)*2;ctx.fillStyle='#3a1f5a55';ctx.beginPath();ctx.ellipse(p.x,p.y-12,size*.55+pulse,size*.45+pulse,0,0,Math.PI*2);ctx.fill()}
  rect(ctx,p.x-size/2+4,p.y-2,size-8,3,'#00000038');
- if(img&&(img.getContext||(img.complete&&img.naturalWidth)))ctx.drawImage(img,Math.round(p.x-size/2),Math.round(p.y-size),size,size);
+ if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,Math.round(p.x-size/2),Math.round(p.y-size),size);
  else if(!sp.minLevel){rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
  if(mon.shiny){const t=last*0.006+mon.x;for(let i=0;i<3;i++){const a=t+i*2.1,sx=p.x+Math.cos(a)*12,sy=p.y-12+Math.sin(a)*10;if(Math.sin(t*2+i)>0)rect(ctx,sx,sy,2,2,'#fff6a8')}}
  const sway=Math.round(Math.sin(last*0.008+mon.x)*1.2),gx=(mon.x+.5)*TILE-camera.x,gy=(mon.y+.95)*TILE-camera.y;
@@ -452,7 +464,7 @@ function atmosphere(here,x0,y0,x1,y1){
  if(w==='Gewitter'){const t=Math.floor(last/700),h=hash(t,1,97);if(h<0.04&&(last%700)<120){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(0,0,vw,vh)}}
 }
 function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2=hash(i,9,92);const x=((h*vw*1.3+last*0.01*(1+h2))%(vw+20))-10,y=((h2*vh+last*speed*(1+h))%vh+vh)%vh;rect(ctx,x,y,size>0.8?2:1,size>0.8?2:1,color)}}
-function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;follow();draw()}
+function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw*WORLD_DETAIL;canvas.height=vh*WORLD_DETAIL;ctx.setTransform(WORLD_DETAIL,0,0,WORLD_DETAIL,0,0);ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
 function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y}}:{})}))}catch{}}
@@ -545,7 +557,7 @@ function drawIndoor(){
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawActor:(e,x,y)=>{
-  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))ctx.drawImage(img,x-10,y-20,20,20);return;}
+  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-12,y-24,24);return;}
   drawNpcArt(interiorNpc(i,e),x,y,'down');
   bubble(x,y-28,'…','#ecd58d');
  }});
@@ -657,7 +669,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(indoor){indoorTap(px,py);return;}
  if(auto){stopAuto('Auto-Lauf angehalten.');route=[];marker=null;return;}
  let selected=null,dist=Infinity;
- for(const mon of visibleWilds()){const p=wildPosition(mon),sp=MWMonsters.SPECIES[mon.species],size=sp.legendary?42:mon.boss?34:sp.elite||mon.bounty?30:22,d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected=mon;dist=d}}
+ for(const mon of visibleWilds()){const p=wildPosition(mon),size=wildSize(mon),d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected=mon;dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
@@ -766,7 +778,7 @@ function snap(){
  const inFrame=visibleWilds().filter(m=>{const p=wildPosition(m);return p.x>fx&&p.x<fx+fw&&p.y-8>fy&&p.y-8<fy+fh});
  const species=[...new Set(inFrame.map(m=>m.species))];
  const c=document.createElement('canvas');c.width=fw;c.height=fh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- let img='';try{g.drawImage(canvas,fx,fy,fw,fh,0,0,fw,fh);img=c.toDataURL('image/jpeg',0.82);}catch{}
+ let img='';try{g.drawImage(canvas,fx*WORLD_DETAIL,fy*WORLD_DETAIL,fw*WORLD_DETAIL,fh*WORLD_DETAIL,0,0,fw,fh);img=c.toDataURL('image/jpeg',0.82);}catch{}
  camUI.classList.remove('flash');void camUI.offsetWidth;camUI.classList.add('flash');
  if(!img){say('Foto konnte nicht gespeichert werden.');return;}
  const meta={night:isNight(),weather:weatherAt(hero.tx,hero.ty)};
