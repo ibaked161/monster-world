@@ -60,7 +60,7 @@ function evoChain(id){
  const chain=[root];guard=0;while(SP[chain[chain.length-1]].evolve&&guard++<8)chain.push(SP[chain[chain.length-1]].evolve.into);
  if(chain.length<2)return '<h3 class="app-h">Entwicklung</h3><p class="beast-line">Dieses Weedmon entwickelt sich nicht weiter.</p>';
  const stage=x=>'<div class="evo-stage'+(x===id?' here':'')+'">'+(known(x)?'<img '+MWMonsterArt.attrs(x)+' alt="">':'<span class="evo-unknown">?</span>')+'<small>'+(known(x)?esc(SP[x].name):'???')+'</small></div>';
- let html='';chain.forEach((x,k)=>{if(k)html+='<div class="evo-arrow">➜<small>Lv. '+SP[chain[k-1]].evolve.level+'</small></div>';html+=stage(x);});
+ let html='';chain.forEach((x,k)=>{html+=k?'<div class="evo-step"><div class="evo-arrow">➜<small>Lv. '+SP[chain[k-1]].evolve.level+'</small></div>'+stage(x)+'</div>':stage(x);});
  const ev=SP[id].evolve;
  return '<h3 class="app-h">Entwicklung</h3><div class="evo-chain">'+html+'</div><p class="beast-line">'+(ev?'Entwickelt sich ab <strong>Level '+ev.level+'</strong> zu '+(known(ev.into)?esc(SP[ev.into].name):'???')+'.':'Letzte Entwicklungsstufe.')+'</p>';
 }

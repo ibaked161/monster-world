@@ -427,3 +427,4 @@ img{-webkit-user-drag:none}
 .evo-unknown{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;opacity:.45;border:2px dashed currentColor;border-radius:10px}
 .evo-arrow{display:flex;flex-direction:column;align-items:center;font-size:16px;opacity:.85}
 .evo-arrow small{font-size:10px;font-weight:800;white-space:nowrap}
+.evo-step{display:flex;align-items:center;gap:4px}
