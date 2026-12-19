@@ -646,7 +646,7 @@ function drawLamp(l){
 function rainSlot(x,y,slot){const h=hash(Math.floor(x/160)+slot*31,Math.floor(y/160),990),z=zone(x,y);if(MW.isCave(x,y)||snowy(z)||z==='Wüste'||z==='Vulkanland'||z==='ash')return false;return h<0.28;}
 function puddleLevel(){const s=Math.floor(Date.now()/240000);if(rainSlot(hero.tx,hero.ty,s))return 1;if(rainSlot(hero.tx,hero.ty,s-1))return Math.max(0,1-(Date.now()%240000)/240000);return 0;}
 function drawPuddles(x0,y0,x1,y1){
- const lv=puddleLevel();if(lv<=0.02)return;const raining=['Regen','Gewitter'].includes(weatherAt(hero.tx,hero.ty));
+ const lv=puddleLevel();if(lv<=0.02||!ctx.ellipse)return;const raining=['Regen','Gewitter'].includes(weatherAt(hero.tx,hero.ty));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(hash(x,y,557)<.9)continue;const c=cell(x,y);if((c.t!==T.GRASS&&c.t!==T.PATH)||c.object)continue;
   const sx=(x+.5)*TILE-camera.x+(hash(x,y,558)-.5)*6,sy=(y+.6)*TILE-camera.y,w=4+hash(x,y,559)*4;
   ctx.globalAlpha=.55*lv;ctx.fillStyle='#4f7392';ctx.beginPath();ctx.ellipse(sx,sy,w,w*.38,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b9d6ea';ctx.fillRect(Math.round(sx-w*.4),Math.round(sy-1),2,1);
@@ -655,7 +655,7 @@ function drawPuddles(x0,y0,x1,y1){
 }
 /* Morgennebel, Morgen-/Abendrot, Blitze */
 function skyEffects(here){
- if(here==='Höhle')return;
+ if(here==='Höhle'||!ctx.createLinearGradient)return;
  const h=gameHour();
  // Morgen- und Abendrot
  const glow=h>=4.5&&h<7.5?Math.sin((h-4.5)/3*Math.PI):h>=17&&h<20.5?Math.sin((h-17)/3.5*Math.PI):0;
