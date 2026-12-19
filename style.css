@@ -332,3 +332,5 @@ button:disabled{opacity:.5;cursor:default}
 @keyframes bitePulse{to{transform:translateX(-50%) scale(1.08)}}
 .camera-mode .fish-btn{display:none}
 .legend-arrow{color:#2f80ed;margin-right:4px;font-size:12px;text-shadow:0 0 2px #fff}
+.mount-btn{position:absolute;right:12px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:4;background:#2f5d3a;border-color:#a8e0a0;font-size:15px;min-width:118px}
+.camera-mode .mount-btn{display:none}

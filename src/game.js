@@ -123,7 +123,77 @@ const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',
 /* ---------- Begleiter ---------- */
 let trail=[];
 function recordTrail(){const l=trail[trail.length-1];if(!l||Math.hypot(l.x-hero.x,l.y-hero.y)>=2)trail.push({x:hero.x,y:hero.y});if(trail.length>60)trail.shift();}
+/* ---------- Reittiere: Reiten, Schwimmen, Fliegen ---------- */
+let mount=null; // null | 'ride' | 'fly'
+const mountBtn=$('mountBtn');
+function mounts(){return MWMonsters.mountsOf(MonsterUI.getState());}
+const onWater=(x,y)=>cell(x,y).t===T.WATER&&cell(x,y).blocked;
+function moveMode(){if(mount==='fly')return 'fly';return mounts().swim?'swim':'walk';}
+function speedFactor(){if(mount==='fly')return 2.4;if(onWater(hero.tx,hero.ty))return 1.4;return mount==='ride'?1.8:1;}
+function riddenMon(){const m=mounts();if(mount==='fly')return m.fly;if(onWater(hero.tx,hero.ty))return m.swim;if(mount==='ride')return m.land;return null;}
+function checkMount(){
+ const m=mounts();
+ if(mount==='ride'&&!m.land)mount=null;
+ if(mount==='fly'&&(!m.fly||MW.isCave(hero.tx,hero.ty)))mount=null;
+}
+function mountOptions(){
+ const m=mounts(),cave=MW.isCave(hero.tx,hero.ty),opts=[null];
+ if(m.land)opts.push('ride');
+ if(m.fly&&m.flyUnlocked&&!cave)opts.push('fly');
+ return opts;
+}
+function updateMountBtn(){
+ if(!mountBtn)return;
+ checkMount();
+ const opts=mountOptions(),m=mounts(),busy=MonsterUI.busy()||camOn;
+ const show=!busy&&(opts.length>1||mount);mountBtn.hidden=!show;if(!show)return;
+ const nm=x=>x?(x.nick||MWMonsters.SPECIES[x.species].name):'';
+ let label;
+ if(mount==='fly')label='🛬 Landen';
+ else if(mount==='ride')label=opts.includes('fly')?'🪽 Fliegen':'🚶 Absteigen';
+ else label=opts.includes('ride')?'🐾 Reiten':'🪽 Fliegen';
+ mountBtn.textContent=label;mountBtn.title=mount==='fly'?nm(m.fly):mount==='ride'?nm(m.land):'';
+}
+function toggleMount(){
+ if(MonsterUI.busy())return;
+ checkMount();const opts=mountOptions();
+ const i=opts.indexOf(mount),nextMount=opts[(i+1)%opts.length];
+ if(mount==='fly'&&nextMount!=='fly'){
+  const here=next||{x:hero.tx,y:hero.ty};
+  if(!MW.passable(here.x,here.y,mounts().swim?'swim':'walk')){say('Hier kannst du nicht landen – flieg über Land oder einen Weg.');return}
+ }
+ route=[];marker=null;pendingAction=null;
+ const m=mounts(),nm=x=>x.nick||MWMonsters.SPECIES[x.species].name;
+ mount=nextMount;fishing=null;trail=[];
+ if(mount==='ride')say('Du reitest auf '+nm(m.land)+'. 🐾');
+ else if(mount==='fly')say(nm(m.fly)+' hebt mit dir ab! 🪽');
+ else say(onWater(hero.tx,hero.ty)?'Du schwimmst weiter.':'Du bist wieder zu Fuß unterwegs.');
+ updateMountBtn();
+}
+mountBtn?.addEventListener('click',toggleMount);
+function drawMounted(){
+ const mon=riddenMon();if(!mon)return false;
+ const img=(mon.shiny&&shinySprite(mon.species))||wildSprites.get(mon.species);
+ if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return false;
+ const x=hero.x-camera.x,y=hero.y-camera.y,moving=!!next,fly=mount==='fly',swim=!fly&&onWater(hero.tx,hero.ty);
+ const t=last*0.001,lift=fly?18+Math.sin(t*3)*2.5:0,bob=moving?Math.abs(Math.sin(last*0.02))*2:Math.abs(Math.sin(t*2.5))*1;
+ const face=hero.dir==='left'?1:hero.dir==='right'?-1:compFace,size=fly?32:swim?28:34;
+ // Schatten
+ rect(ctx,x-(fly?7:9),y+2,fly?14:18,fly?3:4,fly?'#00000022':'#00000033');
+ const top=y+5-lift-bob;
+ ctx.save();
+ if(swim){ctx.beginPath();ctx.rect(x-20,top-size-4,40,size-3);ctx.clip();}
+ const paint=()=>{ctx.translate(Math.round(x),Math.round(top));ctx.scale(face,1);ctx.drawImage(img,-size/2,-size,size,size);};paint();ctx.restore();
+ if(swim){const w=Math.sin(t*4)*1.5;rect(ctx,x-13+w,top-5,26,2,'#e8f6ff');rect(ctx,x-9-w,top-2,18,1,'#bfe6ff');}
+ // Held sitzt oben drauf (ohne Laufanimation)
+ const feet=Math.round(top-size*(fly?0.5:swim?0.3:0.45));
+ drawPerson(Math.round(x),feet,hero.dir,false,0,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL);
+ // Beine des Helden verschwinden im Fell/Gefieder: untere Hälfte des Monsters nochmal drüber
+ if(!swim){ctx.save();ctx.beginPath();ctx.rect(x-24,feet-6,48,size);ctx.clip();paint();ctx.restore();}
+ return true;
+}
 function companionPos(){
+ if(mount||onWater(hero.tx,hero.ty))return null;
  const mon=MonsterUI.activeMon?.();if(!mon||trail.length<2)return null;
  let need=18,i=trail.length-1,px=hero.x,py=hero.y;
  while(i>=0){const t=trail[i],d=Math.hypot(px-t.x,py-t.y);if(d>=need){const f=need/d;return {x:px+(t.x-px)*f,y:py+(t.y-py)*f,mon,dx:hero.x-(px+(t.x-px)*f)};}need-=d;px=t.x;py=t.y;i--;}
@@ -169,7 +239,7 @@ let fishing=null;
 const fishBtn=$('fishBtn');
 function fishArea(){const c=cell(hero.tx,hero.ty);if(MW.isCave(hero.tx,hero.ty))return 'Höhle';if(c.biome)return c.biome;const r=region(hero.tx,hero.ty);return r==='Frosthang'?'Frosthang':'default';}
 function updateFishBtn(){
- const st=MonsterUI.getState(),can=st.keyItems.includes('rod')&&!next&&!route.length&&!MonsterUI.busy()&&!camOn&&!!MW.nearWater(hero.tx,hero.ty);
+ const st=MonsterUI.getState(),can=mount!=='fly'&&st.keyItems.includes('rod')&&!next&&!route.length&&!MonsterUI.busy()&&!camOn&&!!MW.nearWater(hero.tx,hero.ty);
  const show=can||!!fishing;fishBtn.hidden=!show;
  if(show)fishBtn.textContent=fishing?(fishing.phase==='bite'?'❗ Jetzt ziehen!':'🎣 Warten …'):'🎣 Angeln';
  fishBtn.classList.toggle('bite',fishing?.phase==='bite');
@@ -203,8 +273,8 @@ function drawFishing(){
  if(bite)bubble(bx,by-8,'!','#ffd84a');
 }
 fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
-setInterval(()=>{tickFishing();updateFishBtn();},120);
-function drawHero(){drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL)}
+setInterval(()=>{tickFishing();updateFishBtn();updateMountBtn();},120);
+function drawHero(){if(drawMounted())return;drawPerson(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime,MonsterUI.hero()?.gender==='w'?HEROINE_PAL:HERO_PAL)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
  if(Math.abs(dx)+Math.abs(dy)>4)return n.dir;
@@ -326,7 +396,7 @@ function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-function save(){if(window.__mwLoading)return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty}))}catch{}}
+function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty}))}catch{}}
 
 function adjacentTo(x,y){
  const options=[[0,1],[1,0],[-1,0],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>walk(p.x,p.y));
@@ -336,8 +406,8 @@ function adjacentTo(x,y){
 }
 function move(tx,ty,action=null){
  if(MonsterUI.busy())return;
- const origin=next||{x:hero.tx,y:hero.ty};const p=path(origin.x,origin.y,tx,ty);
- if(p===null){say('Kein begehbarer Weg gefunden.');return}
+ const origin=next||{x:hero.tx,y:hero.ty};const p=path(origin.x,origin.y,tx,ty,moveMode());
+ if(p===null){say(mount==='fly'?'Dort kannst du nicht hinfliegen.':'Kein begehbarer Weg gefunden.');return}
  pendingAction=action?{...action,x:p.length?p[p.length-1].x:origin.x,y:p.length?p[p.length-1].y:origin.y}:null;
  route=p;marker=p.length?p[p.length-1]:next;
  if(!next&&!route.length){marker=null;if(pendingAction)runAction();}
@@ -360,16 +430,16 @@ function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||S
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b){move(b.door.x,b.door.y,{type:'door',house:b})}
-function teleport(x,y){trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
+function teleport(x,y){if(mount==='fly')mount=null;trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  if(MonsterUI.busy()){follow();return;}
- let remaining=dt*54;
+ let remaining=dt*54*speedFactor();
  while(remaining>0){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(mount!=='fly'&&checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  recordTrail();
  }
@@ -381,6 +451,7 @@ canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  let selected=null,dist=Infinity;
  for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
+ if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<10&&py>ay-26&&py<ay+3){const spot=adjacentTo(a.x,a.y);if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}

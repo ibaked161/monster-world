@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.0** mit 50 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.1** mit 150 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -46,7 +46,17 @@ Aktueller Stand: **Version 1.0** mit 50 Monsterarten und einer endlosen, prozedu
 
 ## Monster
 
-50 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+150 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+
+## Reittiere
+
+Voll entwickelte Monster im Team können dich tragen:
+
+- **Reiten (🐾):** z. B. Hainfenn, Glutdrak, Rindenbär, Felsbock, Hagelhirsch, Gletscherluchs, Blitzläufer und Nachtgalopp (15 Arten). Du bist fast doppelt so schnell.
+- **Schwimmen (🌊):** Mit Blubbon, Wellenhai, Gletscherrobbe, Kaiserpingeis, Flutkoala, Perlwyrm, Riffpanzer oder Schollenwyrm im Team läufst du einfach ins Wasser und schwimmst los.
+- **Fliegen (🪽):** z. B. Sturmfalke, Glutdrak, Fahnenwyrm, Prismagreif, Sonnenphönix, Felswyvern, Polarwyrm, Donnerrabe und Kosmowacht (11 Arten) fliegen mit dir über Wälder, Berge und Seen. Das geht erst ab 4 Orden und nicht in Höhlen. Gelandet wird mit „🛬 Landen“ über Land oder Wasser (zum Landen auf Wasser brauchst du ein Schwimm-Monster). In der Luft greifen dich keine Trainer an.
+
+Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster, ob es ein Reittier ist.
 
 ## Technik
 

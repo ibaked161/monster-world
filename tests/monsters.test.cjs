@@ -58,3 +58,14 @@ assert.ok(!M.canUse('poisonheal',pm));assert.ok(!M.useItem(st3,'poisonheal',pm))
 pm.hp=10;st3.items.hyperpotion=1;assert.ok(M.useItem(st3,'hyperpotion',pm));assert.equal(pm.hp,Math.min(70,M.maxHP('blubbi',5)));
 st3.gold=100;assert.ok(M.buy(st3,'iceheal',5));assert.equal(st3.items.iceheal,5);
 console.log('Monster tests passed: status items, hostile saves, achievements, trades/cloud state, learnsets, status effects, arenas, night/shiny spawns, shop, items, evolution, quests, boss, save migration, sprites, NPC access.');
+
+// Reittiere
+{
+  const Mx=require('../src/monsters.js');
+  const st={team:[{species:'hainfenn',hp:10},{species:'wellenhai',hp:0},{species:'sturmfalke',hp:5}],badges:[1,2,3]};
+  const m=Mx.mountsOf(st);
+  if(!m.land||m.swim||!m.fly||m.flyUnlocked)throw new Error('mountsOf falsch');
+  st.badges.push(4);if(!Mx.mountsOf(st).flyUnlocked)throw new Error('Fliegen ab 4 Orden');
+  for(const k in Mx.MOUNTS)for(const id of Mx.MOUNTS[k])if(!Mx.SPECIES[id]||Mx.SPECIES[id].evolve)throw new Error('Reittier nicht final: '+id);
+  console.log('Reittiere ok');
+}

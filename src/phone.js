@@ -67,6 +67,7 @@ function dexApp(){
   '<h3 class="app-h">Werte</h3>'+statBar('KP',sp.hp)+statBar('Angriff',sp.attack)+statBar('Verteidigung',sp.defense)+
   '<h3 class="app-h">Typ</h3><p class="beast-line">Stark gegen: '+((M.STRONG[sp.type]||[]).map(badge).join(' ')||'–')+'</p><p class="beast-line">Anfällig für: '+(weakTo(sp.type).map(badge).join(' ')||'–')+'</p>'+
   '<h3 class="app-h">Attacken</h3>'+M.learnset(id).map(m=>'<p class="beast-line move-row"><span>Lv. '+m.level+'</span><strong>'+esc(m.name)+'</strong> '+badge(m.type)+(m.status?' <em>'+M.STATUS[m.status].name+'</em>':'')+'<small>'+m.power+'</small></p>').join('')+
+  (M.mountTypes(id).length?'<h3 class="app-h">Reittier</h3><p class="beast-line">'+M.mountTypes(id).map(t=>({land:'🐾 Man kann darauf reiten.',swim:'🌊 Trägt dich übers Wasser.',fly:'🪽 Kann mit dir fliegen (ab '+M.FLY_BADGES+' Orden).'})[t]).join(' ')+'</p>':'')+
   (evo||from?'<h3 class="app-h">Entwicklung</h3><p class="beast-line">'+(from?'Entwickelt sich aus '+(known(from)?esc(M.SPECIES[from].name):'???')+'. ':'')+(evo?'Entwickelt sich ab Lv. '+evo.level+' zu '+(known(evo.into)?esc(M.SPECIES[evo.into].name):'???')+'.':'')+'</p>':'')+
   '<h3 class="app-h">Lebensraum</h3><p class="beast-line">'+(sp.boss?'Mooswald (einzigartig)':sp.from?'Durch Entwicklung'+(hab.length?' · '+esc(hab.join(', ')):''):sp.fishOnly?'Beim Angeln':sp.night?'Nachts in der Wildnis':hab.length?esc(hab.join(', '))+(sp.rare?' · Selten, ab Level 18':''):'Wildnis')+'</p>';
  }
