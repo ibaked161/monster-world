@@ -1,0 +1,74 @@
+/* Transient world life: no new save fields and no changes to encounter generation. */
+(function(root){
+'use strict';
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),mod=(v,n)=>((v%n)+n)%n;
+function hash(x,y,s=0){let a=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s|0,1274126177);a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967296;}
+function wind(t,x=0,y=0){return Math.sin(t*.0013+x*.035+y*.021)*.7+Math.sin(t*.0028+x*.07)*.3;}
+function wildMotion(mon,t,night=false,pinned=false,near=false){
+ const seed=hash(mon.x,mon.y,317),p=mod(t+seed*9700,10500),angle=seed*6.283+p*.0014;
+ if(pinned||mon.boss||mon.bounty)return {dx:0,dy:0,bob:pinned?0:Math.abs(Math.sin(t*.003))*1,face:1,mode:'watch'};
+ const rest=night?3600:2200;
+ if(p<rest&&!near)return {dx:0,dy:0,bob:Math.sin(t*.002)*.45,face:seed>.5?1:-1,mode:night?'sleep':'rest'};
+ if(p<rest+2100&&!near)return {dx:Math.sin((p-rest)/2100*Math.PI)*3,dy:0,bob:Math.sin(p*.009)*.6,face:seed>.5?1:-1,mode:'feed'};
+ const local=clamp((p-rest-2100)/1800,0,1)*clamp((10500-p)/1500,0,1),travel=Math.sin(Math.PI*clamp((p-rest-2100)/(10500-rest-2100),0,1));
+ return {dx:Math.sin(angle)*4*local,dy:Math.cos(angle)*2*local,bob:Math.abs(Math.sin(p*.012))*1.65*local,face:Math.cos(angle)>.0?-1:1,mode:'roam',travel,returning:p>(10500+rest+2100)/2};
+}
+function npcMotion(n,t,night=false,held=false){
+ if(held||(n.role!=='villager'&&n.id!=='tom'))return {dx:0,dy:0,dir:n.dir||'down',bob:0};
+ const seed=hash(n.x,n.y,339),p=mod(t+seed*13000,16000),duration=night?3000:6000;
+ if(p>=duration)return {dx:0,dy:0,dir:n.dir||'down',bob:0};
+ const f=p/duration,a=Math.sin(f*Math.PI),dir=seed>.5?1:-1;
+ return {dx:dir*a*(night?3:6),dy:Math.sin(f*2*Math.PI)*1.5,dir:(f<.5?dir:-dir)>0?'right':'left',bob:Math.abs(Math.sin(p*.018))*.9};
+}
+function pixel(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
+function ground(c,wx,wy,x,y,t,terrain,zone,colors){
+ const h=hash(wx,wy,310),s=wind(t,wx*16,wy*16),px=x+2+Math.floor(hash(wx,wy,311)*10),py=y+4+Math.floor(hash(wx,wy,312)*9);
+ if(terrain==='water'){
+  const p=mod(t*.0011+h*3,3);if(h>.28){const a=Math.round(p*5);pixel(c,x+2+a,y+5+Math.floor(h*5),4+Math.floor(h*3),1,'#a5e0dc66');if(p<1.4)pixel(c,x+3+a,y+6+Math.floor(h*5),2,1,'#e1f8e98a');}
+  if(h>.92){c.strokeStyle='#c9f3ee77';c.lineWidth=.6;c.beginPath();c.ellipse(x+8,y+8,2+p*2,.7+p*.7,0,0,Math.PI*2);c.stroke();}
+  return;
+ }
+ if(terrain==='lava'){if(h>.6){const p=mod(t*.003+h*4,4);pixel(c,px,py-p,1,1,'#ffd57c');if(p<2)pixel(c,px-2,py+2-p,1,1,'#ffb251');}return;}
+ if(terrain!=='grass')return;
+ if(zone==='Schneefeld'||zone==='snow'){if(h>.73){pixel(c,px-1,py,4,1,'#b7cbd85c');pixel(c,px,py-1,2,1,'#ffffffaa');}return;}
+ if(zone==='Wüste'){if(h>.70){pixel(c,px,py,3,1,'#a98a4b70');pixel(c,px+2,py-1,1,1,'#f9df9f');}return;}
+ if(zone==='Höhle'||zone==='Vulkanland'||zone==='ash')return;
+ if(h>.60){
+  const shift=Math.round(s*1.6);pixel(c,px-3,py+1,7,1,colors[4]+'55');pixel(c,px-2,py-1,1,3,colors[4]);pixel(c,px,py-3,1,5,colors[4]);pixel(c,px+2,py-2,1,4,colors[4]);pixel(c,px+shift,py-4,1,2,colors[3]);pixel(c,px+2+shift,py-3,1,2,colors[3]);
+  if((zone==='Blütenwiese'||h>.88)&&h>.80){
+   const flower=h>.96?'#fff5b8':h>.91?'#f6c371':'#e6a3c6';
+   pixel(c,px+shift,py-5,2,2,flower);pixel(c,px+shift,py-5,1,1,'#fff0c4');
+   if(zone==='Blütenwiese'||h>.95){pixel(c,px-4,py-1,1,3,colors[4]);pixel(c,px-4+shift,py-3,2,2,flower);}
+  }
+ }
+}
+function smoke(c,x,y,t,seed,night){
+ for(let i=0;i<5;i++){const p=mod(t*.00065+i*.2+seed,1),dx=wind(t-p*1200,x,y)*p*10;
+  c.globalAlpha=(1-p)*(.16+(!night?.12:0));const size=2+Math.floor(p*4);pixel(c,x+dx-size/2,y-p*23,size,size,'#c7d4d7');pixel(c,x+dx-size/2-1,y-p*23+1,size+2,Math.max(1,size-2),'#c7d4d7');
+ }c.globalAlpha=1;
+}
+function air(c,zone,t,w,h,night){
+ const snow=zone==='snow'||zone==='Schneefeld',desert=zone==='Wüste',lava=zone==='ash'||zone==='Vulkanland',swamp=zone==='Sumpf',cave=zone==='Höhle';
+ if(cave)return;
+ const count=Math.min(24,Math.max(8,Math.floor(w*h/3700)));
+ for(let i=0;i<count;i++){
+  const a=hash(i,8,425),b=hash(i,19,426),p=t*.001+a*40;
+  const x=mod(a*w+t*(desert?.036:snow?.014:.008)+Math.sin(p*1.4)*12,w+20)-10,y=mod(b*h+t*(lava?-.021:snow?.022:desert?.005:.012)+Math.sin(p)*5,h+20)-10;
+  if(swamp){const fade=.13+Math.sin(p)*.04;c.globalAlpha=fade;pixel(c,x,y,18,2,'#b4d2a7');pixel(c,x+4,y-2,15,2,'#b4d2a7');c.globalAlpha=1;continue;}
+  if(night&&!snow&&!desert&&!lava){const f=Math.sin(p*2.7);if(f>.15){c.globalAlpha=.3+f*.4;pixel(c,x-1,y-1,3,3,'#e5f591');pixel(c,x,y,1,1,'#fffddb');c.globalAlpha=1;}continue;}
+  if(snow){pixel(c,x,y,1+(a>.6),1,'#ffffffbb');continue;}
+  if(lava){if(Math.sin(p*2)>.1)pixel(c,x,y,1,2,'#ffc075');continue;}
+  if(desert){pixel(c,x,y,3+(a>.5?3:0),1,'#f7dda273');continue;}
+  if(a>.44){pixel(c,x,y,2,1,a>.8?'#efcd7a':'#b0d27c');pixel(c,x+1,y+1,1,1,'#6d9d54');}
+ }
+ if(!night&&!lava&&!desert&&!swamp&&!snow){
+  // Sparse flocks of birds fly overhead, independent of catchable Weedmons.
+  const cycle=mod(t,24000);if(cycle<13000){const x=-30+cycle/13000*(w+60),y=h*.22+Math.sin(t*.001)*8;for(let i=0;i<3;i++){const bx=x-i*9,by=y+(i%2)*5,flap=Math.sin(t*.013+i)>0?2:0;pixel(c,bx,by,2,1,'#182f39b0');pixel(c,bx-2,by-flap,2,1,'#182f39b0');pixel(c,bx+2,by-flap,2,1,'#182f39b0');}}
+ }
+}
+function footprint(c,x,y,dir,zone,age){if(age<0||age>7500)return;const snow=zone==='Schneefeld'||zone==='snow';if(!snow&&zone!=='Wüste')return;
+ c.globalAlpha=(1-age/7500)*.62;const col=snow?'#819aab':'#b38d4f';const side=dir==='left'||dir==='right';
+ pixel(c,x+(side?-2:-3),y+(side?-3:-1),2,side?2:3,col);pixel(c,x+(side?1:2),y+(side?1:-3),2,side?2:3,col);c.globalAlpha=1;
+}
+const api={hash,wind,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

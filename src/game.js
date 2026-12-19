@@ -8,6 +8,9 @@ const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
 // Draw at twice the logical world resolution; navigation still uses the original tile grid.
 const WORLD_DETAIL=2;
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||false;
+const lifeTime=()=>reducedMotion?0:last;
+let footprints=[];
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
@@ -81,13 +84,14 @@ function getChunk(cx,cy){
 }
 function tree(x,y,pine,variant){
  rect(ctx,x-8,y-2,16,4,'#517b48');rect(ctx,x-2,y-8,4,10,'#78553e');rect(ctx,x-1,y-7,1,8,'#b08151');
+ const drift=Math.round(MWLife.wind(lifeTime(),x+camera.x,y+camera.y)*1.8);x+=drift;
  if(pine){
-  for(let i=0;i<3;i++){let w=10+i*5,yy=y-27+i*7;rect(ctx,x-w/2,yy+4,w,6,'#244b42');rect(ctx,x-w/2+2,yy+2,w-4,6,'#326b4b');rect(ctx,x-w/2+4,yy,w-8,5,'#4e8d55')}
+  for(let i=0;i<3;i++){let w=10+i*5,yy=y-27+i*7;rect(ctx,x-w/2,yy+4,w,6,'#244b42');rect(ctx,x-w/2+2,yy+2,w-4,6,'#326b4b');rect(ctx,x-w/2+4,yy,w-8,5,'#4e8d55');rect(ctx,x-w/2+5,yy+1,Math.max(2,w/3),1,'#76a96a');rect(ctx,x+w/2-5,yy+5,3,1,'#285740')}
  }else{
-  rect(ctx,x-12,y-19,24,12,'#2d5840');rect(ctx,x-9,y-24,18,18,'#356f46');rect(ctx,x-11,y-20,20,10,'#4a8b4e');rect(ctx,x-6,y-27,12,13,'#5e9d55');rect(ctx,x-8,y-21,6,6,'#75ae61');rect(ctx,x+3,y-17,7,5,'#3a7545');if(variant>.65){rect(ctx,x-5,y-17,2,2,'#f1ac58');rect(ctx,x+6,y-12,2,2,'#e9ad58')}
+  rect(ctx,x-12,y-19,24,12,'#2d5840');rect(ctx,x-9,y-24,18,18,'#356f46');rect(ctx,x-11,y-20,20,10,'#4a8b4e');rect(ctx,x-6,y-27,12,13,'#5e9d55');rect(ctx,x-8,y-21,6,6,'#75ae61');rect(ctx,x+3,y-17,7,5,'#3a7545');rect(ctx,x-5,y-25,5,2,'#82b26c');rect(ctx,x+2,y-23,4,2,'#6ba760');rect(ctx,x-10,y-14,4,2,'#387247');if(variant>.65){rect(ctx,x-5,y-17,2,2,'#f1ac58');rect(ctx,x+6,y-12,2,2,'#e9ad58')}
  }
 }
-function snowcap(x,y,pine){if(pine){rect(ctx,x-2,y-27,4,2,'#ffffff');rect(ctx,x-4,y-20,8,2,'#f2f7fb');rect(ctx,x-6,y-13,12,2,'#e6eff6')}else{rect(ctx,x-6,y-27,12,3,'#ffffff');rect(ctx,x-9,y-24,6,2,'#eef5fa');rect(ctx,x+4,y-23,5,2,'#e6eff6')}}
+function snowcap(x,y,pine){x+=Math.round(MWLife.wind(lifeTime(),x+camera.x,y+camera.y)*1.8);if(pine){rect(ctx,x-2,y-27,4,2,'#ffffff');rect(ctx,x-4,y-20,8,2,'#f2f7fb');rect(ctx,x-6,y-13,12,2,'#e6eff6')}else{rect(ctx,x-6,y-27,12,3,'#ffffff');rect(ctx,x-9,y-24,6,2,'#eef5fa');rect(ctx,x+4,y-23,5,2,'#e6eff6')}}
 function cactus(x,y){rect(ctx,x-6,y-2,12,3,'#00000022');rect(ctx,x-2,y-18,5,18,'#3f8a4a');rect(ctx,x-1,y-17,1,16,'#6cbf6a');rect(ctx,x-7,y-12,4,3,'#3f8a4a');rect(ctx,x-7,y-16,3,6,'#3f8a4a');rect(ctx,x+4,y-10,4,3,'#3f8a4a');rect(ctx,x+6,y-14,3,6,'#3f8a4a');rect(ctx,x,y-20,2,2,'#f28ab0')}
 function deadtree(x,y){rect(ctx,x-6,y-2,12,3,'#00000033');rect(ctx,x-2,y-20,4,20,'#3b2e28');rect(ctx,x-8,y-16,7,2,'#3b2e28');rect(ctx,x+2,y-13,7,2,'#3b2e28');rect(ctx,x-8,y-19,2,4,'#3b2e28');rect(ctx,x+7,y-17,2,5,'#3b2e28')}
 function swamptree(x,y){rect(ctx,x-9,y-2,18,4,'#3a5232');rect(ctx,x-3,y-12,6,12,'#4a3a2c');rect(ctx,x-12,y-22,24,12,'#3f6a3c');rect(ctx,x-9,y-26,18,8,'#4f7c46');for(const ox of [-10,-4,3,9])rect(ctx,x+ox,y-11,1,7,'#6f9a5a')}
@@ -99,7 +103,7 @@ function caveMouth(x,y){rect(ctx,x-8,y-15,16,15,'#1a1620');rect(ctx,x-6,y-17,12,
 function caveExit(x,y){const a=0.25+Math.sin(last*0.003)*0.08;ctx.fillStyle='rgba(255,240,190,'+a+')';ctx.fillRect(Math.round(x-9),Math.round(y-40),18,40);rect(ctx,x-5,y-14,2,14,'#8a6a3a');rect(ctx,x+3,y-14,2,14,'#8a6a3a');for(let i=0;i<4;i++)rect(ctx,x-5,y-13+i*4,10,1,'#b08a4a')}
 function stairsDown(x,y){rect(ctx,x-8,y-13,16,14,'#141118');for(let i=0;i<4;i++)rect(ctx,x-7+i,y-12+i*3,14-i*2,2,'#4a4356');rect(ctx,x-1,y-17,2,3,'#ffe28a');}
 function well(x,y){rect(ctx,x-8,y-2,16,3,'#00000033');rect(ctx,x-7,y-9,14,8,'#8a8a90');rect(ctx,x-5,y-8,10,3,'#3a6a8a');rect(ctx,x-7,y-19,2,10,'#6b4a30');rect(ctx,x+5,y-19,2,10,'#6b4a30');rect(ctx,x-9,y-21,18,3,'#a8553a')}
-function flower(x,y,v){rect(ctx,x,y-2,1,3,'#4d8845');rect(ctx,x-1,y-4,3,2,v>.5?'#f7d8aa':'#efb3bf');rect(ctx,x,y-4,1,1,'#fbeb86')}
+function flower(x,y,v){const sway=Math.round(MWLife.wind(lifeTime(),x+camera.x,y+camera.y));rect(ctx,x,y-2,1,3,'#4d8845');rect(ctx,x+sway-1,y-4,3,2,v>.5?'#f7d8aa':'#efb3bf');rect(ctx,x+sway,y-4,1,1,'#fbeb86')}
 function rock(x,y){rect(ctx,x-5,y-2,11,3,'#537948');rect(ctx,x-5,y-6,10,6,'#6d8078');rect(ctx,x-3,y-8,6,4,'#a4afa0');rect(ctx,x-5,y-5,3,3,'#89998f')}
 function house(b){
  let x=b.x*TILE-camera.x,y=b.y*TILE-camera.y,w=b.w*TILE,h=b.h*TILE,base=y+h;
@@ -401,15 +405,36 @@ function bubble(x,y,text,color){
  rect(ctx,x-4,y-10+b,9,9,'#1a2b25');rect(ctx,x-3,y-9+b,7,7,color);rect(ctx,x,y-1+b,2,2,'#1a2b25');
  ctx.fillStyle='#1a2b25';ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillText(text,x+1,y-3+b);
 }
+function npcPosition(n){const held=!!MonsterUI.npcMarker(n.id)||(pendingAction?.type==='npc'&&pendingAction.npc.id===n.id)||Math.abs(hero.tx-n.x)+Math.abs(hero.ty-n.y)<3;
+ const m=MWLife.npcMotion(n,lifeTime(),isNight(),held||reducedMotion);return {x:(n.x+.5)*TILE-camera.x+m.dx,y:(n.y+.8)*TILE-camera.y+m.dy,bob:m.bob,dir:held?npcFacing(n):m.dir};}
 function drawNpc(n){
- const x=(n.x+.5)*TILE-camera.x,y=(n.y+.8)*TILE-camera.y,idle=Math.sin(last*0.003+n.x)>0.6?1:0;
- drawNpcArt(n,x,y-idle,npcFacing(n),n.small);
+ const {x,y,bob,dir}=npcPosition(n);
+ drawNpcArt(n,x,y-bob,dir,n.small);
  const mark=MonsterUI.npcMarker(n.id);
  if(mark)bubble(x,y-(MWNpcArt.profile(n).small?24:29),mark,mark==='!'?'#f8d36a':'#bfe3a3');
 }
+const wanderCache=new Map();
+function wanderTile(mon){
+ const key=mon.x+','+mon.y;
+ if(wanderCache.has(key))return wanderCache.get(key);
+ const dirs=[[1,0],[0,1],[-1,0],[0,-1]],offset=Math.floor(MWLife.hash(mon.x,mon.y,320)*4);
+ let result=null;
+ for(let i=0;i<4;i++){const [dx,dy]=dirs[(i+offset)%4],x=mon.x+dx,y=mon.y+dy,c=cell(x,y);if(walk(x,y)&&c.t===T.GRASS&&!c.object&&!c.settlement){result={dx,dy};break;}}
+ wanderCache.set(key,result);if(wanderCache.size>256)wanderCache.delete(wanderCache.keys().next().value);return result;
+}
 function wildPosition(mon){
- const phase=last*0.002+mon.x*1.7+mon.y;
- return {x:(mon.x+.5)*TILE-camera.x+Math.sin(phase)*2,y:(mon.y+.65)*TILE-camera.y-Math.abs(Math.sin(phase*1.4))*2};
+ const target=pendingAction?.type==='wild'&&pendingAction.mon.key===mon.key?pendingAction.mon.renderPos:null;
+ if(target)return {x:target.x-camera.x,y:target.y-camera.y,face:target.face,mode:'watch',tx:target.tx,ty:target.ty};
+ const near=Math.abs(hero.tx-mon.x)+Math.abs(hero.ty-mon.y)<2;
+ const m=MWLife.wildMotion(mon,lifeTime(),isNight(),reducedMotion,near);
+ let dx=m.dx,dy=m.dy,face=m.face;
+ // Catchable Weedmons keep their stable spawn IDs, but can walk one clear grass tile away.
+ if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!MW.isCave(mon.x,mon.y)){
+  const step=wanderTile(mon);
+  if(step){dx=step.dx*m.travel*TILE;dy=step.dy*m.travel*TILE;if(step.dx)face=(step.dx>0)!==m.returning?-1:1;}
+ }
+ const wx=(mon.x+.5)*TILE+dx,wy=(mon.y+.65)*TILE+dy;
+ return {...m,face,x:wx-camera.x,y:wy-camera.y-m.bob,tx:Math.floor(wx/TILE),ty:Math.floor(wy/TILE)};
 }
 function caveGuard(){
  if(!MW.isCave(hero.tx,hero.ty))return null;
@@ -436,12 +461,15 @@ function drawWild(mon){
  if(mon.bounty){const pulse=5+Math.sin(last*0.005)*2;ctx.fillStyle='#c9302c44';ctx.beginPath();ctx.ellipse(p.x,p.y-11,size*.55+pulse,size*.42+pulse,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff6b4a99';ctx.lineWidth=1;ctx.stroke();}
  if(mon.boss){const pulse=6+Math.sin(last*0.004)*2;ctx.fillStyle='#3a1f5a55';ctx.beginPath();ctx.ellipse(p.x,p.y-12,size*.55+pulse,size*.45+pulse,0,0,Math.PI*2);ctx.fill()}
  rect(ctx,p.x-size/2+4,p.y-2,size-8,3,'#00000038');
- if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,Math.round(p.x-size/2),Math.round(p.y-size),size);
+ if(img&&(img.getContext||(img.complete&&img.naturalWidth))){
+  ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(p.face||1,p.mode==='sleep'?.85:p.mode==='feed'?.94:1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();
+ }
  else if(!sp.minLevel){rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
  if(mon.shiny){const t=last*0.006+mon.x;for(let i=0;i<3;i++){const a=t+i*2.1,sx=p.x+Math.cos(a)*12,sy=p.y-12+Math.sin(a)*10;if(Math.sin(t*2+i)>0)rect(ctx,sx,sy,2,2,'#fff6a8')}}
- const sway=Math.round(Math.sin(last*0.008+mon.x)*1.2),gx=(mon.x+.5)*TILE-camera.x,gy=(mon.y+.95)*TILE-camera.y;
+ if(p.mode==='sleep'&&Math.sin(last*.003+mon.x)>-.2){ctx.fillStyle='#e2f4ff';ctx.font='bold 6px monospace';ctx.fillText('z',p.x+size*.23,p.y-size-1);}
+ const sway=Math.round(MWLife.wind(lifeTime(),mon.x*16,mon.y*16)),gx=p.x,gy=p.y+4;
  const zc=ZONES[zone(mon.x,mon.y)]||ZONES[''];
- for(const [ox,h,c] of [[-7,5,zc[4]],[-4,7,zc[3]],[-1,4,zc[4]],[3,6,zc[3]],[6,5,zc[4]]]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
+ if(p.mode==='feed'&&!snowy(zone(mon.x,mon.y))&&!MW.isCave(mon.x,mon.y))for(const [ox,h,c] of [[-7,5,zc[4]],[-4,7,zc[3]],[-1,4,zc[4]],[3,6,zc[3]],[6,5,zc[4]]]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
  if(mon.boss)bubble(p.x,p.y-size-2,'!','#d6a8ff');
  if(sp.legendary)bubble(p.x,p.y-size-2,'✦','#ffe58d');else if(sp.elite)bubble(p.x,p.y-size-2,'✦','#c8a9ff');
  if(mon.bounty)bubble(p.x,p.y-size-2,'$','#ff8a5c');
@@ -470,7 +498,10 @@ function draw(){
  if(marker){let x=(marker.x+.5)*TILE-camera.x,y=(marker.y+.5)*TILE-camera.y;ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-5),Math.round(y-5),10,10);rect(ctx,x-1,y-1,2,2,'#fff0a2')}
  const drawable=[];
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let {object}=cell(x,y);let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let worldCell=cell(x,y),{object,t}=worldCell;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
+ if(!object&&(t===T.GRASS||t===T.WATER||t===T.LAVA)){
+  const z=!MW.isHome(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.GRASS?'grass':t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
+ }
  if(object==='flower')flower(sx,sy,hash(x,y,7));
  else if(object==='tree'||object==='pine'){const z=zone(x,y);drawable.push({y:sy,fn:()=>{tree(sx,sy,object==='pine',hash(x,y,4));if(snowy(z))snowcap(sx,sy,object==='pine');}})}
  else if(object==='rock')drawable.push({y:sy,fn:()=>rock(sx,sy)});
@@ -482,8 +513,10 @@ function draw(){
  else if(object){const fn={cactus,deadtree,swamptree,well,crystal:(a,b)=>crystal(a,b,hash(x,y,7)),chest:(a,b)=>chest(a,b,MonsterUI.chestOpened(cell(x,y).chest))}[object];if(fn)drawable.push({y:sy,fn:()=>fn(sx,sy)});}
  }
  sparkles(x0,y0,x1,y1);
- for(const n of MW.npcsIn(x0,y0,x1,y1))drawable.push({y:(n.y+.8)*TILE-camera.y,fn:()=>drawNpc(n)});
- for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>house(b)});
+ footprints=footprints.filter(f=>last-f.at<7500);
+ for(const f of footprints)MWLife.footprint(ctx,(f.x+.5)*TILE-camera.x,(f.y+.5)*TILE-camera.y,f.dir,f.zone,last-f.at);
+ for(const n of MW.npcsIn(x0,y0,x1,y1))drawable.push({y:npcPosition(n).y,fn:()=>drawNpc(n)});
+ for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>{house(b);if(!reducedMotion)MWLife.smoke(ctx,(b.x+b.w)*TILE-camera.x-11,b.y*TILE-camera.y-18,lifeTime(),hash(b.x,b.y,314),isNight());}});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
  const comp=companionPos();if(comp)drawable.push({y:comp.y-camera.y,fn:()=>drawCompanion(comp)});
  for(const a of actorsIn(x0,y0,x1,y1))drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawActor(a)});
@@ -493,6 +526,7 @@ function draw(){
  if(snowy(here))weather('#ffffff',0.03,1);else if(here==='Vulkanland'||here==='ash')weather('#ff9a3c',-0.02,0.6);
  else if(here!=='Höhle'&&here!=='Wüste'&&!isNight())butterflies(x0,y0,x1,y1);
  atmosphere(here,x0,y0,x1,y1);
+ if(!reducedMotion)MWLife.air(ctx,here,lifeTime(),vw,vh,isNight());
  drawWaypoint();
 }
 const shade=document.createElement('canvas');
@@ -549,7 +583,7 @@ function enterInterior(b,level=0,position=null,quick=false){
  const room=MWInteriors.roomFor(b,level);
  const s=cell(b.door.x,b.door.y).settlement;
  const p=position&&MWInteriors.walk(room,position.x,position.y)?position:room.spawn;
- mount=null;fishing=null;route=[];next=null;marker=null;pendingAction=null;trail=[];
+ mount=null;fishing=null;route=[];next=null;marker=null;pendingAction=null;trail=[];footprints=[];
  indoor={building:b,settlement:s,room,x:p.x,y:p.y,px:(p.x+.5)*TILE,py:(p.y+.8)*TILE,dir:'up',time:0,route:[],next:null,action:null};
  save();updateLocation();updateFishBtn();updateMountBtn();
  if(quick)indoorService();else say(room.level?'Du hast einen geheimen Keller entdeckt!':room.label+' betreten');
@@ -697,7 +731,7 @@ function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||S
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b,quick=false){move(b.door.x,b.door.y,{type:'door',house:b,quick})}
-function teleport(x,y){indoor=null;if(mount==='fly')mount=null;trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
+function teleport(x,y){footprints=[];indoor=null;if(mount==='fly')mount=null;trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  if(indoor){updateIndoor(dt);return;}
@@ -707,7 +741,7 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;walkFriend();save();updateLocation();checkVisit();checkWaypoint();if(mount!=='fly'&&checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){const z=zone(hero.tx,hero.ty);if(!reducedMotion&&mount!=='fly'&&mount!=='ride'&&(snowy(z)||z==='Wüste')){footprints.push({x:hero.tx,y:hero.ty,dir:hero.dir,zone:z,at:last});if(footprints.length>35)footprints.shift();}hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;walkFriend();save();updateLocation();checkVisit();checkWaypoint();if(mount!=='fly'&&checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  recordTrail();
  }
@@ -721,13 +755,13 @@ canvas.addEventListener('pointerdown',e=>{
  if(indoor){indoorTap(px,py);return;}
  if(auto){stopAuto('Auto-Lauf angehalten.');route=[];marker=null;return;}
  let selected=null,dist=Infinity;
- for(const mon of visibleWilds()){const p=wildPosition(mon),size=wildSize(mon),d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected=mon;dist=d}}
+ for(const mon of visibleWilds()){const p=wildPosition(mon),size=wildSize(mon),d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected={...mon,renderPos:{x:p.x+camera.x,y:p.y+camera.y,face:p.face,tx:p.tx,ty:p.ty}};dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
- if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
+ if(selected){const p=selected.renderPos,ok=walk(p.tx,p.ty);move(ok?p.tx:selected.x,ok?p.ty:selected.y,{type:'wild',mon:selected});return}
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<10&&py>ay-26&&py<ay+3){const spot=adjacentTo(a.x,a.y);if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
- for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
+ for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const {x:nx,y:ny}=npcPosition(n);if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
  if(c.object==='house'&&c.house){enterHouse(c.house);return}
  const door=MW.housesIn(tx-1,ty-1,tx+1,ty+1).find(b=>b.door.x===tx&&b.door.y===ty);if(door){enterHouse(door);return}
  const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}

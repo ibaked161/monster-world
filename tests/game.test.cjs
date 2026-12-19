@@ -8,10 +8,10 @@ function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,heigh
 let raf,stored,storedMonster;
 const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/monsters.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/monsters.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:wanderTile,freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -36,6 +36,15 @@ assert.ok(drawCalls.includes('#e6b45e'),'unloaded sprite uses its fallback');
 assert.ok(!drawCalls.includes('sprite'),'unloaded sprite not drawn');
 wildImage.complete=true;wildImage.naturalWidth=64;
 console.log('Wild sprite regression: loaded, shiny and missing sprites OK');
+const moving={...wild,key:'wildtest'};
+const life=sandbox.testWildLife,step=life.wander(moving);
+if(step){const c=sandbox.MW.cell(moving.x+step.dx,moving.y+step.dy);assert.equal(c.t,sandbox.MW.T.GRASS);assert.ok(!c.object&&!c.settlement);assert.ok(sandbox.MW.walk(moving.x+step.dx,moving.y+step.dy));}
+const before=life.position(moving);
+life.freeze({...moving,renderPos:{x:1234,y:2345,face:-1,tx:moving.x,ty:moving.y}});
+const held=life.position(moving);assert.equal(held.mode,'watch');assert.equal(held.face,-1);
+assert.equal(held.tx,moving.x);assert.equal(held.ty,moving.y);
+life.freeze(null);assert.equal(life.position(moving).x,before.x);
+
 assert.ok(nodes.coords.textContent.includes('111 / 130'));
 assert.equal(nodes.monsterOverlay.hidden,false,'hero creation opens first');
 const click=(action,id)=>nodes.monsterContent.handlers.click({target:{closest:()=>({disabled:false,dataset:{action,id}})}});
