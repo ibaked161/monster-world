@@ -1,5 +1,8 @@
 (() => {
 'use strict';
+/* Zoomen mit zwei Fingern und Doppeltippen verhindern (iOS ignoriert user-scalable=no) */
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener?.(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener?.('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 const {SIZE,CHUNK,TILE,START,T,houses,hash,terrain,cell,walk,path,region}=MW;
 const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});

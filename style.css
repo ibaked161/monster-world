@@ -376,3 +376,7 @@ button:disabled{opacity:.5;cursor:default}
 
 /* The portrait uses exactly the same generated sprite and palette as the map. */
 .npc-art-face{width:53px;height:74px;display:block;flex-shrink:0;object-fit:contain;image-rendering:pixelated;background:#213832;border:2px solid #91ad82;border-radius:12px}
+/* Kein Zoomen mit zwei Fingern / Doppeltippen */
+html,body,#game{touch-action:pan-x pan-y}
+#world{touch-action:none}
+input,select,textarea{font-size:16px}
