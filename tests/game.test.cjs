@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const noop=()=>{};
 const drawCalls=[], loadedImages=[],spriteDraws=[],scales=[],transforms=[];
-const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(...a){drawCalls.push('sprite');spriteDraws.push(a)},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
+const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(...a)=>scales.push(a),toDataURL:()=>'',createRadialGradient:()=>({addColorStop:noop}),clearRect:noop,rect:noop,clip:noop,stroke:noop,getImageData:()=>({data:new Uint8ClampedArray(16)}),save:noop,restore:noop,translate:noop,rotate:noop,moveTo:noop,lineTo:noop,arc:noop,closePath:noop,fillRect:function(){drawCalls.push(this.fillStyle)},drawImage:function(...a){drawCalls.push('sprite');spriteDraws.push(a)},strokeRect:noop,fillText:noop,beginPath:noop,ellipse:noop,fill:noop,putImageData:noop,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})};
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster;
@@ -11,7 +11,7 @@ sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/monsters.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -81,6 +81,30 @@ assert.equal(M.heroSkin(st),'neon');
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
 const restored=M.normalize(JSON.parse(storedMonster));assert.ok(restored.ownedSkins.includes('explorer'));assert.equal(M.heroSkin(restored),'neon');
 console.log('Wardrobe purchase/duplicate/insufficient balance/equip/save and animated rendering OK');
+
+// A seated pose uses the existing hero skin but never redraws the mount over it.
+const riding=sandbox.testMount,oldTeam=st.team,oldActive=st.activeId,oldPos=sandbox.Game.hero();M.equipSkin(st,'explorer');
+for(const species of new Set(Object.values(M.MOUNTS).flat())){
+ const seat=riding.seats[species];assert.ok(seat&&seat.every(v=>v>0&&v<1),'saddle fitted for '+species);
+}
+for(const [mode,species] of [['ride','glutdrak'],['ride','gletscherluchs'],['fly','sturmfalke']]){
+ st.team=[M.creature(species,40,999)];st.activeId=999;riding.mode(mode);
+ for(const dir of ['left','right','up','down']){
+  riding.direction(dir);spriteDraws.length=0;assert.equal(riding.draw(),true);
+  assert.equal(spriteDraws.filter(a=>a[0]?.src==='assets/monsters/'+species+'.png').length,1,'mount art rendered once');
+  const rider=spriteDraws.find(a=>a[0]?.src==='assets/heroes/explorer-w.png');
+  assert.ok(rider,'equipped female skin retained when riding');
+  assert.deepEqual(rider.slice(1,5),[0,112,40,39],'seated torso crop instead of standing sprite');
+ }
+}
+let water=null;
+for(let y=0;y<256&&!water;y++)for(let x=0;x<256;x++){const c=W.cell(x,y);if(c.t===W.T.WATER&&c.blocked){water={x,y};break;}}
+assert.ok(water);riding.position(water.x,water.y);riding.mode(null);st.team=[M.creature('wellenhai',40,999)];st.activeId=999;
+spriteDraws.length=0;assert.equal(riding.draw(),true);
+assert.equal(spriteDraws.filter(a=>a[0]?.src==='assets/monsters/wellenhai.png').length,1);
+riding.position(oldPos.x,oldPos.y);riding.mode(null);st.team=oldTeam;st.activeId=oldActive;M.equipSkin(st,'neon');
+console.log('Mounted rider: species seats, skin, directions, land/fly/swim render tested');
+
 
 const b=W.houses.find(b=>!b.kind);
 H.teleport(b.door.x,b.door.y);H.enterHouse(b);

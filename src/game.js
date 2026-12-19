@@ -199,25 +199,77 @@ function toggleMount(){
  updateMountBtn();
 }
 mountBtn?.addEventListener('click',toggleMount);
+// Each original side-view Weedmon has its own saddle position (x/y in sprite space).
+// The same rider and mount transform keeps their movements perfectly synchronized.
+const MOUNT_SEATS={
+ hainfenn:[.56,.52],glutdrak:[.57,.49],glutkeiler:[.58,.48],rindenbaer:[.59,.43],
+ felsbock:[.58,.48],raureiffuchs:[.57,.53],kieselkatz:[.58,.52],tannengroll:[.55,.47],
+ brandmarder:[.56,.45],quarzgeweih:[.59,.48],gletscherluchs:[.60,.51],hagelhirsch:[.59,.53],
+ blitzlaeufer:[.57,.49],nachtgalopp:[.57,.45],granitkoloss:[.57,.42],
+ blubbon:[.56,.49],wellenhai:[.53,.39],gletscherrobbe:[.55,.45],kaiserpingeis:[.56,.43],
+ flutkoala:[.56,.46],perlwyrm:[.56,.48],riffpanzer:[.58,.37],schollenwyrm:[.56,.48],
+ sturmfalke:[.53,.50],funkenfalter:[.50,.49],fahnenwyrm:[.56,.50],
+ prismagreif:[.55,.50],sonnenphoenix:[.56,.51],felswyvern:[.56,.50],
+ polarwyrm:[.57,.54],donnerrabe:[.53,.49],kosmowacht:[.57,.47]
+};
+const RIDER_PALS={
+ neon:['#151c25','#303f4b','#58717a','#111922','#4b8c84'],
+ explorer:['#342a22','#674b30','#a77b45','#37251a','#ddbb76'],
+ ranger:['#30221d','#5b3928','#9e6544','#271c1b','#d9a367']
+};
+let mountFace=1;
+function drawSeatedRider(x,y,lean,swim){
+ const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
+ if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);heroSprites.set(key,img);}
+ const img=heroSprites.get(key),pal=RIDER_PALS[id]||RIDER_PALS.neon;
+ const [outline,pants,light,boot,trim]=pal;
+ ctx.save();ctx.translate(x,y);
+ // A small saddle blanket follows the actual back, not the shadow or ground.
+ if(!swim){
+  rect(ctx,-6,-2,13,5,'#392820');rect(ctx,-5,-3,11,4,'#79503a');
+  rect(ctx,-5,1,11,1,'#e1ba77');rect(ctx,3,2,2,3,'#49362c');
+ }
+ // Seated upper body: original skin/hair, cropped above the standing legs.
+ ctx.save();ctx.translate(lean,0);
+ if(img.complete&&img.naturalWidth===HERO_FRAME_W*3){
+  ctx.drawImage(img,0,2*HERO_FRAME_H,HERO_FRAME_W,39,-10,-20,20,19.5);
+ }else{
+  const fallback=gender==='w'?HEROINE_PAL:HERO_PAL;
+  rect(ctx,-4,-18,8,7,fallback.hair);rect(ctx,-5,-15,6,6,fallback.skin);
+  rect(ctx,-4,-10,8,10,fallback.shirt);rect(ctx,-5,-10,2,5,fallback.dark);
+ }
+ ctx.restore();
+ // Bent thigh, knee, lower leg and boot on the visible flank.
+ rect(ctx,-4,-2,8,5,outline);rect(ctx,-3,-1,6,3,pants);rect(ctx,-3,-1,4,1,light);
+ rect(ctx,-5,1,4,6,outline);rect(ctx,-4,2,2,4,pants);
+ rect(ctx,-6,6,6,2,boot);rect(ctx,-5,6,3,1,trim);
+ ctx.restore();
+}
 function drawMounted(){
  const mon=riddenMon();if(!mon)return false;
  const img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species);
  if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return false;
  const x=hero.x-camera.x,y=hero.y-camera.y,moving=!!next,fly=mount==='fly',swim=!fly&&onWater(hero.tx,hero.ty);
- const t=last*0.001,lift=fly?18+Math.sin(t*3)*2.5:0,bob=moving?Math.abs(Math.sin(last*0.02))*2:Math.abs(Math.sin(t*2.5))*1;
- const face=hero.dir==='left'?1:hero.dir==='right'?-1:compFace,size=fly?32:swim?28:34;
- // Schatten
- rect(ctx,x-(fly?7:9),y+2,fly?14:18,fly?3:4,fly?'#00000022':'#00000033');
+ const t=last*.001,step=hero.walkTime*10,phase=moving?step:t*2;
+ if(hero.dir==='left')mountFace=1;else if(hero.dir==='right')mountFace=-1;
+ const size=fly?48:swim?42:(mon.species==='granitkoloss'||mon.species==='tannengroll'?50:46);
+ const lift=fly?19+Math.sin(t*3)*2.5:0,bob=fly?0:swim?Math.sin(t*3)*1.1:moving?Math.abs(Math.sin(phase))*2.2:Math.sin(phase)*.55;
  const top=y+5-lift-bob;
- ctx.save();
- if(swim){ctx.beginPath();ctx.rect(x-20,top-size-4,40,size-3);ctx.clip();}
- const paint=()=>{ctx.translate(Math.round(x),Math.round(top));ctx.scale(face,1);drawWeedmonSprite(img,-size/2,-size,size);};paint();ctx.restore();
- if(swim){const w=Math.sin(t*4)*1.5;rect(ctx,x-13+w,top-5,26,2,'#e8f6ff');rect(ctx,x-9-w,top-2,18,1,'#bfe6ff');}
- // Held sitzt oben drauf (ohne Laufanimation)
- const feet=Math.round(top-size*(fly?0.5:swim?0.3:0.45));
- drawHeroSprite(Math.round(x),feet,hero.dir,false,0);
- // Beine des Helden verschwinden im Fell/Gefieder: untere Hälfte des Weedmons nochmal drüber
- if(!swim){ctx.save();ctx.beginPath();ctx.rect(x-24,feet-6,48,size);ctx.clip();paint();ctx.restore();}
+ const [sx,sy]=MOUNT_SEATS[mon.species]||[.56,.49];
+ // Only one shadow, grounded beneath the complete mount-rider composition.
+ ctx.save();ctx.beginPath();ctx.ellipse(x,y+3,fly?12:15,fly?3:4,0,0,Math.PI*2);
+ ctx.fillStyle=fly?'#00000026':'#0000003c';ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(Math.round(x),Math.round(top));ctx.scale(mountFace,1);
+ if(fly)ctx.rotate((moving?-.035:0)+Math.sin(t*3)*.035);
+ else if(swim)ctx.rotate(Math.sin(t*3)*.025);
+ else if(moving)ctx.rotate(Math.sin(phase)*.025);
+ if(swim){ctx.save();ctx.beginPath();ctx.rect(-size/2-2,-size-4,size+4,size-2);ctx.clip();}
+ drawWeedmonSprite(img,-size/2,-size,size);
+ if(swim)ctx.restore();
+ // As the mount rocks, the saddle and rider follow it together.
+ drawSeatedRider((sx-.5)*size,(sy-1)*size,moving?-.7+Math.sin(phase)*.45:0,swim);
+ ctx.restore();
+ if(swim){const w=Math.sin(t*4)*2;rect(ctx,x-16+w,top-5,13,1,'#e8f6ff');rect(ctx,x+3-w,top-3,14,1,'#bfe6ff');}
  return true;
 }
 let friendSteps=0,emote=null;
