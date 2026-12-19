@@ -734,6 +734,7 @@ function draw(){
  for(const e of worldEvents)drawable.push({y:(e.y+.8)*TILE-camera.y,fn:()=>drawWorldEvent(e)});
  for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>{house(b);if(!reducedMotion)MWLife.smoke(ctx,(b.x+b.w)*TILE-camera.x-11,b.y*TILE-camera.y-18,lifeTime(),hash(b.x,b.y,314),isNight());}});
  for(const p of adventureSites(x0,y0,x1,y1))drawable.push({y:(p.y+.8)*TILE-camera.y,fn:()=>drawAdventure(p)});
+ if(!MW.isCave(hero.tx,hero.ty))for(const a of MWLife.wildlifeIn(MW,x0,y0,x1,y1,last,isNight(),hero.x,hero.y,zone,reducedMotion))drawable.push({y:a.y-camera.y,fn:()=>MWLife.drawWildlife(ctx,a,a.x-camera.x,a.y-camera.y)});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
  const comp=companionPos();if(comp)drawable.push({y:comp.y-camera.y,fn:()=>drawCompanion(comp)});
  for(const a of actorsIn(x0,y0,x1,y1))drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawActor(a)});

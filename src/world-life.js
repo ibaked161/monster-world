@@ -138,5 +138,115 @@ function footprint(c,x,y,dir,zone,age){if(age<0||age>7500)return;const snow=zone
  c.globalAlpha=(1-age/7500)*.62;const col=snow?'#819aab':'#b38d4f';const side=dir==='left'||dir==='right';
  pixel(c,x+(side?-2:-3),y+(side?-3:-1),2,side?2:3,col);pixel(c,x+(side?1:2),y+(side?1:-3),2,side?2:3,col);c.globalAlpha=1;
 }
-const api={hash,wind,drawBird,birdPositions,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
+
+/* Small ambient animals. They live at world coordinates, never participate in
+   encounters, and don't add any fields to saved games. */
+const FAUNA={
+ rabbit:{pal:{o:'#4a3b3b',d:'#8e7770',m:'#cbb7a7',l:'#f5e3cd',h:'#e5a5a5',e:'#292c35'},rows:[
+  [0,-12,'oo  oo'],[0,-11,'oho oho'],[1,-10,'oho oho'],[1,-9,'omoomo'],
+  [-4,-8,'oooommmoo'],[-5,-7,'olmmlllloo'],[-6,-6,'olmmllllmeo'],[-7,-5,'oommlllllmmo'],
+  [-7,-4,'odmmllllmmmo'],[-6,-3,'odmmmllmmmoo'],[-5,-2,'odddmmmmdoo'],[-4,-1,'oooo oooo']]},
+ fox:{pal:{o:'#413039',d:'#8e4832',m:'#c9733e',l:'#efaa5e',h:'#fff1d2',e:'#272d35'},rows:[
+  [2,-11,'oo  oo'],[1,-10,'odo odo'],[2,-9,'ommommo'],[0,-8,'oommmmmoo'],
+  [-7,-7,'oo  odmmmmmlmoo'],[-9,-6,'oholommmmllllmeo'],[-11,-5,'ohhllmmmmllllhhmo'],
+  [-11,-4,'ohhlldmmmmmmhhho'],[-10,-3,'oodddmmdddmmmoo'],[-7,-2,'ooooooddddmoo'],[-3,-1,'odo   odo']]},
+ squirrel:{pal:{o:'#493039',d:'#8d5337',m:'#be7946',l:'#efaf6c',h:'#f7d8ac',e:'#292a31'},rows:[
+  [-7,-13,'oooo'],[-8,-12,'omlloo'],[-9,-11,'odmllmo'],[-9,-10,'odmmllmo  oo'],
+  [-9,-9,'odmmmllo oho'],[-8,-8,'odmmmdmooomo'],[-7,-7,'ooddmmmmmmlloo'],[-5,-6,'odmmmmmlllleo'],
+  [-5,-5,'odmmmllllhhmo'],[-4,-4,'odmmmllhhmoo'],[-4,-3,'odmmllhhooo'],[-3,-2,'odmmddoo'],[-3,-1,'ooo ooo']]},
+ frog:{pal:{o:'#284135',d:'#476c39',m:'#75a94a',l:'#a6ce65',h:'#e4e6a3',e:'#182b26'},rows:[
+  [-3,-7,'ooo  ooo'],[-4,-6,'olmoooleo'],[-5,-5,'odmllllmmoo'],[-6,-4,'odmllllllmmoo'],
+  [-7,-3,'odmmlhhhhhmmdo'],[-7,-2,'odmmhhhhhmddoo'],[-8,-1,'oooooddddoooo']]},
+ lizard:{pal:{o:'#4b4934',d:'#827442',m:'#b1aa63',l:'#d8cf80',h:'#eee5ac',e:'#333529'},rows:[
+  [1,-7,'oo'],[0,-6,'ommoo'],[-4,-5,'oommllmeo'],[-7,-4,'odmmlllhmoo'],
+  [-11,-3,'odmmmllllmmo'],[-10,-2,'ooddmmmddoo'],[-4,-1,'odo  odo']]},
+ bat:{pal:{o:'#282638',d:'#4a4057',m:'#74647d',l:'#9f8ca6',h:'#d5b9c9',e:'#ffdc9a'},rows:[
+  [-3,-8,'oo oo'],[-3,-7,'ohomo'],[-3,-6,'omlmo'],[-4,-5,'omllmeo'],[-3,-4,'ommmmo'],[-2,-3,'oddo'],[-1,-2,'oo']]},
+ snowhare:{pal:{o:'#4e6570',d:'#829daa',m:'#ccdce2',l:'#f4f6ed',h:'#e7b5bd',e:'#28343c'},rows:null}
+};
+FAUNA.snowhare.rows=FAUNA.rabbit.rows;
+const BAT_WINGS=[
+ [[-10,-9,'oo'],[-10,-8,'odoo'],[-9,-7,'odmdoo'],[-8,-6,'odmldoo'],[-7,-5,'odmmdoo'],[-6,-4,'oodoo']],
+ [[-12,-6,'oo'],[-11,-5,'odoo'],[-10,-4,'odmdoo'],[-9,-3,'odmldoo'],[-7,-2,'odmdoo']],
+ [[-10,-3,'oo'],[-10,-2,'odoo'],[-8,-1,'odmdoo'],[-6,0,'oddoo']]
+];
+function drawWildlife(c,a,x,y){
+ const def=FAUNA[a.kind];if(!def)return;
+ const pal=def.pal,flip=a.face<0,phase=a.moving?Math.sin(a.phase):0,bat=a.kind==='bat';
+ const hop=bat?6+Math.sin(a.phase)*1.6:a.moving?((a.kind==='rabbit'||a.kind==='snowhare'||a.kind==='frog')?Math.max(0,phase)*3:Math.abs(phase)):0;
+ x=Math.round(x);y=Math.round(y);const shade=bat?'#20312d28':'#20312d40';pixel(c,x-4,y-2,8,1,shade);pixel(c,x-6,y-1,12,1,shade);pixel(c,x-4,y,8,1,shade);
+ const by=Math.round(y-hop);
+ if(bat){
+  const wing=BAT_WINGS[phase>.4?0:phase<-.4?2:1];birdPixels(c,wing,pal,x,by,false,false);birdPixels(c,wing,pal,x,by,true,false);
+  birdPixels(c,def.rows,pal,x,by,flip,false);return;
+ }
+ birdPixels(c,def.rows,pal,x,by,flip,false);
+ // Two alternate footfall frames, drawn below the body.
+ if(a.moving&&a.kind!=='frog'){
+  const f=phase>0?1:-1;pixel(c,x-3+f,by-1,2,1,pal.d);pixel(c,x+2-f,by-1,2,1,pal.o);
+ }
+}
+const FAUNA_STEP=8,faunaCache=new Map();
+function animalTile(W,x,y){
+ if(W.isCave(x,y))return false;
+ const c=W.cell(x,y);
+ return !c.blocked&&(!c.object||c.object==='flower')&&(c.t===W.T.GRASS||c.t===W.T.SAND);
+}
+function wetAt(W,x,y){return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>W.cell(x+dx,y+dy).t===W.T.WATER);}
+function animalKind(W,x,y,z,seed,night){
+ if(z==='Höhle')return null;
+ const snow=z==='snow'||z==='Schneefeld',dry=z==='Wüste'||z==='Vulkanland'||z==='ash';
+ if(dry)return night?null:'lizard';
+ if(snow)return night?(seed>.55?'snowhare':null):'snowhare';
+ if(wetAt(W,x,y)||z==='Sumpf')return seed<.74?'frog':night?'bat':'rabbit';
+ if(night)return seed<.51?'bat':seed<.86?'fox':null;
+ const trees=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>['tree','pine','swamptree'].includes(W.cell(x+dx,y+dy).object));
+ return seed<.20?'fox':trees||z==='Wald'||z==='Tannenwald'?seed<.67?'squirrel':'rabbit':seed<.83?'rabbit':'squirrel';
+}
+function animalAnchor(W,bx,by,night,zoneAt){
+ const seed=hash(bx,by,1410);if(seed<(night?.46:.28))return null;
+ const salt=night?1500:1420;
+ for(let i=0;i<16;i++){
+  const x=bx*FAUNA_STEP+1+Math.floor(hash(bx,by,salt+i*2)*6),y=by*FAUNA_STEP+1+Math.floor(hash(bx,by,salt+i*2+1)*6);
+  if(!animalTile(W,x,y))continue;const z=zoneAt(x,y),kind=animalKind(W,x,y,z,hash(bx,by,1490),night);
+  if(!kind)continue;
+  const px=(x+.5)*W.TILE,py=(y+.73)*W.TILE;
+  return {kind,bx,by,originX:x,originY:y,x:px,y:py,tx:px,ty:py,face:seed>.5?1:-1,seed,phase:0,last:null,wait:0,moving:false,seen:0,turn:0};
+ }
+ return null;
+}
+function animalGoal(W,a,hx,hy,flee,t){
+ const x=Math.floor(a.x/W.TILE),y=Math.floor(a.y/W.TILE);
+ const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy],i)=>({x:x+dx,y:y+dy,i})).filter(p=>Math.abs(p.x-a.originX)+Math.abs(p.y-a.originY)<=3&&animalTile(W,p.x,p.y));
+ if(!opts.length){a.wait=t+1800;return;}
+ const dist=p=>Math.hypot((p.x+.5)*W.TILE-hx,(p.y+.73)*W.TILE-hy);
+ opts.sort((p,q)=>flee?dist(q)-dist(p):hash(a.bx,a.by,1610+a.turn*7+p.i)-hash(a.bx,a.by,1610+a.turn*7+q.i));
+ const q=opts[0];a.turn++;a.tx=(q.x+.5)*W.TILE;a.ty=(q.y+.73)*W.TILE;
+ if(flee&&dist(q)<=Math.hypot(a.x-hx,a.y-hy)){a.tx=a.x;a.ty=a.y;a.wait=t+400;}
+}
+function moveAnimal(W,a,t,hx,hy,reduced){
+ if(a.last===null){a.last=t;a.wait=t+700+a.seed*2000;}
+ const dt=clamp((t-a.last)/1000,0,.1);a.last=t;a.seen=t;
+ if(reduced){a.moving=false;a.phase=0;return;}
+ const near=Math.hypot(a.x-hx,a.y-hy)<28,arrived=Math.hypot(a.tx-a.x,a.ty-a.y)<.2;
+ if(arrived&&(near||t>=a.wait))animalGoal(W,a,hx,hy,near,t);
+ const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),speed=near?(a.kind==='frog'?33:55):a.kind==='bat'?25:a.kind==='fox'?19:12;
+ a.moving=d>.2||a.kind==='bat';
+ if(d>.2){const step=Math.min(d,speed*dt);a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dx)>.2)a.face=dx>0?1:-1;if(step===d)a.wait=t+(near?0:900+hash(a.bx,a.by,1700+a.turn)*2800);}
+ a.phase+=dt*(near?22:14);
+}
+function wildlifeIn(W,x0,y0,x1,y1,t,night,hx,hy,zoneAt,reduced=false){
+ if(x1-x0>100||y1-y0>100)return [];
+ const out=[];
+ for(let by=Math.floor((y0-3)/FAUNA_STEP);by<=Math.floor((y1+3)/FAUNA_STEP);by++)for(let bx=Math.floor((x0-3)/FAUNA_STEP);bx<=Math.floor((x1+3)/FAUNA_STEP);bx++){
+  const key=bx+','+by+':'+(night?1:0);let a=faunaCache.get(key);
+  if(a===undefined){a=animalAnchor(W,bx,by,night,zoneAt);faunaCache.set(key,a);}
+  if(!a)continue;moveAnimal(W,a,t,hx,hy,reduced);
+  if(a.x/W.TILE>=x0-1&&a.x/W.TILE<=x1+1&&a.y/W.TILE>=y0-1&&a.y/W.TILE<=y1+1)out.push(a);
+ }
+ if(faunaCache.size>420){for(const [k,a] of faunaCache){if(!a||t-a.seen>20000)faunaCache.delete(k);if(faunaCache.size<=300)break;}while(faunaCache.size>420)faunaCache.delete(faunaCache.keys().next().value);}
+ return out;
+}
+
+const api={hash,wind,drawBird,drawWildlife,wildlifeIn,birdPositions,wildMotion,npcMotion,ground,smoke,air,footprint};root.MWLife=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
