@@ -44,7 +44,8 @@ def marble(h,l,s):
     return 0.6,max(0.18,l-0.12),0.18
 THEMES={'dunkel':dark,'nacht':night,'sakura':sakura,'ozean':ocean,'retro':None,
  'lavendel':light_hue(0.74),'sonne':light_hue(0.11,0.45),'minze':light_hue(0.44),
- 'gold':dark_hue(0.11,0.12,0.12,0.75),'aurora':dark_hue(0.5,0.3,0.42,0.6),'cyber':dark_hue(0.78,0.35,0.88,0.85),'smaragd':dark_hue(0.4,0.3,0.4,0.6),'marmor':marble}
+ 'gold':dark_hue(0.11,0.12,0.12,0.75),'aurora':dark_hue(0.5,0.3,0.42,0.6),'cyber':dark_hue(0.78,0.35,0.88,0.85),'smaragd':dark_hue(0.4,0.3,0.4,0.6),'marmor':marble,
+ 'amethyst':dark_hue(0.77,0.3,0.79,0.55),'glut':dark_hue(0.03,0.18,0.06,0.75),'graphit':dark_hue(0.6,0.0,0.57,0.45)}
 def conv(fn,c):
     r,g,b,a=hx(c)
     if fn is None:r,g,b=retro_rgb(r,g,b);return out(r,g,b,a)
@@ -60,7 +61,7 @@ for name,fn in THEMES.items():
         if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue
         if not any(t in sel for t in TOK):continue
         if any(k in sel for k in ('phone-bar','phone-status')):continue
-        if name in('dunkel','nacht','gold','aurora','cyber','smaragd') and any(k in sel for k in ('app-home','phone-bar','phone-status','home-','app-icon','phone-overlay')) or re.match(r'^\.phone\s*$',sel):continue
+        if name in('dunkel','nacht','gold','aurora','cyber','smaragd','amethyst','glut','graphit') and any(k in sel for k in ('app-home','phone-bar','phone-status','home-','app-icon','phone-overlay')) or re.match(r'^\.phone\s*$',sel):continue
         decls=[]
         for d in body.split(';'):
             if ':' not in d:continue
@@ -85,7 +86,8 @@ def m_hue(H,a=0.25,b=0.5):return lambda h,l,s:(H,l,max(a,min(b,s))) if is_theme_
 def m_marble(h,l,s):return (0.6,l,0.05) if is_theme_hue(h,l,s) else (h,l,s)
 MENU={'dunkel':m_dark,'nacht':m_night,'sakura':m_sakura,'ozean':m_ocean,'retro':None,
  'lavendel':m_hue(0.74),'sonne':m_hue(0.1,0.3,0.55),'minze':m_hue(0.45),
- 'gold':m_hue(0.11,0.35,0.7),'aurora':m_hue(0.48,0.3,0.55),'cyber':m_hue(0.85,0.4,0.75),'smaragd':m_hue(0.39,0.3,0.6),'marmor':m_marble}
+ 'gold':m_hue(0.11,0.35,0.7),'aurora':m_hue(0.48,0.3,0.55),'cyber':m_hue(0.85,0.4,0.75),'smaragd':m_hue(0.39,0.3,0.6),'marmor':m_marble,
+ 'amethyst':m_hue(0.77,0.3,0.55),'glut':m_hue(0.04,0.35,0.65),'graphit':lambda h,l,s:(0.6,l,0.03) if is_theme_hue(h,l,s) else (h,l,s)}
 for name,fn in MENU.items():
     for sel,body in rules:
         if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue
