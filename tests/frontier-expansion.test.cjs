@@ -12,9 +12,9 @@ assert.equal(ids.filter(id=>frontier[id].elite).length,40);
 const sql=fs.readFileSync('supabase/monster-expansion-frontier.sql','utf8');
 assert.ok(sql.includes('generate_series(1, 2326)'));
 const sheets=new Map(),hashes=new Set(),tiles=new Set();
-function decode(path){
+function decode(path,size=960){
  const src=fs.readFileSync(path),w=src.readUInt32BE(16),h=src.readUInt32BE(20);
- assert.equal(w,960);assert.equal(h,960);assert.equal(src[24],8);assert.equal(src[25],6);
+ assert.equal(w,size);assert.equal(h,size);assert.equal(src[24],8);assert.equal(src[25],6);
  const data=[];for(let p=8;p<src.length;){const n=src.readUInt32BE(p),t=src.toString('ascii',p+4,p+8);if(t==='IDAT')data.push(src.subarray(p+8,p+8+n));p+=n+12;}
  const raw=zlib.inflateSync(Buffer.concat(data)),stride=w*4,out=Buffer.alloc(stride*h);
  const paeth=(a,b,c)=>{const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c};
@@ -29,6 +29,7 @@ for(const id of ids){
  const pixels=sheets.get(s.atlas),ox=s.tile%10*96,oy=Math.floor(s.tile/10)*96,buf=Buffer.alloc(96*96*4);let n=0;
  for(let y=0;y<96;y++)for(let x=0;x<96;x++){const p=((oy+y)*960+ox+x)*4,i=(y*96+x)*4;pixels.copy(buf,i,p,p+4);if(buf[i+3]){n++;assert.ok(x>=3&&x<=92&&y>=3&&y<=92,id+' transparent margin');}}
  assert.ok(n>500&&n<8000,id+' visible alpha');hashes.add(crypto.createHash('sha256').update(buf).digest('hex'));
+ if(id==='mx2204'){const override=decode('assets/monster-overrides/mx2204.png',96);assert.deepEqual(buf,override,'Ionmechwacht custom sprite must match atlas tile');}
  if(s.evolve){const next=frontier[s.evolve.into];assert.equal(next.from,id);assert.equal(next.type,s.type);assert.ok(next.minLevel>s.minLevel);const m=M.creature(id,s.evolve.level,1);assert.ok(M.canEvolve(m));M.evolve(M.fresh(),m);assert.equal(m.species,s.evolve.into);}
  const save=M.fresh();M.recruit(save,id,Math.max(s.minLevel,5));assert.ok(M.normalize(JSON.parse(JSON.stringify(save))).team.some(m=>m.species===id));
 }

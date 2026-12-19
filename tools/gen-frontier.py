@@ -320,7 +320,13 @@ def generate():
         if nextlevel:sp['evolve']={'into':f'mx{1828+serial:04d}','level':nextlevel}
         if rarity!='normal':sp[rarity]=True
         catalog[id]=sp
-        sprite=art(kind,typ,theme,familyseed,stage,rarity)
+        override=Path('assets/monster-overrides') / (id+'.png')
+        if override.exists():
+            with Image.open(override) as source:
+                sprite=source.convert('RGBA')
+            assert sprite.size==(96,96), f'Invalid override dimensions: {id}'
+        else:
+            sprite=art(kind,typ,theme,familyseed,stage,rarity)
         sheets[serial//100].alpha_composite(sprite,((serial%100)%10*96,(serial%100)//10*96))
         serial+=1
         return id
