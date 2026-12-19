@@ -354,6 +354,19 @@ function recruit(state,species,level,random=Math.random){
  own(state,species);
  return mon;
 }
+/* ---------- Monster-Box (bei Heilern) ---------- */
+function findMon(state,id){let i=state.team.findIndex(m=>m.id===id);if(i>=0)return {where:'team',i,mon:state.team[i]};i=state.reserve.findIndex(m=>m.id===id);return i>=0?{where:'reserve',i,mon:state.reserve[i]}:null;}
+function fixActive(state){if(!state.team.some(m=>m.id===state.activeId&&m.hp>0)){const a=state.team.find(m=>m.hp>0)||state.team[0];state.activeId=a?a.id:null;}}
+function boxSwap(state,a,b){
+ const x=findMon(state,a),y=findMon(state,b);if(!x||!y||x.where===y.where)return false;
+ const t=x.where==='team'?x:y,r=x.where==='team'?y:x;
+ state.team[t.i]=r.mon;state.reserve.splice(r.i,1);state.reserve.unshift(t.mon);
+ if(state.activeId===t.mon.id)state.activeId=r.mon.id;fixActive(state);return true;
+}
+function boxDeposit(state,id){const f=findMon(state,id);if(!f||f.where!=='team'||state.team.length<=1)return false;state.team.splice(f.i,1);state.reserve.unshift(f.mon);fixActive(state);return true;}
+function boxWithdraw(state,id){const f=findMon(state,id);if(!f||f.where!=='reserve'||state.team.length>=MAX_TEAM)return false;state.reserve.splice(f.i,1);state.team.push(f.mon);fixActive(state);return true;}
+function boxMove(state,id,dir){const f=findMon(state,id);if(!f||f.where!=='team')return false;const j=f.i+dir;if(j<0||j>=state.team.length)return false;[state.team[f.i],state.team[j]]=[state.team[j],state.team[f.i]];return true;}
+function boxRelease(state,id){const f=findMon(state,id);if(!f||(f.where==='team'&&state.team.length<=1))return false;(f.where==='team'?state.team:state.reserve).splice(f.i,1);fixActive(state);return true;}
 function active(state){return state.team.find(m=>m.id===state.activeId&&m.hp>0)||state.team.find(m=>m.hp>0);}
 function heal(state){for(const mon of [...state.team,...state.reserve]){mon.hp=maxHP(mon.species,mon.level);delete mon.status;}}
 function gift(state){
@@ -754,7 +767,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

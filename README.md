@@ -78,6 +78,15 @@ Nachts (20–5 Uhr Spielzeit) taucht manchmal **Wanderer Nox** auf, in Sonnenruh
 
 Elli steht in Sonnenruh und wünscht sich jeden Tag 3 Fotos: ein bestimmtes Monster, ein Monster eines bestimmten Typs und eine besondere Aufnahme (bei Nacht, bei Regen, mit mehreren Monstern auf einem Bild …). Fotografieren kannst du mit der Kamera-App. Passt ein Foto zu einem Auftrag, zeigt die Kamera das sofort an. Elli zahlt Taler und Items.
 
+## Monster-Box
+
+Bei jedem Heiler gibt es die **📦 Monster-Box**. Dort siehst du alle deine Monster, oben das Team (bis zu 6) und darunter die Box. Die Box lässt sich nach Neueste, Level, Name oder Typ sortieren und nach Typ filtern. Tippe ein Monster an, um Werte, Wesen, Freundschaft und Attacken zu sehen. Dann kannst du:
+
+- **⇄ Tauschen:** Monster antippen, „Tauschen“ wählen, dann das Monster aus der anderen Gruppe antippen.
+- **＋ Ins Team / 📦 In die Box** verschieben.
+- **◀ ▶** die Reihenfolge im Team ändern, **★ Anführer** bestimmt, wer zuerst kämpft.
+- **Freilassen** (mit Sicherheitsabfrage, das letzte Team-Monster bleibt immer).
+
 ## Auto-Lauf zum Wegpunkt
 
 Wenn ein Wegpunkt gesetzt ist (in der Karten-App, über das Kopfgeld-Brett oder per Tippen auf die Karte), erscheint rechts der Knopf **🧭 Auto-Lauf**. Der Held findet dann selbst den Weg zum Ziel, auch über weite Strecken. Reitest du gerade, heißt der Knopf **🐾 Auto-Ritt**, beim Fliegen **🪽 Auto-Flug**. In der Karten-App gibt es dafür außerdem den Knopf „🧭 Hinlaufen“.

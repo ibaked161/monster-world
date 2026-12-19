@@ -108,3 +108,17 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   if(Mx.ITEMS.sternbonbon.secret!==true)throw new Error('geheim');
   console.log('Händler/Eier/Fotos ok');
 }
+
+// Monster-Box
+{
+  const Mx=require('../src/monsters.js');
+  const mk=(id,sp,hp=10)=>({id,species:sp,level:10,hp,xp:0});
+  const st=Mx.normalize({version:1,team:[mk(1,'hainfenn'),mk(2,'blubbon')],reserve:[mk(3,'glutling'),mk(4,'pingeis')],activeId:1});
+  if(!Mx.boxSwap(st,1,4)||st.team[0].id!==4||st.reserve[0].id!==1||st.activeId!==4)throw new Error('Tauschen');
+  if(!Mx.boxWithdraw(st,3)||st.team.length!==3)throw new Error('Ins Team');
+  if(!Mx.boxMove(st,3,-1)||st.team[1].id!==3)throw new Error('Reihenfolge');
+  if(!Mx.boxDeposit(st,2)||st.reserve.length!==2)throw new Error('In die Box');
+  if(!Mx.boxRelease(st,1)||Mx.findMon(st,1))throw new Error('Freilassen');
+  const one=Mx.normalize({version:1,team:[mk(9,'hainfenn')]});if(Mx.boxRelease(one,9)||Mx.boxDeposit(one,9))throw new Error('letztes Monster');
+  console.log('Monster-Box ok');
+}

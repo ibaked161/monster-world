@@ -74,6 +74,55 @@ function renderPhotoJobs(note){
  talking=npc;
  show('photo',heading('📷 '+esc(npc.name),'Fotoaufträge',closeBtn)+'<div class="talk compact">'+face(npc)+'<div class="talk-box"><p>'+(note||'Ich mache ein Buch über die Monster unserer Welt! Bring mir heute diese Fotos. Mach sie mit der Kamera-App auf deinem Handy, nur Fotos von heute zählen. Wilde Monster bitte, keine Begleiter!')+'</p></div></div><div class="team-list">'+rows+'</div><p class="dialog-sub">Morgen habe ich neue Wünsche. Fotos zählen, wenn sie unter den letzten 9 in deinem Album sind.</p><div class="talk-buttons"><button data-action="photocam" class="primary-action">📸 Kamera öffnen</button><button data-action="close">Tschüss!</button></div>');
 }
+/* ---------- Monster-Box ---------- */
+let boxSel=null,boxSwapMode=false,boxSort='new',boxType='all',boxConfirm=false;
+function boxTile(mon,where){
+ const sel=boxSel===mon.id,act=where==='team'&&state.activeId===mon.id;
+ return '<button class="box-tile'+(sel?' sel':'')+(boxSwapMode&&!sel?' target':'')+(mon.hp<=0?' ko':'')+'" data-action="boxpick" data-id="'+mon.id+'">'+art(mon.species,mon.shiny?'shiny':'')+'<span class="box-lv">'+(mon.shiny?'✦':'')+'Lv '+mon.level+'</span>'+(act?'<span class="box-star">★</span>':'')+'</button>';
+}
+function boxDetail(){
+ const f=boxSel!=null&&M.findMon(state,boxSel);if(!f){boxSel=null;return '<p class="dialog-sub box-hint">Tippe ein Monster an, um es anzusehen oder zu tauschen.</p>';}
+ const mon=f.mon,data=M.SPECIES[mon.species],inTeam=f.where==='team',max=M.maxHP(mon.species,mon.level);
+ if(boxConfirm)return '<div class="box-detail confirm"><p><strong>'+name(mon.species)+' (Lv. '+mon.level+') wirklich freilassen?</strong><br>Es kehrt in die Wildnis zurück. Das kann man nicht rückgängig machen.</p><div class="talk-buttons"><button data-action="boxreleaseyes" class="danger">Ja, freilassen</button><button data-action="boxreleaseno" class="primary-action">Nein, behalten</button></div></div>';
+ let btns='';
+ if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Monster aus der Box':'ein Team-Monster')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
+ else if(inTeam)btns=(mon.hp>0&&state.activeId!==mon.id?'<button data-action="boxlead">★ Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
+ else btns='<button data-action="boxwithdraw" class="primary-action"'+(state.team.length>=M.MAX_TEAM?' disabled':'')+'>＋ Ins Team</button><button data-action="boxswap">⇄ Tauschen</button><button data-action="boxrelease" class="danger">Freilassen</button>';
+ return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+(inTeam?' · im Team':' · in der Box')+'</small></strong><div class="stat-badges">'+badge(data.type)+rarity(mon.species)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+btns+'</div>';
+}
+function renderBox(note){
+ const types=[...new Set(state.reserve.map(m=>M.SPECIES[m.species].type))].sort();
+ if(boxType!=='all'&&!types.includes(boxType))boxType='all';
+ let list=state.reserve.filter(m=>boxType==='all'||M.SPECIES[m.species].type===boxType);
+ if(boxSort==='level')list=[...list].sort((a,b)=>b.level-a.level);
+ else if(boxSort==='name')list=[...list].sort((a,b)=>name(a.species).localeCompare(name(b.species),'de'));
+ else if(boxSort==='type')list=[...list].sort((a,b)=>M.SPECIES[a.species].type.localeCompare(M.SPECIES[b.species].type)||b.level-a.level);
+ const sorts=[['new','Neueste'],['level','Level'],['name','Name'],['type','Typ']];
+ const team='<div class="box-team">'+state.team.map(m=>boxTile(m,'team')).join('')+Array.from({length:M.MAX_TEAM-state.team.length},()=>'<span class="box-tile empty"></span>').join('')+'</div>';
+ const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+list.map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Monster landen hier, wenn dein Team voll ist.</p>';
+ show('box',heading('📦 Monster-Box',state.team.length+state.reserve.length+' Monster · '+state.caught.length+' Arten',closeBtn)+(note?'<p class="board-note">'+note+'</p>':'')+'<h3>Team ('+state.team.length+'/'+M.MAX_TEAM+')</h3>'+team+boxDetail()+'<h3>Box ('+state.reserve.length+')</h3>'+box);
+}
+function boxAction(action,id){
+ const sel=boxSel,mon=sel!=null&&M.findMon(state,sel);let note='';
+ if(action==='boxpick'){const pid=Number(id);
+  if(boxSwapMode&&mon&&pid!==sel){const other=M.findMon(state,pid);if(other&&other.where!==mon.where){M.boxSwap(state,sel,pid);setSave();note=name(other.mon.species)+' und '+name(mon.mon.species)+' haben die Plätze getauscht.';boxSel=pid;}else note='Wähle ein Monster aus der anderen Gruppe.';boxSwapMode=false;}
+  else{boxSel=sel===pid?null:pid;boxSwapMode=false;}
+  boxConfirm=false;
+ }
+ else if(action==='boxsort')boxSort=id;
+ else if(action==='boxtype')boxType=id;
+ else if(!mon)return renderBox();
+ else if(action==='boxlead'){state.activeId=sel;setSave();note=name(mon.mon.species)+' kämpft jetzt als Erstes.';}
+ else if(action==='boxmove'){if(M.boxMove(state,sel,Number(id)))setSave();}
+ else if(action==='boxswap')boxSwapMode=true;
+ else if(action==='boxswapcancel')boxSwapMode=false;
+ else if(action==='boxdeposit'){if(M.boxDeposit(state,sel)){setSave();note=name(mon.mon.species)+' ist jetzt in der Box.';}}
+ else if(action==='boxwithdraw'){if(M.boxWithdraw(state,sel)){setSave();note=name(mon.mon.species)+' ist jetzt in deinem Team.';}}
+ else if(action==='boxrelease')boxConfirm=true;
+ else if(action==='boxreleaseno')boxConfirm=false;
+ else if(action==='boxreleaseyes'){boxConfirm=false;if(M.boxRelease(state,sel)){setSave();note=name(mon.mon.species)+' ist zurück in die Wildnis gelaufen. Mach\'s gut!';boxSel=null;}}
+ renderBox(note);
+}
 function renderTravel(){
  const npc=talking,here=healerPlace(npc),pos=window.Game?.hero()||here;
  const list=state.healers.filter(h=>h.key!==here.key).map(h=>({...h,d:Math.round(Math.hypot(h.x-pos.x,h.y-pos.y))})).sort((a,b)=>a.d-b.d);
@@ -224,7 +273,7 @@ function talk(arg){
  }else if(npc.role==='healer'){
   const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  const travel=[['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
+  const travel=[['box','📦 Monster-Box'],['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(npc.role==='photographer')renderPhotoJobs();
@@ -605,6 +654,10 @@ content.addEventListener('click',event=>{
   else if(action==='dexback'){dexPick=null;renderMenu('dex');}
   return;
  }
+ if(screen==='box'){
+  if(action==='close'){boxSel=null;boxSwapMode=false;boxConfirm=false;close();return;}
+  boxAction(action,id);return;
+ }
  if(screen==='photo'){
   if(action==='close'){close();return;}
   if(action==='photocam'){close();window.Game?.camera(true);return;}
@@ -628,6 +681,7 @@ content.addEventListener('click',event=>{
   else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
   else if(action==='travel')renderTravel();
   else if(action==='bounties')renderBoard();
+  else if(action==='box'){boxSel=null;boxSwapMode=false;boxConfirm=false;renderBox();}
   else if(action==='healshop'){const town=!!talking?.home?.town;renderShop('Tränke, Beleber, Mittel gegen jeden Statuseffekt und Fangsteine'+(town?' – hier in der Stadt sogar Supersteine':'')+'. Was brauchst du?',talking,[...M.HEALER_STOCK,'stone',...(town?['superstone']:[])]);}
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
