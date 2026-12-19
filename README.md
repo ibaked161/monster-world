@@ -198,7 +198,7 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.416 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 653 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 20 KI-gestützt originalnah restaurierte ältere Grafiken) werden erst für Kämpfe, Entwicklungsanimationen und Bestiarium-Details als verlustfreie WebP-Bögen geladen. Die Weltkarte bleibt bei der bisherigen Auflösung; bei Ladefehlern greift automatisch die Standardgrafik.
+- `assets/monster-hd/`: 753 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 120 KI-gestützt originalnah restaurierte ältere Grafiken) werden erst für Kämpfe, Entwicklungsanimationen und Bestiarium-Details als verlustfreie WebP-Bögen geladen. Die Weltkarte bleibt bei der bisherigen Auflösung; bei Ladefehlern greift automatisch die Standardgrafik.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
 Tests: `node --test tests/*.test.cjs`
