@@ -481,12 +481,19 @@ function drawWild(mon){
  if(sp.legendary||sp.elite){const pulse=3+Math.sin(last*.004)*2;ctx.beginPath();ctx.ellipse(p.x,p.y-4,size*.46+pulse,size*.20+pulse,0,0,Math.PI*2);ctx.strokeStyle=sp.legendary?'#ffe58daa':'#c8a9ff88';ctx.lineWidth=1.5;ctx.stroke();}
  if(mon.bounty){const pulse=5+Math.sin(last*0.005)*2;ctx.fillStyle='#c9302c44';ctx.beginPath();ctx.ellipse(p.x,p.y-11,size*.55+pulse,size*.42+pulse,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff6b4a99';ctx.lineWidth=1;ctx.stroke();}
  if(mon.boss){const pulse=6+Math.sin(last*0.004)*2;ctx.fillStyle='#3a1f5a55';ctx.beginPath();ctx.ellipse(p.x,p.y-12,size*.55+pulse,size*.45+pulse,0,0,Math.PI*2);ctx.fill()}
+ if(mon.shiny&&ctx.createRadialGradient){
+  // Goldener Schimmer: pulsierende Aura hinter dem Weedmon + goldener Bodenring
+  const pulse=.75+Math.sin(last*.005+mon.x)*.25,cy=p.y-size*.45,r=size*.75*(0.9+pulse*.15);
+  const g=ctx.createRadialGradient(p.x,cy,size*.1,p.x,cy,r);g.addColorStop(0,'rgba(255,226,120,'+(.55*pulse).toFixed(2)+')');g.addColorStop(.55,'rgba(255,196,60,'+(.28*pulse).toFixed(2)+')');g.addColorStop(1,'rgba(255,190,40,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(p.x,p.y,size*.42+pulse*2,size*.13+pulse,0,0,Math.PI*2);ctx.strokeStyle='rgba(255,215,90,'+(.55+pulse*.35).toFixed(2)+')';ctx.lineWidth=1.5;ctx.stroke();
+ }
  rect(ctx,p.x-size/2+4,p.y-2,size-8,3,'#00000038');
  if(img&&(img.getContext||(img.complete&&img.naturalWidth))){
   ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(p.face||1,p.mode==='sleep'?.85:p.mode==='feed'?.94:1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();
  }
  else if(!sp.minLevel){rect(ctx,p.x-6,p.y-12,12,9,'#e6b45e');rect(ctx,p.x-3,p.y-10,2,2,'#293d35');rect(ctx,p.x+2,p.y-10,2,2,'#293d35')}
- if(mon.shiny){const t=last*0.006+mon.x;for(let i=0;i<3;i++){const a=t+i*2.1,sx=p.x+Math.cos(a)*12,sy=p.y-12+Math.sin(a)*10;if(Math.sin(t*2+i)>0)rect(ctx,sx,sy,2,2,'#fff6a8')}}
+ if(mon.shiny){const t=last*0.006+mon.x,rx=size*.42,ry=size*.32,cy=p.y-size*.5;for(let i=0;i<4;i++){const a=t+i*1.57,sx=Math.round(p.x+Math.cos(a)*rx),sy=Math.round(cy+Math.sin(a)*ry),b=Math.sin(t*2.2+i*1.3);if(b>-.2){const l=b>.6?3:2;rect(ctx,sx-l,sy,l*2+1,1,'#fff6a8');rect(ctx,sx,sy-l,1,l*2+1,'#fff6a8');rect(ctx,sx,sy,1,1,'#ffffff');}}}
  if(p.mode==='sleep'&&Math.sin(last*.003+mon.x)>-.2){ctx.fillStyle='#e2f4ff';ctx.font='bold 6px monospace';ctx.fillText('z',p.x+size*.23,p.y-size-1);}
  const sway=Math.round(MWLife.wind(lifeTime(),mon.x*16,mon.y*16)),gx=p.x,gy=p.y+4;
  const zc=ZONES[zone(mon.x,mon.y)]||ZONES[''];
