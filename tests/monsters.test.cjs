@@ -69,3 +69,24 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   for(const k in Mx.MOUNTS)for(const id of Mx.MOUNTS[k])if(!Mx.SPECIES[id]||Mx.SPECIES[id].evolve)throw new Error('Reittier nicht final: '+id);
   console.log('Reittiere ok');
 }
+
+// Wesen, Freundschaft, Kopfgeld
+{
+  const Mx=require('../src/monsters.js');
+  const st=Mx.normalize({version:1,team:[{id:1,species:'hainfenn',level:20,hp:50,xp:0}]});
+  const m=st.team[0];
+  if(!Mx.NATURES[m.nature]||m.friend!==30)throw new Error('Wesen/Freundschaft fehlen');
+  const again=Mx.normalize(JSON.parse(JSON.stringify(st)));if(again.team[0].nature!==m.nature)throw new Error('Wesen nicht stabil');
+  m.friend=195;const up=Mx.befriend(m,5);if(up!==4||!Mx.moves(m).some(x=>x.special))throw new Error('Freundschafts-Attacke fehlt');
+  m.friend=999;if(Mx.normalize({version:1,team:[m]}).team[0].friend!==255)throw new Error('Freundschaft nicht begrenzt');
+  const town={key:'t1',label:'Testdorf',x:500,y:500};
+  const offers=Mx.bountyOffers(st,town,100,h=>({x:510+h%5,y:520,level:10}));
+  if(offers.length!==3)throw new Error('3 Aushänge erwartet');
+  for(const o of offers)Mx.acceptBounty(st,o);
+  if(st.bounties.length!==3||Mx.acceptBounty(st,{...offers[0],key:'x'}))throw new Error('Limit');
+  const g=st.gold,b=Mx.completeBounty(st,offers[0].key);
+  if(!b||st.gold!==g+b.reward||st.bounties.length!==2||st.stats.bounties!==1)throw new Error('Belohnung');
+  if(Mx.bountyOffers(st,town,100,h=>({x:1,y:1,level:5})).length!==2)throw new Error('erledigte Aushänge');
+  const re=Mx.normalize(JSON.parse(JSON.stringify(st)));if(re.bounties.length!==2||re.bountyDone.length!==1)throw new Error('Speichern');
+  console.log('Wesen/Kopfgeld ok');
+}

@@ -334,3 +334,16 @@ button:disabled{opacity:.5;cursor:default}
 .legend-arrow{color:#2f80ed;margin-right:4px;font-size:12px;text-shadow:0 0 2px #fff}
 .mount-btn{position:absolute;right:12px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:4;background:#2f5d3a;border-color:#a8e0a0;font-size:15px;min-width:118px}
 .camera-mode .mount-btn{display:none}
+.friend-line{display:block;color:#ffe2b8;font-weight:700}
+.hearts{color:#ff7d9c;letter-spacing:1px}.hearts i{font-style:normal;color:#ffffff33}
+.nature-text{display:block;color:#b9d3c0;font-size:11px}
+.bounty-card{display:flex;align-items:center;gap:9px;padding:8px;background:#3a2a22;border:1px solid #a86a48;border-radius:10px}
+.bounty-card.active{background:#2d3a2a;border-color:#8fbf6a}
+.bounty-card .team-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bounty-card .monster-art{width:46px;height:46px}
+.bounty-reward{color:#ffd36a;font-weight:700}
+.bounty-card .team-actions{display:flex;flex-direction:column;gap:4px}
+.bounty-card button{padding:6px 9px;font-size:13px}
+.board-note{background:#2f5d3a;border:1px solid #8fd08a;border-radius:8px;padding:7px 9px;margin:6px 0}
+.bounty-card .primary-action,.bounty-card button{width:auto;flex-shrink:0}
+.bounty-card .team-info strong small{display:block;font-weight:600}

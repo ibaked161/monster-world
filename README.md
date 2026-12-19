@@ -1,7 +1,7 @@
 # Monster World
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.1** mit 150 Monsterarten und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -47,6 +47,22 @@ Aktueller Stand: **Version 1.1** mit 150 Monsterarten und einer endlosen, prozed
 ## Monster
 
 150 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten.
+
+## Wesen & Freundschaft
+
+Jedes Monster hat ein **Wesen** mit eigenem Vorteil: Mutig (mehr Schaden), Vorsichtig (weniger Schaden), Lernbegierig (mehr EP), Verfressen (Tränke wirken stärker), Anhänglich (Freundschaft wächst doppelt so schnell), Frech (löst öfter Zustände aus), Gelassen (Zustände machen weniger aus) und Glückspilz (findet nach Siegen manchmal Taler).
+
+Die **Freundschaft** (♥ bis ♥♥♥♥) wächst durch Siege, Level-Aufstiege, Heiltränke und gemeinsames Laufen. Wird das Monster besiegt, sinkt sie ein wenig.
+
+- ab ♥♥ „Freunde“: Das Monster hält manchmal einen K.-o.-Treffer mit 1 KP aus.
+- ab ♥♥♥ „Gute Freunde“: Es schüttelt Zustände manchmal von selbst ab.
+- ♥♥♥♥ „Beste Freunde“: Es lernt eine starke **Freundschafts-Attacke** (z. B. Herzensglut oder Herzenswelle).
+
+Tippe auf deinen Begleiter, dann zeigt er dir, wie er zu dir steht. Beste Freunde zeigen manchmal ein Herz.
+
+## Kopfgeld-Brett
+
+In jedem Heilhaus hängt ein Kopfgeld-Brett mit jeden Tag 3 neuen Aushängen. Gesuchte Monster sind stärker als die übrigen in ihrer Gegend und tragen einen eigenen Namen wie „Donnerbart“. Du kannst bis zu 3 Aufträge annehmen. Das Ziel erscheint auf der Karte (orange) und als Wegpunkt mit Pfeil. Ob du das Monster besiegst oder fängst: Beides bringt Taler und ein Item.
 
 ## Reittiere
 

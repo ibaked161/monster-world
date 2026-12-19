@@ -192,6 +192,15 @@ function drawMounted(){
  if(!swim){ctx.save();ctx.beginPath();ctx.rect(x-24,feet-6,48,size);ctx.clip();paint();ctx.restore();}
  return true;
 }
+let friendSteps=0,emote=null;
+function walkFriend(){if(++friendSteps<60)return;friendSteps=0;const m=MonsterUI.activeMon?.();if(m&&m.hp>0)MonsterUI.befriend(m,1);}
+const EMOTES=['…','?','♪','♪','♥'];
+function companionTap(c){
+ const m=c.mon,t=MWMonsters.friendTier(m),n=MWMonsters.NATURES[MWMonsters.natureOf(m)];
+ emote={text:EMOTES[t],until:last+1600};
+ const extra={mutig:' Es will sofort weiterkämpfen!',vorsichtig:' Es schaut sich wachsam um.',lernbegierig:' Es mustert neugierig deine Umgebung.',verfressen:' Sein Magen knurrt laut.',anhaenglich:' Es will gar nicht mehr loslassen.',frech:' Es streckt dir die Zunge raus.',gelassen:' Es gähnt ganz entspannt.',glueckspilz:' Es scharrt neugierig im Boden.'}[MWMonsters.natureOf(m)];
+ say(MonsterUI.name(m.species)+' ('+n.name+') '+MWMonsters.FRIEND_TIERS[t][2]+(t>=2?extra:''));
+}
 function companionPos(){
  if(mount||onWater(hero.tx,hero.ty))return null;
  const mon=MonsterUI.activeMon?.();if(!mon||trail.length<2)return null;
@@ -206,6 +215,9 @@ function drawCompanion(c){
  const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=18;
  rect(ctx,x-6,y+2,12,3,'#00000033');
  if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);ctx.drawImage(img,-size/2,-size,size,size);ctx.restore();}
+ const t=MWMonsters.friendTier(c.mon);
+ if(!emote&&!moving&&t>=3&&Math.sin(last*0.0011+c.mon.id)>0.995)emote={text:'♥',until:last+1400};
+ if(emote){if(last>emote.until)emote=null;else bubble(x,y-size+1,emote.text,emote.text==='♥'?'#ff9fb5':'#cfe8ff');}
 }
 /* ---------- Trainer und Story-Gegner ---------- */
 const actorCache=new Map();
@@ -313,10 +325,12 @@ function visibleWilds(){
  for(const [key,until] of cooldowns)if(until<=now)cooldowns.delete(key);
  const list=MWMonsters.wilds(MW,x0,y0,x1,y1,{boss:MonsterUI.bossActive(),night:isNight(),weather:weatherAt(hero.tx,hero.ty),shinySeed:Math.floor(Date.now()/600000)%997});
  const g=caveGuard();if(g&&g.x>=x0&&g.x<=x1&&g.y>=y0&&g.y<=y1)list.push(g);
+ if(!MW.isCave(hero.tx,hero.ty))for(const b of MonsterUI.getState().bounties)if(b.x>=x0&&b.x<=x1&&b.y>=y0&&b.y<=y1)list.push({key:'b'+b.key,bountyKey:b.key,bounty:true,title:b.title,species:b.species,level:b.level,x:b.x,y:b.y,biome:cell(b.x,b.y).biome});
  return list.filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
 }
 function drawWild(mon){
- const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprites.get(mon.species),size=mon.boss?34:22;
+ const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprites.get(mon.species),size=mon.boss?34:mon.bounty?30:22;
+ if(mon.bounty){const pulse=5+Math.sin(last*0.005)*2;ctx.fillStyle='#c9302c44';ctx.beginPath();ctx.ellipse(p.x,p.y-11,size*.55+pulse,size*.42+pulse,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ff6b4a99';ctx.lineWidth=1;ctx.stroke();}
  if(mon.boss){const pulse=6+Math.sin(last*0.004)*2;ctx.fillStyle='#3a1f5a55';ctx.beginPath();ctx.ellipse(p.x,p.y-12,size*.55+pulse,size*.45+pulse,0,0,Math.PI*2);ctx.fill()}
  rect(ctx,p.x-size/2+4,p.y-2,size-8,3,'#00000038');
  if(img&&(img.getContext||(img.complete&&img.naturalWidth)))ctx.drawImage(img,Math.round(p.x-size/2),Math.round(p.y-size),size,size);
@@ -326,6 +340,7 @@ function drawWild(mon){
  const zc=ZONES[zone(mon.x,mon.y)]||ZONES[''];
  for(const [ox,h,c] of [[-7,5,zc[4]],[-4,7,zc[3]],[-1,4,zc[4]],[3,6,zc[3]],[6,5,zc[4]]]){rect(ctx,gx+ox+sway,gy-h,1,h,c);rect(ctx,gx+ox+1,gy-h+2,1,h-2,c)}
  if(mon.boss)bubble(p.x,p.y-size-2,'!','#d6a8ff');
+ if(mon.bounty)bubble(p.x,p.y-size-2,'$','#ff8a5c');
 }
 function sparkles(x0,y0,x1,y1){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -537,7 +552,7 @@ function update(dt){
  if(!next){next=route.shift()||null;if(!next){marker=null;break}}
  const dx=(next.x+.5)*TILE-hero.x,dy=(next.y+.5)*TILE-hero.y,d=Math.hypot(dx,dy);
  if(d>0.001){hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');hero.walkTime+=Math.min(remaining,d)/54}
- if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;save();updateLocation();checkVisit();checkWaypoint();if(mount!=='fly'&&checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
+ if(d<=remaining){hero.x=(next.x+.5)*TILE;hero.y=(next.y+.5)*TILE;hero.tx=next.x;hero.ty=next.y;next=null;remaining-=d;walkFriend();save();updateLocation();checkVisit();checkWaypoint();if(mount!=='fly'&&checkSight())break;if(pendingAction&&!route.length&&hero.tx===pendingAction.x&&hero.ty===pendingAction.y){runAction();break}}
  else{hero.x+=dx/d*remaining;hero.y+=dy/d*remaining;remaining=0}
  recordTrail();
  }
@@ -552,6 +567,7 @@ canvas.addEventListener('pointerdown',e=>{
  for(const mon of visibleWilds()){const p=wildPosition(mon),d=Math.hypot(px-p.x,py-(p.y-(mon.boss?16:9)));if(d<(mon.boss?22:15)&&d<dist){selected=mon;dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
  if(selected){move(selected.x,selected.y,{type:'wild',mon:selected});return}
+ {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<10&&py>ay-26&&py<ay+3){const spot=adjacentTo(a.x,a.y);if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
  for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){const nx=(n.x+.5)*TILE-camera.x,ny=(n.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-26&&py<ny+3){interactNpc(n);return}}
@@ -583,7 +599,8 @@ function renderMapTo(canvas,zoom){
   dot(111,127,'#f1c47b',3);
   for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+W*step)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+W*step)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
-  const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
+  for(const b of MonsterUI.getState().bounties)dot(b.x,b.y,'#ff8a3d',3);
+ const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
  }
  {const px=(hero.tx+.5-ox)/step,py=(hero.ty+.5-oy)/step,a={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[hero.dir]??-Math.PI/2;
   const pulse=4+Math.sin(performance.now()*0.006)*1.5;c.fillStyle='rgba(47,128,237,.28)';c.beginPath();c.arc(px,py,9+pulse,0,Math.PI*2);c.fill();
@@ -675,6 +692,8 @@ MonsterUI.init({
  weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
  say,
+ levelAt:(x,y)=>levelHere(x,y),
+ setWaypoint:(x,y,label)=>{const st=MonsterUI.getState();st.waypoint={x,y,label:String(label).slice(0,40)};MonsterUI.save();updateLocation();},
  onChange:()=>{window.Phone?.badge();updateLocation();}
 });
 restoreInterior();updateLocation();

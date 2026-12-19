@@ -40,6 +40,30 @@ function healerPlace(npc){
  if(npc.home){const b=npc.home.houses[0];return {key:npc.home.key,label:npc.home.label,x:b.door.x,y:b.door.y};}
  const b=MW.houses.find(h=>h.kind==='heal');return {key:'home',label:'Sonnenruh',x:b.door.x,y:b.door.y};
 }
+/* ---------- Kopfgeld-Brett ---------- */
+function bountyPlace(town){
+ return h=>{
+  for(let k=0;k<12;k++){
+   const a=((h>>>(k%20))%360+k*47)*Math.PI/180,d=35+((h>>>3)+k*13)%60;
+   const x=Math.round(town.x+Math.cos(a)*d),y=Math.round(town.y+Math.sin(a)*d);
+   if(MW.isCave(x,y)||MW.settlementAt(x,y)||!MW.walk(x,y)||MW.cell(x,y).object)continue;
+   return {x,y,level:hooks.levelAt?.(x,y)||5};
+  }
+  return null;
+ };
+}
+let lastOffers=[];
+function renderBoard(note){
+ const npc=talking,here=healerPlace(npc),day=Math.floor(Date.now()/86400000);
+ const offers=M.bountyOffers(state,here,day,bountyPlace(here)),pos=window.Game?.hero()||here;
+ const dir=(x,y)=>{const dx=x-pos.x,dy=y-pos.y,d=Math.round(Math.hypot(dx,dy)),ns=dy<-d*0.38?'Nord':dy>d*0.38?'Süd':'',ew=dx>d*0.38?'ost':dx<-d*0.38?'west':'';const w=ns?ns+(ew||'en'):ew?ew[0].toUpperCase()+ew.slice(1)+'en':'';return d+' Felder'+(w?' im '+w:'');};
+ const card=(b,active)=>'<article class="bounty-card'+(active?' active':'')+'">'+art(b.species)+'<div class="team-info"><strong>'+esc(b.title)+' <small>'+name(b.species)+' · Lv. '+b.level+'</small></strong><small>'+(active?'Aushang aus '+esc(b.town)+' · ':'')+dir(b.x,b.y)+'</small><small class="bounty-reward">🪙 '+b.reward+' Taler + '+M.ITEMS[b.item].name+'</small></div>'+(active?'<div class="team-actions"><button data-action="bountyway" data-id="'+esc(b.key)+'">🧭 Ziel</button><button data-action="bountydrop" data-id="'+esc(b.key)+'" aria-label="Auftrag zurückgeben">✕</button></div>':b.taken?'<span class="active-tag">Angenommen</span>':'<button class="primary-action" data-action="bountytake" data-id="'+esc(b.key)+'"'+(state.bounties.length>=M.BOUNTY_MAX?' disabled':'')+'>Annehmen</button>')+'</article>';
+ lastOffers=offers;
+ show('board',heading('📋 Kopfgeld-Brett',esc(here.label))+(note?'<p class="board-note">'+note+'</p>':'')+'<p class="dialog-sub">Gefährliche Monster treiben in der Gegend ihr Unwesen. Stelle sie im Kampf – besiegen oder fangen zählt. Jeden Tag gibt es neue Aushänge. Du kannst bis zu '+M.BOUNTY_MAX+' Aufträge gleichzeitig annehmen.</p>'+
+  '<h3>Neue Aushänge</h3><div class="team-list">'+(offers.length?offers.map(b=>card(b,false)).join(''):'<p class="dialog-sub">Heute ist hier nichts mehr zu holen. Schau morgen wieder vorbei!</p>')+'</div>'+
+  (state.bounties.length?'<h3>Deine Aufträge ('+state.bounties.length+'/'+M.BOUNTY_MAX+')</h3><div class="team-list">'+state.bounties.map(b=>card(b,true)).join('')+'</div>':'')+
+  '<div class="talk-buttons"><button data-action="close" class="primary-action">Fertig</button></div>');
+}
 function renderTravel(){
  const npc=talking,here=healerPlace(npc),pos=window.Game?.hero()||here;
  const list=state.healers.filter(h=>h.key!==here.key).map(h=>({...h,d:Math.round(Math.hypot(h.x-pos.x,h.y-pos.y))})).sort((a,b)=>a.d-b.d);
@@ -98,10 +122,13 @@ function tabs(){
  return '<nav class="menu-tabs three">'+[['team','Team'],['bag','Tasche'],['quest','Aufgabe']].map(([id,label])=>'<button data-action="tab" data-id="'+id+'" class="'+(menuTab===id?'on':'')+'">'+label+'</button>').join('')+'</nav>';
 }
 function purse(){return '<p class="inventory-line">🪙 '+state.gold+' Taler · ◆ '+state.stones+' Fangsteine <span>'+state.wins+' Siege</span></p>';}
+function hearts(mon){const t=M.friendTier(mon);return '<span class="hearts">'+'♥'.repeat(t)+'<i>'+'♥'.repeat(4-t)+'</i></span>';}
+function friendLine(mon){const n=M.NATURES[M.natureOf(mon)],t=M.FRIEND_TIERS[M.friendTier(mon)];return '<small class="friend-line" title="'+esc(n.text)+'">'+n.icon+' '+n.name+' · '+hearts(mon)+' '+t[1]+'</small><small class="nature-text">'+n.text+(M.friendTier(mon)>=4?' 💖 Kennt die Freundschafts-Attacke '+M.specialMove(mon).name+'!':'')+'</small>';}
+function tierUp(mon,tier){return tier?' <span class="reward">💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[tier][1]+'!'+(tier===4?' Neue Attacke: '+M.specialMove(mon).name+'!':'')+'</span>':'';}
 function teamBody(){
  const row=mon=>{
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
-  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
+  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+data.name+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(data.type)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+'<small>EP '+mon.xp+' / '+M.threshold(mon.level)+(data.evolve?' · entwickelt sich ab Lv. '+data.evolve.level:'')+'</small></div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(isActive?'<span class="active-tag">Aktiv</span>':mon.hp>0?'<button data-action="lead" data-id="'+mon.id+'">Aktiv</button>':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
  return '<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+name(mon.species)+' <small>Lv. '+mon.level+'</small></strong>'+badge(M.SPECIES[mon.species].type)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
 }
@@ -187,7 +214,7 @@ function talk(arg){
  }else if(npc.role==='healer'){
   const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  const travel=[['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
+  const travel=[['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(id==='tom'){
@@ -272,7 +299,7 @@ function battleButtons(ours){
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
- return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button"'+lock+'><strong>'+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Monster wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Monster lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Monster, bevor du es fängst. Monster mit Statuseffekt sind leichter zu fangen.')+'</p>';
+ return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Monster wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Monster lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Monster, bevor du es fängst. Monster mit Statuseffekt sind leichter zu fangen.')+'</p>';
 }
 function renderBattle(){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId)||state.team[0],enemy=battle.enemy,boss=isBoss(),tr=battle.trainer;
@@ -294,7 +321,7 @@ function startEncounter(wild,area){
  state.activeId=ours.id;M.see(state,wild.species);M.count(state.fought,wild.species);setSave();
  const enemy=M.creature(wild.species,wild.level,0,!!wild.shiny);
  const boss=wild.boss||M.SPECIES[wild.species].boss;
- const log=M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
+ const log=wild.bounty?'📋 Gesucht: <strong>'+esc(wild.title)+'</strong>, das '+name(wild.species)+', stellt sich zum Kampf!':M.SPECIES[wild.species].boss?'Der Schattenflaum stellt sich dir in den Weg!':wild.boss?'Ein mächtiges '+name(wild.species)+' bewacht die Schatztruhe!':wild.shiny?'✦ Ein schillerndes '+name(wild.species)+' erscheint! Was für ein seltener Anblick!':'Ein wildes '+name(wild.species)+' erscheint!';
  battle=baseBattle({wild,enemy,area:String(area).split(' · ')[0],areaClass:AREA_CLASS[wild.biome||area]||(String(area).startsWith('Höhle')?'cave':'')||'meadow',log});
  if(boss)battle.wild={...wild,boss:true};
  renderBattle();return true;
@@ -317,13 +344,14 @@ function challenge(tr){
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Monster · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
+ if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
  battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;
  setSave();hooks.onEncounterEnd?.(battle.wild,outcome);renderBattle();
 }
 function earn(mon,amount){
- const old=mon.level,levels=M.gainXP(mon,amount),learned=levels?M.newMoves(mon,old):[];
+ const old=mon.level,levels=M.gainXP(mon,amount),learned=levels?M.newMoves(mon,old):[];const up=levels?M.befriend(mon,2*levels):0;
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
- return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('');
+ return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
 }
 function chooseMove(attacker,defender){
  const list=M.moves(attacker),d=M.SPECIES[defender.species].type;
@@ -338,6 +366,8 @@ function enemyDown(log){
  if(M.SPECIES[enemy.species].boss)state.stats.boss++;
  battle.locked=true;battle.log=log;renderBattle();
  let text=log+' '+name(enemy.species)+' ist besiegt! +'+gold+' Taler.'+(ours?earn(ours,(12+enemy.level*4)*(tr?2:1)):'');
+ if(ours){const up=M.befriend(ours,tr?4:3);text+=tierUp(ours,up);
+  if(M.natureOf(ours)==='glueckspilz'&&Math.random()<0.3){const lucky=5+enemy.level*2;state.gold+=lucky;text+=' 🍀 '+name(ours.species)+' hat '+lucky+' Taler gefunden!';}}
  if(tr&&tr.idx<tr.team.length-1){
   later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},900);
   return;
@@ -361,7 +391,7 @@ function enemyDown(log){
 }
 function oursFainted(log){
  const ours=state.team.find(m=>m.id===state.activeId);
- log+=' '+name(ours.species)+' ist erschöpft.';
+ log+=' '+name(ours.species)+' ist erschöpft.';M.befriend(ours,-3);
  const replacement=M.active(state);
  if(!replacement){battle.log=log;setSave();renderBattle();later(()=>battle&&finish('defeat',log+' Dein Team ist erschöpft.'),700);return true;}
  state.activeId=replacement.id;battle.log=log+' '+name(replacement.species)+' übernimmt!';return false;
@@ -377,6 +407,7 @@ function enemyTurn(prefix){
   if(pre)log=name(enemy.species)+' '+pre.text+' ';
   const move=chooseMove(enemy,ours),hit=M.strike(enemy,ours,move,Math.random,battle.weather);
   log+=name(enemy.species)+' nutzt '+move.name+' (−'+hit.damage+' KP).'+(hit.factor>1?' Sehr effektiv!':'')+statusText(ours,hit);
+  if(ours.hp===0&&(ours.friend|0)>=100&&Math.random()<0.15){ours.hp=1;log+=' 💞 '+name(ours.species)+' hält dir zuliebe durch!';}
   battle.fx={on:'player',attacker:'enemy',damage:hit.damage,factor:hit.factor,type:move.type};
  }
  const tickE=M.statusAfterTurn(enemy);
@@ -413,7 +444,7 @@ function capture(kind='stone'){
    const ours=M.active(state),e=battle.enemy,mon=M.recruit(state,e.species,e.level);
    mon.hp=Math.max(1,e.hp);if(e.status)mon.status=e.status;if(e.shiny){mon.shiny=true;if(!state.shinies.includes(e.species))state.shinies.push(e.species);}
    state.stats.catches++;if(battle.wild.fished)state.stats.fished++;M.count(state.caughtBy,mon.species);
-   const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';
+   const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';if(ours)M.befriend(ours,1);
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earn(ours,8+e.level*2));return;
   }
@@ -538,6 +569,13 @@ content.addEventListener('click',event=>{
   else if(action==='dexback'){dexPick=null;renderMenu('dex');}
   return;
  }
+ if(screen==='board'){
+  if(false){}
+  else if(action==='bountytake'){const b=lastOffers.find(x=>x.key===id);if(b&&M.acceptBounty(state,b)){setSave();hooks.setWaypoint?.(b.x,b.y,b.title);renderBoard('Angenommen! Das Ziel ist auf deiner Karte markiert – folge dem Pfeil.');}else renderBoard();}
+  else if(action==='bountydrop'){if(M.dropBounty(state,id))setSave();renderBoard('Auftrag zurückgegeben.');}
+  else if(action==='bountyway'){const b=state.bounties.find(x=>x.key===id);if(b){hooks.setWaypoint?.(b.x,b.y,b.title);close();hooks.say?.('Ziel gesetzt: '+b.title);}}
+  return;
+ }
  if(screen==='talk'){
   if(action==='trainerfight'){if(pendingTrainer)startTrainer(pendingTrainer);return;}
   if(action==='getrod'){if(!state.keyItems.includes('rod')){state.keyItems.push('rod');M.message(state,'rod','Fischer Jost','Deine Angel','Stell dich ans Ufer eines Sees oder Flusses. Dann erscheint unten der Knopf „🎣 Angeln“. Wenn der Schwimmer zuckt und „!“ erscheint, schnell ziehen! Ganz tief unten soll der seltene Laternfisch leben.');setSave();}dialog(talking,'Viel Spaß beim Angeln! Wenn der Schwimmer zuckt, musst du schnell sein.',[['close','Danke, Jost!',true]]);return;}
@@ -546,6 +584,7 @@ content.addEventListener('click',event=>{
   else if(action==='nextquest')talk('ruben');
   else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
   else if(action==='travel')renderTravel();
+  else if(action==='bounties')renderBoard();
   else if(action==='healshop')renderShop('Tränke, Beleber und Mittel gegen jeden Statuseffekt. Was brauchst du?',talking,M.HEALER_STOCK);
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
@@ -579,5 +618,5 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();

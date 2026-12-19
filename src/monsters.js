@@ -189,16 +189,40 @@ const MAX_TEAM=6, REFILL=10, GIFT=3;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const maxHP=(id,level)=>20+level*5+SPECIES[id].hp;
 const threshold=level=>12+level*10;
-function creature(species,level,id,shiny=false){
- const m={id,species,level,hp:maxHP(species,level),xp:0};if(shiny)m.shiny=true;return m;
+/* ---------- Wesen & Freundschaft ---------- */
+const NATURES={
+ mutig:{name:'Mutig',icon:'🔥',text:'Macht 10 % mehr Schaden.'},
+ vorsichtig:{name:'Vorsichtig',icon:'🛡️',text:'Nimmt 10 % weniger Schaden.'},
+ lernbegierig:{name:'Lernbegierig',icon:'📚',text:'Bekommt 15 % mehr EP.'},
+ verfressen:{name:'Verfressen',icon:'🍓',text:'Heiltränke wirken 30 % stärker.'},
+ anhaenglich:{name:'Anhänglich',icon:'🤝',text:'Freundschaft wächst doppelt so schnell.'},
+ frech:{name:'Frech',icon:'😜',text:'Löst Zustände bei Gegnern öfter aus.'},
+ gelassen:{name:'Gelassen',icon:'🍃',text:'Zustände machen ihm weniger aus.'},
+ glueckspilz:{name:'Glückspilz',icon:'🍀',text:'Findet nach Siegen manchmal Taler.'}
+};
+const NATURE_IDS=Object.keys(NATURES);
+const FRIEND_MAX=255;
+const FRIEND_TIERS=[[0,'Fremd','schaut dich vorsichtig an.'],[50,'Vertraut','wedelt kurz und schaut zu dir hoch.'],[100,'Freunde','hüpft fröhlich um dich herum.'],[150,'Gute Freunde','schmiegt sich an dich. ♪'],[200,'Beste Freunde','strahlt vor Freude und weicht dir nicht von der Seite! ♥']];
+const SPECIAL_MOVES={Natur:'Herzensblüte',Feuer:'Herzensglut',Wasser:'Herzenswelle',Insekt:'Herzensschwarm',Stein:'Herzensfels',Luft:'Herzenssturm',Elektro:'Herzensblitz',Eis:'Herzensfrost'};
+function seedNature(id,species){let h=(id*2654435761)>>>0;for(const ch of species)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return NATURE_IDS[h%NATURE_IDS.length];}
+function natureOf(mon){return NATURES[mon.nature]?mon.nature:seedNature(mon.id|0,mon.species);}
+function friendTier(mon){const f=mon.friend|0;let t=0;FRIEND_TIERS.forEach((x,i)=>{if(f>=x[0])t=i;});return t;}
+function befriend(mon,amount){
+ if(!mon||mon.id<=0)return 0;
+ const add=amount>0&&natureOf(mon)==='anhaenglich'?amount*2:amount,old=friendTier(mon);
+ mon.friend=clamp((mon.friend|0)+add,0,FRIEND_MAX);
+ return friendTier(mon)>old?friendTier(mon):0;
 }
-function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0},quest:{index:0,accepted:false,base:0}};}
+function creature(species,level,id,shiny=false){
+ const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
+}
+function fresh(){return {version:1,nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0},badges:[],bounties:[],bountyDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0},quest:{index:0,accepted:false,base:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
  const read=list=>Array.isArray(list)?list.filter(m=>m&&isSpecies(m.species)&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
   const level=clamp(Number.isInteger(m.level)?m.level:1,1,100);
-  const extra={};if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
+  const extra={nature:NATURES[m.nature]?m.nature:seedNature(m.id,m.species),friend:clamp(Number.isInteger(m.friend)?m.friend:30,0,FRIEND_MAX)};if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
   return {...extra,id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
  }):[];
  const team=read(raw.team);
@@ -218,6 +242,8 @@ function normalize(raw){
  result.badges=Array.isArray(raw.badges)?raw.badges.filter(b=>b&&typeof b.key==='string'&&TYPES.includes(b.type)).slice(0,200).map(b=>({key:b.key.slice(0,40),type:b.type,town:String(b.town||'').slice(0,40),leader:String(b.leader||'').slice(0,40),t:Number.isFinite(b.t)?b.t:0})):[];
  result.beaten=keys(raw.beaten).slice(-3000);result.keyItems=keys(raw.keyItems).filter(k=>k==='rod');
  result.shinies=keys(raw.shinies).filter(isSpecies);result.photos=keys(raw.photos).filter(isSpecies);result.achievements=keys(raw.achievements);
+ if(Array.isArray(raw.bounties))result.bounties=raw.bounties.filter(b=>b&&typeof b.key==='string'&&isSpecies(b.species)&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&ITEMS[b.item]&&b.item!=='stone').slice(0,BOUNTY_MAX).map(b=>({key:b.key.slice(0,60),species:b.species,level:clamp(b.level|0,1,100),x:b.x,y:b.y,title:String(b.title||'').slice(0,20),town:String(b.town||'').slice(0,40),reward:clamp(b.reward|0,0,5000),item:b.item}));
+ result.bountyDone=Array.isArray(raw.bountyDone)?raw.bountyDone.filter(k=>typeof k==='string').map(k=>k.slice(0,60)).slice(-300):[];
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
  if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,100),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
@@ -249,8 +275,8 @@ function load(storage){
 function save(state,storage){try{storage.setItem(KEY,JSON.stringify(state));}catch{}}
 function see(state,species){if(!state.seen.includes(species))state.seen.push(species);}
 function own(state,species){see(state,species);if(!state.caught.includes(species))state.caught.push(species);}
-function recruit(state,species,level){
- const mon=creature(species,level,state.nextId++);
+function recruit(state,species,level,random=Math.random){
+ const mon=creature(species,level,state.nextId++);mon.nature=NATURE_IDS[Math.floor(random()*NATURE_IDS.length)];mon.friend=40;
  (state.team.length<MAX_TEAM?state.team:state.reserve).push(mon);
  if(state.activeId===null)state.activeId=mon.id;
  own(state,species);
@@ -289,17 +315,20 @@ function learnset(id){
  list.push(LATE_MOVE);
  return list;
 }
-function moves(mon){return learnset(mon.species).filter(m=>m.level<=mon.level).slice(-4);}
+function specialMove(mon){const t=SPECIES[mon.species].type;return {name:SPECIAL_MOVES[t],type:t,power:26,level:0,special:true};}
+function moves(mon){const list=learnset(mon.species).filter(m=>m.level<=mon.level).slice(-4);if((mon.friend|0)>=200&&mon.id>0)return [...list.slice(-3),specialMove(mon)];return list;}
 function newMoves(mon,fromLevel){return learnset(mon.species).filter(m=>m.level>fromLevel&&m.level<=mon.level).map(m=>m.name);}
 /* Status: returns text for the start of a turn; may block the action */
 function statusBeforeTurn(mon,random=Math.random){
- if(mon.status==='freeze'){if(random()<0.35){delete mon.status;return {text:'taut wieder auf!'};}return {text:'ist eingefroren und kann nichts tun.',skip:true};}
- if(mon.status==='paralyze'&&random()<0.3)return {text:'ist gelähmt und kann sich nicht bewegen!',skip:true};
+ const calm=natureOf(mon)==='gelassen';
+ if(mon.status&&(mon.friend|0)>=150&&mon.id>0&&random()<0.2){const st=STATUS[mon.status].name;delete mon.status;return {text:'schüttelt „'+st+'“ dir zuliebe ab!'};}
+ if(mon.status==='freeze'){if(random()<(calm?0.6:0.35)){delete mon.status;return {text:'taut wieder auf!'};}return {text:'ist eingefroren und kann nichts tun.',skip:true};}
+ if(mon.status==='paralyze'&&random()<(calm?0.15:0.3))return {text:'ist gelähmt und kann sich nicht bewegen!',skip:true};
  return null;
 }
 function statusAfterTurn(mon){
  if(mon.hp<=0||(mon.status!=='burn'&&mon.status!=='poison'))return null;
- const dmg=Math.max(1,Math.round(maxHP(mon.species,mon.level)*(mon.status==='burn'?0.07:0.09)));
+ const dmg=Math.max(1,Math.round(maxHP(mon.species,mon.level)*(mon.status==='burn'?0.07:0.09)*(natureOf(mon)==='gelassen'?0.5:1)));
  mon.hp=Math.max(0,mon.hp-dmg);
  return {damage:dmg,text:mon.status==='burn'?'leidet unter der Verbrennung':'leidet unter dem Gift'};
 }
@@ -309,11 +338,11 @@ function effectiveness(type,target){return STRONG[type]?.includes(target)?1.5:WE
 function strike(attacker,defender,move,random=Math.random,weather=''){
  const a=SPECIES[attacker.species],d=SPECIES[defender.species],factor=effectiveness(move.type,d.type);
  const boost=(weather==='Regen'&&move.type==='Wasser')||(weather==='Gewitter'&&move.type==='Elektro')||(weather==='Schnee'&&move.type==='Eis')?1.2:1;
- const burn=attacker.status==='burn'?0.8:1;
+ const burn=(attacker.status==='burn'?0.8:1)*(natureOf(attacker)==='mutig'?1.1:1)*(natureOf(defender)==='vorsichtig'?0.9:1);
  const damage=Math.max(2,Math.round((move.power*0.65+a.attack*0.55+(attacker.level-defender.level)*1.5-d.defense*0.45)*factor*boost*burn*(0.9+random()*0.2)));
  defender.hp=Math.max(0,defender.hp-damage);
  let status=null;
- if(move.status&&defender.hp>0&&!defender.status&&!(move.status==='freeze'&&d.type==='Eis')&&!(move.status==='burn'&&d.type==='Feuer')&&random()<move.chance){defender.status=move.status;status=move.status;}
+ if(move.status&&defender.hp>0&&!defender.status&&!(move.status==='freeze'&&d.type==='Eis')&&!(move.status==='burn'&&d.type==='Feuer')&&random()<move.chance+(natureOf(attacker)==='frech'?0.12:0)){defender.status=move.status;status=move.status;}
  return {damage,factor,boost,status};
 }
 function captureChance(mon,bonus=0,boss=false){
@@ -324,6 +353,7 @@ function captureChance(mon,bonus=0,boss=false){
 }
 function gainXP(mon,amount){
  const old=mon.level;
+ if(natureOf(mon)==='lernbegierig')amount=Math.round(amount*1.15);
  mon.xp+=amount;
  while(mon.level<100&&mon.xp>=threshold(mon.level)){
   mon.xp-=threshold(mon.level);const previous=maxHP(mon.species,mon.level);
@@ -352,6 +382,8 @@ const ACH=[
  ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,CATCHABLE]],
  ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
  ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
+ ['bounty','📋','Kopfgeldjäger','Kopfgelder kassiert',s=>s.stats.bounties||0,[1,10,50]],
+ ['friend','💖','Beste Freunde','Monster mit bester Freundschaft',s=>[...s.team,...s.reserve].filter(m=>(m.friend|0)>=200).length,[1,6]],
  ['chest','🕳️','Höhlenforscher','Höhlen erkundet (Truhen geöffnet)',s=>s.opened.length,[1,5,10,25]],
  ['guard','🗿','Wächterbezwinger','Höhlenwächter besiegt',s=>s.caveBosses.length,[1,5]],
  ['travel','🧭','Weltenbummler','Orte besucht',s=>s.visited.length,[3,10,25]],
@@ -440,6 +472,33 @@ function arenaFor(town,hash){
  return {key:'a'+town.ci+','+town.cj,type,leader:LEADERS[Math.floor(hash(town.ci,town.cj,803)*LEADERS.length)],town:town.label,team,level:lvl};
 }
 function addBadge(state,arena){if(state.badges.some(b=>b.key===arena.key))return false;state.badges.push({key:arena.key,type:arena.type,town:arena.town,leader:arena.leader,t:Date.now()});return true;}
+/* ---------- Kopfgeld-Brett ---------- */
+const BOUNTY_TITLES=['Narbe','Grimmzahn','Schattenauge','Eisenhaut','Flinkfuß','Donnerbart','Nachtkralle','Wirbelwind','Rotauge','Dornrücken','Steinbrecher','Nebelgeist'];
+const BOUNTY_MAX=3;
+function bountyHash(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
+function bountyPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.evolve;});}
+function bountyOffers(state,town,day,place){
+ const pool=bountyPool(),out=[];
+ for(let i=0;i<3;i++){
+  const key=town.key+'~'+day+'~'+i,h=bountyHash(key);
+  if(state.bountyDone.includes(key))continue;
+  const species=pool[h%pool.length],spot=place(h);if(!spot)continue;
+  const level=clamp(spot.level+6+(h>>>8)%5,8,80);
+  out.push({key,species,level,x:spot.x,y:spot.y,title:BOUNTY_TITLES[(h>>>4)%BOUNTY_TITLES.length],town:String(town.label).slice(0,40),reward:60+level*14,item:level>=25?'superstone':'hyperpotion',taken:state.bounties.some(b=>b.key===key)});
+ }
+ return out;
+}
+function acceptBounty(state,b){
+ if(state.bounties.length>=BOUNTY_MAX||state.bounties.some(x=>x.key===b.key)||state.bountyDone.includes(b.key))return false;
+ state.bounties.push({key:b.key,species:b.species,level:b.level,x:b.x,y:b.y,title:b.title,town:b.town,reward:b.reward,item:b.item});return true;
+}
+function completeBounty(state,key){
+ const b=state.bounties.find(x=>x.key===key);if(!b)return null;
+ state.bounties=state.bounties.filter(x=>x!==b);state.bountyDone.push(key);state.bountyDone=state.bountyDone.slice(-300);
+ state.gold+=b.reward;state.items[b.item]=(state.items[b.item]||0)+1;state.stats.bounties=(state.stats.bounties||0)+1;
+ return b;
+}
+function dropBounty(state,key){const n=state.bounties.length;state.bounties=state.bounties.filter(x=>x.key!==key);return state.bounties.length<n;}
 function chestLoot(key,level){
  const h=[...key].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
  const items=['superpotion','superstone','revive','potion'];
@@ -481,7 +540,7 @@ function useItem(state,item,mon){
  const max=maxHP(mon.species,mon.level);
  if(it.kind==='heal'){
   if(mon.hp<=0||mon.hp>=max)return false;
-  mon.hp=Math.min(max,mon.hp+it.heal);
+  mon.hp=Math.min(max,mon.hp+Math.round(it.heal*(natureOf(mon)==='verfressen'?1.3:1)));befriend(mon,2);
  }else if(item==='revive'){
   if(mon.hp>0)return false;
   mon.hp=Math.ceil(max/2);
@@ -585,7 +644,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 
