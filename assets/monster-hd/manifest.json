@@ -1,5 +1,5 @@
 {
-  "revision": 3,
+  "revision": 4,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -760,28 +760,7 @@
     "nimbusgeist",
     "luftkrake",
     "voltmaus",
-    "voltknall"
-  ],
-  "batches": [
-    {
-      "startSheet": 0,
-      "offset": 0,
-      "count": 633
-    },
-    {
-      "startSheet": 26,
-      "offset": 633,
-      "count": 20
-    },
-    {
-      "startSheet": 27,
-      "offset": 653,
-      "count": 100
-    }
-  ],
-  "restoredCount": 120,
-  "newArtCount": 0,
-  "legacyPendingIds": [
+    "voltknall",
     "spulenmolch",
     "induktivyrm",
     "stromhase",
@@ -881,7 +860,33 @@
     "mw211",
     "mw212",
     "mw213",
-    "mw214",
+    "mw214"
+  ],
+  "batches": [
+    {
+      "startSheet": 0,
+      "offset": 0,
+      "count": 633
+    },
+    {
+      "startSheet": 26,
+      "offset": 633,
+      "count": 20
+    },
+    {
+      "startSheet": 27,
+      "offset": 653,
+      "count": 100
+    },
+    {
+      "startSheet": 31,
+      "offset": 753,
+      "count": 100
+    }
+  ],
+  "restoredCount": 220,
+  "newArtCount": 0,
+  "legacyPendingIds": [
     "mw215",
     "mw216",
     "mw217",
