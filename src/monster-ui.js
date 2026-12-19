@@ -157,7 +157,7 @@ function boxAction(action,id){
 function renderTravel(){
  const npc=talking,here=healerPlace(npc),pos=window.Game?.hero()||here;
  const list=state.healers.filter(h=>h.key!==here.key).map(h=>({...h,d:Math.round(Math.hypot(h.x-pos.x,h.y-pos.y))})).sort((a,b)=>a.d-b.d);
- show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(npc.name)+'</p><p>Wohin soll es gehen? Ich schicke dich direkt ins Heilhaus dort.</p></div></div><div class="travel-list">'+list.map(h=>'<button data-action="goto" data-id="'+esc(h.key)+'"><strong>'+esc(h.label)+'</strong><small>'+h.d+' m</small></button>').join('')+'</div><div class="talk-buttons"><button data-action="close">Doch nicht</button></div>');
+ show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(npc.name)+'</p><p>Wohin soll es gehen? Ich schicke dich direkt ins Heilhaus dort.</p></div></div><div class="travel-list">'+list.map(h=>'<button data-action="goto" data-id="'+esc(h.key)+'"><strong>'+esc(h.label)+'</strong><small>'+(()=>{const [a,b]=M.wildLevelRange(MW,h.x,h.y);return '<span class="lv-range">Lv '+a+'–'+b+'</span> · ';})()+h.d+' m</small></button>').join('')+'</div><div class="talk-buttons"><button data-action="close">Doch nicht</button></div>');
 }
 /* ---------- Messages ---------- */
 function checkMessages(){
