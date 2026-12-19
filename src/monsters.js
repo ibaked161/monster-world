@@ -760,7 +760,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
   if(world.hash(bx,by,71)<0.20)continue;
   const x=bx*gap+1+Math.floor(world.hash(bx,by,72)*6),y=by*gap+1+Math.floor(world.hash(bx,by,73)*6);
   const cave=world.isCave(x,y);
-  const area=cave?'Höhle':world.isHome(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
+  const area=cave?'Höhle':(world.isHomeLook||world.isHome)(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
   let ref={x,y};if(cave){const c=world.caveFromPoint(x,y);if(!c.entrance)continue;ref=c.entrance;}
   const distance=Math.abs(ref.x-world.START.x)+Math.abs(ref.y-world.START.y);
   const level=clamp(2+Math.floor(distance/24)+Math.floor(world.hash(bx,by,75)*3)+(cave?3:0),2,70);
@@ -786,7 +786,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
 }
 /* Seltene Weedmons im raschelnden Gebüsch und Weedmons für Zufallsereignisse */
 function areaWild(world,x,y,seed,rare){
- const area=world.isHome(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
+ const area=(world.isHomeLook||world.isHome)(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
  const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y),base=clamp(2+Math.floor(d/24),2,70);
  const level=rare?clamp(base+4,5,75):base;
  const normal=pool.normal.filter(id=>SPECIES[id].minLevel<=level);

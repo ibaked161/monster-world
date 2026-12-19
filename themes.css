@@ -13,6 +13,8 @@
 .phone.t-dunkel .map-legend{color:#a9ada8}
 .phone.t-dunkel .map-legend i{border:1px solid #c6d5d0}
 .phone.t-dunkel .wp-card{background:#33140d}
+.phone.t-dunkel .place{background:#141414;box-shadow:0 1px 2px #ebebeb11}
+.phone.t-dunkel .place small{color:#8f928d}
 .phone.t-dunkel .phone-screen .beast{background:#141414!important;color:#ccd2cf!important;border:2px solid #3a362d!important}
 .phone.t-dunkel .phone-screen .beast.caught{border-color:#48a47a!important}
 .phone.t-dunkel .phone-screen .beast.unknown{background:#353229!important;color:#767974!important}
@@ -62,6 +64,8 @@
 .phone.t-nacht .map-legend{color:#939ec2}
 .phone.t-nacht .map-legend i{border:1px solid #c0c6db}
 .phone.t-nacht .wp-card{background:#171b29}
+.phone.t-nacht .place{background:#0f111a;box-shadow:0 1px 2px #e5e7f011}
+.phone.t-nacht .place small{color:#717eaf}
 .phone.t-nacht .phone-screen .beast{background:#0f111a!important;color:#c2c8dd!important;border:2px solid #252b42!important}
 .phone.t-nacht .phone-screen .beast.caught{border-color:#486da4!important}
 .phone.t-nacht .phone-screen .beast.unknown{background:#22283d!important;color:#556497!important}
@@ -117,6 +121,8 @@
 .phone.t-sakura .map-legend{color:#5f3947}
 .phone.t-sakura .map-legend i{border:1px solid #2b1a21}
 .phone.t-sakura .wp-card{background:#ffe4ef}
+.phone.t-sakura .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+.phone.t-sakura .place small{color:#875164}
 .phone.t-sakura .phone-screen .beast{background:#ffffff!important;color:#29181e!important;border:2px solid #e7cdd6!important}
 .phone.t-sakura .phone-screen .beast.caught{border-color:#8f3f61!important}
 .phone.t-sakura .phone-screen .beast.unknown{background:#ead4dc!important;color:#b3627f!important}
@@ -172,6 +178,8 @@
 .phone.t-ozean .map-legend{color:#39545f}
 .phone.t-ozean .map-legend i{border:1px solid #1a252b}
 .phone.t-ozean .wp-card{background:#e4f5ff}
+.phone.t-ozean .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+.phone.t-ozean .place small{color:#517787}
 .phone.t-ozean .phone-screen .beast{background:#ffffff!important;color:#182429!important;border:2px solid #cfdee5!important}
 .phone.t-ozean .phone-screen .beast.caught{border-color:#3f728f!important}
 .phone.t-ozean .phone-screen .beast.unknown{background:#d5e3e9!important;color:#6898ad!important}
@@ -227,6 +235,8 @@
 .phone.t-retro .map-legend{color:#306230}
 .phone.t-retro .map-legend i{border:1px solid #0f380f}
 .phone.t-retro .wp-card{background:#9bbc0f}
+.phone.t-retro .place{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+.phone.t-retro .place small{color:#306230}
 .phone.t-retro .phone-screen .beast{background:#c8da8a!important;color:#0f380f!important;border:2px solid #6f941a!important}
 .phone.t-retro .phone-screen .beast.caught{border-color:#306230!important}
 .phone.t-retro .phone-screen .beast.unknown{background:#6f941a!important;color:#306230!important}

@@ -4,7 +4,7 @@ Aufruf: python3 tools/gen-themes.py  (nach Änderungen an Handy-Styles erneut au
 import re,colorsys,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 css=open(os.path.join(ROOT,'style.css'),encoding='utf-8').read()
-TOK=['phone','app-','beast','evo-','.msg','rank-','home-','wp-','legend']
+TOK=['.place','phone','app-','beast','evo-','.msg','rank-','home-','wp-','legend']
 def hx(c):
     c=c.lstrip('#')
     if len(c) in(3,4):c=''.join(ch*2 for ch in c)

@@ -54,7 +54,7 @@ const ZONES={'':['#78aa60','#6c9e57','#73a45b','#83b66c','#628f50'],snow:['#eef4
  'Wüste':['#e3c98d','#d9bd7f','#dec386','#efd9a3','#c4a56a'],Vulkanland:['#6f5a4c','#645044','#6a5548','#80695a','#4e3e34'],Sumpf:['#5d7a4a','#536f42','#587546','#6b8a55','#46603a'],
  'Blütenwiese':['#8cbc64','#80b05a','#86b65f','#9cc874','#6e9a4e'],Bergland:['#8f9a78','#85906e','#8a9573','#a0aa88','#717b5e'],'Höhle':['#4a4552','#433e4a','#47424e','#56505e','#36323c']};
 function zone(wx,wy){
- if(!MW.isHome(wx,wy)){const b=cell(wx,wy).biome;return ZONES[b]?b:'';}
+ if(!MW.isHomeLook(wx,wy)){const b=cell(wx,wy).biome;return ZONES[b]?b:'';}
  const r=region(wx,wy+Math.floor(hash(wx,wy,11)*5)-2);return r==='Frosthang'?'snow':r==='Glutsenke'?'ash':'';
 }
 const snowy=z=>z==='snow'||z==='Schneefeld';
@@ -841,7 +841,7 @@ function draw(){
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let worldCell=cell(x,y),{object,t}=worldCell;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
  if(!object&&(t===T.GRASS||t===T.WATER||t===T.LAVA)){
-  const z=!MW.isHome(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.GRASS?'grass':t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
+  const z=!MW.isHomeLook(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.GRASS?'grass':t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
  }
  if(object==='flower')flower(sx,sy,hash(x,y,7));
  else if(object==='tree'||object==='pine'){const z=zone(x,y);drawable.push({y:sy,fn:()=>{tree(sx,sy,object==='pine',hash(x,y,4));if(snowy(z))snowcap(sx,sy,object==='pine');}})}

@@ -33,7 +33,18 @@ function riverBridge(y){
  return c!==null&&y>=c&&y<=c+2;
 }
 /* ---------- Home map (unchanged layout, main roads now reach the map edges) ---------- */
-function homeTerrain(x,y){
+/* Rand der Startkarte geht weich in die prozedurale Welt über (keine geraden Kanten mehr) */
+const blendCache=new Map();
+function blendOut(x,y){
+ if(!isHome(x,y))return false;
+ const key=x*512+y;let v=blendCache.get(key);if(v!==undefined)return v;
+ const e=Math.min(x,y,SIZE-1-x,SIZE-1-y),n=fbm(x/18,y/18,951,3);
+ v=e<10+n*44&&!(x>90&&x<130&&y>106&&y<150)&&homeTerrainRaw(x,y)===T.GRASS;
+ if(blendCache.size>70000)blendCache.clear();blendCache.set(key,v);return v;
+}
+const isHomeLook=(x,y)=>isHome(x,y)&&!blendOut(x,y);
+function homeTerrain(x,y){return homeTerrainRaw(x,y);}
+function homeTerrainRaw(x,y){
  const d=Math.abs(x-river(y));
  if(d<=3)return (y>=125&&y<=129)||riverBridge(y)?T.BRIDGE:T.WATER;
  if(d===4)return (y>=125&&y<=129)||riverBridge(y)?T.PATH:T.SAND;
@@ -249,7 +260,7 @@ const cache=new Map();
 function computeCell(x,y){
  if(!inside(x,y))return {t:T.WATER,object:'',blocked:true};
  if(isCave(x,y))return caveCell(x,y);
- if(isHome(x,y)){
+ if(isHome(x,y)&&!blendOut(x,y)){
   const t=homeTerrain(x,y);
   const house=houses.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
   if(house)return {t,object:'house',blocked:true,house};
@@ -282,7 +293,7 @@ function passable(x,y,mode='walk'){
  if(mode==='fly')return !isCave(x,y)&&c.object!=='house'&&c.object!=='npc'&&c.object!=='chest';
  return false;
 }
-function biome(x,y){return isHome(x,y)?null:cell(x,y).biome||null;}
+function biome(x,y){return isHomeLook(x,y)?null:cell(x,y).biome||null;}
 function housesIn(x0,y0,x1,y1){
  const out=houses.filter(b=>b.x<=x1&&b.x+b.w>=x0&&b.y<=y1&&b.y+b.h>=y0),seen=new Set();
  for(let cj=Math.floor(y0/CELL)-1;cj<=Math.floor(y1/CELL)+1;cj++)for(let ci=Math.floor(x0/CELL)-1;ci<=Math.floor(x1/CELL)+1;ci++){
@@ -357,8 +368,8 @@ function path(sx,sy,tx,ty,mode='walk',limit=18000,weight=1){
 }
 function region(x,y){
  if(isCave(x,y)){const c=caveFromPoint(x,y);return c.levels>1?'Höhle · Ebene '+(c.L+1)+'/'+c.levels:'Höhle';}
- if(!isHome(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
- if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(y<62)return'Frosthang';if(y>200)return'Glutsenke';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
+ if(!isHomeLook(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
+ if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';{const w=Math.round((fbm(x/22,7,952,2)-.5)*30),w2=Math.round((fbm(x/22,9,953,2)-.5)*30);if(y<62+w)return'Frosthang';if(y>200+w2)return'Glutsenke';}if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
 /* Straßenverbindungen zwischen Siedlungen (für Reisende und Händlerkarren) */
 function routesIn(x0,y0,x1,y1){
  const out=[];
@@ -374,6 +385,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);
