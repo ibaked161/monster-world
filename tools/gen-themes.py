@@ -58,5 +58,30 @@ for name,fn in THEMES.items():
             if not s:continue
             sels.append('.phone.t-'+name+s[len('.phone'):] if re.match(r'^\.phone(?![\w-])',s) else '.phone.t-'+name+' '+s)
         res.append(','.join(sels)+'{'+';'.join(decls)+'}')
+# ---------- Spiel-Menüs (Team, Tasche, Läden, Dialoge, Box …) im dunklen Overlay ----------
+MENU_SKIP=('phone','app-','beast','evo-','.msg','rank-','home-','wp-','legend','battle','move','.type','hp','xp-','rarity','status','shiny','hearts','mark','lvl-up','reward','egg','wall-','theme-','caught',':root','html','body','#game','.hud','toast','fish','mount','auto-btn','cam')
+def is_theme_hue(h,l,s):return s<0.35 or 0.18<h<0.5
+def m_dark(h,l,s):return (h,l,s*0.12) if is_theme_hue(h,l,s) else (h,l,s)
+def m_night(h,l,s):return (0.62,l,max(0.22,min(0.45,s))) if is_theme_hue(h,l,s) else (h,l,s)
+def m_sakura(h,l,s):return (0.93,l,max(0.25,min(0.5,s))) if is_theme_hue(h,l,s) else (h,l,s)
+def m_ocean(h,l,s):return (0.54,l,max(0.25,min(0.55,s))) if is_theme_hue(h,l,s) else (h,l,s)
+MENU={'dunkel':m_dark,'nacht':m_night,'sakura':m_sakura,'ozean':m_ocean,'retro':None}
+for name,fn in MENU.items():
+    for sel,body in rules:
+        if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue
+        if any(t in sel for t in MENU_SKIP):continue
+        decls=[]
+        for d in body.split(';'):
+            if ':' not in d:continue
+            p,v=d.split(':',1);p=p.strip()
+            if not p.startswith(COLOR_PROPS) or '#' not in v:continue
+            decls.append(p+':'+re.sub(r'#[0-9a-fA-F]{3,8}\b',lambda m:conv(fn,m.group(0)),v.strip()))
+        if not decls:continue
+        sels=[]
+        for x_ in sel.split(','):
+            x_=x_.strip()
+            if not x_:continue
+            sels.append('#monsterOverlay.t-'+name+x_[len('.monster-overlay'):] if re.match(r'^\.monster-overlay(?![\w-])',x_) else '#monsterOverlay.t-'+name+' '+x_)
+        res.append(','.join(sels)+'{'+';'.join(decls)+'}')
 open(os.path.join(ROOT,'themes.css'),'w',encoding='utf-8').write('/* automatisch erzeugt von tools/gen-themes.py – nicht von Hand bearbeiten */\n'+'\n'.join(res)+'\n')
 print(len(res),'Regeln')

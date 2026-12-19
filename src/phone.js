@@ -52,11 +52,11 @@ const WALLS=[
 ];
 function wall(){try{const w=localStorage.getItem(WALL_KEY);return WALLS.find(x=>x.id===w)||WALLS[0];}catch{return WALLS[0];}}
 function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)?t:'hell';}catch{return 'hell';}}
-function applyTheme(){const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
+function applyTheme(){const mo=document.getElementById?.('monsterOverlay');if(mo?.classList)for(const t of THEMES)mo.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
 let fromSettings=false;
 function settingsApp(){
  const cur=theme();
- return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy und alle Apps, zum Beispiel das Bestiarium.</p><div class="theme-grid">'+THEMES.map(t=>'<button class="theme-card'+(t.id===cur?' on':'')+'" data-p="theme" data-id="'+t.id+'"><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+t.name+'</strong><small>'+(t.id===cur?'✓ Aktiv':t.text)+'</small></button>').join('')+'</div>'+
+ return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy, alle Apps und die Spiel-Menüs (Team, Tasche, Läden, Box …).</p><div class="theme-grid">'+THEMES.map(t=>'<button class="theme-card'+(t.id===cur?' on':'')+'" data-p="theme" data-id="'+t.id+'"><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+t.name+'</strong><small>'+(t.id===cur?'✓ Aktiv':t.text)+'</small></button>').join('')+'</div>'+
   '<h3 class="app-h">🖼️ Hintergrund</h3><p class="app-note">Für den Startbildschirm. Bleibt auch bei Darkmode und anderen Designs.</p><div class="wall-grid">'+WALLS.map(w=>'<button class="wall-card'+(w.id===wall().id?' on':'')+'" data-p="wall" data-id="'+w.id+'"><span class="wall-prev" style="background:'+w.bg+'"></span><small>'+(w.id===wall().id?'✓ ':'')+w.name+'</small></button>').join('')+'</div>'+
   '<h3 class="app-h">☁️ Cloud-Speicher</h3><p class="app-note">Sichere deinen Spielstand online und lade ihn auf einem anderen Gerät.</p><div class="settings-row"><button data-p="opencloud">☁️ Cloud-Speicher öffnen</button></div>'+
   '<h3 class="app-h">ℹ️ Über</h3><p class="app-note">Weedmon · '+esc(document.querySelector?.('.brand small')?.textContent||'')+'</p>';

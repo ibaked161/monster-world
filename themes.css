@@ -262,3 +262,878 @@
 .phone.t-retro .evo-stage.here{border-color:#306230;background:#6f941a26}
 .phone.t-retro .phone-screen .theme-card{background:#c8da8a!important;color:#0f380f!important;border:2px solid #6f941a!important}
 .phone.t-retro .phone-screen .theme-card.on{border-color:#306230!important;box-shadow:0 0 0 2px #30623044!important}
+#monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
+#monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
+#monsterOverlay.t-dunkel button:active{background:#525753}
+#monsterOverlay.t-dunkel button:focus-visible{outline:2px solid #f8d37a}
+#monsterOverlay.t-dunkel .location small{color:#b3b6b3}
+#monsterOverlay.t-dunkel .dot{background:#aeb5a9}
+#monsterOverlay.t-dunkel footer strong{color:#f6dfa3}
+#monsterOverlay.t-dunkel footer small{color:#d3d5d2}
+#monsterOverlay.t-dunkel footer button{background:#3e4240}
+#monsterOverlay.t-dunkel #map{border:1px solid #888a87}
+#monsterOverlay.t-dunkel #stoneCount{color:#f6dfa3}
+#monsterOverlay.t-dunkel{background:#151717c4}
+#monsterOverlay.t-dunkel .monster-dialog{background:#212323;border:1px solid #979a95;box-shadow:0 12px 40px #0f1211b8}
+#monsterOverlay.t-dunkel .dialog-heading h2{color:#f7efd5}
+#monsterOverlay.t-dunkel .dialog-heading h2 small{color:#b3b6b3}
+#monsterOverlay.t-dunkel .eyebrow{color:#bfc4bb}
+#monsterOverlay.t-dunkel .dialog-sub{color:#d3d5d2}
+#monsterOverlay.t-dunkel .close-dialog{background:#3e4240}
+#monsterOverlay.t-dunkel .starter-card{background:#383c3a;border-color:#838683}
+#monsterOverlay.t-dunkel .starter-card small{color:#d3d5d2}
+#monsterOverlay.t-dunkel .inventory-line{color:#f3dda0}
+#monsterOverlay.t-dunkel .inventory-line span{color:#bec0be}
+#monsterOverlay.t-dunkel .team-card{background:#333635;border:1px solid #646865}
+#monsterOverlay.t-dunkel .team-info small{color:#c1c4c0}
+#monsterOverlay.t-dunkel .active-tag{color:#bfc4bb}
+#monsterOverlay.t-dunkel .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-dunkel .arena{border:1px solid #7e817c;background:radial-gradient(ellipse at 75% 23%,#a7aba2 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#848a81 0 18%,transparent 19%),linear-gradient(180deg,#666b67,#424644)}
+#monsterOverlay.t-dunkel .primary-action{background:#525854;border-color:#939890}
+#monsterOverlay.t-dunkel .switch-row select{background:#303332;color:#f5f2d9;border:1px solid #787b76}
+#monsterOverlay.t-dunkel .capture-hint{color:#b3b6b3}
+#monsterOverlay.t-dunkel .purse{color:#f6dfa3}
+#monsterOverlay.t-dunkel #goldCount{color:#ffe28a}
+#monsterOverlay.t-dunkel .menu-tabs button{background:#2c2f2e}
+#monsterOverlay.t-dunkel .menu-tabs button.on{background:#525854;border-color:#bfc4bb;color:#ffffff}
+#monsterOverlay.t-dunkel .dialog-heading h3,#monsterOverlay.t-dunkel .monster-dialog h3{color:#bfc4bb}
+#monsterOverlay.t-dunkel .item-card{background:#333635;border:1px solid #646865}
+#monsterOverlay.t-dunkel .item-card strong small{color:#bfc4bb}
+#monsterOverlay.t-dunkel .item-card small{color:#c1c4c0}
+#monsterOverlay.t-dunkel .item-note{color:#999c99}
+#monsterOverlay.t-dunkel .item-icon{background:#222524;border:1px solid #5a5d5a}
+#monsterOverlay.t-dunkel .item-icon.potion{color:#ff8e8e}
+#monsterOverlay.t-dunkel .item-icon.superpotion{color:#ff5f9a}
+#monsterOverlay.t-dunkel .item-icon.revive{color:#ffe07a}
+#monsterOverlay.t-dunkel .item-icon.stone{color:#9fe0ff}
+#monsterOverlay.t-dunkel .item-icon.superstone{color:#d4a6ff}
+#monsterOverlay.t-dunkel .wide-btn{background:#3e4240}
+#monsterOverlay.t-dunkel .dex-cell{background:#2c2f2e;border-color:#5a5e5b}
+#monsterOverlay.t-dunkel .dex-cell small{color:#999c99}
+#monsterOverlay.t-dunkel .dex-unknown{color:#5c605d;border:1px dashed #5c605d}
+#monsterOverlay.t-dunkel .dex-detail{background:#2c2f2e;border:1px solid #646865}
+#monsterOverlay.t-dunkel .dex-detail p{color:#d3d5d2}
+#monsterOverlay.t-dunkel .dex-detail small{color:#bfc4bb}
+#monsterOverlay.t-dunkel .quest-card{background:#2c2f2e;border:1px solid #939890}
+#monsterOverlay.t-dunkel .quest-card strong{color:#f6dfa3}
+#monsterOverlay.t-dunkel .quest-card p{color:#d3d5d2}
+#monsterOverlay.t-dunkel .quest-card small{color:#bfc4bb}
+#monsterOverlay.t-dunkel .quest-bar{background:#191b1a;border:1px solid #585c59}
+#monsterOverlay.t-dunkel .quest-bar span{background:linear-gradient(90deg,#acb2a7,#f0d36b)}
+#monsterOverlay.t-dunkel .quest-done{color:#b3b6b3}
+#monsterOverlay.t-dunkel .talk-box{background:#f4ecd4;color:#262626;border:2px solid #73716d}
+#monsterOverlay.t-dunkel .talk-box .eyebrow{color:#5f625a}
+#monsterOverlay.t-dunkel .talk-box:before{border-right-color:#73716d}
+#monsterOverlay.t-dunkel .talk-face{border:2px solid #979a95;background:radial-gradient(circle at 37% 52%,#292929 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#292929 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#454948,#2f3230)}
+#monsterOverlay.t-dunkel .evolve-btn{background:#6f6b73!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-dunkel .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#878c84 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6c726a 0 18%,transparent 19%),linear-gradient(180deg,#424744,#2a2d2b)}
+#monsterOverlay.t-dunkel .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#797e77,#585e59)}
+#monsterOverlay.t-dunkel .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#444247 0 18%,transparent 19%),linear-gradient(180deg,#2e2c30,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
+#monsterOverlay.t-dunkel .dmg-pop{color:#ffffff;text-shadow:0 2px 0 #000000,0 0 6px #000000}
+#monsterOverlay.t-dunkel .dmg-pop.strong{color:#ffd65a}
+#monsterOverlay.t-dunkel .dmg-pop.weak{color:#c7c7c7}
+#monsterOverlay.t-dunkel .dmg-pop.heal{color:#c5cfc5}
+#monsterOverlay.t-dunkel .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
+#monsterOverlay.t-dunkel .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
+#monsterOverlay.t-dunkel .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
+#monsterOverlay.t-dunkel /* evolution */
+.evolve-stage{background:radial-gradient(circle at 50% 50%,#575b5f,#142231);border:1px solid #979a95}
+#monsterOverlay.t-dunkel .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
+#monsterOverlay.t-dunkel .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#b3b6b8,#85888b)}
+#monsterOverlay.t-dunkel .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
+#monsterOverlay.t-dunkel .face-chest{background:radial-gradient(circle at 50% 58%,#ffe28a 0 8%,transparent 9%),linear-gradient(#7a4a24 0 30%,#e0b04a 30% 38%,#a5652f 38%)!important}
+#monsterOverlay.t-dunkel .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
+#monsterOverlay.t-dunkel .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#7a7e76 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#61655f 0 18%,transparent 19%),linear-gradient(180deg,#4c4f4b,#2e302e)}
+#monsterOverlay.t-dunkel .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#5d5c5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4c4b4e 0 18%,transparent 19%),linear-gradient(180deg,#2b2b2c,#141415);border-color:#8a8a8e}
+#monsterOverlay.t-dunkel /* ---- 0.6: Heldenerstellung und Handy ---- */
+.hero-label{color:#bfc4bb}
+#monsterOverlay.t-dunkel .hero-input{border:1px solid #787b76;background:#1a1d1c;color:#f5f2d9}
+#monsterOverlay.t-dunkel .hero-input:focus{outline:2px solid #f8d37a}
+#monsterOverlay.t-dunkel .gender-card{background:#2c2f2e}
+#monsterOverlay.t-dunkel .gender-card.on{background:#525854;border-color:#bfc4bb}
+#monsterOverlay.t-dunkel .hero-preview{background:linear-gradient(#3e4042,#3e4042) 14px 52px/8px 12px no-repeat,linear-gradient(#3e4042,#3e4042) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,
+ linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 10px no-repeat}
+#monsterOverlay.t-dunkel .hero-preview.female{background:linear-gradient(#414144,#414144) 14px 52px/8px 12px no-repeat,linear-gradient(#414144,#414144) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--hair),var(--hair)) 10px 8px/6px 26px no-repeat,linear-gradient(var(--hair),var(--hair)) 32px 8px/6px 26px no-repeat,
+ linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 9px no-repeat,linear-gradient(#e86a8a,#e86a8a) 20px 0/8px 5px no-repeat}
+#monsterOverlay.t-dunkel .notch{background:#000000}
+#monsterOverlay.t-dunkel .map-zoom button{background:#ffffffe6!important;color:#202120!important;box-shadow:0 2px 6px #00000033!important}
+#monsterOverlay.t-dunkel .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-dunkel .place small{color:#6c6c6c}
+#monsterOverlay.t-dunkel .dex-progress{background:#dbdad9}
+#monsterOverlay.t-dunkel .dex-progress span{background:linear-gradient(90deg,#626c67,#c9952f)}
+#monsterOverlay.t-dunkel .owned{color:#49514e}
+#monsterOverlay.t-dunkel .owned.faint{color:#8a8b8a}
+#monsterOverlay.t-dunkel .stat-row div{background:#dbdad9}
+#monsterOverlay.t-dunkel .stat-row i{background:#626c67}
+#monsterOverlay.t-dunkel .chat-title{color:#6c6c6c}
+#monsterOverlay.t-dunkel .bubble{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-dunkel .bubble small{color:#8a8b8a}
+#monsterOverlay.t-dunkel .travel-list button{background:#383c3a}
+#monsterOverlay.t-dunkel .travel-list small{color:#bfc4bb}
+#monsterOverlay.t-dunkel .trainer-dots i{background:#f0c45c;border:1px solid #212423}
+#monsterOverlay.t-dunkel .trainer-dots i.out{background:#4a4a4a}
+#monsterOverlay.t-dunkel .trainer-dots i.now{box-shadow:0 0 0 2px #ffffff}
+#monsterOverlay.t-dunkel .arena.area-arena{background:repeating-linear-gradient(90deg,#c9b58a 0 24px,#a29f99 24px 48px);border-color:#f0c45c}
+#monsterOverlay.t-dunkel .arena.night{box-shadow:inset 0 0 0 999px #0c103066}
+#monsterOverlay.t-dunkel .medal{background:#e0dfde;color:#8a8b8a}
+#monsterOverlay.t-dunkel .medal span{background:#cdcccb}
+#monsterOverlay.t-dunkel .medal.got{background:#ffffff;color:#202120}
+#monsterOverlay.t-dunkel .medal.got span{box-shadow:0 0 0 3px #f0c45c}
+#monsterOverlay.t-dunkel /* ---- 0.8: Kamera,#monsterOverlay.t-dunkel Erfolge,#monsterOverlay.t-dunkel Tausch,#monsterOverlay.t-dunkel Cloud ---- */
+.link-button{color:#bfc4bb}
+#monsterOverlay.t-dunkel .code.big{color:#202120}
+#monsterOverlay.t-dunkel .photo-full p{color:#4c4c4c}
+#monsterOverlay.t-dunkel .ach{background:#e3e3e2}
+#monsterOverlay.t-dunkel .ach.done{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-dunkel .ach-icon{background:#cdcccb}
+#monsterOverlay.t-dunkel .ach.done .ach-icon{background:#ffe9b0}
+#monsterOverlay.t-dunkel .ach small{color:#6c6c6c}
+#monsterOverlay.t-dunkel .ach-bar{background:#cdcccb}
+#monsterOverlay.t-dunkel .ach-bar i{background:#d98a2f}
+#monsterOverlay.t-dunkel .ach em{color:#6c6c6c}
+#monsterOverlay.t-dunkel .ach.done em{color:#626c67}
+#monsterOverlay.t-dunkel .code-row input{border:1px solid #cdcccb}
+#monsterOverlay.t-dunkel .trade-mon small{color:#6c6c6c}
+#monsterOverlay.t-dunkel .trade-offer{background:#e9ebea}
+#monsterOverlay.t-dunkel .trade-offer small{color:#4c4c4c}
+#monsterOverlay.t-dunkel .cloud-card{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-dunkel .cloud-card small{color:#6c6c6c}
+#monsterOverlay.t-dunkel .item-tile .item-icon{background:#f0efee;border-color:#dbdad9}
+#monsterOverlay.t-dunkel .item-tile small{color:#6c6c6c}
+#monsterOverlay.t-dunkel .item-tile em{color:#49514e}
+#monsterOverlay.t-dunkel .item-icon.hyperpotion{color:#ff7a5a}
+#monsterOverlay.t-dunkel .item-icon.burnheal{color:#f5a078}
+#monsterOverlay.t-dunkel .item-icon.poisonheal{color:#b57ae0}
+#monsterOverlay.t-dunkel .item-icon.iceheal{color:#7fc3e0}
+#monsterOverlay.t-dunkel .item-icon.paraheal{color:#d9b82f}
+#monsterOverlay.t-dunkel .item-icon.antidote{color:#626c67}
+#monsterOverlay.t-dunkel .friend-line{color:#ffe2b8}
+#monsterOverlay.t-dunkel .nature-text{color:#c4c8c5}
+#monsterOverlay.t-dunkel .bounty-card{background:#2f2e2d;border:1px solid #a86a48}
+#monsterOverlay.t-dunkel .bounty-card.active{background:#313331;border-color:#949a8f}
+#monsterOverlay.t-dunkel .board-note{background:#434945;border:1px solid #a9b1a9}
+#monsterOverlay.t-dunkel .arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}
+#monsterOverlay.t-dunkel .skin-card{border:1px solid #6a6d69;background:#292d2c}
+#monsterOverlay.t-dunkel .skin-card.active{border-color:#c1c8c1;background:#353837}
+#monsterOverlay.t-dunkel .skin-preview{background:#1e2120}
+#monsterOverlay.t-dunkel .skin-card strong{color:#f7f2dc}
+#monsterOverlay.t-dunkel .skin-card small{color:#c1c4c1}
+#monsterOverlay.t-dunkel .skin-card .skin-owned{color:#c1c8c1}
+#monsterOverlay.t-dunkel /* The portrait uses exactly the same generated sprite and palette as the map. */
+.npc-art-face{background:#2b2e2d;border:2px solid #979a95}
+#monsterOverlay.t-dunkel .box-tile{background:#2b2e2d;border:1px solid #5b5f5c}
+#monsterOverlay.t-dunkel .box-tile.sel{border:2px solid #ffd36a;background:#3a3c38;box-shadow:0 0 0 2px #ffd36a55}
+#monsterOverlay.t-dunkel .box-tile.target{border-color:#8fd0ff}
+#monsterOverlay.t-dunkel .box-lv{color:#ffffff;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-dunkel .box-star{color:#ffd36a;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-dunkel .box-detail{background:#323533;border:1px solid #7b7f7a}
+#monsterOverlay.t-dunkel .box-detail.confirm{border-color:#d97a6a;background:#333130}
+#monsterOverlay.t-dunkel .box-btns .danger,#monsterOverlay.t-dunkel .box-detail .danger{background:#6b2f2a;border-color:#d97a6a}
+#monsterOverlay.t-dunkel .box-swaphint{color:#8fd0ff}
+#monsterOverlay.t-dunkel .box-sorts button.on{background:#ffd36a;color:#21201f;border-color:#ffd36a}
+#monsterOverlay.t-dunkel .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-nacht .brand small{color:#a4adc5}
+#monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
+#monsterOverlay.t-nacht button:active{background:#3d4a6c}
+#monsterOverlay.t-nacht button:focus-visible{outline:2px solid #f8d37a}
+#monsterOverlay.t-nacht .location small{color:#a4adc5}
+#monsterOverlay.t-nacht .dot{background:#8b9fd3}
+#monsterOverlay.t-nacht footer strong{color:#f6dfa3}
+#monsterOverlay.t-nacht footer small{color:#c8cedf}
+#monsterOverlay.t-nacht footer button{background:#31394f}
+#monsterOverlay.t-nacht #map{border:1px solid #6e7da3}
+#monsterOverlay.t-nacht #stoneCount{color:#f6dfa3}
+#monsterOverlay.t-nacht{background:#0c1220c4}
+#monsterOverlay.t-nacht .monster-dialog{background:#171d2d;border:1px solid #818dae;box-shadow:0 12px 40px #090d18b8}
+#monsterOverlay.t-nacht .dialog-heading h2{color:#f7efd5}
+#monsterOverlay.t-nacht .dialog-heading h2 small{color:#a4adc5}
+#monsterOverlay.t-nacht .eyebrow{color:#a3b3dc}
+#monsterOverlay.t-nacht .dialog-sub{color:#c8cedf}
+#monsterOverlay.t-nacht .close-dialog{background:#31394f}
+#monsterOverlay.t-nacht .starter-card{background:#29334b;border-color:#6a799f}
+#monsterOverlay.t-nacht .starter-card small{color:#c8cedf}
+#monsterOverlay.t-nacht .inventory-line{color:#f3dda0}
+#monsterOverlay.t-nacht .inventory-line span{color:#b1b9cd}
+#monsterOverlay.t-nacht .team-card{background:#252e44;border:1px solid #505c7c}
+#monsterOverlay.t-nacht .team-info small{color:#b3bbd1}
+#monsterOverlay.t-nacht .active-tag{color:#a3b3dc}
+#monsterOverlay.t-nacht .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-nacht .arena{border:1px solid #63729a;background:radial-gradient(ellipse at 75% 23%,#8397ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6276a9 0 18%,transparent 19%),linear-gradient(180deg,#525e7f,#313c57)}
+#monsterOverlay.t-nacht .primary-action{background:#3a4970;border-color:#7486b4}
+#monsterOverlay.t-nacht .switch-row select{background:#242c3f;color:#f5f2d9;border:1px solid #5e6d93}
+#monsterOverlay.t-nacht .capture-hint{color:#a4adc5}
+#monsterOverlay.t-nacht .purse{color:#f6dfa3}
+#monsterOverlay.t-nacht #goldCount{color:#ffe28a}
+#monsterOverlay.t-nacht .menu-tabs button{background:#20283b}
+#monsterOverlay.t-nacht .menu-tabs button.on{background:#3a4970;border-color:#a3b3dc;color:#ffffff}
+#monsterOverlay.t-nacht .dialog-heading h3,#monsterOverlay.t-nacht .monster-dialog h3{color:#a3b3dc}
+#monsterOverlay.t-nacht .item-card{background:#252e44;border:1px solid #505c7c}
+#monsterOverlay.t-nacht .item-card strong small{color:#a3b3dc}
+#monsterOverlay.t-nacht .item-card small{color:#b3bbd1}
+#monsterOverlay.t-nacht .item-note{color:#8491b1}
+#monsterOverlay.t-nacht .item-icon{background:#171e30;border:1px solid #475370}
+#monsterOverlay.t-nacht .item-icon.potion{color:#ff8e8e}
+#monsterOverlay.t-nacht .item-icon.superpotion{color:#ff5f9a}
+#monsterOverlay.t-nacht .item-icon.revive{color:#ffe07a}
+#monsterOverlay.t-nacht .item-icon.stone{color:#9fe0ff}
+#monsterOverlay.t-nacht .item-icon.superstone{color:#d4a6ff}
+#monsterOverlay.t-nacht .wide-btn{background:#31394f}
+#monsterOverlay.t-nacht .dex-cell{background:#20283b;border-color:#485370}
+#monsterOverlay.t-nacht .dex-cell small{color:#8491b1}
+#monsterOverlay.t-nacht .dex-unknown{color:#495573;border:1px dashed #495573}
+#monsterOverlay.t-nacht .dex-detail{background:#20283b;border:1px solid #505c7c}
+#monsterOverlay.t-nacht .dex-detail p{color:#c8cedf}
+#monsterOverlay.t-nacht .dex-detail small{color:#a3b3dc}
+#monsterOverlay.t-nacht .quest-card{background:#20283b;border:1px solid #7486b4}
+#monsterOverlay.t-nacht .quest-card strong{color:#f6dfa3}
+#monsterOverlay.t-nacht .quest-card p{color:#c8cedf}
+#monsterOverlay.t-nacht .quest-card small{color:#a3b3dc}
+#monsterOverlay.t-nacht .quest-bar{background:#101624;border:1px solid #46516e}
+#monsterOverlay.t-nacht .quest-bar span{background:linear-gradient(90deg,#879cd2,#f0d36b)}
+#monsterOverlay.t-nacht .quest-done{color:#a4adc5}
+#monsterOverlay.t-nacht .talk-box{background:#f4ecd4;color:#1e222e;border:2px solid #55648b}
+#monsterOverlay.t-nacht .talk-box .eyebrow{color:#3f507d}
+#monsterOverlay.t-nacht .talk-box:before{border-right-color:#55648b}
+#monsterOverlay.t-nacht .talk-face{border:2px solid #818dae;background:radial-gradient(circle at 37% 52%,#202532 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#202532 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#333e5b,#212a40)}
+#monsterOverlay.t-nacht .evolve-btn{background:#4f618f!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-nacht .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#6a7ba6 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#50618c 0 18%,transparent 19%),linear-gradient(180deg,#2f3b5a,#1d253a)}
+#monsterOverlay.t-nacht .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#606f95,#465270)}
+#monsterOverlay.t-nacht .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f3b5a 0 18%,transparent 19%),linear-gradient(180deg,#1f273d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
+#monsterOverlay.t-nacht .dmg-pop{color:#ffffff;text-shadow:0 2px 0 #000000,0 0 6px #000000}
+#monsterOverlay.t-nacht .dmg-pop.strong{color:#ffd65a}
+#monsterOverlay.t-nacht .dmg-pop.weak{color:#bbc2d3}
+#monsterOverlay.t-nacht .dmg-pop.heal{color:#b2c0e2}
+#monsterOverlay.t-nacht .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
+#monsterOverlay.t-nacht .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
+#monsterOverlay.t-nacht .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
+#monsterOverlay.t-nacht /* evolution */
+.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c4d7a,#142231);border:1px solid #818dae}
+#monsterOverlay.t-nacht .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
+#monsterOverlay.t-nacht .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9faccc,#6d7ca3)}
+#monsterOverlay.t-nacht .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
+#monsterOverlay.t-nacht .face-chest{background:radial-gradient(circle at 50% 58%,#ffe28a 0 8%,transparent 9%),linear-gradient(#7a4a24 0 30%,#e0b04a 30% 38%,#a5652f 38%)!important}
+#monsterOverlay.t-nacht .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
+#monsterOverlay.t-nacht .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#5a6c9a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a577a 0 18%,transparent 19%),linear-gradient(180deg,#3a4560,#242a3a)}
+#monsterOverlay.t-nacht .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#495471 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#3c455d 0 18%,transparent 19%),linear-gradient(180deg,#222735,#101319);border-color:#7381a5}
+#monsterOverlay.t-nacht /* ---- 0.6: Heldenerstellung und Handy ---- */
+.hero-label{color:#a3b3dc}
+#monsterOverlay.t-nacht .hero-input{border:1px solid #5e6d93;background:#0f1628;color:#f5f2d9}
+#monsterOverlay.t-nacht .hero-input:focus{outline:2px solid #f8d37a}
+#monsterOverlay.t-nacht .gender-card{background:#20283b}
+#monsterOverlay.t-nacht .gender-card.on{background:#3a4970;border-color:#a3b3dc}
+#monsterOverlay.t-nacht .hero-preview{background:linear-gradient(#323a4e,#323a4e) 14px 52px/8px 12px no-repeat,linear-gradient(#323a4e,#323a4e) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,
+ linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 10px no-repeat}
+#monsterOverlay.t-nacht .hero-preview.female{background:linear-gradient(#343c51,#343c51) 14px 52px/8px 12px no-repeat,linear-gradient(#343c51,#343c51) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--hair),var(--hair)) 10px 8px/6px 26px no-repeat,linear-gradient(var(--hair),var(--hair)) 32px 8px/6px 26px no-repeat,
+ linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 9px no-repeat,linear-gradient(#e86a8a,#e86a8a) 20px 0/8px 5px no-repeat}
+#monsterOverlay.t-nacht .notch{background:#000000}
+#monsterOverlay.t-nacht .map-zoom button{background:#ffffffe6!important;color:#191d28!important;box-shadow:0 2px 6px #00000033!important}
+#monsterOverlay.t-nacht .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-nacht .place small{color:#546284}
+#monsterOverlay.t-nacht .dex-progress{background:#d2d6e2}
+#monsterOverlay.t-nacht .dex-progress span{background:linear-gradient(90deg,#3f558f,#c9952f)}
+#monsterOverlay.t-nacht .owned{color:#2f406b}
+#monsterOverlay.t-nacht .owned.faint{color:#717fa4}
+#monsterOverlay.t-nacht .stat-row div{background:#d2d6e2}
+#monsterOverlay.t-nacht .stat-row i{background:#3f558f}
+#monsterOverlay.t-nacht .chat-title{color:#546284}
+#monsterOverlay.t-nacht .bubble{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-nacht .bubble small{color:#717fa4}
+#monsterOverlay.t-nacht .travel-list button{background:#29334b}
+#monsterOverlay.t-nacht .travel-list small{color:#a3b3dc}
+#monsterOverlay.t-nacht .trainer-dots i{background:#f0c45c;border:1px solid #1a1f2b}
+#monsterOverlay.t-nacht .trainer-dots i.out{background:#3a435a}
+#monsterOverlay.t-nacht .trainer-dots i.now{box-shadow:0 0 0 2px #ffffff}
+#monsterOverlay.t-nacht .arena.area-arena{background:repeating-linear-gradient(90deg,#c9b58a 0 24px,#7c8fbf 24px 48px);border-color:#f0c45c}
+#monsterOverlay.t-nacht .arena.night{box-shadow:inset 0 0 0 999px #0c103066}
+#monsterOverlay.t-nacht .medal{background:#d8dce6;color:#717fa4}
+#monsterOverlay.t-nacht .medal span{background:#c1c7d7}
+#monsterOverlay.t-nacht .medal.got{background:#ffffff;color:#191d28}
+#monsterOverlay.t-nacht .medal.got span{box-shadow:0 0 0 3px #f0c45c}
+#monsterOverlay.t-nacht /* ---- 0.8: Kamera,#monsterOverlay.t-nacht Erfolge,#monsterOverlay.t-nacht Tausch,#monsterOverlay.t-nacht Cloud ---- */
+.link-button{color:#a3b3dc}
+#monsterOverlay.t-nacht .code.big{color:#191d28}
+#monsterOverlay.t-nacht .photo-full p{color:#3b455d}
+#monsterOverlay.t-nacht .ach{background:#dce0e9}
+#monsterOverlay.t-nacht .ach.done{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-nacht .ach-icon{background:#c1c7d7}
+#monsterOverlay.t-nacht .ach.done .ach-icon{background:#ffe9b0}
+#monsterOverlay.t-nacht .ach small{color:#546284}
+#monsterOverlay.t-nacht .ach-bar{background:#c1c7d7}
+#monsterOverlay.t-nacht .ach-bar i{background:#d98a2f}
+#monsterOverlay.t-nacht .ach em{color:#546284}
+#monsterOverlay.t-nacht .ach.done em{color:#3f558f}
+#monsterOverlay.t-nacht .code-row input{border:1px solid #c1c7d7}
+#monsterOverlay.t-nacht .trade-mon small{color:#546284}
+#monsterOverlay.t-nacht .trade-offer{background:#e3e7f1}
+#monsterOverlay.t-nacht .trade-offer small{color:#3b455d}
+#monsterOverlay.t-nacht .cloud-card{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-nacht .cloud-card small{color:#546284}
+#monsterOverlay.t-nacht .item-tile .item-icon{background:#eaedf4;border-color:#d2d6e2}
+#monsterOverlay.t-nacht .item-tile small{color:#546284}
+#monsterOverlay.t-nacht .item-tile em{color:#2f406b}
+#monsterOverlay.t-nacht .item-icon.hyperpotion{color:#ff7a5a}
+#monsterOverlay.t-nacht .item-icon.burnheal{color:#f5a078}
+#monsterOverlay.t-nacht .item-icon.poisonheal{color:#b57ae0}
+#monsterOverlay.t-nacht .item-icon.iceheal{color:#7fc3e0}
+#monsterOverlay.t-nacht .item-icon.paraheal{color:#d9b82f}
+#monsterOverlay.t-nacht .item-icon.antidote{color:#3f558f}
+#monsterOverlay.t-nacht .friend-line{color:#ffe2b8}
+#monsterOverlay.t-nacht .nature-text{color:#b9c0d3}
+#monsterOverlay.t-nacht .bounty-card{background:#22293a;border:1px solid #a86a48}
+#monsterOverlay.t-nacht .bounty-card.active{background:#272d3d;border-color:#6a82bf}
+#monsterOverlay.t-nacht .board-note{background:#2f3c5d;border:1px solid #8a9ed0}
+#monsterOverlay.t-nacht .arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}
+#monsterOverlay.t-nacht .skin-card{border:1px solid #536183;background:#1e2538}
+#monsterOverlay.t-nacht .skin-card.active{border-color:#aab9df;background:#283045}
+#monsterOverlay.t-nacht .skin-preview{background:#141a2b}
+#monsterOverlay.t-nacht .skin-card strong{color:#f7f2dc}
+#monsterOverlay.t-nacht .skin-card small{color:#b5bdd0}
+#monsterOverlay.t-nacht .skin-card .skin-owned{color:#aab9df}
+#monsterOverlay.t-nacht /* The portrait uses exactly the same generated sprite and palette as the map. */
+.npc-art-face{background:#212738;border:2px solid #818dae}
+#monsterOverlay.t-nacht .box-tile{background:#1f273a;border:1px solid #495471}
+#monsterOverlay.t-nacht .box-tile.sel{border:2px solid #ffd36a;background:#2a334a;box-shadow:0 0 0 2px #ffd36a55}
+#monsterOverlay.t-nacht .box-tile.target{border-color:#8fd0ff}
+#monsterOverlay.t-nacht .box-lv{color:#ffffff;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-nacht .box-star{color:#ffd36a;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-nacht .box-detail{background:#282f3f;border:1px solid #617098}
+#monsterOverlay.t-nacht .box-detail.confirm{border-color:#d97a6a;background:#262c3d}
+#monsterOverlay.t-nacht .box-btns .danger,#monsterOverlay.t-nacht .box-detail .danger{background:#6b2f2a;border-color:#d97a6a}
+#monsterOverlay.t-nacht .box-swaphint{color:#8fd0ff}
+#monsterOverlay.t-nacht .box-sorts button.on{background:#ffd36a;color:#161c2a;border-color:#ffd36a}
+#monsterOverlay.t-nacht .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-sakura .brand small{color:#c7a2b2}
+#monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
+#monsterOverlay.t-sakura button:active{background:#6c3d51}
+#monsterOverlay.t-sakura button:focus-visible{outline:2px solid #f8d37a}
+#monsterOverlay.t-sakura .location small{color:#c7a2b2}
+#monsterOverlay.t-sakura .dot{background:#d787a9}
+#monsterOverlay.t-sakura footer strong{color:#f6dfa3}
+#monsterOverlay.t-sakura footer small{color:#dfc8d2}
+#monsterOverlay.t-sakura footer button{background:#50303d}
+#monsterOverlay.t-sakura #map{border:1px solid #a66b84}
+#monsterOverlay.t-sakura #stoneCount{color:#f6dfa3}
+#monsterOverlay.t-sakura{background:#210b14c4}
+#monsterOverlay.t-sakura .monster-dialog{background:#2d1720;border:1px solid #b17e93;box-shadow:0 12px 40px #19080fb8}
+#monsterOverlay.t-sakura .dialog-heading h2{color:#f7efd5}
+#monsterOverlay.t-sakura .dialog-heading h2 small{color:#c7a2b2}
+#monsterOverlay.t-sakura .eyebrow{color:#dfa0ba}
+#monsterOverlay.t-sakura .dialog-sub{color:#dfc8d2}
+#monsterOverlay.t-sakura .close-dialog{background:#50303d}
+#monsterOverlay.t-sakura .starter-card{background:#4b2937;border-color:#a36680}
+#monsterOverlay.t-sakura .starter-card small{color:#dfc8d2}
+#monsterOverlay.t-sakura .inventory-line{color:#f3dda0}
+#monsterOverlay.t-sakura .inventory-line span{color:#cfafbc}
+#monsterOverlay.t-sakura .team-card{background:#442532;border:1px solid #804d62}
+#monsterOverlay.t-sakura .team-info small{color:#d1b3c0}
+#monsterOverlay.t-sakura .active-tag{color:#dfa0ba}
+#monsterOverlay.t-sakura .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-sakura .arena{border:1px solid #9e5f79;background:radial-gradient(ellipse at 75% 23%,#ca83a1 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#a96280 0 18%,transparent 19%),linear-gradient(180deg,#834e64,#573141)}
+#monsterOverlay.t-sakura .primary-action{background:#703a51;border-color:#b4748f}
+#monsterOverlay.t-sakura .switch-row select{background:#3f242f;color:#f5f2d9;border:1px solid #975a74}
+#monsterOverlay.t-sakura .capture-hint{color:#c7a2b2}
+#monsterOverlay.t-sakura .purse{color:#f6dfa3}
+#monsterOverlay.t-sakura #goldCount{color:#ffe28a}
+#monsterOverlay.t-sakura .menu-tabs button{background:#3b202b}
+#monsterOverlay.t-sakura .menu-tabs button.on{background:#703a51;border-color:#dfa0ba;color:#ffffff}
+#monsterOverlay.t-sakura .dialog-heading h3,#monsterOverlay.t-sakura .monster-dialog h3{color:#dfa0ba}
+#monsterOverlay.t-sakura .item-card{background:#442532;border:1px solid #804d62}
+#monsterOverlay.t-sakura .item-card strong small{color:#dfa0ba}
+#monsterOverlay.t-sakura .item-card small{color:#d1b3c0}
+#monsterOverlay.t-sakura .item-note{color:#b48196}
+#monsterOverlay.t-sakura .item-icon{background:#301721;border:1px solid #724558}
+#monsterOverlay.t-sakura .item-icon.potion{color:#ff8e8e}
+#monsterOverlay.t-sakura .item-icon.superpotion{color:#ff5f9a}
+#monsterOverlay.t-sakura .item-icon.revive{color:#ffe07a}
+#monsterOverlay.t-sakura .item-icon.stone{color:#9fe0ff}
+#monsterOverlay.t-sakura .item-icon.superstone{color:#d4a6ff}
+#monsterOverlay.t-sakura .wide-btn{background:#50303d}
+#monsterOverlay.t-sakura .dex-cell{background:#3b202b;border-color:#734558}
+#monsterOverlay.t-sakura .dex-cell small{color:#b48196}
+#monsterOverlay.t-sakura .dex-unknown{color:#76465a;border:1px dashed #76465a}
+#monsterOverlay.t-sakura .dex-detail{background:#3b202b;border:1px solid #804d62}
+#monsterOverlay.t-sakura .dex-detail p{color:#dfc8d2}
+#monsterOverlay.t-sakura .dex-detail small{color:#dfa0ba}
+#monsterOverlay.t-sakura .quest-card{background:#3b202b;border:1px solid #b4748f}
+#monsterOverlay.t-sakura .quest-card strong{color:#f6dfa3}
+#monsterOverlay.t-sakura .quest-card p{color:#dfc8d2}
+#monsterOverlay.t-sakura .quest-card small{color:#dfa0ba}
+#monsterOverlay.t-sakura .quest-bar{background:#241018;border:1px solid #704356}
+#monsterOverlay.t-sakura .quest-bar span{background:linear-gradient(90deg,#d683a6,#f0d36b)}
+#monsterOverlay.t-sakura .quest-done{color:#c7a2b2}
+#monsterOverlay.t-sakura .talk-box{background:#f4ecd4;color:#301c24;border:2px solid #8c546c}
+#monsterOverlay.t-sakura .talk-box .eyebrow{color:#7d3f59}
+#monsterOverlay.t-sakura .talk-box:before{border-right-color:#8c546c}
+#monsterOverlay.t-sakura .talk-face{border:2px solid #b17e93;background:radial-gradient(circle at 37% 52%,#331f27 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#331f27 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#5b3344,#40212e)}
+#monsterOverlay.t-sakura .evolve-btn{background:#8f4f6a!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-sakura .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#a66a83 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#8c5069 0 18%,transparent 19%),linear-gradient(180deg,#5a2f41,#3a1d29)}
+#monsterOverlay.t-sakura .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#995c76,#724457)}
+#monsterOverlay.t-sakura .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#5a2f41 0 18%,transparent 19%),linear-gradient(180deg,#3d1f2c,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
+#monsterOverlay.t-sakura .dmg-pop{color:#ffffff;text-shadow:0 2px 0 #000000,0 0 6px #000000}
+#monsterOverlay.t-sakura .dmg-pop.strong{color:#ffd65a}
+#monsterOverlay.t-sakura .dmg-pop.weak{color:#d5b9c5}
+#monsterOverlay.t-sakura .dmg-pop.heal{color:#e4b0c6}
+#monsterOverlay.t-sakura .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
+#monsterOverlay.t-sakura .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
+#monsterOverlay.t-sakura .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
+#monsterOverlay.t-sakura /* evolution */
+.evolve-stage{background:radial-gradient(circle at 50% 50%,#7a3c56,#142231);border:1px solid #b17e93}
+#monsterOverlay.t-sakura .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
+#monsterOverlay.t-sakura .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#cc9fb2,#a66a83)}
+#monsterOverlay.t-sakura .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
+#monsterOverlay.t-sakura .face-chest{background:radial-gradient(circle at 50% 58%,#ffe28a 0 8%,transparent 9%),linear-gradient(#7a4a24 0 30%,#e0b04a 30% 38%,#a5652f 38%)!important}
+#monsterOverlay.t-sakura .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
+#monsterOverlay.t-sakura .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#9a5a75 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7a4a5e 0 18%,transparent 19%),linear-gradient(180deg,#603a4a,#3b232d)}
+#monsterOverlay.t-sakura .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#744659 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#603949 0 18%,transparent 19%),linear-gradient(180deg,#36212a,#1a0f14);border-color:#a96f87}
+#monsterOverlay.t-sakura /* ---- 0.6: Heldenerstellung und Handy ---- */
+.hero-label{color:#dfa0ba}
+#monsterOverlay.t-sakura .hero-input{border:1px solid #975a74;background:#280f19;color:#f5f2d9}
+#monsterOverlay.t-sakura .hero-input:focus{outline:2px solid #f8d37a}
+#monsterOverlay.t-sakura .gender-card{background:#3b202b}
+#monsterOverlay.t-sakura .gender-card.on{background:#703a51;border-color:#dfa0ba}
+#monsterOverlay.t-sakura .hero-preview{background:linear-gradient(#50303d,#50303d) 14px 52px/8px 12px no-repeat,linear-gradient(#50303d,#50303d) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,
+ linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 10px no-repeat}
+#monsterOverlay.t-sakura .hero-preview.female{background:linear-gradient(#533240,#533240) 14px 52px/8px 12px no-repeat,linear-gradient(#533240,#533240) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--hair),var(--hair)) 10px 8px/6px 26px no-repeat,linear-gradient(var(--hair),var(--hair)) 32px 8px/6px 26px no-repeat,
+ linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 9px no-repeat,linear-gradient(#e86a8a,#e86a8a) 20px 0/8px 5px no-repeat}
+#monsterOverlay.t-sakura .notch{background:#000000}
+#monsterOverlay.t-sakura .map-zoom button{background:#ffffffe6!important;color:#29181f!important;box-shadow:0 2px 6px #00000033!important}
+#monsterOverlay.t-sakura .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-sakura .place small{color:#875168}
+#monsterOverlay.t-sakura .dex-progress{background:#e3d1d9}
+#monsterOverlay.t-sakura .dex-progress span{background:linear-gradient(90deg,#8f3f61,#c9952f)}
+#monsterOverlay.t-sakura .owned{color:#6b2f48}
+#monsterOverlay.t-sakura .owned.faint{color:#a86d86}
+#monsterOverlay.t-sakura .stat-row div{background:#e3d1d9}
+#monsterOverlay.t-sakura .stat-row i{background:#8f3f61}
+#monsterOverlay.t-sakura .chat-title{color:#875168}
+#monsterOverlay.t-sakura .bubble{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-sakura .bubble small{color:#a86d86}
+#monsterOverlay.t-sakura .travel-list button{background:#4b2937}
+#monsterOverlay.t-sakura .travel-list small{color:#dfa0ba}
+#monsterOverlay.t-sakura .trainer-dots i{background:#f0c45c;border:1px solid #2b1a21}
+#monsterOverlay.t-sakura .trainer-dots i.out{background:#5d3847}
+#monsterOverlay.t-sakura .trainer-dots i.now{box-shadow:0 0 0 2px #ffffff}
+#monsterOverlay.t-sakura .arena.area-arena{background:repeating-linear-gradient(90deg,#c9b58a 0 24px,#bf7c98 24px 48px);border-color:#f0c45c}
+#monsterOverlay.t-sakura .arena.night{box-shadow:inset 0 0 0 999px #0c103066}
+#monsterOverlay.t-sakura .medal{background:#e7d7de;color:#a86d86}
+#monsterOverlay.t-sakura .medal span{background:#d9bfca}
+#monsterOverlay.t-sakura .medal.got{background:#ffffff;color:#29181f}
+#monsterOverlay.t-sakura .medal.got span{box-shadow:0 0 0 3px #f0c45c}
+#monsterOverlay.t-sakura /* ---- 0.8: Kamera,#monsterOverlay.t-sakura Erfolge,#monsterOverlay.t-sakura Tausch,#monsterOverlay.t-sakura Cloud ---- */
+.link-button{color:#dfa0ba}
+#monsterOverlay.t-sakura .code.big{color:#29181f}
+#monsterOverlay.t-sakura .photo-full p{color:#5f3949}
+#monsterOverlay.t-sakura .ach{background:#eadbe1}
+#monsterOverlay.t-sakura .ach.done{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-sakura .ach-icon{background:#d9bfca}
+#monsterOverlay.t-sakura .ach.done .ach-icon{background:#ffe9b0}
+#monsterOverlay.t-sakura .ach small{color:#875168}
+#monsterOverlay.t-sakura .ach-bar{background:#d9bfca}
+#monsterOverlay.t-sakura .ach-bar i{background:#d98a2f}
+#monsterOverlay.t-sakura .ach em{color:#875168}
+#monsterOverlay.t-sakura .ach.done em{color:#8f3f61}
+#monsterOverlay.t-sakura .code-row input{border:1px solid #d9bfca}
+#monsterOverlay.t-sakura .trade-mon small{color:#875168}
+#monsterOverlay.t-sakura .trade-offer{background:#f1e3e9}
+#monsterOverlay.t-sakura .trade-offer small{color:#5f3949}
+#monsterOverlay.t-sakura .cloud-card{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-sakura .cloud-card small{color:#875168}
+#monsterOverlay.t-sakura .item-tile .item-icon{background:#f4eaee;border-color:#e3d1d9}
+#monsterOverlay.t-sakura .item-tile small{color:#875168}
+#monsterOverlay.t-sakura .item-tile em{color:#6b2f48}
+#monsterOverlay.t-sakura .item-icon.hyperpotion{color:#ff7a5a}
+#monsterOverlay.t-sakura .item-icon.burnheal{color:#f5a078}
+#monsterOverlay.t-sakura .item-icon.poisonheal{color:#b57ae0}
+#monsterOverlay.t-sakura .item-icon.iceheal{color:#7fc3e0}
+#monsterOverlay.t-sakura .item-icon.paraheal{color:#d9b82f}
+#monsterOverlay.t-sakura .item-icon.antidote{color:#8f3f61}
+#monsterOverlay.t-sakura .friend-line{color:#ffe2b8}
+#monsterOverlay.t-sakura .nature-text{color:#d4b8c4}
+#monsterOverlay.t-sakura .bounty-card{background:#3a222c;border:1px solid #a86a48}
+#monsterOverlay.t-sakura .bounty-card.active{background:#3e2630;border-color:#bf6a8e}
+#monsterOverlay.t-sakura .board-note{background:#5d2f42;border:1px solid #d08aa7}
+#monsterOverlay.t-sakura .arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}
+#monsterOverlay.t-sakura .skin-card{border:1px solid #865067;background:#381e29}
+#monsterOverlay.t-sakura .skin-card.active{border-color:#e2a7c0;background:#452834}
+#monsterOverlay.t-sakura .skin-preview{background:#2b141e}
+#monsterOverlay.t-sakura .skin-card strong{color:#f7f2dc}
+#monsterOverlay.t-sakura .skin-card small{color:#d2b3c0}
+#monsterOverlay.t-sakura .skin-card .skin-owned{color:#e2a7c0}
+#monsterOverlay.t-sakura /* The portrait uses exactly the same generated sprite and palette as the map. */
+.npc-art-face{background:#38212b;border:2px solid #b17e93}
+#monsterOverlay.t-sakura .box-tile{background:#3a1f2a;border:1px solid #744659}
+#monsterOverlay.t-sakura .box-tile.sel{border:2px solid #ffd36a;background:#4a2a37;box-shadow:0 0 0 2px #ffd36a55}
+#monsterOverlay.t-sakura .box-tile.target{border-color:#8fd0ff}
+#monsterOverlay.t-sakura .box-lv{color:#ffffff;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-sakura .box-star{color:#ffd36a;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-sakura .box-detail{background:#402731;border:1px solid #9c5d78}
+#monsterOverlay.t-sakura .box-detail.confirm{border-color:#d97a6a;background:#3e2530}
+#monsterOverlay.t-sakura .box-btns .danger,#monsterOverlay.t-sakura .box-detail .danger{background:#6b2f2a;border-color:#d97a6a}
+#monsterOverlay.t-sakura .box-swaphint{color:#8fd0ff}
+#monsterOverlay.t-sakura .box-sorts button.on{background:#ffd36a;color:#2a161e;border-color:#ffd36a}
+#monsterOverlay.t-sakura .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-ozean .brand small{color:#a2bec7}
+#monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
+#monsterOverlay.t-ozean button:active{background:#3d616c}
+#monsterOverlay.t-ozean button:focus-visible{outline:2px solid #f8d37a}
+#monsterOverlay.t-ozean .location small{color:#a2bec7}
+#monsterOverlay.t-ozean .dot{background:#83c6db}
+#monsterOverlay.t-ozean footer strong{color:#f6dfa3}
+#monsterOverlay.t-ozean footer small{color:#c8d9df}
+#monsterOverlay.t-ozean footer button{background:#304850}
+#monsterOverlay.t-ozean #map{border:1px solid #6b98a6}
+#monsterOverlay.t-ozean #stoneCount{color:#f6dfa3}
+#monsterOverlay.t-ozean{background:#0b1c21c4}
+#monsterOverlay.t-ozean .monster-dialog{background:#17282d;border:1px solid #7ea5b1;box-shadow:0 12px 40px #07151ab8}
+#monsterOverlay.t-ozean .dialog-heading h2{color:#f7efd5}
+#monsterOverlay.t-ozean .dialog-heading h2 small{color:#a2bec7}
+#monsterOverlay.t-ozean .eyebrow{color:#9dd2e2}
+#monsterOverlay.t-ozean .dialog-sub{color:#c8d9df}
+#monsterOverlay.t-ozean .close-dialog{background:#304850}
+#monsterOverlay.t-ozean .starter-card{background:#29434b;border-color:#6694a3}
+#monsterOverlay.t-ozean .starter-card small{color:#c8d9df}
+#monsterOverlay.t-ozean .inventory-line{color:#f3dda0}
+#monsterOverlay.t-ozean .inventory-line span{color:#afc7cf}
+#monsterOverlay.t-ozean .team-card{background:#253d44;border:1px solid #4d7380}
+#monsterOverlay.t-ozean .team-info small{color:#b3cad1}
+#monsterOverlay.t-ozean .active-tag{color:#9dd2e2}
+#monsterOverlay.t-ozean .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-ozean .arena{border:1px solid #5f8f9e;background:radial-gradient(ellipse at 75% 23%,#83b9ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6298a9 0 18%,transparent 19%),linear-gradient(180deg,#4e7683,#314e57)}
+#monsterOverlay.t-ozean .primary-action{background:#3a6370;border-color:#74a5b4}
+#monsterOverlay.t-ozean .switch-row select{background:#24393f;color:#f5f2d9;border:1px solid #5a8897}
+#monsterOverlay.t-ozean .capture-hint{color:#a2bec7}
+#monsterOverlay.t-ozean .purse{color:#f6dfa3}
+#monsterOverlay.t-ozean #goldCount{color:#ffe28a}
+#monsterOverlay.t-ozean .menu-tabs button{background:#20353b}
+#monsterOverlay.t-ozean .menu-tabs button.on{background:#3a6370;border-color:#9dd2e2;color:#ffffff}
+#monsterOverlay.t-ozean .dialog-heading h3,#monsterOverlay.t-ozean .monster-dialog h3{color:#9dd2e2}
+#monsterOverlay.t-ozean .item-card{background:#253d44;border:1px solid #4d7380}
+#monsterOverlay.t-ozean .item-card strong small{color:#9dd2e2}
+#monsterOverlay.t-ozean .item-card small{color:#b3cad1}
+#monsterOverlay.t-ozean .item-note{color:#81a8b4}
+#monsterOverlay.t-ozean .item-icon{background:#172a30;border:1px solid #456772}
+#monsterOverlay.t-ozean .item-icon.potion{color:#ff8e8e}
+#monsterOverlay.t-ozean .item-icon.superpotion{color:#ff5f9a}
+#monsterOverlay.t-ozean .item-icon.revive{color:#ffe07a}
+#monsterOverlay.t-ozean .item-icon.stone{color:#9fe0ff}
+#monsterOverlay.t-ozean .item-icon.superstone{color:#d4a6ff}
+#monsterOverlay.t-ozean .wide-btn{background:#304850}
+#monsterOverlay.t-ozean .dex-cell{background:#20353b;border-color:#456873}
+#monsterOverlay.t-ozean .dex-cell small{color:#81a8b4}
+#monsterOverlay.t-ozean .dex-unknown{color:#466a76;border:1px dashed #466a76}
+#monsterOverlay.t-ozean .dex-detail{background:#20353b;border:1px solid #4d7380}
+#monsterOverlay.t-ozean .dex-detail p{color:#c8d9df}
+#monsterOverlay.t-ozean .dex-detail small{color:#9dd2e2}
+#monsterOverlay.t-ozean .quest-card{background:#20353b;border:1px solid #74a5b4}
+#monsterOverlay.t-ozean .quest-card strong{color:#f6dfa3}
+#monsterOverlay.t-ozean .quest-card p{color:#c8d9df}
+#monsterOverlay.t-ozean .quest-card small{color:#9dd2e2}
+#monsterOverlay.t-ozean .quest-bar{background:#101f24;border:1px solid #436670}
+#monsterOverlay.t-ozean .quest-bar span{background:linear-gradient(90deg,#82c3d7,#f0d36b)}
+#monsterOverlay.t-ozean .quest-done{color:#a2bec7}
+#monsterOverlay.t-ozean .talk-box{background:#f4ecd4;color:#1c2b30;border:2px solid #547f8c}
+#monsterOverlay.t-ozean .talk-box .eyebrow{color:#3f6e7d}
+#monsterOverlay.t-ozean .talk-box:before{border-right-color:#547f8c}
+#monsterOverlay.t-ozean .talk-face{border:2px solid #7ea5b1;background:radial-gradient(circle at 37% 52%,#1f2e33 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#1f2e33 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#33515b,#213940)}
+#monsterOverlay.t-ozean .evolve-btn{background:#4f808f!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-ozean .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#6a98a6 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#507e8c 0 18%,transparent 19%),linear-gradient(180deg,#2f505a,#1d333a)}
+#monsterOverlay.t-ozean .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#5c8a99,#446772)}
+#monsterOverlay.t-ozean .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f505a 0 18%,transparent 19%),linear-gradient(180deg,#1f363d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
+#monsterOverlay.t-ozean .dmg-pop{color:#ffffff;text-shadow:0 2px 0 #000000,0 0 6px #000000}
+#monsterOverlay.t-ozean .dmg-pop.strong{color:#ffd65a}
+#monsterOverlay.t-ozean .dmg-pop.weak{color:#b9ced5}
+#monsterOverlay.t-ozean .dmg-pop.heal{color:#add9e7}
+#monsterOverlay.t-ozean .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
+#monsterOverlay.t-ozean .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
+#monsterOverlay.t-ozean .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
+#monsterOverlay.t-ozean /* evolution */
+.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c6b7a,#142231);border:1px solid #7ea5b1}
+#monsterOverlay.t-ozean .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
+#monsterOverlay.t-ozean .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fc1cc,#6a97a6)}
+#monsterOverlay.t-ozean .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
+#monsterOverlay.t-ozean .face-chest{background:radial-gradient(circle at 50% 58%,#ffe28a 0 8%,transparent 9%),linear-gradient(#7a4a24 0 30%,#e0b04a 30% 38%,#a5652f 38%)!important}
+#monsterOverlay.t-ozean .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
+#monsterOverlay.t-ozean .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#5a8b9a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a6f7a 0 18%,transparent 19%),linear-gradient(180deg,#3a5760,#23353b)}
+#monsterOverlay.t-ozean .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#466974 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#395660 0 18%,transparent 19%),linear-gradient(180deg,#213136,#0f171a);border-color:#6f9ba9}
+#monsterOverlay.t-ozean /* ---- 0.6: Heldenerstellung und Handy ---- */
+.hero-label{color:#9dd2e2}
+#monsterOverlay.t-ozean .hero-input{border:1px solid #5a8897;background:#0f2228;color:#f5f2d9}
+#monsterOverlay.t-ozean .hero-input:focus{outline:2px solid #f8d37a}
+#monsterOverlay.t-ozean .gender-card{background:#20353b}
+#monsterOverlay.t-ozean .gender-card.on{background:#3a6370;border-color:#9dd2e2}
+#monsterOverlay.t-ozean .hero-preview{background:linear-gradient(#304850,#304850) 14px 52px/8px 12px no-repeat,linear-gradient(#304850,#304850) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,
+ linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 10px no-repeat}
+#monsterOverlay.t-ozean .hero-preview.female{background:linear-gradient(#324b53,#324b53) 14px 52px/8px 12px no-repeat,linear-gradient(#324b53,#324b53) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--hair),var(--hair)) 10px 8px/6px 26px no-repeat,linear-gradient(var(--hair),var(--hair)) 32px 8px/6px 26px no-repeat,
+ linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 9px no-repeat,linear-gradient(#e86a8a,#e86a8a) 20px 0/8px 5px no-repeat}
+#monsterOverlay.t-ozean .notch{background:#000000}
+#monsterOverlay.t-ozean .map-zoom button{background:#ffffffe6!important;color:#182529!important;box-shadow:0 2px 6px #00000033!important}
+#monsterOverlay.t-ozean .place{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-ozean .place small{color:#517a87}
+#monsterOverlay.t-ozean .dex-progress{background:#d1dfe3}
+#monsterOverlay.t-ozean .dex-progress span{background:linear-gradient(90deg,#3f7c8f,#c9952f)}
+#monsterOverlay.t-ozean .owned{color:#2f5d6b}
+#monsterOverlay.t-ozean .owned.faint{color:#6d9aa8}
+#monsterOverlay.t-ozean .stat-row div{background:#d1dfe3}
+#monsterOverlay.t-ozean .stat-row i{background:#3f7c8f}
+#monsterOverlay.t-ozean .chat-title{color:#517a87}
+#monsterOverlay.t-ozean .bubble{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-ozean .bubble small{color:#6d9aa8}
+#monsterOverlay.t-ozean .travel-list button{background:#29434b}
+#monsterOverlay.t-ozean .travel-list small{color:#9dd2e2}
+#monsterOverlay.t-ozean .trainer-dots i{background:#f0c45c;border:1px solid #1a272b}
+#monsterOverlay.t-ozean .trainer-dots i.out{background:#38545d}
+#monsterOverlay.t-ozean .trainer-dots i.now{box-shadow:0 0 0 2px #ffffff}
+#monsterOverlay.t-ozean .arena.area-arena{background:repeating-linear-gradient(90deg,#c9b58a 0 24px,#7cafbf 24px 48px);border-color:#f0c45c}
+#monsterOverlay.t-ozean .arena.night{box-shadow:inset 0 0 0 999px #0c103066}
+#monsterOverlay.t-ozean .medal{background:#d7e3e7;color:#6d9aa8}
+#monsterOverlay.t-ozean .medal span{background:#bfd3d9}
+#monsterOverlay.t-ozean .medal.got{background:#ffffff;color:#182529}
+#monsterOverlay.t-ozean .medal.got span{box-shadow:0 0 0 3px #f0c45c}
+#monsterOverlay.t-ozean /* ---- 0.8: Kamera,#monsterOverlay.t-ozean Erfolge,#monsterOverlay.t-ozean Tausch,#monsterOverlay.t-ozean Cloud ---- */
+.link-button{color:#9dd2e2}
+#monsterOverlay.t-ozean .code.big{color:#182529}
+#monsterOverlay.t-ozean .photo-full p{color:#39565f}
+#monsterOverlay.t-ozean .ach{background:#dbe6ea}
+#monsterOverlay.t-ozean .ach.done{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-ozean .ach-icon{background:#bfd3d9}
+#monsterOverlay.t-ozean .ach.done .ach-icon{background:#ffe9b0}
+#monsterOverlay.t-ozean .ach small{color:#517a87}
+#monsterOverlay.t-ozean .ach-bar{background:#bfd3d9}
+#monsterOverlay.t-ozean .ach-bar i{background:#d98a2f}
+#monsterOverlay.t-ozean .ach em{color:#517a87}
+#monsterOverlay.t-ozean .ach.done em{color:#3f7c8f}
+#monsterOverlay.t-ozean .code-row input{border:1px solid #bfd3d9}
+#monsterOverlay.t-ozean .trade-mon small{color:#517a87}
+#monsterOverlay.t-ozean .trade-offer{background:#e3eef1}
+#monsterOverlay.t-ozean .trade-offer small{color:#39565f}
+#monsterOverlay.t-ozean .cloud-card{background:#ffffff;box-shadow:0 1px 2px #00000011}
+#monsterOverlay.t-ozean .cloud-card small{color:#517a87}
+#monsterOverlay.t-ozean .item-tile .item-icon{background:#eaf2f4;border-color:#d1dfe3}
+#monsterOverlay.t-ozean .item-tile small{color:#517a87}
+#monsterOverlay.t-ozean .item-tile em{color:#2f5d6b}
+#monsterOverlay.t-ozean .item-icon.hyperpotion{color:#ff7a5a}
+#monsterOverlay.t-ozean .item-icon.burnheal{color:#f5a078}
+#monsterOverlay.t-ozean .item-icon.poisonheal{color:#b57ae0}
+#monsterOverlay.t-ozean .item-icon.iceheal{color:#7fc3e0}
+#monsterOverlay.t-ozean .item-icon.paraheal{color:#d9b82f}
+#monsterOverlay.t-ozean .item-icon.antidote{color:#3f7c8f}
+#monsterOverlay.t-ozean .friend-line{color:#ffe2b8}
+#monsterOverlay.t-ozean .nature-text{color:#b8cdd4}
+#monsterOverlay.t-ozean .bounty-card{background:#22343a;border:1px solid #a86a48}
+#monsterOverlay.t-ozean .bounty-card.active{background:#26383e;border-color:#6aabbf}
+#monsterOverlay.t-ozean .board-note{background:#2f525d;border:1px solid #8abfd0}
+#monsterOverlay.t-ozean .arena.elite-arena{box-shadow:inset 0 0 0 1px #b19bde,inset 0 0 24px #a481dc30}
+#monsterOverlay.t-ozean .skin-card{border:1px solid #507986;background:#1e3238}
+#monsterOverlay.t-ozean .skin-card.active{border-color:#a6d4e3;background:#283e45}
+#monsterOverlay.t-ozean .skin-preview{background:#14252b}
+#monsterOverlay.t-ozean .skin-card strong{color:#f7f2dc}
+#monsterOverlay.t-ozean .skin-card small{color:#b3cad2}
+#monsterOverlay.t-ozean .skin-card .skin-owned{color:#a6d4e3}
+#monsterOverlay.t-ozean /* The portrait uses exactly the same generated sprite and palette as the map. */
+.npc-art-face{background:#213238;border:2px solid #7ea5b1}
+#monsterOverlay.t-ozean .box-tile{background:#1f343a;border:1px solid #466974}
+#monsterOverlay.t-ozean .box-tile.sel{border:2px solid #ffd36a;background:#2a424a;box-shadow:0 0 0 2px #ffd36a55}
+#monsterOverlay.t-ozean .box-tile.target{border-color:#8fd0ff}
+#monsterOverlay.t-ozean .box-lv{color:#ffffff;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-ozean .box-star{color:#ffd36a;text-shadow:0 1px 2px #000000}
+#monsterOverlay.t-ozean .box-detail{background:#273a40;border:1px solid #5d8d9c}
+#monsterOverlay.t-ozean .box-detail.confirm{border-color:#d97a6a;background:#25383e}
+#monsterOverlay.t-ozean .box-btns .danger,#monsterOverlay.t-ozean .box-detail .danger{background:#6b2f2a;border-color:#d97a6a}
+#monsterOverlay.t-ozean .box-swaphint{color:#8fd0ff}
+#monsterOverlay.t-ozean .box-sorts button.on{background:#ffd36a;color:#16252a;border-color:#ffd36a}
+#monsterOverlay.t-ozean .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-retro .brand small{color:#306230}
+#monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
+#monsterOverlay.t-retro button:active{background:#306230}
+#monsterOverlay.t-retro button:focus-visible{outline:2px solid #6f941a}
+#monsterOverlay.t-retro .location small{color:#306230}
+#monsterOverlay.t-retro .dot{background:#6f941a}
+#monsterOverlay.t-retro footer strong{color:#6f941a}
+#monsterOverlay.t-retro footer small{color:#6f941a}
+#monsterOverlay.t-retro footer button{background:#306230}
+#monsterOverlay.t-retro #map{border:1px solid #306230}
+#monsterOverlay.t-retro #stoneCount{color:#6f941a}
+#monsterOverlay.t-retro{background:#0f380fc4}
+#monsterOverlay.t-retro .monster-dialog{background:#0f380f;border:1px solid #306230;box-shadow:0 12px 40px #0f380fb8}
+#monsterOverlay.t-retro .dialog-heading h2{color:#9bbc0f}
+#monsterOverlay.t-retro .dialog-heading h2 small{color:#306230}
+#monsterOverlay.t-retro .eyebrow{color:#6f941a}
+#monsterOverlay.t-retro .dialog-sub{color:#6f941a}
+#monsterOverlay.t-retro .close-dialog{background:#306230}
+#monsterOverlay.t-retro .starter-card{background:#0f380f;border-color:#306230}
+#monsterOverlay.t-retro .starter-card small{color:#6f941a}
+#monsterOverlay.t-retro .inventory-line{color:#6f941a}
+#monsterOverlay.t-retro .inventory-line span{color:#6f941a}
+#monsterOverlay.t-retro .team-card{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .team-info small{color:#6f941a}
+#monsterOverlay.t-retro .active-tag{color:#6f941a}
+#monsterOverlay.t-retro .active-tag.faint{color:#306230}
+#monsterOverlay.t-retro .arena{border:1px solid #306230;background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
+#monsterOverlay.t-retro .primary-action{background:#306230;border-color:#306230}
+#monsterOverlay.t-retro .switch-row select{background:#0f380f;color:#9bbc0f;border:1px solid #306230}
+#monsterOverlay.t-retro .capture-hint{color:#306230}
+#monsterOverlay.t-retro .purse{color:#6f941a}
+#monsterOverlay.t-retro #goldCount{color:#6f941a}
+#monsterOverlay.t-retro .menu-tabs button{background:#0f380f}
+#monsterOverlay.t-retro .menu-tabs button.on{background:#306230;border-color:#6f941a;color:#c8da8a}
+#monsterOverlay.t-retro .dialog-heading h3,#monsterOverlay.t-retro .monster-dialog h3{color:#6f941a}
+#monsterOverlay.t-retro .item-card{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .item-card strong small{color:#6f941a}
+#monsterOverlay.t-retro .item-card small{color:#6f941a}
+#monsterOverlay.t-retro .item-note{color:#306230}
+#monsterOverlay.t-retro .item-icon{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .item-icon.potion{color:#306230}
+#monsterOverlay.t-retro .item-icon.superpotion{color:#306230}
+#monsterOverlay.t-retro .item-icon.revive{color:#6f941a}
+#monsterOverlay.t-retro .item-icon.stone{color:#6f941a}
+#monsterOverlay.t-retro .item-icon.superstone{color:#306230}
+#monsterOverlay.t-retro .wide-btn{background:#306230}
+#monsterOverlay.t-retro .dex-cell{background:#0f380f;border-color:#306230}
+#monsterOverlay.t-retro .dex-cell small{color:#306230}
+#monsterOverlay.t-retro .dex-unknown{color:#306230;border:1px dashed #306230}
+#monsterOverlay.t-retro .dex-detail{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .dex-detail p{color:#6f941a}
+#monsterOverlay.t-retro .dex-detail small{color:#6f941a}
+#monsterOverlay.t-retro .quest-card{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .quest-card strong{color:#6f941a}
+#monsterOverlay.t-retro .quest-card p{color:#6f941a}
+#monsterOverlay.t-retro .quest-card small{color:#6f941a}
+#monsterOverlay.t-retro .quest-bar{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .quest-bar span{background:linear-gradient(90deg,#306230,#6f941a)}
+#monsterOverlay.t-retro .quest-done{color:#306230}
+#monsterOverlay.t-retro .talk-box{background:#9bbc0f;color:#0f380f;border:2px solid #306230}
+#monsterOverlay.t-retro .talk-box .eyebrow{color:#306230}
+#monsterOverlay.t-retro .talk-box:before{border-right-color:#306230}
+#monsterOverlay.t-retro .talk-face{border:2px solid #306230;background:radial-gradient(circle at 37% 52%,#0f380f 0 3px,transparent 3.5px),radial-gradient(circle at 63% 52%,#0f380f 0 3px,transparent 3.5px),
+ radial-gradient(ellipse at 50% 42%,var(--hair) 0 40%,transparent 41%) 0 -9px/100% 100% no-repeat,
+ radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
+ radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#306230,#0f380f)}
+#monsterOverlay.t-retro .evolve-btn{background:#306230!important;border-color:#306230!important}
+#monsterOverlay.t-retro .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
+#monsterOverlay.t-retro .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#6f941a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
+#monsterOverlay.t-retro .arena.boss{background:radial-gradient(ellipse at 75% 23%,#306230 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#0f380f 0 18%,transparent 19%),linear-gradient(180deg,#0f380f,#0f380f);border-color:#306230;box-shadow:inset 0 0 30px #30623066}
+#monsterOverlay.t-retro .dmg-pop{color:#c8da8a;text-shadow:0 2px 0 #0f380f,0 0 6px #0f380f}
+#monsterOverlay.t-retro .dmg-pop.strong{color:#6f941a}
+#monsterOverlay.t-retro .dmg-pop.weak{color:#6f941a}
+#monsterOverlay.t-retro .dmg-pop.heal{color:#6f941a}
+#monsterOverlay.t-retro .burst{background:radial-gradient(circle,#c8da8a 0 15%,var(--fx,#c8da8a) 16% 38%,transparent 60%)}
+#monsterOverlay.t-retro .throw-stone{background:linear-gradient(135deg,#9bbc0f,#306230);box-shadow:0 0 10px #6f941a}
+#monsterOverlay.t-retro .throw-stone.superstone{background:linear-gradient(135deg,#9bbc0f,#306230);box-shadow:0 0 12px #306230}
+#monsterOverlay.t-retro /* evolution */
+.evolve-stage{background:radial-gradient(circle at 50% 50%,#306230,#0f380f);border:1px solid #306230}
+#monsterOverlay.t-retro .evolve-glow{background:radial-gradient(circle,#c8da8a 0 20%,#6f941a55 45%,transparent 70%)}
+#monsterOverlay.t-retro .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#c8da8a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9bbc0f 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
+#monsterOverlay.t-retro .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
+#monsterOverlay.t-retro .face-chest{background:radial-gradient(circle at 50% 58%,#6f941a 0 8%,transparent 9%),linear-gradient(#306230 0 30%,#306230 30% 38%,#306230 38%)!important}
+#monsterOverlay.t-retro .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#6f941a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6f941a 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
+#monsterOverlay.t-retro .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
+#monsterOverlay.t-retro .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#0f380f,#0f380f);border-color:#306230}
+#monsterOverlay.t-retro /* ---- 0.6: Heldenerstellung und Handy ---- */
+.hero-label{color:#6f941a}
+#monsterOverlay.t-retro .hero-input{border:1px solid #306230;background:#0f380f;color:#9bbc0f}
+#monsterOverlay.t-retro .hero-input:focus{outline:2px solid #6f941a}
+#monsterOverlay.t-retro .gender-card{background:#0f380f}
+#monsterOverlay.t-retro .gender-card.on{background:#306230;border-color:#6f941a}
+#monsterOverlay.t-retro .hero-preview{background:linear-gradient(#0f380f,#0f380f) 14px 52px/8px 12px no-repeat,linear-gradient(#0f380f,#0f380f) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,
+ linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 10px no-repeat}
+#monsterOverlay.t-retro .hero-preview.female{background:linear-gradient(#0f380f,#0f380f) 14px 52px/8px 12px no-repeat,linear-gradient(#0f380f,#0f380f) 26px 52px/8px 12px no-repeat,
+ linear-gradient(var(--shirt),var(--shirt)) 10px 30px/28px 22px no-repeat,linear-gradient(var(--hair),var(--hair)) 10px 8px/6px 26px no-repeat,linear-gradient(var(--hair),var(--hair)) 32px 8px/6px 26px no-repeat,
+ linear-gradient(var(--skin),var(--skin)) 14px 10px/20px 20px no-repeat,linear-gradient(var(--hair),var(--hair)) 12px 4px/24px 9px no-repeat,linear-gradient(#306230,#306230) 20px 0/8px 5px no-repeat}
+#monsterOverlay.t-retro .notch{background:#0f380f}
+#monsterOverlay.t-retro .map-zoom button{background:#c8da8ae6!important;color:#0f380f!important;box-shadow:0 2px 6px #0f380f33!important}
+#monsterOverlay.t-retro .place{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+#monsterOverlay.t-retro .place small{color:#306230}
+#monsterOverlay.t-retro .dex-progress{background:#6f941a}
+#monsterOverlay.t-retro .dex-progress span{background:linear-gradient(90deg,#306230,#306230)}
+#monsterOverlay.t-retro .owned{color:#306230}
+#monsterOverlay.t-retro .owned.faint{color:#306230}
+#monsterOverlay.t-retro .stat-row div{background:#6f941a}
+#monsterOverlay.t-retro .stat-row i{background:#306230}
+#monsterOverlay.t-retro .chat-title{color:#306230}
+#monsterOverlay.t-retro .bubble{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+#monsterOverlay.t-retro .bubble small{color:#306230}
+#monsterOverlay.t-retro .travel-list button{background:#0f380f}
+#monsterOverlay.t-retro .travel-list small{color:#6f941a}
+#monsterOverlay.t-retro .trainer-dots i{background:#6f941a;border:1px solid #0f380f}
+#monsterOverlay.t-retro .trainer-dots i.out{background:#306230}
+#monsterOverlay.t-retro .trainer-dots i.now{box-shadow:0 0 0 2px #c8da8a}
+#monsterOverlay.t-retro .arena.area-arena{background:repeating-linear-gradient(90deg,#306230 0 24px,#306230 24px 48px);border-color:#6f941a}
+#monsterOverlay.t-retro .arena.night{box-shadow:inset 0 0 0 999px #0f380f66}
+#monsterOverlay.t-retro .medal{background:#6f941a;color:#306230}
+#monsterOverlay.t-retro .medal span{background:#6f941a}
+#monsterOverlay.t-retro .medal.got{background:#c8da8a;color:#0f380f}
+#monsterOverlay.t-retro .medal.got span{box-shadow:0 0 0 3px #6f941a}
+#monsterOverlay.t-retro /* ---- 0.8: Kamera,#monsterOverlay.t-retro Erfolge,#monsterOverlay.t-retro Tausch,#monsterOverlay.t-retro Cloud ---- */
+.link-button{color:#6f941a}
+#monsterOverlay.t-retro .code.big{color:#0f380f}
+#monsterOverlay.t-retro .photo-full p{color:#306230}
+#monsterOverlay.t-retro .ach{background:#6f941a}
+#monsterOverlay.t-retro .ach.done{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+#monsterOverlay.t-retro .ach-icon{background:#6f941a}
+#monsterOverlay.t-retro .ach.done .ach-icon{background:#9bbc0f}
+#monsterOverlay.t-retro .ach small{color:#306230}
+#monsterOverlay.t-retro .ach-bar{background:#6f941a}
+#monsterOverlay.t-retro .ach-bar i{background:#306230}
+#monsterOverlay.t-retro .ach em{color:#306230}
+#monsterOverlay.t-retro .ach.done em{color:#306230}
+#monsterOverlay.t-retro .code-row input{border:1px solid #6f941a}
+#monsterOverlay.t-retro .trade-mon small{color:#306230}
+#monsterOverlay.t-retro .trade-offer{background:#9bbc0f}
+#monsterOverlay.t-retro .trade-offer small{color:#306230}
+#monsterOverlay.t-retro .cloud-card{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+#monsterOverlay.t-retro .cloud-card small{color:#306230}
+#monsterOverlay.t-retro .item-tile .item-icon{background:#9bbc0f;border-color:#6f941a}
+#monsterOverlay.t-retro .item-tile small{color:#306230}
+#monsterOverlay.t-retro .item-tile em{color:#306230}
+#monsterOverlay.t-retro .item-icon.hyperpotion{color:#306230}
+#monsterOverlay.t-retro .item-icon.burnheal{color:#306230}
+#monsterOverlay.t-retro .item-icon.poisonheal{color:#306230}
+#monsterOverlay.t-retro .item-icon.iceheal{color:#306230}
+#monsterOverlay.t-retro .item-icon.paraheal{color:#306230}
+#monsterOverlay.t-retro .item-icon.antidote{color:#306230}
+#monsterOverlay.t-retro .friend-line{color:#9bbc0f}
+#monsterOverlay.t-retro .nature-text{color:#6f941a}
+#monsterOverlay.t-retro .bounty-card{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .bounty-card.active{background:#0f380f;border-color:#306230}
+#monsterOverlay.t-retro .board-note{background:#306230;border:1px solid #306230}
+#monsterOverlay.t-retro .arena.elite-arena{box-shadow:inset 0 0 0 1px #306230,inset 0 0 24px #30623030}
+#monsterOverlay.t-retro .skin-card{border:1px solid #306230;background:#0f380f}
+#monsterOverlay.t-retro .skin-card.active{border-color:#6f941a;background:#0f380f}
+#monsterOverlay.t-retro .skin-preview{background:#0f380f}
+#monsterOverlay.t-retro .skin-card strong{color:#9bbc0f}
+#monsterOverlay.t-retro .skin-card small{color:#6f941a}
+#monsterOverlay.t-retro .skin-card .skin-owned{color:#6f941a}
+#monsterOverlay.t-retro /* The portrait uses exactly the same generated sprite and palette as the map. */
+.npc-art-face{background:#0f380f;border:2px solid #306230}
+#monsterOverlay.t-retro .box-tile{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .box-tile.sel{border:2px solid #6f941a;background:#306230;box-shadow:0 0 0 2px #6f941a55}
+#monsterOverlay.t-retro .box-tile.target{border-color:#6f941a}
+#monsterOverlay.t-retro .box-lv{color:#c8da8a;text-shadow:0 1px 2px #0f380f}
+#monsterOverlay.t-retro .box-star{color:#6f941a;text-shadow:0 1px 2px #0f380f}
+#monsterOverlay.t-retro .box-detail{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .box-detail.confirm{border-color:#306230;background:#0f380f}
+#monsterOverlay.t-retro .box-btns .danger,#monsterOverlay.t-retro .box-detail .danger{background:#306230;border-color:#306230}
+#monsterOverlay.t-retro .box-swaphint{color:#6f941a}
+#monsterOverlay.t-retro .box-sorts button.on{background:#6f941a;color:#0f380f;border-color:#6f941a}
+#monsterOverlay.t-retro .fav-btn.on{background:#306230;border-color:#6f941a;color:#6f941a}
