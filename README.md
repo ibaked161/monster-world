@@ -3,7 +3,7 @@
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
 Aktueller Stand: **Version 1.2** mit 150 Monsterarten und einer endlosen, prozedural erzeugten Welt.
 
-**[▶ Jetzt spielen](https://ibaked161.github.io/weedmon/)**
+**[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
 ## Spielen
 
