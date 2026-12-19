@@ -21,8 +21,7 @@ const APPS=[
  {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'},
  {id:'settings',name:'Einstellungen',icon:'⚙️',color:'#5f6b78'}
 ];
-const mqReady=()=>{const s=S(),p=M.mqProgress(s);return !!(p&&p.done&&s.mquest.id&&s.messages.some(m=>m.id===s.mquest.id));};
-const unread=()=>S().messages.filter(m=>!m.read).length+(mqReady()&&S().messages.find(m=>m.id===S().mquest.id)?.read?1:0);
+const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));return s.messages.filter(m=>!m.read||ready.has(m.id)).length;};
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
 function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
@@ -132,11 +131,11 @@ function msgApp(){
   if(!m.read){m.read=true;MonsterUI.save();}
   let extra='';
   if(m.done)extra='<div class="bubble me">Erledigt! ✅</div><div class="bubble">'+esc(m.done)+'</div>';
-  else if(s.mquest&&s.mquest.id===m.id){const p=M.mqProgress(s);extra='<div class="mq-box"><div class="mq-prog"><span>Fortschritt</span><strong>'+p.cur+' / '+p.goal+'</strong></div><div class="dex-progress"><span style="width:'+Math.round(p.cur/p.goal*100)+'%"></span></div>'+(p.done?'<button class="mq-done" data-p="mqclaim">✅ Erledigt</button>':'<button class="mq-done" disabled>Noch nicht erledigt</button>')+'</div>';}
+  else if(M.questFor(s,m.id)){const p=M.questProgress(s,m.id);extra='<div class="mq-box"><div class="mq-prog"><span>Fortschritt</span><strong>'+p.cur+' / '+p.goal+'</strong></div><div class="dex-progress"><span style="width:'+Math.round(p.cur/p.goal*100)+'%"></span></div>'+(p.done?'<button class="mq-done" data-p="mqclaim" data-q="'+esc(m.id)+'">✅ Erledigt</button>':'<button class="mq-done" disabled>Noch nicht erledigt</button>')+'</div>';}
   return bar(esc(m.from))+'<div class="chat"><p class="chat-title">'+esc(m.title)+'</p><div class="bubble">'+esc(m.text)+'<small>'+fmtTime(m.t)+'</small></div>'+extra+'</div>';
  }
- const list=[...s.messages].reverse();
- return bar('Nachrichten',unread()?'<span class="app-sub">'+unread()+' neu</span>':'')+(list.length?'<div class="msg-list">'+list.map(m=>'<button class="msg'+(m.read?'':' new')+'" data-msg="'+esc(m.id)+'"><span class="avatar">'+initials(m.from)+'</span><div><strong>'+esc(m.from)+'</strong><span>'+(s.mquest&&s.mquest.id===m.id&&mqReady()?'✅ Bereit zum Abgeben · ':'')+esc(m.title)+'</span></div><small>'+fmtTime(m.t)+'</small></button>').join('')+'</div>':'<p class="app-note">Noch keine Nachrichten.</p>');
+ const list=[...s.messages].reverse(),ready=new Set(M.readyQuests(s).map(q=>q.id));
+ return bar('Nachrichten',unread()?'<span class="app-sub">'+unread()+' neu</span>':'')+(list.length?'<div class="msg-list">'+list.map(m=>'<button class="msg'+(m.read?'':' new')+'" data-msg="'+esc(m.id)+'"><span class="avatar">'+initials(m.from)+'</span><div><strong>'+esc(m.from)+'</strong><span>'+(ready.has(m.id)?'✅ Bereit zum Abgeben · ':'')+esc(m.title)+'</span></div><small>'+fmtTime(m.t)+'</small></button>').join('')+'</div>':'<p class="app-note">Noch keine Nachrichten.</p>');
 }
 /* ---------- Rangliste (online) ---------- */
 const RANK_LABELS={caught:'Gefangen',fights:'Kämpfe',species:'Arten'};
@@ -350,7 +349,7 @@ overlay.addEventListener('click',e=>{
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;fromSettings=false;render();return;}
- if(p==='mqclaim'){const r=M.mqClaim(S());if(r){MonsterUI.save();}render();return;}
+ if(p==='mqclaim'){const r=M.questClaim(S(),b.dataset.q);if(r){MonsterUI.save();}render();return;}
  if(p==='wall'){try{localStorage.setItem(WALL_KEY,b.dataset.id);}catch{}render();return;}
  if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
  if(p==='opencloud'){app='cloud';fromSettings=true;render();return;}

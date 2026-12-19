@@ -151,7 +151,8 @@ function checkMessages(){
  if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
  if(state.wins>=3)M.message(state,'jostrod','Fischer Jost','Komm mal zum Fluss','Ich stehe am Silberfluss östlich vom Dorf. Ich hätte da etwas, das dir gefallen könnte …');
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
- if(state.wins>=1){M.mqEnsure(state);const p=M.mqProgress(state);if(p&&p.done&&!state.mquest.told){state.mquest.told=true;later(()=>hooks.say?.('📋 Auftrag erledigt! Antworte '+state.mquest.from+' im Handy mit „Erledigt“.'),900);}}
+ if(state.wins>=1){M.mqEnsure(state);const p=M.mqProgress(state);if(p&&p.done&&!state.mquest.told){state.mquest.told=true;later(()=>hooks.say?.('📋 Auftrag erledigt! Antworte '+state.mquest.from+' im Handy mit „Erledigt“.'),900);}
+  for(const q of state.sideQuests)if(!q.told&&M.questProgress(state,q.id)?.done){q.told=true;later(()=>hooks.say?.('📌 Bitte von '+q.from+' erfüllt! Antworte im Handy mit „Erledigt“.'),1300);}}
  if(state.opened.length>=1)M.message(state,'o1','Tom','Schatz gefunden?!','Ist das wahr, du hast eine Schatztruhe in einer Höhle gefunden? Das ist so cool!');
 }
 /* ---------- Cloud-Spielstand laden ---------- */
@@ -239,7 +240,8 @@ function renderMenu(tab=menuTab){
 }
 function renderTeam(){renderMenu('team');}
 /* ---------- NPC dialogs ---------- */
-let talking=null;
+let talking=null,pendingOffer=null;
+function offerQuest(npc,seed,intro){const o=M.sqOffer(state,seed,npc.name);if(!o)return false;pendingOffer=o;talking=npc;dialog(npc,intro+' <strong>'+esc(o.title)+':</strong> '+esc(o.ask)+'<span class="reward">Belohnung: 🪙 '+o.gold+' Taler, '+o.count+'× '+esc(M.ITEMS[o.item].name)+'</span>',[['sqaccept','👍 Mach ich!',true],['close','Gerade nicht']]);return true;}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function face(npc){
  if(!npc)return '<div class="talk-face face-chest"></div>';
@@ -301,6 +303,7 @@ function talk(arg){
   const greet=(h<11?'Guten Morgen':h<17?'Hallo':h<21?'Guten Abend':'Oh, so spät noch unterwegs')+(badges&&hn?', '+hn+'! Du bist doch die Person mit '+badges+' Orden. 🏅':'!');
   const prof={farmer:['Die Felder machen viel Arbeit, aber die Beeren hier schmecken den Weedmons.','Bei Regen wächst alles doppelt so schnell. Nur ich werde nass.'],angler:['Pssst … sie beißen gerade! Am Wasser findest du mit einer Angel ganz besondere Weedmons.','Morgens im Nebel fängt man die schönsten Fische.'],child:['Fang mich doch! Hihi!','Wenn ich groß bin, werde ich auch Trainer!'],social:['Ich war gerade beim Nachbarn auf einen Plausch.','Habt ihr schon gehört? Auf den Straßen ziehen Händlerkarren von Dorf zu Dorf!']}[npc.prof]||[];
   const extra=prof.length&&talkCount%2?prof[(npc.seed+talkCount)%prof.length]:(npc.home?.ci!==undefined&&npc.seed%3===0?caveHint(npc):line);
+  if(offerQuest(npc,npc.seed||0,greet+' Du siehst aus, als könntest du mir helfen!'))return;
   dialog(npc,greet+' '+extra,[['close',h<11?'Dir auch einen schönen Tag!':h>=17?'Schönen Abend!':'Danke!',true]]);
  }
 }
@@ -463,6 +466,7 @@ const TRAVELER_LINES=[
  r=>'Pass auf Diebe auf! Manche Weedmons klauen Taschen und rennen davon.'
 ];
 function challenge(tr){
+ if(tr.kind==='traveler'&&offerQuest(tr,(tr.seed||0)+7777,'Hey, warte mal! Du bist doch Trainer, oder?'))return;
  if(tr.kind==='traveler'){talking=tr;dialog(tr,TRAVELER_LINES[(tr.seed+(talkCount++))%TRAVELER_LINES.length](tr.route),[['close','Gute Reise!',true]]);return;}
  if(tr.kind==='cart'){talking=tr;renderShop('Willkommen an meinem Karren! Ich ziehe von Dorf zu Dorf – heute unterwegs von '+esc(tr.route.from)+' nach '+esc(tr.route.to)+'.',tr,null);return;}
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
@@ -741,6 +745,7 @@ content.addEventListener('click',event=>{
   if(action==='trainerfight'){if(pendingTrainer)startTrainer(pendingTrainer);return;}
   if(action==='getrod'){if(!state.keyItems.includes('rod')){state.keyItems.push('rod');M.message(state,'rod','Fischer Jost','Deine Angel','Stell dich ans Ufer eines Sees oder Flusses. Dann erscheint unten der Knopf „🎣 Angeln“. Wenn der Schwimmer zuckt und „!“ erscheint, schnell ziehen! Ganz tief unten soll der seltene Laternfisch leben.');setSave();}dialog(talking,'Viel Spaß beim Angeln! Wenn der Schwimmer zuckt, musst du schnell sein.',[['close','Danke, Jost!',true]]);return;}
   if(action==='arenafight'){if(currentArena)startArena(currentArena);return;}
+  if(action==='sqaccept'){if(M.sqAccept(state,pendingOffer)){setSave();hooks.say?.('📌 Neue Bitte von '+pendingOffer.from+' – steht in deinen Nachrichten.');}pendingOffer=null;close();return;}
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
   else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}

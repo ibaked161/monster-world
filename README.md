@@ -134,6 +134,10 @@ In Sonnenruh wohnen dafür jetzt auch Bauer Hannes, Fischerin Wiebke, Nachbarin 
 
 Nach dem ersten Sieg schreiben dir Dorfbewohner Aufträge ins Handy (Nachrichten-App), zum Beispiel: Weedmons fangen, Kämpfe gewinnen, Typen besiegen, angeln, Trainer schlagen, Orte besuchen, Fotos machen oder entwickeln. In der Nachricht siehst du den Fortschritt. Ist der Auftrag geschafft, antwortest du mit **„✅ Erledigt“**, bekommst die Belohnung (Taler + Items, jeder 10. Auftrag ein seltenes Ei) und sofort kommt die nächste Auftragsnachricht. Die Aufträge werden nach und nach größer und lohnender.
 
+### Bitten von Dorfbewohnern und Reisenden
+
+Manche Leute in Dörfern, Städten, Häusern und auf den Straßen haben ab und zu eine Bitte (etwa 30 %, jeden Tag neu). Nimmst du an, landet die Bitte als 📌-Nachricht im Handy, mit Fortschritt und „Erledigt“-Knopf. Höchstens 3 Bitten gleichzeitig; dieselbe Person fragt höchstens einmal am Tag.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

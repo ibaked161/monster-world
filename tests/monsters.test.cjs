@@ -142,3 +142,14 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.ok(st.messages.find(m=>m.id===q.id).done);const re=M.normalize(JSON.parse(JSON.stringify(st)));assert.equal(re.mquest.n,1);assert.ok(re.messages.find(m=>m.id===q.id).done);
  console.log('Message quests OK');
 }
+{ // Neben-Aufträge von NPCs
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,wins:3,team:[{id:1,species:'hainfenn',level:15,hp:40,xp:0}]});
+ let o=null,seed=0;for(;seed<500&&!o;seed++)o=M.sqOffer(st,seed,'Anna');assert.ok(o,'some NPC offers a quest');
+ assert.ok(M.sqAccept(st,o));assert.equal(M.sqOffer(st,seed-1,'Anna'),null,'same NPC not twice a day');assert.ok(!M.sqAccept(st,o));
+ const q=st.sideQuests[0];assert.ok(st.messages.some(m=>m.id===q.id));assert.equal(M.questClaim(st,q.id),null);
+ const re=M.normalize(JSON.parse(JSON.stringify(st)));assert.equal(re.sideQuests.length,1);assert.equal(re.sqTaken.length,1);
+ q.base-=q.goal;assert.ok(M.readyQuests(st).some(x=>x.id===q.id));
+ const g=st.gold;assert.ok(M.questClaim(st,q.id)&&st.gold===g+q.gold&&!st.sideQuests.length);
+ console.log('Side quests OK');
+}
