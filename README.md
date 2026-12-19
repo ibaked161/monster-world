@@ -83,6 +83,7 @@ Elli steht in Sonnenruh und wünscht sich jeden Tag 3 Fotos: ein bestimmtes Mons
 Im Handy gibt es die App **⚙️ Einstellungen**. Dort findest du:
 
 - **🎨 Design:** 6 Farbschemata für das Handy und alle Apps: Hell, Dunkel (Darkmode), Mitternacht, Retro (wie ein alter Handheld), Sakura und Ozean. Die Wahl wird auf dem Gerät gespeichert.
+- **🖼️ Hintergrund:** 10 Hintergründe für den Startbildschirm (Standard, Glutfuchs, Sonnenaufgang, Sternennacht, Wald, Vulkan, Meer, Bonbon, Schnee, Neon). Sie bleiben bei jedem Design gleich.
 - **☁️ Cloud-Speicher:** Spielstand online sichern und auf einem anderen Gerät laden (vorher eine eigene App).
 
 Die Designs werden aus `style.css` erzeugt: Nach Änderungen an Handy-Styles `python3 tools/gen-themes.py` ausführen.

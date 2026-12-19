@@ -33,13 +33,29 @@ const THEMES=[
  {id:'sakura',name:'Sakura',text:'Rosa',sw:['#f6e9ee','#b5486f','#2d1d23']},
  {id:'ozean',name:'Ozean',text:'Blau',sw:['#e8f1f4','#2f7f9e','#1b2a30']}
 ];
-const THEME_KEY='mw-theme-v1';
+const THEME_KEY='mw-theme-v1',WALL_KEY='mw-wall-v1';
+/* Hintergründe für den Startbildschirm – unabhängig vom Design */
+const STARS='radial-gradient(1.5px 1.5px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 70% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 40%,#fffbe0,transparent),radial-gradient(1px 1px at 85% 55%,#fff,transparent),radial-gradient(1px 1px at 12% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 75%,#fff,transparent),radial-gradient(1px 1px at 30% 88%,#fff,transparent),radial-gradient(1px 1px at 90% 85%,#fff,transparent)';
+const WALLS=[
+ {id:'standard',name:'Standard',bg:'linear-gradient(160deg,#2f6b55,#1b3d4f 55%,#2a2350)'},
+ {id:'icon',name:'Glutfuchs',bg:'linear-gradient(#0003,#0006),url(assets/icons/icon-512.png) center/cover'},
+ {id:'sunrise',name:'Sonnenaufgang',bg:'radial-gradient(circle at 50% 78%,#ffe08a 0,#ffb35c 18%,transparent 40%),linear-gradient(180deg,#3d5a9e,#9a6fb0 45%,#f08a5d 75%,#3f6b3a 76%,#2e5230)'},
+ {id:'night',name:'Sternennacht',bg:STARS+',radial-gradient(circle at 84% 9%,#fff7d0 0,#fff7d0 3.5%,#fff7d055 4.5%,transparent 6%),linear-gradient(180deg,#0b1030,#1c2a5e 60%,#2d3f6e)'},
+ {id:'forest',name:'Wald',bg:'repeating-linear-gradient(100deg,transparent 0 22px,#0000001a 22px 30px),linear-gradient(180deg,#a8d8a0,#4f8f4f 50%,#1f4a2a)'},
+ {id:'lava',name:'Vulkan',bg:'radial-gradient(ellipse at 50% 110%,#ffb03a 0,#e2502a 30%,transparent 60%),linear-gradient(180deg,#1a0f12,#4a1a18 55%,#7a2a18)'},
+ {id:'ocean',name:'Meer',bg:'repeating-radial-gradient(ellipse at 50% 120%,#ffffff14 0 6px,transparent 6px 18px),linear-gradient(180deg,#7fd0f0,#2f8fc0 45%,#13405f)'},
+ {id:'candy',name:'Bonbon',bg:'repeating-linear-gradient(45deg,#ff9fc5 0 18px,#ffd1e3 18px 36px)'},
+ {id:'snow',name:'Schnee',bg:STARS.replace(/#fffbe0|#fff/g,'#ffffff')+',linear-gradient(180deg,#9fc3e8,#dfeefa 70%,#ffffff)'},
+ {id:'neon',name:'Neon',bg:'linear-gradient(90deg,#ff2bd61f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#2bf0ff1f 1px,transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#140a2e,#2a0f4a 60%,#4a1060)'}
+];
+function wall(){try{const w=localStorage.getItem(WALL_KEY);return WALLS.find(x=>x.id===w)||WALLS[0];}catch{return WALLS[0];}}
 function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)?t:'hell';}catch{return 'hell';}}
 function applyTheme(){const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
 let fromSettings=false;
 function settingsApp(){
  const cur=theme();
  return bar('Einstellungen')+'<h3 class="app-h">🎨 Design</h3><p class="app-note">Farben für dein Handy und alle Apps, zum Beispiel das Bestiarium.</p><div class="theme-grid">'+THEMES.map(t=>'<button class="theme-card'+(t.id===cur?' on':'')+'" data-p="theme" data-id="'+t.id+'"><span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+t.name+'</strong><small>'+(t.id===cur?'✓ Aktiv':t.text)+'</small></button>').join('')+'</div>'+
+  '<h3 class="app-h">🖼️ Hintergrund</h3><p class="app-note">Für den Startbildschirm. Bleibt auch bei Darkmode und anderen Designs.</p><div class="wall-grid">'+WALLS.map(w=>'<button class="wall-card'+(w.id===wall().id?' on':'')+'" data-p="wall" data-id="'+w.id+'"><span class="wall-prev" style="background:'+w.bg+'"></span><small>'+(w.id===wall().id?'✓ ':'')+w.name+'</small></button>').join('')+'</div>'+
   '<h3 class="app-h">☁️ Cloud-Speicher</h3><p class="app-note">Sichere deinen Spielstand online und lade ihn auf einem anderen Gerät.</p><div class="settings-row"><button data-p="opencloud">☁️ Cloud-Speicher öffnen</button></div>'+
   '<h3 class="app-h">ℹ️ Über</h3><p class="app-note">Weedmon · '+esc(document.querySelector?.('.brand small')?.textContent||'')+'</p>';
 }
@@ -232,6 +248,7 @@ function skinsApp(){
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
+ if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
  screenEl.innerHTML=app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
@@ -248,6 +265,7 @@ overlay.addEventListener('click',e=>{
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;fromSettings=false;render();return;}
+ if(p==='wall'){try{localStorage.setItem(WALL_KEY,b.dataset.id);}catch{}render();return;}
  if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
  if(p==='opencloud'){app='cloud';fromSettings=true;render();return;}
  if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else if(app==='cloud'&&fromSettings){app='settings';fromSettings=false;}else app='home';render();return;}
