@@ -496,3 +496,5 @@ img{-webkit-user-drag:none}
 .new-mark{display:inline-block;vertical-align:3px;font-size:9px;font-weight:900;letter-spacing:.5px;padding:1px 5px;border-radius:6px;background:linear-gradient(135deg,#ff8a5c,#ffcf5c);color:#2a1a10;box-shadow:0 0 6px #ffb05c88;animation:markPop .5s ease-out both .3s,newGlow 1.6s ease-in-out infinite 1s}
 @keyframes markPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 @keyframes newGlow{50%{box-shadow:0 0 11px #ffd05ccc}}
+.caught-mark{font-size:15px;line-height:1;vertical-align:1px;filter:none}
+.caught-mark.new-shiny{filter:drop-shadow(0 0 3px #fff6b0)}

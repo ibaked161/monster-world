@@ -350,7 +350,7 @@ function battleHP(mon,side){
 function caughtMark(mon){
  if(battle?.trainer)return '';
  const has=state.caught.includes(mon.species);
- if(has)return ' <span class="caught-mark'+(mon.shiny&&!state.shinies.includes(mon.species)?' new-shiny':'')+'" title="Schon gefangen" aria-label="Schon gefangen"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 6.2 8 3l6 3.2v5.6L8 15l-6-3.2z" fill="#c9952f"/><path d="M2 6.2 8 9.4l6-3.2L8 3z" fill="#f2cf6a"/><path d="M8 9.4V15" stroke="#8a5f1a" stroke-width="1"/><path d="m5.3 8.2 1.8 1.7 3.4-3.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+ if(has)return ' <span class="caught-mark'+(mon.shiny&&!state.shinies.includes(mon.species)?' new-shiny':'')+'" title="Schon gefangen" aria-label="Schon gefangen">✅</span>';
  return ' <span class="new-mark" title="Noch nicht gefangen">NEU</span>';
 }
 function statCard(mon,side){
