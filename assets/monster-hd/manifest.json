@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -640,6 +640,39 @@
     "blubbi",
     "blubbon",
     "mw280",
-    "mw290"
-  ]
+    "mw290",
+    "mooskrabb",
+    "zitterigel",
+    "wellenhai",
+    "kaiserpingeis",
+    "raureiffuchs",
+    "donnerrabe",
+    "kristallgreif",
+    "hornkaefer",
+    "mw232",
+    "mw316",
+    "mx0001",
+    "mx0101",
+    "mx0201",
+    "mx0301",
+    "mx0401",
+    "mx0602",
+    "mx0801",
+    "mx1402",
+    "mx1701",
+    "mx2327"
+  ],
+  "batches": [
+    {
+      "startSheet": 0,
+      "offset": 0,
+      "count": 633
+    },
+    {
+      "startSheet": 26,
+      "offset": 633,
+      "count": 20
+    }
+  ],
+  "restoredCount": 20
 }

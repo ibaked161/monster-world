@@ -4,6 +4,8 @@
  const hdSheets=new Map(),hdUrls=new Map(),hdFailed=new Set();
  const hdIds=[...Array.from({length:500},(_,i)=>'mx'+String(1827+i).padStart(4,'0')),...Array.from({length:100},(_,i)=>'mx'+String(701+i).padStart(4,'0')),...["mx1704","mx1705","mx1706","mx1734","mx1735","mx1736","mx1674","mx1675","mx1676","mx0975","mx1054","mx1108","mx1116","mx1134","mx1148","mx1165","mx1184","mx1190","mx1019","mx1057","mx1064","mx1068","mx0903","mx0910","mx0943"],...["leafenn","hainfenn","glutling","glutdrak","blubbi","blubbon","mw280","mw290"]];
  const slots=new Map(hdIds.map((id,i)=>[id,Object.freeze({sheet:Math.floor(i/25),tile:i%25})]));
+ const restored26=["mooskrabb","zitterigel","wellenhai","kaiserpingeis","raureiffuchs","donnerrabe","kristallgreif","hornkaefer","mw232","mw316","mx0001","mx0101","mx0201","mx0301","mx0401","mx0602","mx0801","mx1402","mx1701","mx2327"];
+ restored26.forEach((id,i)=>slots.set(id,Object.freeze({sheet:26+Math.floor(i/25),tile:i%25})));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;
