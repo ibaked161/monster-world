@@ -346,9 +346,16 @@ function battleHP(mon,side){
  const delay=battle.playFx?.damage&&battle.playFx.on===side?'.38s':'0s';
  return '<div class="hp-caption"><span>KP</span><span>'+mon.hp+' / '+max+'</span></div><div class="hp-track battle-hp" role="progressbar" aria-label="Kraftpunkte" aria-valuenow="'+mon.hp+'" aria-valuemax="'+max+'" style="--hp-from:'+from+'%;--hp-to:'+percent+'%;--hp-delay:'+delay+'"><i></i><span class="'+(percent<25?'low':percent<55?'medium':'')+'"></span></div>';
 }
+/* Zeigt im Kampf, ob man die Art schon besitzt (Box-Symbol) oder ob sie neu ist */
+function caughtMark(mon){
+ if(battle?.trainer)return '';
+ const has=state.caught.includes(mon.species);
+ if(has)return ' <span class="caught-mark'+(mon.shiny&&!state.shinies.includes(mon.species)?' new-shiny':'')+'" title="Schon gefangen" aria-label="Schon gefangen"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 6.2 8 3l6 3.2v5.6L8 15l-6-3.2z" fill="#c9952f"/><path d="M2 6.2 8 9.4l6-3.2L8 3z" fill="#f2cf6a"/><path d="M8 9.4V15" stroke="#8a5f1a" stroke-width="1"/><path d="m5.3 8.2 1.8 1.7 3.4-3.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+ return ' <span class="new-mark" title="Noch nicht gefangen">NEU</span>';
+}
 function statCard(mon,side){
  const st=mon.status?M.STATUS[mon.status]:null;
- return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
+ return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+name(mon.species)+(side==='enemy'?caughtMark(mon):'')+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
 }
 function fxMarkup(side){
  const fx=battle.playFx;let html='';

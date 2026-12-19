@@ -491,3 +491,8 @@ img{-webkit-user-drag:none}
 .wall-card.on .wall-prev{border:3px solid #3f8f6a;box-shadow:0 0 0 2px #3f8f6a55}
 .phone-screen .wall-card small{font-size:9px;font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere;hyphens:auto}
 .talk-face.face-mon{display:flex;align-items:center;justify-content:center}.talk-face.face-mon .monster-art{width:90%;height:90%}
+.caught-mark{display:inline-flex;vertical-align:-2px;filter:drop-shadow(0 1px 1px #0008);animation:markPop .5s ease-out both .3s}
+.caught-mark.new-shiny{filter:drop-shadow(0 0 3px #fff6b0)}
+.new-mark{display:inline-block;vertical-align:3px;font-size:9px;font-weight:900;letter-spacing:.5px;padding:1px 5px;border-radius:6px;background:linear-gradient(135deg,#ff8a5c,#ffcf5c);color:#2a1a10;box-shadow:0 0 6px #ffb05c88;animation:markPop .5s ease-out both .3s,newGlow 1.6s ease-in-out infinite 1s}
+@keyframes markPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes newGlow{50%{box-shadow:0 0 11px #ffd05ccc}}
