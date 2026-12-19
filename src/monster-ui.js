@@ -367,8 +367,13 @@ function spriteClass(side,mon){
  return cls;
 }
 const isBoss=()=>!!(battle.wild.boss||M.SPECIES[battle.enemy.species].boss);
+function battleXp(){
+ const g=battle.xpGain,mon=g&&[...state.team,...state.reserve].find(m=>m.id===g.id);if(!mon)return '';
+ const need=M.threshold(mon.level),up=mon.level-g.level,to=mon.level>=100?100:Math.round(mon.xp/need*100),from=up?0:Math.round(g.xp/M.threshold(g.level)*100);
+ return '<div class="battle-xp">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="battle-xp-info"><div class="xp-caption"><strong>'+name(mon.species)+' · Lv. '+(up?g.level+' → '+mon.level:mon.level)+'</strong>'+(up?'<span class="lvl-up">LEVEL UP!</span>':'<span>+'+(mon.xp-g.xp)+' EP</span>')+'</div><div class="xp-track big"><span style="--from:'+from+'%;--to:'+to+'%"></span></div><small>EP '+(mon.level>=100?'Max.':mon.xp+' / '+need)+'</small></div></div>';
+}
 function battleButtons(ours){
- if(battle.finishing)return '<button class="primary-action" data-action="end">'+(battle.outcome==='defeat'?'Zurück ins Heilhaus':evolveQueue.length?'Weiter …':'Weiter erkunden')+'</button>';
+ if(battle.finishing)return battleXp()+'<button class="primary-action" data-action="end">'+(battle.outcome==='defeat'?'Zurück ins Heilhaus':evolveQueue.length?'Weiter …':'Weiter erkunden')+'</button>';
  const lock=battle.locked?' disabled':'';
  if(battle.bag){
   const usable=[...M.USABLE,'superstone'].filter(id=>itemCount(id)>0&&!(id==='superstone'&&(battle.trainer||isBoss())));
@@ -429,6 +434,7 @@ function finish(outcome,message){
  setSave();hooks.onEncounterEnd?.(battle.wild,outcome);renderBattle();
 }
 function earn(mon,amount){
+ if(battle&&(!battle.xpGain||battle.xpGain.id!==mon.id))battle.xpGain={id:mon.id,level:mon.level,xp:mon.xp};
  const old=mon.level,levels=M.gainXP(mon,amount),learned=levels?M.newMoves(mon,old):[];const up=levels?M.befriend(mon,2*levels):0;
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
  return ' '+name(mon.species)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
