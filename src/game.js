@@ -12,6 +12,7 @@ const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.mat
 const lifeTime=()=>reducedMotion?0:last;
 let footprints=[];
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
+MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 const chunkCache=new Map();let visitedKey='',indoor=null;
@@ -670,6 +671,25 @@ function skyEffects(here){
   if(s<.7){const o=500+s*4000;if((ph>o&&ph<o+90)||(ph>o+170&&ph<o+230)){ctx.fillStyle='rgba(235,240,255,.45)';ctx.fillRect(0,0,vw,vh);
    let bx=hash(cyc,6,932)*vw,by=0;ctx.strokeStyle='#fffbe0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by);for(let i=0;i<7;i++){bx+=(hash(cyc,i,933)-.5)*30;by+=vh*.07;ctx.lineTo(bx,by);}ctx.stroke();}}}
 }
+function adventureSites(x0,y0,x1,y1){return MW.isCave(hero.tx,hero.ty)?[]:MWAdventure.sitesIn(x0,y0,x1,y1,MonsterUI.getState().adventure);}
+function drawAdventure(p){
+ const x=(p.x+.5)*TILE-camera.x,y=(p.y+.8)*TILE-camera.y,s=MonsterUI.getState().adventure;
+ if(p.kind==='bridge'&&s.done[p.id])return;
+ const R=(a,b,w,h,c)=>rect(ctx,x+a,y+b,w,h,c);
+ if(p.kind==='material'){
+  R(-6,-3,12,4,'#293b4066');if(p.material==='herb'){R(-1,-9,2,9,'#73bc62');R(-5,-8,5,4,'#b2e681');R(1,-12,5,5,'#8bd572');R(0,-14,2,3,'#f8da80');}
+  else if(p.material==='wood'){R(-5,-7,11,6,'#744a30');R(-6,-6,4,4,'#c89b5d');R(-5,-5,2,2,'#805237');}
+  else if(p.material==='ore'){R(-6,-7,12,7,'#485563');R(-4,-10,7,5,'#a1b7c8');R(1,-7,4,3,'#e1db94');}
+  else{R(-5,-6,10,6,'#b47f78');R(-4,-8,8,7,'#f2c5ad');R(-1,-9,2,7,'#fff2d6');}
+  R(-1,-17,2,2,'#fff7cd');return;
+ }
+ if(p.kind==='bridge'){for(const tile of p.tiles){const a=(tile.x+.5)*TILE-camera.x,b=(tile.y+.5)*TILE-camera.y;rect(ctx,a-6,b-3,12,3,'#8e6849');rect(ctx,a+2,b-6,3,5,'#bb925b');}R(-5,-17,10,13,'#6a452d');R(-4,-16,8,7,'#e7c186');R(-1,-15,2,4,'#47342b');}
+ else if(p.kind==='light'){R(-7,-3,14,4,'#35424c');R(-5,-28,10,26,'#c9ccc4');R(-5,-19,10,3,'#a95147');R(-7,-31,14,8,'#46585b');R(-4,-30,8,5,s.done[p.id]?'#ffeb8b':'#343b42');R(-8,-33,16,3,'#9b5549');if(s.done[p.id]){ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#ffec8c';ctx.beginPath();ctx.moveTo(x,y-27);ctx.lineTo(x+65*Math.cos(last*.001),y-27+24*Math.sin(last*.001)-20);ctx.lineTo(x+65*Math.cos(last*.001),y-27+24*Math.sin(last*.001)+20);ctx.fill();ctx.restore();}}
+ else if(p.kind==='lab'){R(-13,-5,26,6,'#32393d');R(-12,-22,24,17,'#697980');R(-15,-25,30,4,'#384a52');R(-10,-19,6,6,'#8bd4c8');R(4,-19,6,6,'#3b5f69');R(-3,-15,6,10,'#273437');R(-2,-24,4,2,'#f5ad55');}
+ else if(p.kind==='ghost'){ctx.save();ctx.globalAlpha=.8;for(let i=-1;i<=1;i++){R(i*13-6,-17-Math.abs(i)*3,12,14,'#53617e');R(i*13-7,-20-Math.abs(i)*3,14,4,'#b9b5df');R(i*13-2,-13,4,5,'#bef1f4');}ctx.globalAlpha=.27;R(-22,-7,44,6,'#d7efff');ctx.restore();}
+ else if(p.kind==='duel'){const a=MWAdventure.encounter(p,'first'),b=MWAdventure.encounter(p,'second'),j=reducedMotion?0:Math.sin(last*.006)*3;for(const [m,dx] of [[a,-10+j],[b,10-j]]){const im=wildSprite(m.species);if(im&&(im.getContext||im.complete&&im.naturalWidth))drawWeedmonSprite(im,x+dx-12,y-26,24);}R(-1,-24,2,8,'#ffec99');R(-4,-21,8,2,'#fff4c4');}
+ if(!s.done[p.id]){R(-2,3,4,3,'#ffe19b');}
+}
 function draw(){
  if(indoor){drawIndoor();return;}
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
@@ -701,6 +721,7 @@ function draw(){
  for(const r of rustlesIn(x0,y0,x1,y1))drawable.push({y:(r.y+.8)*TILE-camera.y,fn:()=>drawRustle(r)});
  for(const e of worldEvents)drawable.push({y:(e.y+.8)*TILE-camera.y,fn:()=>drawWorldEvent(e)});
  for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>{house(b);if(!reducedMotion)MWLife.smoke(ctx,(b.x+b.w)*TILE-camera.x-11,b.y*TILE-camera.y-18,lifeTime(),hash(b.x,b.y,314),isNight());}});
+ for(const p of adventureSites(x0,y0,x1,y1))drawable.push({y:(p.y+.8)*TILE-camera.y,fn:()=>drawAdventure(p)});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
  const comp=companionPos();if(comp)drawable.push({y:comp.y-camera.y,fn:()=>drawCompanion(comp)});
  for(const a of actorsIn(x0,y0,x1,y1))drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawActor(a)});
@@ -907,6 +928,7 @@ function runAction(){
  else if(a.type==='npc'){face(a.npc.x,a.npc.y);MonsterUI.talk(a.npc);}
  else if(a.type==='actor'){face(Math.round(a.actor.x),Math.round(a.actor.y));MonsterUI.challenge(a.actor);}
  else if(a.type==='event')runEvent(a.ev);
+ else if(a.type==='adventure'){const p=a.site,s=MonsterUI.getState().adventure;if(p.kind==='material'){if(MWAdventure.collect(s,p)){MonsterUI.save();say('+1 '+MWAdventure.MATERIALS[p.material]);}else say('Hier gibt es gerade nichts zu sammeln.');}else if(p.kind==='ghost'&&!MWAdventure.fullMoon(Date.now()))say('Das Dorf ist im Nebel verschwunden.');else Phone.openAdventure(p);}
  else if(a.type==='door'){hero.dir='up';enterInterior(a.house,0,null,a.quick);}
  else if(a.type==='chest'){face(a.x2,a.y2);MonsterUI.openChest(a.key,levelHere(a.x2,a.y2)+4,caveGuard());}
  else if(a.type==='cave'){const info=MW.caveInfo(a.cave);teleport(info.spawn.x,info.spawn.y);hero.dir='right';say('Du betrittst eine dunkle Höhle …');}
@@ -945,6 +967,7 @@ canvas.addEventListener('pointerdown',e=>{
  for(const mon of visibleWilds()){const p=wildPosition(mon),size=wildSize(mon),d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected={...mon,renderPos:{x:p.x+camera.x,y:p.y+camera.y,face:p.face,tx:p.tx,ty:p.ty}};dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
  {const ev=eventAt(px,py);if(ev){if(ev.type==='rustle'){const spot=adjacentTo(ev.x,ev.y);if(spot)move(spot.x,spot.y,{type:'event',ev});}else runEvent(ev);return;}}
+ {const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);const site=adventureSites(tx-1,ty-1,tx+1,ty+3).filter(p=>!(p.kind==='bridge'&&MonsterUI.getState().adventure.done[p.id])).find(p=>Math.abs(px-((p.x+.5)*TILE-camera.x))<(p.kind==='material'?8:13)&&py>(p.y+.8)*TILE-camera.y-(p.kind==='material'?18:34)&&py<(p.y+.8)*TILE-camera.y+5);if(site){move(site.x,site.y,{type:'adventure',site});return;}}
  if(selected){const p=selected.renderPos,ok=walk(p.tx,p.ty);move(ok?p.tx:selected.x,ok?p.ty:selected.y,{type:'wild',mon:selected});return}
  {const c=companionPos();if(c&&Math.hypot(px-(c.x-camera.x),py-(c.y-camera.y-8))<13){companionTap(c);return}}
  const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE),c=cell(tx,ty);
@@ -1064,11 +1087,11 @@ function snap(){
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));
 $('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
-window.Game={debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
- onEncounterEnd:(mon,outcome)=>cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000)),
+ onEncounterEnd:(mon,outcome)=>{cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
  teleport:(x,y,label)=>{teleport(x,y);hero.dir='down';say('Du bist in '+label+' angekommen.');},
  weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},

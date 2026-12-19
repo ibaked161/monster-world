@@ -6,7 +6,9 @@ const overlay=$('phoneOverlay'),screenEl=$('phoneScreen'),toggle=$('phoneToggle'
 const esc=v=>MonsterUI.esc(v),badge=t=>MonsterUI.badge(t);
 let app='home',detail=null,zoom=1,rankTab='caught';
 const S=()=>MonsterUI.getState();
+let adventureSite=null,adventureMsg='',labPos=0;
 const APPS=[
+ {id:'adventure',name:'Handwerk',icon:'🛠️',color:'#647f4e'},
  {id:'map',name:'Karte',icon:'🗺️',color:'#3f8f6a'},
  {id:'dex',name:'Bestiarium',icon:'📖',color:'#a0522d'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
@@ -245,11 +247,83 @@ function skinsApp(){
  }).join('')+'</div><p class="app-note">Gekaufte Outfits bleiben dir dauerhaft erhalten. Wechsle sie kostenlos.</p>';
 }
 /* ---------- Rendering and input ---------- */
+function adventureApp(){
+ const A=MWAdventure,S0=S(),s=S0.adventure,p=adventureSite;
+ const cost=c=>Object.entries(c).map(([k,v])=>v+'× '+A.MATERIALS[k]).join(' · ');
+ const btn=(id,label,disabled=false)=>'<button data-p="adv" data-id="'+id+'" '+(disabled?'disabled':'')+' style="display:block;width:100%;margin:7px 0;padding:12px;border-radius:10px">'+label+'</button>';
+ const note=adventureMsg?'<p class="app-note" role="status">'+esc(adventureMsg)+'</p>':'';
+ let html=bar(p?A.LABEL[p.kind]:'Handwerk')+note;
+ if(!p){
+  html+='<h3 class="app-h">Rohstoffe</h3><div class="item-grid">'+Object.entries(A.MATERIALS).map(([k,v])=>'<div class="item-tile"><strong>'+v+'</strong><em>×'+s.materials[k]+'</em></div>').join('')+'</div><h3 class="app-h">Herstellen</h3>';
+  for(const [id,v] of Object.entries(A.RECIPES))html+=btn('craft:'+id,v.label+' · '+cost(v.cost),!A.canPay(s,v.cost)||(id==='stone'?S0.stones:id==='bait'?s.bait:(S0.items[id]||0))>=99);
+  html+='<h3 class="app-h">Köder ('+s.bait+')</h3>'+btn('bait','Köder einsetzen',!s.bait||!Game.canBait()||!MonsterUI.hasTeam())+'<p class="app-note">Lockt draußen ein wildes Weedmon an. Sammelstellen wachsen alle drei Minuten nach.</p><h3 class="app-h">Mondphase</h3><p class="app-note">'+(A.fullMoon(Date.now())?'🌕 Vollmond – Geisterdörfer sind sichtbar.':A.moon(Date.now())?'🌕 Heute Nacht ist Vollmond.':'🌘 Kein Vollmond. Jede fünfte Spielnacht erscheint das Geisterdorf.')+'</p>';
+  if(Game.canBait()){
+   const h=Game.hero(),near=A.sitesIn(h.x-48,h.y-48,h.x+48,h.y+48,s).filter(q=>q.kind!=='material'&&!s.done[q.id]).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,6);
+   if(near.length)html+='<h3 class="app-h">Entdeckungen in der Nähe</h3>'+near.map(q=>'<div class="place"><span>'+A.LABEL[q.kind]+' · '+Math.round(Math.hypot(q.x-h.x,q.y-h.y))+' m</span><button data-p="setwp" data-x="'+q.x+'" data-y="'+q.y+'" data-label="'+A.LABEL[q.kind]+'">🎯</button></div>').join('');
+  }
+  return html;
+ }
+ if(A.COSTS[p.kind]){
+  if(s.done[p.id])return html+'<p class="app-note">✓ Bereits repariert.</p>';
+  return html+'<p class="app-note">'+(p.kind==='bridge'?'Repariere den Übergang und überquere den Fluss zu Fuß.':'Entzünde das Leuchtfeuer erneut. Belohnung: 75 Taler.')+'</p><p>'+cost(A.COSTS[p.kind])+'</p>'+btn('repair','Reparieren',!A.canPay(s,A.COSTS[p.kind]));
+ }
+ if(p.kind==='lab'){
+  const step=s.lab[p.id]||0,correct=MW.hash(p.x,p.y,997)<.5?'blue':'red';
+  if(s.done[p.id])return html+'<p class="app-note">✓ Labor gesichert. Die Kammer ist leer.</p>';
+  const layout=A.labLayout(p),here=layout[labPos]||layout[0];
+  const icon={entry:'🚪',key:step>0?'✓':'🔑',trap:step>1?'✓':'⚡',boss:'👁',floor:'·'};
+  html+='<p class="app-note">Verlassener Forschungsbunker · Sicherheitsstufe '+(step+1)+'/3</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;background:#172d32;border-radius:12px">';
+  for(let y=0;y<5;y++)for(let x=0;x<5;x++){const i=layout.findIndex(q=>q.x===x&&q.y===y),q=layout[i];if(!q){html+='<span style="aspect-ratio:1;background:#33414b;border-radius:4px"></span>';continue;}const can=Math.abs(q.x-here.x)+Math.abs(q.y-here.y)===1&&!(q.kind==='boss'&&step<2)&&!(here.kind==='trap'&&step<2&&i>labPos)&&!(here.kind==='key'&&step===0&&i>labPos);html+='<button data-p="adv" data-id="walk:'+i+'" '+(can?'':'disabled')+' style="aspect-ratio:1;min-width:0;padding:0;border-radius:5px;background:'+(i===labPos?'#7dbb8b':'#50656b')+';color:white;opacity:1">'+(i===labPos?'🧍':icon[q.kind])+'</button>';}
+  html+='</div><p class="app-note">Tippe auf benachbarte Felder. Finde den Schlüssel, deaktiviere die Falle und erreiche die Experiment-Kammer.</p>';
+  if(here.kind==='key'&&step===0)return html+btn('key','Kiste nach dem Schlüssel durchsuchen');
+  if(here.kind==='trap'&&step===1)return html+'<p>Am Terminal blinkt eine '+(correct==='blue'?'blaue':'rote')+' Warnleuchte. Gleiche die Farbe ab, um die Falle abzuschalten.</p>'+btn('blue','Blauen Schalter drücken')+btn('red','Roten Schalter drücken');
+  if(here.kind==='boss'&&step===2)return html+'<p>Das Experiment ist aus seiner Kapsel entkommen. Besiege es für 100 zusätzliche Taler und zwei Supersteine.</p>'+btn('boss','Boss herausfordern',!MonsterUI.hasTeam());
+  return html;
+
+ }
+ if(p.kind==='duel'){
+  if(s.done[p.id])return html+'<p>Der Revierkampf ist vorbei.</p>';
+  const a=A.encounter(p,'first'),b=A.encounter(p,'second'),winner=a.level>b.level?a:b.level>a.level?b:MW.hash(p.x,p.y,998)<.5?a:b;
+  html+='<div class="place-list">'+[a,b].map(m=>'<div class="place"><img '+MWMonsterArt.attrs(m.species)+' alt=""><strong>'+esc(M.SPECIES[m.species].name)+' · Lv. '+m.level+'</strong></div>').join('')+'</div>';
+  if(s.help[p.id])html+='<p class="app-note">'+esc(M.SPECIES[winner.species].name)+' hat sich durchgesetzt.</p>'+btn('winner','Sieger herausfordern',!MonsterUI.hasTeam());
+  else html+=btn('observe','Zuschauen')+btn('support1',esc(M.SPECIES[a.species].name)+' unterstützen',!MonsterUI.hasTeam())+btn('support2',esc(M.SPECIES[b.species].name)+' unterstützen',!MonsterUI.hasTeam());
+  return html;
+ }
+ if(p.kind==='ghost'){
+  if(!A.fullMoon(Date.now()))return html+'<p class="app-note">Der Mond ist untergegangen. Das Dorf verschwindet.</p>';
+  return html+'<p>🌫️ Geisterwächterin Niva: „Nur im Licht des vollen Mondes kehren wir zurück. Hüte dich vor dem Nebel!“</p>'+(s.done[p.id]?'<p>Du hast den Nebel besänftigt.</p>':btn('ghost','Nebel-Weedmon begegnen',!MonsterUI.hasTeam()));
+ }
+ return html;
+}
+function adventureAction(id){
+ const A=MWAdventure,S0=S(),s=S0.adventure,p=adventureSite;
+ const say=t=>{adventureMsg=t;render();};
+ const save=()=>MonsterUI.save();
+ const fight=(mon,role,area)=>{if(!MonsterUI.hasTeam())return;close();MonsterUI.startEncounter({...mon,adventureRole:role},area);};
+ if(id.startsWith('craft:')){if(A.craft(S0,id.slice(6))){save();say('Hergestellt!');}else say('Nicht genügend Rohstoffe oder kein Platz.');return;}
+ if(id==='bait'&&!p){if(!s.bait||!Game.canBait()||!MonsterUI.hasTeam())return;const h=Game.hero(),w=M.areaWild(MW,h.x,h.y,Math.random(),false);s.bait--;save();fight({...w,x:h.x,y:h.y,key:'bait:'+Date.now()},'bait',Game.region());return;}
+ if(!p)return;
+ if(id==='repair'){if(A.repair(S0,p)){Game.refreshTerrain();save();say('Repariert!');}else say('Nicht genügend Materialien.');return;}
+ if(p.kind==='lab'&&!s.done[p.id]){
+  const step=s.lab[p.id]||0,layout=A.labLayout(p),here=layout[labPos]||layout[0];
+  if(id.startsWith('walk:')){const i=Number(id.slice(5)),q=layout[i];if(q&&Math.abs(q.x-here.x)+Math.abs(q.y-here.y)===1&&!(q.kind==='boss'&&step<2)&&!(here.kind==='trap'&&step<2&&i>labPos)&&!(here.kind==='key'&&step===0&&i>labPos)){labPos=i;say('');}return;}
+  if(id==='key'&&step===0&&here.kind==='key'){s.lab[p.id]=1;save();say('Laborschlüssel gefunden!');return;}
+  if((id==='blue'||id==='red')&&step===1&&here.kind==='trap'){const correct=MW.hash(p.x,p.y,997)<.5?'blue':'red';if(id===correct){s.lab[p.id]=2;save();say('Sicherheitsfalle deaktiviert!');}else{const m=M.active(S0);if(m)m.hp=Math.max(1,m.hp-5);save();say('Falle ausgelöst! Dein aktives Weedmon verliert bis zu 5 KP.');}return;}
+  if(id==='boss'&&step===2&&here.kind==='boss'){fight({...A.encounter(p,'boss'),boss:true},'boss','Höhle');return;}
+ }
+ if(p.kind==='duel'&&!s.done[p.id]){
+  const a=A.encounter(p,'first'),b=A.encounter(p,'second'),winner=a.level>b.level?a:b.level>a.level?b:MW.hash(p.x,p.y,998)<.5?a:b;
+  if(id==='observe'){s.help[p.id]=1;save();say('Du beobachtest den Kampf aus sicherer Entfernung.');return;}
+  if(id==='winner'&&s.help[p.id]){fight(winner,'duel',Game.region());return;}
+  if((id==='support1'||id==='support2')&&!s.help[p.id]){fight(id==='support1'?b:a,'duel',Game.region());return;}
+ }
+ if(id==='ghost'&&p.kind==='ghost'&&!s.done[p.id]&&A.fullMoon(Date.now())){fight(A.encounter(p,'ghost'),'ghost',Game.region());return;}
+}
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
- screenEl.innerHTML=app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=0;updateBadge();
 }
@@ -257,11 +331,12 @@ overlay.addEventListener('click',e=>{
  if(e.target===overlay){close();return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
- if(b.dataset.app){app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
+ if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
  if(b.dataset.beast){detail=b.dataset.beast;render();return;}
  if(b.dataset.msg){detail=b.dataset.msg;render();return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
+ if(p==='adv'&&app==='adventure'){adventureAction(b.dataset.id);return;}
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}
  if(p==='home'){app='home';detail=null;fromSettings=false;render();return;}
@@ -299,7 +374,7 @@ toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
 applyTheme();
-window.Phone={applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+window.Phone={openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
 

@@ -247,13 +247,16 @@ function computeCell(x,y){
  }
  return proceduralCell(x,y);
 }
-function cell(x,y){
+function baseCell(x,y){
  const key=x*33554432+y;let c=cache.get(key);
  if(c)return c;
  c=computeCell(x,y);
  if(cache.size>250000)cache.clear();
  cache.set(key,c);return c;
 }
+const adventureBridges=new Set();
+function setAdventureBridges(tiles){adventureBridges.clear();for(const p of tiles)if(inside(p.x,p.y)&&baseCell(p.x,p.y).t===T.WATER)adventureBridges.add(p.x+','+p.y);}
+function cell(x,y){const c=baseCell(x,y);return adventureBridges.has(x+','+y)?{...c,t:T.BRIDGE,blocked:false,object:''}:c;}
 const terrain=(x,y)=>cell(x,y).t;
 const walk=(x,y)=>inside(x,y)&&!cell(x,y).blocked;
 /* Bewegungsarten: walk (zu Fuß/Reiten), swim (auch Wasser), fly (über alles außer Häuser, nicht in Höhlen) */
@@ -357,6 +360,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);
