@@ -770,7 +770,16 @@ function wilds(world,x0,y0,x1,y1,options={}){
  }
  return result;
 }
-const api={fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+/* Seltene Weedmons im raschelnden Gebüsch und Weedmons für Zufallsereignisse */
+function areaWild(world,x,y,seed,rare){
+ const area=world.isHome(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
+ const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y),base=clamp(2+Math.floor(d/24),2,70);
+ const level=rare?clamp(base+4,5,75):base;
+ const normal=pool.normal.filter(id=>SPECIES[id].minLevel<=level);
+ const list=rare?(pool.rare.length?pool.rare:pool.elite.length?pool.elite:normal.length?normal:pool.old):(normal.length?normal:pool.old);
+ return {species:list[Math.floor(seed*list.length)%list.length],level};
+}
+const api={areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

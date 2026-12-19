@@ -490,3 +490,4 @@ img{-webkit-user-drag:none}
 .wall-prev{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;border:2px solid #0002;box-shadow:0 2px 5px #0003}
 .wall-card.on .wall-prev{border:3px solid #3f8f6a;box-shadow:0 0 0 2px #3f8f6a55}
 .phone-screen .wall-card small{font-size:9px;font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.talk-face.face-mon{display:flex;align-items:center;justify-content:center}.talk-face.face-mon .monster-art{width:90%;height:90%}

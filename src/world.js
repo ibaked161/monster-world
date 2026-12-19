@@ -342,6 +342,21 @@ function region(x,y){
  if(isCave(x,y)){const c=caveFromPoint(x,y);return c.levels>1?'Höhle · Ebene '+(c.L+1)+'/'+c.levels:'Höhle';}
  if(!isHome(x,y)){const s=settlementAt(x,y);if(s)return s.label;return cell(x,y).biome||'Wildnis';}
  if(x>94&&x<125&&y>111&&y<145)return'Sonnenruh';if(Math.abs(x-river(y))<10)return'Silberfluss';if(y<62)return'Frosthang';if(y>200)return'Glutsenke';if(x>river(y))return'Ostweiden';return y<110?'Mooswald':y>145?'Südwald':'Grüne Weiten'}
-root.MW={passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+/* Straßenverbindungen zwischen Siedlungen (für Reisende und Händlerkarren) */
+function routesIn(x0,y0,x1,y1){
+ const out=[];
+ for(let cj=Math.floor(y0/CELL)-1;cj<=Math.floor(y1/CELL);cj++)for(let ci=Math.floor(x0/CELL)-1;ci<=Math.floor(x1/CELL);ci++){
+  if(homeCell(ci,cj))continue;const a=settlement(ci,cj);if(!a)continue;
+  for(const [dx,dy,hf] of [[1,0,true],[0,1,false]]){
+   if(homeCell(ci+dx,cj+dy))continue;const b=settlement(ci+dx,cj+dy);if(!b)continue;
+   const pts=hf?[{x:a.x,y:a.y},{x:b.x,y:a.y},{x:b.x,y:b.y}]:[{x:a.x,y:a.y},{x:a.x,y:b.y},{x:b.x,y:b.y}];
+   const bx0=Math.min(a.x,b.x),bx1=Math.max(a.x,b.x),by0=Math.min(a.y,b.y),by1=Math.max(a.y,b.y);
+   if(bx1<x0||bx0>x1||by1<y0||by0>y1)continue;
+   out.push({key:a.key+'>'+b.key,pts,from:a.label,to:b.label,ra:a.r||6,rb:b.r||6});
+  }
+ }
+ return out;
+}
+root.MW={routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

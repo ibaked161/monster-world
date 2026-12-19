@@ -245,7 +245,7 @@ function face(npc){
  return MWNpcArt.portrait(npc);
 }
 function dialog(npc,text,buttons,title){
- show('talk','<div class="talk">'+face(npc)+'<div class="talk-box"><p class="eyebrow">'+esc(title||npc.name)+'</p><p>'+text+'</p></div></div><div class="talk-buttons">'+buttons.map(([action,label,primary])=>'<button data-action="'+action+'" class="'+(primary?'primary-action':'')+'">'+label+'</button>').join('')+'</div>');
+ show('talk','<div class="talk">'+(npc?.mon?'<div class="talk-face face-mon">'+art(npc.mon)+'</div>':face(npc))+'<div class="talk-box"><p class="eyebrow">'+esc(title||npc?.name||'')+'</p><p>'+text+'</p></div></div><div class="talk-buttons">'+buttons.map(([action,label,primary])=>'<button data-action="'+action+'" class="'+(primary?'primary-action':'')+'">'+label+'</button>').join('')+'</div>');
 }
 function rewardText(r){return [r.gold?'🪙 '+r.gold+' Taler':'',...Object.entries(r.items||{}).map(([k,v])=>v+'× '+M.ITEMS[k].name)].filter(Boolean).join(', ');}
 const homeNpc=id=>MW.npcs.find(n=>n.id===id);
@@ -434,7 +434,24 @@ let pendingTrainer=null;
 function eggCard(){
  return '<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Weedmon-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
 }
+/* ---------- Zufallsereignisse & Reisende ---------- */
+let hurtPending=null;
+const HEAL_ORDER=['potion','hyperpotion','superpotion'];
+function helpHurt(ev,done){
+ hurtPending={ev,done};const has=HEAL_ORDER.find(id=>state.items[id]>0);
+ dialog({mon:ev.species,name:'Verletztes Weedmon'},'Ein verletztes <strong>'+name(ev.species)+'</strong> (Lv. '+ev.level+') liegt im Gras und schaut dich mit großen Augen an. '+(has?'Willst du ihm einen '+M.ITEMS[has].name+' geben?':'Du hast leider keinen Heiltrank dabei.'),has?[['hurtheal','💊 '+M.ITEMS[has].name+' geben',true],['close','Weitergehen']]:[['close','Weitergehen',true]]);
+}
+const TRAVELER_LINES=[
+ r=>'Ich bin auf dem Weg von '+r.from+' nach '+r.to+'. Die Straßen sind sicherer als die Wildnis!',
+ r=>'Hast du schon das Kopfgeld-Brett im Heilhaus gesehen? Da gibt es gutes Geld.',
+ r=>'Im Gebüsch raschelt es manchmal. Ich hab gehört, dort verstecken sich seltene Weedmons!',
+ r=>'Nachts taucht ein seltsamer Wanderer auf … Er verkauft Dinge, die es sonst nirgends gibt.',
+ r=>'Mein Weedmon ist müde. Wir machen gleich Pause in '+r.to+'.',
+ r=>'Pass auf Diebe auf! Manche Weedmons klauen Taschen und rennen davon.'
+];
 function challenge(tr){
+ if(tr.kind==='traveler'){talking=tr;dialog(tr,TRAVELER_LINES[(tr.seed+(talkCount++))%TRAVELER_LINES.length](tr.route),[['close','Gute Reise!',true]]);return;}
+ if(tr.kind==='cart'){talking=tr;renderShop('Willkommen an meinem Karren! Ich ziehe von Dorf zu Dorf – heute unterwegs von '+esc(tr.route.from)+' nach '+esc(tr.route.to)+'.',tr,null);return;}
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
  const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
  if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
@@ -442,6 +459,7 @@ function challenge(tr){
 }
 function finish(outcome,message){
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
+ if(battle.wild?.thief&&(outcome==='win'||outcome==='capture')){const g=30+battle.enemy.level*8,it=['hyperpotion','superstone','revive','superpotion'][Math.floor(Math.random()*4)];state.gold+=g;state.items[it]=Math.min(99,(state.items[it]||0)+1);message+='<span class="reward">💰 Die Diebesbeute gehört dir: +'+g+' Taler und 1× '+M.ITEMS[it].name+'!</span>';}
  battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;M.fixActive(state);
  setSave();hooks.onEncounterEnd?.(battle.wild,outcome);renderBattle();
 }
@@ -711,6 +729,10 @@ content.addEventListener('click',event=>{
   else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
   else if(action==='travel')renderTravel();
   else if(action==='bounties')renderBoard();
+  else if(action==='hurtheal'&&hurtPending){const {ev,done}=hurtPending;hurtPending=null;const it=HEAL_ORDER.find(i=>state.items[i]>0);
+   if(it){state.items[it]--;const mon=M.recruit(state,ev.species,ev.level);mon.friend=140;M.see(state,ev.species);setSave();done?.();
+    dialog({mon:ev.species,name:name(ev.species)},name(ev.species)+' springt auf und hüpft vor Freude um dich herum! Es möchte bei dir bleiben. 💞<span class="reward">'+name(ev.species)+' ist jetzt '+(state.team.includes(mon)?'in deinem Team':'in deiner Box')+' – mit hoher Freundschaft!</span>',[['close','Willkommen!',true]]);}
+   else close();}
   else if(action==='box'){boxSel=null;boxSwapMode=false;boxConfirm=false;renderBox();}
   else if(action==='healshop'){const town=!!talking?.home?.town;renderShop('Tränke, Beleber, Mittel gegen jeden Statuseffekt und Fangsteine'+(town?' – hier in der Stadt sogar Supersteine':'')+'. Was brauchst du?',talking,[...M.HEALER_STOCK,'stone',...(town?['superstone']:[])]);}
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
@@ -751,7 +773,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 

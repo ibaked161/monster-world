@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.4** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.7** mit 2.000 eigenständigen Monsterarten und 476 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -103,6 +103,15 @@ Bei jedem Heiler gibt es die **📦 Monster-Box**. Dort siehst du alle deine Mon
 Wenn ein Wegpunkt gesetzt ist (in der Karten-App, über das Kopfgeld-Brett oder per Tippen auf die Karte), erscheint rechts der Knopf **🧭 Auto-Lauf**. Der Held findet dann selbst den Weg zum Ziel, auch über weite Strecken. Reitest du gerade, heißt der Knopf **🐾 Auto-Ritt**, beim Fliegen **🪽 Auto-Flug**. In der Karten-App gibt es dafür außerdem den Knopf „🧭 Hinlaufen“.
 
 Ein Tipp irgendwo auf den Bildschirm oder „⏹ Anhalten“ stoppt den Auto-Lauf. Stellt sich unterwegs ein Trainer in den Weg, wird gekämpft. Danach geht es automatisch weiter.
+
+## Lebendige Welt
+
+- **Reisende & Händlerkarren** ziehen tagsüber auf den Straßen zwischen Dörfern und Städten hin und her. Reisende geben Tipps, beim Karren kann man einkaufen. Ein Weedmon zieht den Karren.
+- **Trainer laufen kleine Runden** mit ihrem Weedmon an der Seite und bleiben stehen, sobald du näher kommst.
+- **Straßenlaternen** neben den Häusern gehen abends an.
+- **Morgennebel**, **Morgen- und Abendrot**, **Blitze bei Gewitter** und **Pfützen** bei und nach Regen.
+- **Raschelndes Gebüsch:** Hier versteckt sich ein seltenes Weedmon, das sich beim Antippen zeigt. Neue Büsche gibt es alle 5 Minuten.
+- **Zufallsereignisse** unterwegs: ein **verletztes Weedmon** (Heiltrank geben, dann schließt es sich dir an), ein **Dieb-Weedmon** mit Beute (fangen oder besiegen, dann gehört dir die Beute) und **verwehte Schätze** (Taler, Fangsteine, Items).
 
 ## Reittiere
 
