@@ -325,9 +325,10 @@ function visit(s){const first=M.visit(state,s.key);if(first)setSave();return fir
 let shopNpc=null;
 let shopStock=null,shopTab='items';
 function shopSkinCards(){
- return '<div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
-  const own=state.ownedSkins.includes(id),active=M.heroSkin(state)===id;
-  return '<article class="skin-card'+(active?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,state.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small>'+(own?'<small class="skin-owned">'+(active?'✓ Angelegt':'Besitzt du')+'</small>':'<small>🪙 '+skin.price+' Taler · einmalig</small>')+'</div><button data-action="'+(own?'equipskin':'buyskin')+'" data-id="'+id+'" '+(active||!own&&state.gold<skin.price?'disabled':'')+'>'+(active?'Aktiv':own?'Anziehen':'Kaufen')+'</button></article>';
+ const badges=M.skinBadgeCount(state);
+ return '<p class="dialog-sub">🏅 Deine Orden: '+badges+' · Schalte mit mehr Orden mächtigere Outfits frei.</p><div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
+  const own=state.ownedSkins.includes(id),active=M.heroSkin(state)===id,locked=!own&&!M.skinUnlocked(state,id),need=skin.badges||0;
+  return '<article class="skin-card'+(active?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,state.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small>'+(own?'<small class="skin-owned">'+(active?'✓ Angelegt':'Besitzt du')+'</small>':'<small>🪙 '+skin.price+' Taler · einmalig</small>'+(need?'<small>'+(locked?'🔒 '+badges+'/'+need+' Orden':'✓ '+need+' Orden')+'</small>':''))+'</div><button data-action="'+(own?'equipskin':'buyskin')+'" data-id="'+id+'" '+(active||locked||!own&&state.gold<skin.price?'disabled':'')+'>'+(active?'Aktiv':own?'Anziehen':locked?'Gesperrt':'Kaufen')+'</button></article>';
  }).join('')+'</div><p class="dialog-sub">Outfits verändern nur das Aussehen. Gekaufte Skins kannst du jederzeit im Handy unter „Outfits“ wechseln.</p>';
 }
 function renderShop(greeting,npc,stock){
@@ -748,7 +749,7 @@ content.addEventListener('click',event=>{
  if(screen==='shop'){
   if(action==='shoptab'&&!shopStock&&['items','skins'].includes(id)){shopTab=id;renderShop();return;}
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
-   const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':'Dieses Outfit kannst du gerade nicht auswählen.');return;
+   const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':!M.skinUnlocked(state,id)?'Du brauchst mehr Orden für dieses Outfit.':'Dieses Outfit kannst du gerade nicht auswählen.');return;
   }
   if(action==='buyegg'){renderShop(M.buyEgg(state)?'Gute Wahl … Trag es immer bei dir. Wenn du genug läufst, schlüpft es.':'Das geht gerade nicht.');setSave();return;}
   if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}

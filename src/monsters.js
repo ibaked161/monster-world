@@ -241,14 +241,22 @@ function completePhotoJob(state,job){
 const HERO_SKINS=Object.freeze({
  neon:{name:'Neon Scout',price:0,desc:'Dunkle Jacke mit mintgrünen Details.'},
  explorer:{name:'Smaragd-Entdecker',price:350,desc:'Grüne Kapuzenjacke und goldene Akzente.'},
- ranger:{name:'Waldläufer',price:600,desc:'Abenteurermantel, Schal und Lederrucksack.'}
+ ranger:{name:'Waldläufer',price:600,desc:'Abenteurermantel, Schal und Lederrucksack.'},
+ ember:{name:'Glutläufer',price:450,badges:0,desc:'Feuerrote Jacke, goldene Glutdetails und Schal.',rider:['#25151c','#72242b','#be4335','#25151c','#f9ba57']},
+ nightblade:{name:'Nachtklinge',price:850,badges:2,desc:'Violette Schattenrüstung mit Stirnband und kurzem Mantel.',rider:['#17172b','#302747','#564b83','#17172b','#c5a5ff']},
+ frostguard:{name:'Frostwächter',price:1250,badges:4,desc:'Kristallblaue Rüstung, Eisdiadem und Frostumhang.',rider:['#243c54','#4a7796','#91bbd2','#213a51','#ceeafa']},
+ emeraldknight:{name:'Smaragdritter',price:1800,badges:6,desc:'Smaragdgrüne Plattenrüstung mit goldenen Kriegerdetails.',rider:['#233e2e','#236b4c','#42ae76','#142f2b','#f1ca68']},
+ sungarde:{name:'Sonnengarde',price:2600,badges:8,desc:'Goldrüstung, Sonnenkrone und roter Ehrenmantel.',rider:['#583923','#976227','#daa94d','#4b3023','#fff0a6']},
+ starwarden:{name:'Sternenfürst',price:3600,badges:12,desc:'Kosmische Rüstung, goldene Sternenkrone und königlicher Umhang.',rider:['#1e2449','#343c76','#6b69b4','#171d37','#f4d184']}
 });
 const isHeroSkin=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(HERO_SKINS,id);
 function heroSkin(state){return isHeroSkin(state?.heroSkin)&&state?.ownedSkins?.includes(state.heroSkin)?state.heroSkin:'neon';}
 function skinAsset(id,gender,preview=false){return 'assets/heroes/'+(isHeroSkin(id)?id:'neon')+'-'+(gender==='w'?'w':'m')+(preview?'-preview':'')+'.png';}
 function equipSkin(state,id){if(!isHeroSkin(id)||!Array.isArray(state.ownedSkins)||!state.ownedSkins.includes(id))return false;state.heroSkin=id;return true;}
+function skinBadgeCount(state){return new Set((Array.isArray(state?.badges)?state.badges:[]).filter(b=>b&&typeof b.key==='string').map(b=>b.key)).size;}
+function skinUnlocked(state,id){return isHeroSkin(id)&&skinBadgeCount(state)>=(HERO_SKINS[id].badges||0);}
 function buySkin(state,id){
- if(!isHeroSkin(id)||!Array.isArray(state.ownedSkins)||state.ownedSkins.includes(id))return false;
+ if(!skinUnlocked(state,id)||!Array.isArray(state.ownedSkins)||state.ownedSkins.includes(id))return false;
  const price=HERO_SKINS[id].price;if(!Number.isFinite(state.gold)||state.gold<price)return false;
  state.gold-=price;state.ownedSkins.push(id);state.heroSkin=id;return true;
 }
@@ -780,7 +788,7 @@ function areaWild(world,x,y,seed,rare){
  const list=rare?(pool.rare.length?pool.rare:pool.elite.length?pool.elite:normal.length?normal:pool.old):(normal.length?normal:pool.old);
  return {species:list[Math.floor(seed*list.length)%list.length],level};
 }
-const api={areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

@@ -226,7 +226,7 @@ let mountFace=1;
 function drawSeatedRider(x,y,lean,swim){
  const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
  if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);heroSprites.set(key,img);}
- const img=heroSprites.get(key),pal=RIDER_PALS[id]||RIDER_PALS.neon;
+ const img=heroSprites.get(key),pal=RIDER_PALS[id]||MWMonsters.HERO_SKINS[id]?.rider||RIDER_PALS.neon;
  const [outline,pants,light,boot,trim]=pal;
  ctx.save();ctx.translate(x,y);
  // A small saddle blanket follows the actual back, not the shadow or ground.

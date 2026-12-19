@@ -240,11 +240,11 @@ const fmtCode=c=>c.length===8?c.slice(0,4)+'-'+c.slice(4):c;
 async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{return false;}}
 /* ---------- Wardrobe ---------- */
 function skinsApp(){
- const s=S(),active=M.heroSkin(s);
- return bar('Outfits','<span class="app-sub">'+s.ownedSkins.length+'/'+Object.keys(M.HERO_SKINS).length+'</span>')+'<div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
-  const own=s.ownedSkins.includes(id);
-  return '<article class="skin-card'+(active===id?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,s.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small><small>'+(!own?'Im Laden · '+skin.price+' Taler':active===id?'✓ Angelegt':'Freigeschaltet')+'</small></div><button data-p="equipskin" data-id="'+id+'" '+(!own||active===id?'disabled':'')+'>'+(!own?'Gesperrt':active===id?'Aktiv':'Anziehen')+'</button></article>';
- }).join('')+'</div><p class="app-note">Gekaufte Outfits bleiben dir dauerhaft erhalten. Wechsle sie kostenlos.</p>';
+ const s=S(),active=M.heroSkin(s),badges=M.skinBadgeCount(s);
+ return bar('Outfits','<span class="app-sub">'+s.ownedSkins.length+'/'+Object.keys(M.HERO_SKINS).length+'</span>')+'<p class="app-note">🏅 Deine Orden: '+badges+' · Neue Rüstungen werden mit deinem Fortschritt freigeschaltet.</p><div class="skin-list">'+Object.entries(M.HERO_SKINS).map(([id,skin])=>{
+  const own=s.ownedSkins.includes(id),locked=!own&&!M.skinUnlocked(s,id),need=skin.badges||0;
+  return '<article class="skin-card'+(active===id?' active':'')+'"><img class="skin-preview" src="'+M.skinAsset(id,s.hero?.gender,true)+'" alt="'+esc(skin.name)+'"><div><strong>'+esc(skin.name)+'</strong><small>'+esc(skin.desc)+'</small><small>'+(!own?'Im Laden · '+skin.price+' Taler'+(need?' · '+(locked?'🔒 '+badges+'/'+need+' Orden':'✓ '+need+' Orden'):''):active===id?'✓ Angelegt':'Freigeschaltet')+'</small></div><button data-p="equipskin" data-id="'+id+'" '+(!own||active===id?'disabled':'')+'>'+(!own?(locked?'🔒':'Im Laden'):active===id?'Aktiv':'Anziehen')+'</button></article>';
+ }).join('')+'</div><p class="app-note">Kaufe neue Outfits beim Händler. Gekaufte Outfits bleiben dir dauerhaft erhalten; der Wechsel ist kostenlos.</p>';
 }
 /* ---------- Rendering and input ---------- */
 function adventureApp(){
