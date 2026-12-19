@@ -521,3 +521,4 @@ img{-webkit-user-drag:none}
 /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone .mq-box,.phone .mq-box .mq-prog span,.phone .mq-box .mq-prog strong{color:#1c2320!important}
 .phone .chat .bubble:not(.me) small{color:#737b77!important}
+.box-sorts .shiny-tab{color:#8a6410;border-color:#e2c060}.box-sorts .shiny-tab.on{background:linear-gradient(135deg,#f6d36a,#e2a93a);color:#3a2a08;border-color:#c99a2e}

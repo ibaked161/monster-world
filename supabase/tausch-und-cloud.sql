@@ -86,7 +86,7 @@ end;
 $$;
 revoke execute on function public.mw_check_player(uuid, text) from public, anon, authenticated;
 
--- Monster-Daten säubern: nur bekannte Arten, Level 1–100
+-- Monster-Daten säubern: nur bekannte Arten, Level 1–250
 create or replace function public.mw_clean_monster(p jsonb) returns jsonb
 language plpgsql immutable set search_path = public as $$
 declare sp text := p ->> 'species'; lv int;
@@ -98,7 +98,7 @@ begin
     raise exception 'Ungültiges Monster';
   end if;
   begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
-  if lv is null or lv < 1 or lv > 100 then raise exception 'Ungültiges Level'; end if;
+  if lv is null or lv < 1 or lv > 250 then raise exception 'Ungültiges Level'; end if;
   return jsonb_build_object('species', sp, 'level', lv, 'shiny', coalesce((p ->> 'shiny')::boolean, false));
 end;
 $$;
@@ -293,7 +293,7 @@ begin
     raise exception 'Ungültiges Monster';
   end if;
   begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
-  if lv is null or lv < 1 or lv > 100 then raise exception 'Ungültiges Level'; end if;
+  if lv is null or lv < 1 or lv > 250 then raise exception 'Ungültiges Level'; end if;
   return jsonb_build_object('species', sp, 'level', lv, 'shiny', coalesce((p ->> 'shiny')::boolean, false));
 end;
 $$;

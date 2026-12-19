@@ -52,6 +52,9 @@
 .phone.t-dunkel .phone-screen .theme-card.on{border-color:#48a47a!important;box-shadow:0 0 0 2px #48a47a44!important}
 .phone.t-dunkel .msg-del{border:1px solid #5a3d38;background:#2a110b;color:#b95042}
 .phone.t-dunkel .msg-count{background:#5084c2;color:#141414}
+.phone.t-dunkel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-dunkel .mq-box,.phone.t-dunkel .mq-box .mq-prog span,.phone.t-dunkel .mq-box .mq-prog strong{color:#cdd3d1!important}
+.phone.t-dunkel .chat .bubble:not(.me) small{color:#848987!important}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -105,6 +108,9 @@
 .phone.t-nacht .phone-screen .theme-card.on{border-color:#486da4!important;box-shadow:0 0 0 2px #486da444!important}
 .phone.t-nacht .msg-del{border:1px solid #343d5d;background:#131622;color:#4271b9}
 .phone.t-nacht .msg-count{background:#507ec2;color:#0f111a}
+.phone.t-nacht /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-nacht .mq-box,.phone.t-nacht .mq-box .mq-prog span,.phone.t-nacht .mq-box .mq-prog strong{color:#c3c9dd!important}
+.phone.t-nacht .chat .bubble:not(.me) small{color:#6574a8!important}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -164,6 +170,9 @@
 .phone.t-sakura .phone-screen .theme-card.on{border-color:#8f3f61!important;box-shadow:0 0 0 2px #8f3f6144!important}
 .phone.t-sakura .msg-del{border:1px solid #d9a8bd;background:#fff1f7;color:#a23a66}
 .phone.t-sakura .msg-count{background:#b53f71;color:#ffffff}
+.phone.t-sakura /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-sakura .mq-box,.phone.t-sakura .mq-box .mq-prog span,.phone.t-sakura .mq-box .mq-prog strong{color:#27181d!important}
+.phone.t-sakura .chat .bubble:not(.me) small{color:#95596f!important}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -223,6 +232,9 @@
 .phone.t-ozean .phone-screen .theme-card.on{border-color:#3f728f!important;box-shadow:0 0 0 2px #3f728f44!important}
 .phone.t-ozean .msg-del{border:1px solid #a8c7d9;background:#f1faff;color:#3a7da2}
 .phone.t-ozean .msg-count{background:#3f8bb5;color:#ffffff}
+.phone.t-ozean /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-ozean .mq-box,.phone.t-ozean .mq-box .mq-prog span,.phone.t-ozean .mq-box .mq-prog strong{color:#182327!important}
+.phone.t-ozean .chat .bubble:not(.me) small{color:#598395!important}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -282,6 +294,9 @@
 .phone.t-retro .phone-screen .theme-card.on{border-color:#306230!important;box-shadow:0 0 0 2px #30623044!important}
 .phone.t-retro .msg-del{border:1px solid #306230;background:#9bbc0f;color:#306230}
 .phone.t-retro .msg-count{background:#306230;color:#c8da8a}
+.phone.t-retro /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-retro .mq-box,.phone.t-retro .mq-box .mq-prog span,.phone.t-retro .mq-box .mq-prog strong{color:#0f380f!important}
+.phone.t-retro .chat .bubble:not(.me) small{color:#306230!important}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -341,6 +356,9 @@
 .phone.t-lavendel .phone-screen .theme-card.on{border-color:#623f8f!important;box-shadow:0 0 0 2px #623f8f44!important}
 .phone.t-lavendel .msg-del{border:1px solid #bea8d9;background:#f7f1ff;color:#683aa2}
 .phone.t-lavendel .msg-count{background:#733fb5;color:#ffffff}
+.phone.t-lavendel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-lavendel .mq-box,.phone.t-lavendel .mq-box .mq-prog span,.phone.t-lavendel .mq-box .mq-prog strong{color:#1f1827!important}
+.phone.t-lavendel .chat .bubble:not(.me) small{color:#735995!important}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -400,6 +418,9 @@
 .phone.t-sonne .phone-screen .theme-card.on{border-color:#8f743f!important;box-shadow:0 0 0 2px #8f743f44!important}
 .phone.t-sonne .msg-del{border:1px solid #d9c8a8;background:#fffaf1;color:#a27f3a}
 .phone.t-sonne .msg-count{background:#b58d3f;color:#ffffff}
+.phone.t-sonne /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-sonne .mq-box,.phone.t-sonne .mq-box .mq-prog span,.phone.t-sonne .mq-box .mq-prog strong{color:#272218!important}
+.phone.t-sonne .chat .bubble:not(.me) small{color:#958159!important}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -459,6 +480,9 @@
 .phone.t-minze .phone-screen .theme-card.on{border-color:#3f8f72!important;box-shadow:0 0 0 2px #3f8f7244!important}
 .phone.t-minze .msg-del{border:1px solid #a8d9c7;background:#f1fffa;color:#3aa27d}
 .phone.t-minze .msg-count{background:#3fb58b;color:#ffffff}
+.phone.t-minze /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-minze .mq-box,.phone.t-minze .mq-box .mq-prog span,.phone.t-minze .mq-box .mq-prog strong{color:#182722!important}
+.phone.t-minze .chat .bubble:not(.me) small{color:#59957f!important}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -512,6 +536,9 @@
 .phone.t-gold .phone-screen .theme-card.on{border-color:#cf9d1e!important;box-shadow:0 0 0 2px #cf9d1e44!important}
 .phone.t-gold .msg-del{border:1px solid #524c40;background:#1d1b17;color:#dba71f}
 .phone.t-gold .msg-count{background:#e2b031;color:#171512}
+.phone.t-gold /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-gold .mq-box,.phone.t-gold .mq-box .mq-prog span,.phone.t-gold .mq-box .mq-prog strong{color:#d6d2cb!important}
+.phone.t-gold .chat .bubble:not(.me) small{color:#958b78!important}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -565,6 +592,9 @@
 .phone.t-aurora .phone-screen .theme-card.on{border-color:#2fbd79!important;box-shadow:0 0 0 2px #2fbd7944!important}
 .phone.t-aurora .msg-del{border:1px solid #335f5f;background:#122222;color:#32c880}
 .phone.t-aurora .msg-count{background:#43d08c;color:#0e1b1b}
+.phone.t-aurora /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-aurora .mq-box,.phone.t-aurora .mq-box .mq-prog span,.phone.t-aurora .mq-box .mq-prog strong{color:#c2dede!important}
+.phone.t-aurora .chat .bubble:not(.me) small{color:#63abab!important}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -618,6 +648,9 @@
 .phone.t-cyber .phone-screen .theme-card.on{border-color:#db12a3!important;box-shadow:0 0 0 2px #db12a344!important}
 .phone.t-cyber .msg-del{border:1px solid #522f62;background:#1e1123;color:#e813ac}
 .phone.t-cyber .msg-count{background:#ed25b5;color:#170d1c}
+.phone.t-cyber /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-cyber .mq-box,.phone.t-cyber .mq-box .mq-prog span,.phone.t-cyber .mq-box .mq-prog strong{color:#d6c0e1!important}
+.phone.t-cyber .chat .bubble:not(.me) small{color:#965db1!important}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -671,6 +704,9 @@
 .phone.t-smaragd .phone-screen .theme-card.on{border-color:#2fbd68!important;box-shadow:0 0 0 2px #2fbd6844!important}
 .phone.t-smaragd .msg-del{border:1px solid #335f45;background:#122219;color:#32c86e}
 .phone.t-smaragd .msg-count{background:#43d07b;color:#0e1b13}
+.phone.t-smaragd /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-smaragd .mq-box,.phone.t-smaragd .mq-box .mq-prog span,.phone.t-smaragd .mq-box .mq-prog strong{color:#c2decd!important}
+.phone.t-smaragd .chat .bubble:not(.me) small{color:#63ab7f!important}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -730,6 +766,9 @@
 .phone.t-marmor .phone-screen .theme-card.on{border-color:#3b4655!important;box-shadow:0 0 0 2px #3b465544!important}
 .phone.t-marmor .msg-del{border:1px solid #919fb3;background:#d3d8e0;color:#414d5e}
 .phone.t-marmor .msg-count{background:#4b586c;color:#ffffff}
+.phone.t-marmor /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-marmor .mq-box,.phone.t-marmor .mq-box .mq-prog span,.phone.t-marmor .mq-box .mq-prog strong{color:#1e1f21!important}
+.phone.t-marmor .chat .bubble:not(.me) small{color:#70767e!important}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -783,6 +822,9 @@
 .phone.t-amethyst .phone-screen .theme-card.on{border-color:#9635b7!important;box-shadow:0 0 0 2px #9635b744!important}
 .phone.t-amethyst .msg-del{border:1px solid #4e335f;background:#1c1222;color:#9e38c2}
 .phone.t-amethyst .msg-count{background:#a849ca;color:#160e1b}
+.phone.t-amethyst /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-amethyst .mq-box,.phone.t-amethyst .mq-box .mq-prog span,.phone.t-amethyst .mq-box .mq-prog strong{color:#d4c2de!important}
+.phone.t-amethyst .chat .bubble:not(.me) small{color:#8f63ab!important}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -836,6 +878,9 @@
 .phone.t-glut .phone-screen .theme-card.on{border-color:#cf5d1e!important;box-shadow:0 0 0 2px #cf5d1e44!important}
 .phone.t-glut .msg-del{border:1px solid #56413c;background:#1f1716;color:#db631f}
 .phone.t-glut .msg-count{background:#e27131;color:#181211}
+.phone.t-glut /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-glut .mq-box,.phone.t-glut .mq-box .mq-prog span,.phone.t-glut .mq-box .mq-prog strong{color:#d9cbc8!important}
+.phone.t-glut .chat .bubble:not(.me) small{color:#9c7971!important}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -889,6 +934,9 @@
 .phone.t-graphit .phone-screen .theme-card.on{border-color:#417fac!important;box-shadow:0 0 0 2px #417fac44!important}
 .phone.t-graphit .msg-del{border:1px solid #494949;background:#1a1a1a;color:#4287b9}
 .phone.t-graphit .msg-count{background:#5092c2;color:#141414}
+.phone.t-graphit /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
+.phone .chat .bubble:not(.me),.phone.t-graphit .mq-box,.phone.t-graphit .mq-box .mq-prog span,.phone.t-graphit .mq-box .mq-prog strong{color:#d0d0d0!important}
+.phone.t-graphit .chat .bubble:not(.me) small{color:#878787!important}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}

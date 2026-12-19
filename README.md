@@ -153,6 +153,8 @@ Manche Leute in Dörfern, Städten, Häusern und auf den Straßen haben ab und z
 
 In weiter entfernten Dörfern und Städten erzählen manche Leute (ca. 1 von 5, täglich neu), wo sie ein seltenes oder sogar legendäres Weedmon gesehen haben – mit Name, Richtung und Entfernung. Mit „📍 Auf die Karte setzen“ wird der Fundort dein Ziel (Auto-Lauf möglich). Dort wartet das Weedmon mit einem goldenen ★ darüber. Höchstens 3 Gerüchte gleichzeitig; nach 3 Tagen ist das Weedmon weitergezogen.
 
+Das Höchstlevel aller Weedmons ist **250**. In der Weedmon-Box gibt es den Reiter **✦ Shinys**, der alle schillernden Weedmons zeigt.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

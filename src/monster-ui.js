@@ -27,7 +27,7 @@ const rarity=id=>M.SPECIES[id].legendary?'<span class="rarity legendary">✦ Leg
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
 function art(id,cls=''){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id)+' alt="'+name(id)+'">';}
 function xpBar(mon){
- const need=M.threshold(mon.level),max=mon.level>=100,percent=max?100:Math.max(0,Math.min(100,Math.round(mon.xp/need*100)));
+ const need=M.threshold(mon.level),max=mon.level>=M.MAX_LEVEL,percent=max?100:Math.max(0,Math.min(100,Math.round(mon.xp/need*100)));
  return '<div class="xp-caption"><span>EP</span><span>'+(max?'Max. Level':mon.xp+' / '+need)+'</span></div><div class="xp-track" role="progressbar" aria-label="Erfahrung" aria-valuenow="'+mon.xp+'" aria-valuemax="'+need+'"><span style="width:'+percent+'%"></span></div>';
 }
 function hp(mon){
@@ -121,14 +121,15 @@ function boxDetail(){
 }
 function renderBox(note){
  const types=[...new Set(state.reserve.map(m=>M.SPECIES[m.species].type))].sort();
- if(boxType!=='all'&&!(boxType==='fav'?state.reserve.some(m=>m.fav):types.includes(boxType)))boxType='all';
- let list=state.reserve.filter(m=>boxType==='all'||(boxType==='fav'?m.fav:M.SPECIES[m.species].type===boxType));
+ const shinyN=state.team.filter(m=>m.shiny).length+state.reserve.filter(m=>m.shiny).length;
+ if(boxType!=='all'&&!(boxType==='fav'?state.reserve.some(m=>m.fav):boxType==='shiny'?shinyN>0:types.includes(boxType)))boxType='all';
+ let list=state.reserve.filter(m=>boxType==='all'||(boxType==='fav'?m.fav:boxType==='shiny'?m.shiny:M.SPECIES[m.species].type===boxType));
  if(boxSort==='level')list=[...list].sort((a,b)=>b.level-a.level);
  else if(boxSort==='name')list=[...list].sort((a,b)=>name(a.species).localeCompare(name(b.species),'de'));
  else if(boxSort==='type')list=[...list].sort((a,b)=>M.SPECIES[a.species].type.localeCompare(M.SPECIES[b.species].type)||b.level-a.level);
  const sorts=[['new','Neueste'],['level','Level'],['name','Name'],['type','Typ']];
  const team='<div class="box-team">'+state.team.map(m=>boxTile(m,'team')).join('')+Array.from({length:M.MAX_TEAM-state.team.length},()=>'<span class="box-tile empty"></span>').join('')+'</div>';
- const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1||state.reserve.some(m=>m.fav)?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+(state.reserve.some(m=>m.fav)?'<button data-action="boxtype" data-id="fav" class="'+(boxType==='fav'?'on':'')+'">★ Favoriten</button>':'')+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div><div class="box-grid">'+[...list.filter(m=>m.fav),...list.filter(m=>!m.fav)].map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Weedmons landen hier, wenn dein Team voll ist.</p>';
+ const box=state.reserve.length?'<div class="box-tools"><div class="box-sorts">'+sorts.map(([k,l])=>'<button data-action="boxsort" data-id="'+k+'" class="'+(boxSort===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(types.length>1||state.reserve.some(m=>m.fav)||shinyN?'<div class="box-sorts types"><button data-action="boxtype" data-id="all" class="'+(boxType==='all'?'on':'')+'">Alle</button>'+(state.reserve.some(m=>m.fav)?'<button data-action="boxtype" data-id="fav" class="'+(boxType==='fav'?'on':'')+'">★ Favoriten</button>':'')+(shinyN?'<button data-action="boxtype" data-id="shiny" class="shiny-tab '+(boxType==='shiny'?'on':'')+'">✦ Shinys ('+shinyN+')</button>':'')+types.map(t=>'<button data-action="boxtype" data-id="'+t+'" class="'+(boxType===t?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+'</div>'+(boxType==='shiny'?'<p class="dialog-sub">✦ '+shinyN+' schillernde Weedmons'+(state.team.some(m=>m.shiny)?' – davon '+state.team.filter(m=>m.shiny).length+' im Team (oben)':'')+'</p>':'')+'<div class="box-grid">'+[...list.filter(m=>m.fav),...list.filter(m=>!m.fav)].map(m=>boxTile(m,'reserve')).join('')+'</div>':'<p class="dialog-sub">Deine Box ist noch leer. Gefangene Weedmons landen hier, wenn dein Team voll ist.</p>';
  show('box',heading('📦 Weedmon-Box',state.team.length+state.reserve.length+' Weedmons · '+state.caught.length+' Arten',closeBtn)+(note?'<p class="board-note">'+note+'</p>':'')+'<h3>Team ('+state.team.length+'/'+M.MAX_TEAM+')</h3>'+team+boxDetail()+'<h3>Box ('+state.reserve.length+')</h3>'+box);
 }
 function boxAction(action,id){
@@ -196,7 +197,7 @@ function giveAway(id){
 }
 function receive(data){
  if(!data||!M.isSpecies(data.species)||M.SPECIES[data.species].boss)throw new Error('Ungültiges Weedmon vom Server.');
- const mon=M.recruit(state,data.species,Math.max(1,Math.min(100,data.level|0)));
+ const mon=M.recruit(state,data.species,Math.max(1,Math.min(M.MAX_LEVEL,data.level|0)));
  if(data.shiny){mon.shiny=true;if(!state.shinies.includes(data.species))state.shinies.push(data.species);}
  return mon;
 }
@@ -425,7 +426,7 @@ function spriteClass(side,mon){
 const isBoss=()=>!!(battle.wild.boss||M.SPECIES[battle.enemy.species].boss);
 function battleXp(){
  const g=battle.xpGain,mon=g&&[...state.team,...state.reserve].find(m=>m.id===g.id);if(!mon)return '';
- const need=M.threshold(mon.level),up=mon.level-g.level,to=mon.level>=100?100:Math.round(mon.xp/need*100),from=up?0:Math.round(g.xp/M.threshold(g.level)*100);
+ const need=M.threshold(mon.level),up=mon.level-g.level,to=mon.level>=M.MAX_LEVEL?100:Math.round(mon.xp/need*100),from=up?0:Math.round(g.xp/M.threshold(g.level)*100);
  return '<div class="battle-xp">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="battle-xp-info"><div class="xp-caption"><strong>'+name(mon.species)+' · Lv. '+(up?g.level+' → '+mon.level:mon.level)+'</strong>'+(up?'<span class="lvl-up">LEVEL UP!</span>':'<span>+'+(mon.xp-g.xp)+' EP</span>')+'</div><div class="xp-track big"><span style="--from:'+from+'%;--to:'+to+'%"></span></div><small>EP '+(mon.level>=100?'Max.':mon.xp+' / '+need)+'</small></div></div>';
 }
 function battleButtons(ours){

@@ -185,3 +185,11 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.ok(M.rumorDone(st,r.key));assert.equal(st.rumors.length,0);
  console.log('Rumors OK');
 }
+{ // Max-Level 250
+ const assert=require('assert'),M=require('../src/monsters.js');
+ assert.equal(M.MAX_LEVEL,250);
+ const st=M.normalize({version:1,team:[{id:1,species:'hainfenn',level:180,hp:999,xp:0}]});assert.equal(st.team[0].level,180);
+ const mon=st.team[0];mon.level=99;for(let i=0;i<400;i++)M.gainXP(mon,100000);assert.equal(mon.level,250);
+ assert.ok(M.normalize({version:1,team:[{id:1,species:'hainfenn',level:999,hp:1,xp:0}]}).team[0].level===250);
+ console.log('Level 250 OK');
+}

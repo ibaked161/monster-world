@@ -23,7 +23,7 @@ begin
     raise exception 'Ungültiges Monster';
   end if;
   begin lv := (p ->> 'level')::int; exception when others then lv := null; end;
-  if lv is null or lv < 1 or lv > 100 then raise exception 'Ungültiges Level'; end if;
+  if lv is null or lv < 1 or lv > 250 then raise exception 'Ungültiges Level'; end if;
   return jsonb_build_object('species', sp, 'level', lv, 'shiny', coalesce((p ->> 'shiny')::boolean, false));
 end;
 $function$;

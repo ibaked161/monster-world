@@ -286,6 +286,7 @@ const KEY='mw-monsters-v1';
 const MAX_TEAM=6, REFILL=10, GIFT=3;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const maxHP=(id,level)=>20+level*5+SPECIES[id].hp;
+const MAX_LEVEL=250;
 const threshold=level=>12+level*10;
 /* ---------- Wesen & Freundschaft ---------- */
 const NATURES={
@@ -320,7 +321,7 @@ function normalize(raw){
  const result=fresh(), seen=new Set();
  if(root.MWAdventure)result.adventure=root.MWAdventure.normalize(raw.adventure);
  const read=list=>Array.isArray(list)?list.filter(m=>m&&isSpecies(m.species)&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
-  const level=clamp(Number.isInteger(m.level)?m.level:1,1,100);
+  const level=clamp(Number.isInteger(m.level)?m.level:1,1,MAX_LEVEL);
   const extra={nature:NATURES[m.nature]?m.nature:seedNature(m.id,m.species),friend:clamp(Number.isInteger(m.friend)?m.friend:30,0,FRIEND_MAX)};if(m.fav===true)extra.fav=true;if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
   return {...extra,id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
  }):[];
@@ -347,7 +348,7 @@ function normalize(raw){
  result.bountyDone=Array.isArray(raw.bountyDone)?raw.bountyDone.filter(k=>typeof k==='string').map(k=>k.slice(0,60)).slice(-300):[];
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
- if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,100),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
+ if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,MAX_LEVEL),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
  result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.houseLoot=Array.isArray(raw.houseLoot)?[...new Set(raw.houseLoot.filter(k=>typeof k==='string'&&/^h:-?\d{1,8},-?\d{1,8}:[01]:(gold|item|chest|rare)$/.test(k)))]:[];result.flags=keys(raw.flags);
  result.ownedSkins=[...new Set(['neon',...(Array.isArray(raw.ownedSkins)?raw.ownedSkins.filter(isHeroSkin):[])])];
  if(result.ownedSkins.includes(raw.heroSkin))result.heroSkin=raw.heroSkin;
@@ -357,7 +358,7 @@ function normalize(raw){
  if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read,...(typeof m.done==='string'?{done:m.done.slice(0,400)}:{})}));
  if(Array.isArray(raw.sqTaken))result.sqTaken=raw.sqTaken.filter(k=>typeof k==='string'&&k.length<40).slice(-200);
  if(Array.isArray(raw.sideQuests))result.sideQuests=raw.sideQuests.filter(q=>q&&typeof q.id==='string'&&MQ_KINDS[q.kind]&&TYPES.includes(q.type)&&Number.isInteger(q.goal)&&q.goal>0&&Number.isInteger(q.base)&&q.base>=0&&Number.isInteger(q.gold)&&q.gold>=0&&ITEMS[q.item]&&Number.isInteger(q.count)).slice(0,SQ_MAX).map(q=>({id:q.id.slice(0,40),kind:q.kind,type:q.type,goal:Math.min(q.goal,999),base:q.base,from:String(q.from||'').slice(0,40),gold:Math.min(q.gold,5000),item:q.item,count:Math.min(q.count,10),told:!!q.told}));
- if(Array.isArray(raw.rumors))result.rumors=raw.rumors.filter(r=>r&&typeof r.key==='string'&&isSpecies(r.species)&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&Number.isInteger(r.level)).slice(0,RUMOR_MAX).map(r=>({key:r.key.slice(0,40),species:r.species,level:clamp(r.level,1,100),x:r.x,y:r.y,town:String(r.town||'').slice(0,40),t:Number.isFinite(r.t)?r.t:Date.now()}));
+ if(Array.isArray(raw.rumors))result.rumors=raw.rumors.filter(r=>r&&typeof r.key==='string'&&isSpecies(r.species)&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&Number.isInteger(r.level)).slice(0,RUMOR_MAX).map(r=>({key:r.key.slice(0,40),species:r.species,level:clamp(r.level,1,MAX_LEVEL),x:r.x,y:r.y,town:String(r.town||'').slice(0,40),t:Number.isFinite(r.t)?r.t:Date.now()}));
  if(Array.isArray(raw.rumorDone))result.rumorDone=raw.rumorDone.filter(k=>typeof k==='string'&&k.length<=40).slice(-200);
  if(Array.isArray(raw.cosmetics))result.cosmetics=[...new Set(raw.cosmetics.filter(id=>COSMETICS.some(c=>c.id===id)))];
  if(Array.isArray(raw.msgDeleted))result.msgDeleted=raw.msgDeleted.filter(k=>typeof k==='string'&&k.length<=40).slice(-400);
@@ -574,15 +575,15 @@ function gainXP(mon,amount){
  const old=mon.level;
  if(natureOf(mon)==='lernbegierig')amount=Math.round(amount*1.15);
  mon.xp+=amount;
- while(mon.level<100&&mon.xp>=threshold(mon.level)){
+ while(mon.level<MAX_LEVEL&&mon.xp>=threshold(mon.level)){
   mon.xp-=threshold(mon.level);const previous=maxHP(mon.species,mon.level);
   mon.level++;
  }
  if(mon.level>old)mon.hp=maxHP(mon.species,mon.level); // Level-Up heilt vollständig
- if(mon.level===100)mon.xp=Math.min(mon.xp,threshold(100)-1);
+ if(mon.level>=MAX_LEVEL)mon.xp=Math.min(mon.xp,threshold(MAX_LEVEL)-1);
  return mon.level-old;
 }
-function canUse(item,mon){const it=ITEMS[item];if(!it||!mon)return false;const max=maxHP(mon.species,mon.level);if(it.kind==='heal')return mon.hp>0&&mon.hp<max;if(it.kind==='revive')return mon.hp===0;if(it.kind==='level')return mon.hp>0&&mon.level<100;if(it.kind==='friend')return (mon.friend|0)<FRIEND_MAX;if(it.kind==='status')return mon.hp>0&&!!mon.status&&(it.cures==='all'||it.cures===mon.status);return false;}
+function canUse(item,mon){const it=ITEMS[item];if(!it||!mon)return false;const max=maxHP(mon.species,mon.level);if(it.kind==='heal')return mon.hp>0&&mon.hp<max;if(it.kind==='revive')return mon.hp===0;if(it.kind==='level')return mon.hp>0&&mon.level<MAX_LEVEL;if(it.kind==='friend')return (mon.friend|0)<FRIEND_MAX;if(it.kind==='status')return mon.hp>0&&!!mon.status&&(it.cures==='all'||it.cures===mon.status);return false;}
 const USABLE=Object.keys(ITEMS).filter(k=>ITEMS[k].kind);
 const HEALER_STOCK=['potion','hyperpotion','superpotion','revive','antidote','burnheal','poisonheal','iceheal','paraheal'];
 function canEvolve(mon){const e=SPECIES[mon.species].evolve;return !!e&&mon.level>=e.level;}
@@ -807,7 +808,7 @@ function useItem(state,item,mon){
   if(mon.hp>0)return false;
   mon.hp=Math.ceil(max/2);
  }else if(it.kind==='level'){
-  if(mon.hp<=0||mon.level>=100)return false;
+  if(mon.hp<=0||mon.level>=MAX_LEVEL)return false;
   gainXP(mon,threshold(mon.level)-mon.xp);
  }else if(it.kind==='friend'){
   if((mon.friend|0)>=FRIEND_MAX)return false;
@@ -967,7 +968,7 @@ function areaWild(world,x,y,seed,rare){
  const list=rare?(pool.rare.length?pool.rare:pool.elite.length?pool.elite:normal.length?normal:pool.old):(normal.length?normal:pool.old);
  return {species:list[Math.floor(seed*list.length)%list.length],level};
 }
-const api={RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 
