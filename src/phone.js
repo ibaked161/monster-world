@@ -319,13 +319,14 @@ function adventureAction(id){
  }
  if(id==='ghost'&&p.kind==='ghost'&&!s.done[p.id]&&A.fullMoon(Date.now())){fight(A.encounter(p,'ghost'),'ghost',Game.region());return;}
 }
+let listScroll=0,restoreScroll=null;
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
  screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
- screenEl.scrollTop=0;updateBadge();
+ screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
 overlay.addEventListener('click',e=>{
  if(e.target===overlay){close();return;}
@@ -333,7 +334,7 @@ overlay.addEventListener('click',e=>{
  const p=b.dataset.p;
  if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
- if(b.dataset.beast){detail=b.dataset.beast;render();return;}
+ if(b.dataset.beast){listScroll=screenEl.scrollTop;detail=b.dataset.beast;render();return;}
  if(b.dataset.msg){detail=b.dataset.msg;render();return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
  if(p==='adv'&&app==='adventure'){adventureAction(b.dataset.id);return;}
@@ -343,7 +344,7 @@ overlay.addEventListener('click',e=>{
  if(p==='wall'){try{localStorage.setItem(WALL_KEY,b.dataset.id);}catch{}render();return;}
  if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
  if(p==='opencloud'){app='cloud';fromSettings=true;render();return;}
- if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail)detail=null;else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else if(app==='cloud'&&fromSettings){app='settings';fromSettings=false;}else app='home';render();return;}
+ if(p==='back'){if(itemPick){itemPick=null;itemMsg='';}else if(detail){detail=null;restoreScroll=listScroll;}else if(photoView)photoView=null;else if(tradeMode){tradeMode='';tradeView=null;}else if(app==='cloud'&&fromSettings){app='settings';fromSettings=false;}else app='home';render();return;}
  if(p==='equipskin'&&app==='skins'){if(M.equipSkin(S(),b.dataset.id))MonsterUI.save();render();return;}
  if(p==='camera'){close();Game.camera(true);return;}
  if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
