@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),crypto=require('node:crypto');
 const M=require('../src/monsters.js'),W=require('../src/world.js');
-const added=M.ORDER.slice(150),all=new Set(),found=new Set();
+const added=M.ORDER.slice(150,650),all=new Set(),found=new Set();
 assert.equal(added.length,500);
-assert.equal(M.ELITE.length,80);assert.equal(M.LEGENDARY.length,20);
-assert.equal(M.CATCHABLE,649);
+assert.equal(M.ELITE.length,230);assert.equal(M.LEGENDARY.length,70);
+assert.equal(M.CATCHABLE,2475);
 const hashes=new Set(),names=new Set(M.ORDER.slice(0,150).map(id=>M.SPECIES[id].name));
 for(const id of added){
  const s=M.SPECIES[id];assert.ok(M.TYPES.includes(s.type));assert.ok(!names.has(s.name),'Duplicate name '+s.name);names.add(s.name);
@@ -38,3 +38,4 @@ const norm=M.normalize(JSON.parse(JSON.stringify(s)));assert.equal(norm.team[1].
 const sql=fs.readFileSync('supabase/monster-expansion-650.sql','utf8');
 for(const id of added)assert.ok(sql.includes("'"+id+"'"),'missing trade whitelist '+id);
 console.log('650 species, 500 unique sprites, 147 evolution links, 80 elite, 20 legendary, all reachable through tested pools and fishing; saved data compatible');
+

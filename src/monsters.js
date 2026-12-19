@@ -155,7 +155,7 @@ const SPECIES = {
 };
 const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'];
 /* Neue eigenständige Arten (650 Gesamtarten). */
-const MEGA=typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies;
+const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000)};
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
@@ -402,7 +402,7 @@ const CATCHABLE=ORDER.filter(id=>!SPECIES[id].boss).length;
 const ACH=[
  ['catch','🎯','Fänger','Monster gefangen',s=>s.stats.catches,[1,10,50,100,250]],
  ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
- ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,CATCHABLE]],
+ ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,649,1000,1500,2000,CATCHABLE]],
  ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
  ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
  ['bounty','📋','Kopfgeldjäger','Kopfgelder kassiert',s=>s.stats.bounties||0,[1,10,50]],
@@ -648,6 +648,7 @@ for(const [id,sp] of Object.entries(MEGA)){
  if(sp.fishOnly){for(const area of ['default','Sumpf','Höhle'])FISH[area].push(id);}
 }
 const SPAWN_POOLS=Object.fromEntries(Object.entries(POOLS).map(([area,ids])=>[area,{
+ byLevel:[],
  old:ids.filter(id=>!MEGA[id]&&!SPECIES[id].rare),
  rare:ids.filter(id=>!MEGA[id]&&SPECIES[id].rare),
  normal:ids.filter(id=>MEGA[id]&&!SPECIES[id].elite&&!SPECIES[id].legendary&&!SPECIES[id].fishOnly),
@@ -678,7 +679,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
   // Legendary encounters are catchable; they never inherit the non-catchable boss flag.
   const legend=level>=42&&pool.legendary.length&&roll<.004;
   const elite=level>=24&&pool.elite.length&&roll<.055;
-  const normal=pool.normal.filter(id=>SPECIES[id].minLevel<=level);
+  const normal=pool.byLevel[level]||(pool.byLevel[level]=pool.normal.filter(id=>SPECIES[id].minLevel<=level));
   const choices=legend?pool.legendary:elite?pool.elite:level>=18&&pool.rare.length&&roll<.13?pool.rare:normal.length&&world.hash(bx,by,85)<.65?normal:pool.old;
   let species=choices[Math.floor(world.hash(bx,by,74)*choices.length)];
   if(!legend&&!elite){
@@ -697,5 +698,6 @@ function wilds(world,x0,y0,x1,y1,options={}){
 const api={HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
+
 
 

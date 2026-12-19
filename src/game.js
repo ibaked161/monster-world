@@ -11,14 +11,14 @@ const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 const chunkCache=new Map();let visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
-function wildSprite(id){if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
+function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
 function shinySprite(id){
  if(shinySprites.has(id))return shinySprites.get(id);
- const img=wildSprite(id);if(!img?.complete||!img.naturalWidth)return null;
- const n=Math.min(96,img.naturalWidth||64),c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(img,0,0,n,n);
+ const img=wildSprite(id);if(!img||(!img.getContext&&(!img.complete||!img.naturalWidth)))return null;
+ const n=Math.min(96,img.naturalWidth||img.width||64),c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(img,0,0,n,n);
  try{const d=g.getImageData(0,0,n,n),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2];p[i]=Math.min(255,b*0.9+gg*0.25);p[i+1]=Math.min(255,r*0.75+40);p[i+2]=Math.min(255,gg*0.9+r*0.2)}g.putImageData(d,0,0);}catch{}
- shinySprites.set(id,c);return c;
+ shinySprites.set(id,c);if(shinySprites.size>256)shinySprites.delete(shinySprites.keys().next().value);return c;
 }
 /* Spielzeit: 1 echte Minute = 1 Spielstunde */
 function gameHour(){return (Date.now()/60000)%24;}
@@ -527,7 +527,7 @@ function drawIndoor(){
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawActor:(e,x,y)=>{
-  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img?.complete&&img.naturalWidth)ctx.drawImage(img,x-10,y-20,20,20);return;}
+  if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))ctx.drawImage(img,x-10,y-20,20,20);return;}
   drawNpcArt(interiorNpc(i,e),x,y,'down');
   bubble(x,y-28,'…','#ecd58d');
  }});
@@ -731,6 +731,7 @@ restoreInterior();updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();
+
 
 
 

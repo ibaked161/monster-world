@@ -2,7 +2,7 @@
 'use strict';
 const M=MWMonsters,$=id=>document.getElementById(id);
 const overlay=$('monsterOverlay'),content=$('monsterContent');
-const sprite=id=>'assets/monsters/'+id+'.png';
+
 const state=M.load(localStorage);
 const later=(fn,ms)=>setTimeout(fn,ms);
 let battle=null,screen='',hooks={},menuTab='team',dexPick=null,bagItem=null,tomTip=0,jostTip=0,evolveQueue=[],evolveStep=null;
@@ -23,7 +23,7 @@ function updateHUD(){
 const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
 const rarity=id=>M.SPECIES[id].legendary?'<span class="rarity legendary">✦ Legendär</span>':M.SPECIES[id].elite?'<span class="rarity elite">◆ Elite</span>':'';
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
-function art(id,cls=''){return '<img class="monster-art '+cls+'" src="'+sprite(id)+'" alt="'+name(id)+'">';}
+function art(id,cls=''){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id)+' alt="'+name(id)+'">';}
 function hp(mon){
  const max=M.maxHP(mon.species,mon.level),percent=Math.round(mon.hp/max*100);
  return '<div class="hp-caption"><span>KP</span><span>'+mon.hp+' / '+max+'</span></div><div class="hp-track" role="progressbar" aria-label="Kraftpunkte" aria-valuenow="'+mon.hp+'" aria-valuemax="'+max+'"><span class="'+(percent<25?'low':percent<55?'medium':'')+'" style="width:'+percent+'%"></span></div>';
@@ -633,5 +633,6 @@ function init(callbacks){
 }
 window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
+
 
 
