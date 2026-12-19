@@ -224,7 +224,7 @@ function talk(arg){
  }else if(npc.role==='healer'){
   const here=healerPlace(npc),isNew=M.learnHealer(state,here.key,here.label,here.x,here.y);if(isNew)setSave();
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
-  const travel=[['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
+  const travel=[['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Monster sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(npc.role==='photographer')renderPhotoJobs();
@@ -276,7 +276,8 @@ function shopSkinCards(){
 }
 function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
- const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret);
+ const village=shopNpc?.home&&!shopNpc.home.town;
+ const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone'));
  const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
  show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():items)+(who.kind==='nightshop'?eggCard():''));
@@ -624,10 +625,10 @@ content.addEventListener('click',event=>{
   if(action==='arenafight'){if(currentArena)startArena(currentArena);return;}
   if(action==='accept'){M.acceptQuest(state);setSave();const q=M.questInfo(state);hooks.say?.('Neue Aufgabe: '+q.quest.title);close();}
   else if(action==='nextquest')talk('ruben');
-  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel kaufen'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
+  else if(action==='heal'){M.heal(state);const g=M.gift(state);setSave();dialog(talking||homeNpc('lina'),'Fertig! Dein Team ist wieder topfit.'+(g?' Und weil deine Tasche leer ist, schenke ich dir '+g+' Fangsteine.':'')+' Pass gut auf euch auf!',[['close','Danke!',true],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])]);}
   else if(action==='travel')renderTravel();
   else if(action==='bounties')renderBoard();
-  else if(action==='healshop')renderShop('Tränke, Beleber und Mittel gegen jeden Statuseffekt. Was brauchst du?',talking,M.HEALER_STOCK);
+  else if(action==='healshop'){const town=!!talking?.home?.town;renderShop('Tränke, Beleber, Mittel gegen jeden Statuseffekt und Fangsteine'+(town?' – hier in der Stadt sogar Supersteine':'')+'. Was brauchst du?',talking,[...M.HEALER_STOCK,'stone',...(town?['superstone']:[])]);}
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
  }

@@ -192,7 +192,7 @@ const ITEMS={
  freundkeks:{name:'Freundschaftskeks',price:180,text:'Stärkt die Freundschaft deutlich (+40).',icon:'🍪',kind:'friend',secret:true}
 };
 /* ---------- Geheimnisvoller Händler (nur nachts) ---------- */
-const NIGHT_STOCK=['sternbonbon','freundkeks','superstone','superpotion','revive'];
+const NIGHT_STOCK=['sternbonbon','freundkeks','stone','superstone','superpotion','revive'];
 const EGG_PRICE=900,EGG_STEPS=350,EGG_MAX=3;
 function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega;});}
 function buyEgg(state,random=Math.random){
