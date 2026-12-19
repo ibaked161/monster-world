@@ -53,6 +53,17 @@ function pickOnMap(e){
 /* ---------- Bestiarium ---------- */
 const known=id=>S().seen.includes(id)||S().caught.includes(id);
 const HABITAT_NAMES={default:'Grüne Weiten'};
+/* Entwicklungskette: alle Stufen mit Level, unbekannte als ??? */
+function evoChain(id){
+ const SP=M.SPECIES;
+ let root=id,guard=0;while(SP[root].from&&SP[SP[root].from]&&guard++<8)root=SP[root].from;
+ const chain=[root];guard=0;while(SP[chain[chain.length-1]].evolve&&guard++<8)chain.push(SP[chain[chain.length-1]].evolve.into);
+ if(chain.length<2)return '<h3 class="app-h">Entwicklung</h3><p class="beast-line">Dieses Weedmon entwickelt sich nicht weiter.</p>';
+ const stage=x=>'<div class="evo-stage'+(x===id?' here':'')+'">'+(known(x)?'<img '+MWMonsterArt.attrs(x)+' alt="">':'<span class="evo-unknown">?</span>')+'<small>'+(known(x)?esc(SP[x].name):'???')+'</small></div>';
+ let html='';chain.forEach((x,k)=>{if(k)html+='<div class="evo-arrow">➜<small>Lv. '+SP[chain[k-1]].evolve.level+'</small></div>';html+=stage(x);});
+ const ev=SP[id].evolve;
+ return '<h3 class="app-h">Entwicklung</h3><div class="evo-chain">'+html+'</div><p class="beast-line">'+(ev?'Entwickelt sich ab <strong>Level '+ev.level+'</strong> zu '+(known(ev.into)?esc(SP[ev.into].name):'???')+'.':'Letzte Entwicklungsstufe.')+'</p>';
+}
 function habitats(id){return Object.entries(M.POOLS).filter(([,l])=>l.includes(id)).map(([k])=>HABITAT_NAMES[k]||k);}
 function weakTo(type){return Object.keys(M.STRONG).filter(t=>M.STRONG[t].includes(type));}
 function statBar(label,v){return '<div class="stat-row"><span>'+label+'</span><div><i style="width:'+Math.min(100,v*9)+'%"></i></div></div>';}
@@ -63,13 +74,12 @@ function dexApp(){
   if(!known(id))return bar('#'+String(i).padStart(2,'0')+' ???')+'<div class="beast-unknown">?</div><p class="app-note">Über dieses Weedmon weißt du noch nichts. Kämpfe gegen es oder fange es, um Infos freizuschalten.</p>';
   const hab=habitats(id),evo=sp.evolve,from=sp.from;
   return bar('#'+String(i).padStart(2,'0')+' '+esc(sp.name))+'<div class="beast-hero"><img '+MWMonsterArt.attrs(id)+' alt="'+esc(sp.name)+'">'+(s.shinies.includes(id)?'<img class="shiny" '+MWMonsterArt.attrs(id)+' alt="Schillernd">':'')+'<div>'+badge(sp.type)+(sp.legendary?'<span class="rarity legendary">✦ Legendär</span>':sp.elite?'<span class="rarity elite">◆ Elite</span>':'')+(s.shinies.includes(id)?'<span class="owned shiny-owned">✦ schillernd gefangen</span>':'')+(s.caught.includes(id)?'<span class="owned">◆ gefangen</span>':'<span class="owned faint">nur gesehen</span>')+'</div></div>'+
-  '<p class="beast-text">'+esc(sp.dex||'')+'</p>'+
+  '<p class="beast-text">'+esc(sp.dex||'')+'</p>'+evoChain(id)+
   '<div class="beast-counts"><div><strong>'+(s.fought[id]||0)+'</strong><small>bekämpft</small></div><div><strong>'+(s.defeated[id]||0)+'</strong><small>besiegt</small></div><div><strong>'+(s.caughtBy[id]||0)+'</strong><small>gefangen</small></div></div>'+
   '<h3 class="app-h">Werte</h3>'+statBar('KP',sp.hp)+statBar('Angriff',sp.attack)+statBar('Verteidigung',sp.defense)+
   '<h3 class="app-h">Typ</h3><p class="beast-line">Stark gegen: '+((M.STRONG[sp.type]||[]).map(badge).join(' ')||'–')+'</p><p class="beast-line">Anfällig für: '+(weakTo(sp.type).map(badge).join(' ')||'–')+'</p>'+
   '<h3 class="app-h">Attacken</h3>'+M.learnset(id).map(m=>'<p class="beast-line move-row"><span>Lv. '+m.level+'</span><strong>'+esc(m.name)+'</strong> '+badge(m.type)+(m.status?' <em>'+M.STATUS[m.status].name+'</em>':'')+'<small>'+m.power+'</small></p>').join('')+
   (M.mountTypes(id).length?'<h3 class="app-h">Reittier</h3><p class="beast-line">'+M.mountTypes(id).map(t=>({land:'🐾 Man kann darauf reiten.',swim:'🌊 Trägt dich übers Wasser.',fly:'🪽 Kann mit dir fliegen (ab '+M.FLY_BADGES+' Orden).'})[t]).join(' ')+'</p>':'')+
-  (evo||from?'<h3 class="app-h">Entwicklung</h3><p class="beast-line">'+(from?'Entwickelt sich aus '+(known(from)?esc(M.SPECIES[from].name):'???')+'. ':'')+(evo?'Entwickelt sich ab Lv. '+evo.level+' zu '+(known(evo.into)?esc(M.SPECIES[evo.into].name):'???')+'.':'')+'</p>':'')+
   '<h3 class="app-h">Lebensraum</h3><p class="beast-line">'+(sp.boss?'Mooswald (einzigartig)':sp.from?'Durch Entwicklung'+(hab.length?' · '+esc(hab.join(', ')):''):sp.fishOnly?'Beim Angeln':sp.night?'Nachts in der Wildnis':hab.length?esc(hab.join(', '))+(sp.legendary?' · Extrem selten ab Level 42':sp.elite?' · Elite ab Level 24':sp.rare?' · Selten, ab Level 18':''):'Wildnis')+'</p>';
  }
  return bar('Bestiarium','<span class="app-sub">'+found+'/'+total+'</span>')+'<div class="dex-progress"><span style="width:'+Math.round(found/total*100)+'%"></span></div><p class="app-note">Entdeckt '+found+' · Gefangen '+s.caught.length+' von '+total+' Arten</p><div class="beast-grid">'+M.ORDER.map((id,i)=>known(id)?'<button class="beast'+(s.caught.includes(id)?' caught':'')+(s.shinies.includes(id)?' has-shiny':'')+'" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+(s.shinies.includes(id)?' ✦':'')+'</small><img loading="lazy" '+MWMonsterArt.attrs(id)+' alt=""><span>'+esc(M.SPECIES[id].name)+'</span></button>':'<button class="beast unknown" data-beast="'+id+'"><small>#'+String(i+1).padStart(2,'0')+'</small><b>?</b><span>???</span></button>').join('')+'</div>';

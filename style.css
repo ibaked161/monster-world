@@ -419,3 +419,11 @@ img{-webkit-user-drag:none}
 .xp-caption{display:flex;justify-content:space-between;font-size:11px;color:#b9d3c0;margin-top:4px}
 .xp-track{height:5px;border-radius:4px;background:#102419;border:1px solid #3f5a6b;overflow:hidden;margin-bottom:2px}
 .xp-track>span{display:block;height:100%;background:linear-gradient(90deg,#5fb4ff,#8fd8ff);transition:width .25s}
+.evo-chain{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#00000014;border-radius:12px;padding:8px 4px;margin:4px 0 6px}
+.evo-stage{display:flex;flex-direction:column;align-items:center;gap:2px;width:72px;padding:4px;border-radius:10px;border:1px solid transparent}
+.evo-stage img{width:46px;height:46px;image-rendering:pixelated;object-fit:contain}
+.evo-stage small{font-size:11px;font-weight:700;text-align:center;line-height:1.1}
+.evo-stage.here{border-color:#d9a441;background:#ffd36a26}
+.evo-unknown{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;opacity:.45;border:2px dashed currentColor;border-radius:10px}
+.evo-arrow{display:flex;flex-direction:column;align-items:center;font-size:16px;opacity:.85}
+.evo-arrow small{font-size:10px;font-weight:800;white-space:nowrap}
