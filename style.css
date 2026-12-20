@@ -639,3 +639,6 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 .nick-edit{display:flex;align-items:center;gap:5px;margin:5px 0 6px;width:100%;max-width:100%;box-sizing:border-box}
 .nick-edit input{flex:1 1 auto;min-width:0;width:0!important;box-sizing:border-box;height:34px;padding:0 10px;border-radius:9px;border:2px solid #8fcf8f;background:#fffdf6;color:#1d2420;font:inherit;font-size:16px;font-weight:700}
 .nick-edit button{flex:0 0 auto;width:38px!important;min-width:0!important;height:34px!important;min-height:0!important;padding:0!important;margin:0!important;font-size:15px!important;border-radius:9px!important}
+/* Karten-Kurzbefehl unter dem Handy-Knopf */
+.header-actions{position:relative}
+#mapShortcut{position:absolute;right:0;top:calc(100% + 8px);width:44px;height:44px;padding:0!important;display:grid;place-items:center;font-size:21px;border-radius:13px;pointer-events:auto}

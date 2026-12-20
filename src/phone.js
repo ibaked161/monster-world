@@ -570,6 +570,7 @@ setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
 setTimeout(function dailyPop(){try{const s=S();if(!s.team.length||M.dailyStatus(s).claimed)return;if(MonsterUI.busy()){setTimeout(dailyPop,4000);return;}open('daily');}catch{}},2500);
 setInterval(()=>{if(!overlay.hidden&&app==='radar'){const top=screenEl.scrollTop;render();screenEl.scrollTop=top;}},2500);
 applyTheme();
+$('mapShortcut')?.addEventListener('click',e=>{e.stopPropagation();if(window.MonsterUI?.busy?.())return;open('map');});
 window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
