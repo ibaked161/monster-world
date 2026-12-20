@@ -245,7 +245,7 @@ function itemsApp(){
  if(itemPick){
   const it=M.ITEMS[itemPick],all=[...s.team,...s.reserve];
   return bar(esc(it.name))+note+'<p class="app-note">'+esc(it.text)+' Du hast noch <strong>'+count(itemPick)+'</strong>. Für welches Weedmon?</p><div class="trade-list">'+all.map(m=>{const ok=M.canUse(itemPick,m),max=M.maxHP(m.species,m.level),st=m.status?M.STATUS[m.status]:null;
-   return '<button class="trade-mon item-target" data-p="useon" data-id="'+m.id+'"'+(ok&&count(itemPick)?'':' disabled')+'><img '+MWMonsterArt.attrs(m.species)+' alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+esc(M.SPECIES[m.species].name)+' · Lv. '+m.level+'</strong><small>'+m.hp+' / '+max+' KP'+(st?' · '+st.name:'')+'</small><i class="mini-hp"><b style="width:'+Math.round(m.hp/max*100)+'%"></b></i></span></button>';}).join('')+'</div>';
+   return '<button class="trade-mon item-target" data-p="useon" data-id="'+m.id+'"'+(ok&&count(itemPick)?'':' disabled')+'><img '+MWMonsterArt.attrs(m.species)+' alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+esc(M.monName(m))+' · Lv. '+m.level+'</strong><small>'+m.hp+' / '+max+' KP'+(st?' · '+st.name:'')+'</small><i class="mini-hp"><b style="width:'+Math.round(m.hp/max*100)+'%"></b></i></span></button>';}).join('')+'</div>';
  }
  return bar('Items','<span class="app-sub">🪙 '+s.gold+'</span>')+note+ITEM_GROUPS.map(([title,ids])=>'<h3 class="app-h">'+title+'</h3><div class="item-grid">'+ids.map(id=>{const it=M.ITEMS[id],n=count(id),usable=M.USABLE.includes(id);
   return '<button class="item-tile'+(n?'':' empty')+'" data-p="'+(usable?'pickitem':'iteminfo')+'" data-id="'+id+'"><span class="item-icon '+id+'">'+it.icon+'</span><strong>'+esc(it.name)+'</strong><small>'+esc(it.text)+'</small><em>×'+n+'</em></button>';}).join('')+'</div>').join('')+
@@ -286,7 +286,7 @@ function achApp(){
 }
 /* ---------- Tausch ---------- */
 let tradeMode='',tradeView=null,tradeMsg='',tradeBusy=false;
-function monRow(m,action){return '<button class="trade-mon" data-p="'+action+'" data-id="'+m.id+'"><img '+MWMonsterArt.attrs(m.species)+' alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+(m.shiny?'✦ ':'')+esc(M.SPECIES[m.species].name)+'</strong><small>Lv. '+m.level+'</small></span></button>';}
+function monRow(m,action){return '<button class="trade-mon" data-p="'+action+'" data-id="'+m.id+'"><img '+MWMonsterArt.attrs(m.species)+' alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+(m.shiny?'✦ ':'')+esc(M.monName(m))+'</strong><small>Lv. '+m.level+'</small></span></button>';}
 function tradeApp(){
  const s=S(),all=[...s.team,...s.reserve],note=tradeMsg?'<p class="app-note'+(/Fehler|nicht|keine|Ungültig|Unbekannt/i.test(tradeMsg)?' warn':'')+'">'+tradeMsg+'</p>':'';
  if(tradeMode==='offer')return bar('Weedmon anbieten')+note+'<p class="app-note">Welches Weedmon willst du anbieten? Es verlässt dein Team, bis der Tausch fertig ist oder du ihn abbrichst.</p><div class="trade-list">'+all.map(m=>monRow(m,'offerpick')).join('')+'</div>';
@@ -302,8 +302,8 @@ async function checkTrades(silent){
  const s=S();if(!s.trades.length)return;
  for(const t of [...s.trades]){
   const r=await MWOnline.Trade.collect(t.code);
-  if(r?.status==='done'&&r.mon){const m=MonsterUI.receive(r.mon);s.trades=s.trades.filter(x=>x.code!==t.code);s.stats.trades++;M.message(s,'tr'+t.code,'Tauschbörse','Tausch abgeschlossen!',r.from+' hat dein '+M.SPECIES[t.mon.species].name+' genommen. Du hast dafür '+M.SPECIES[m.species].name+' (Lv. '+m.level+') bekommen!');tradeMsg='Tausch fertig: Du hast '+esc(M.SPECIES[m.species].name)+' bekommen!';}
-  else if(r?.status==='expired'||r?.status==='cancelled'){const m=MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==t.code);tradeMsg=esc(M.SPECIES[m.species].name)+' ist zurück, das Angebot ist abgelaufen.';}
+  if(r?.status==='done'&&r.mon){const m=MonsterUI.receive(r.mon);s.trades=s.trades.filter(x=>x.code!==t.code);s.stats.trades++;M.message(s,'tr'+t.code,'Tauschbörse','Tausch abgeschlossen!',r.from+' hat dein '+M.SPECIES[t.mon.species].name+' genommen. Du hast dafür '+M.monName(m)+' (Lv. '+m.level+') bekommen!');tradeMsg='Tausch fertig: Du hast '+esc(M.monName(m))+' bekommen!';}
+  else if(r?.status==='expired'||r?.status==='cancelled'){const m=MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==t.code);tradeMsg=esc(M.monName(m))+' ist zurück, das Angebot ist abgelaufen.';}
  }
  MonsterUI.save();if(!silent&&!tradeMsg.startsWith('Tausch fertig'))tradeMsg=tradeMsg==='Bitte warten …'?'Noch hat niemand getauscht.':tradeMsg;
 }
@@ -363,7 +363,7 @@ function adventureApp(){
  if(p.kind==='duel'){
   if(s.done[p.id])return html+'<p>Der Revierkampf ist vorbei.</p>';
   const a=A.encounter(p,'first'),b=A.encounter(p,'second'),winner=a.level>b.level?a:b.level>a.level?b:MW.hash(p.x,p.y,998)<.5?a:b;
-  html+='<div class="place-list">'+[a,b].map(m=>'<div class="place"><img '+MWMonsterArt.attrs(m.species)+' alt=""><strong>'+esc(M.SPECIES[m.species].name)+' · Lv. '+m.level+'</strong></div>').join('')+'</div>';
+  html+='<div class="place-list">'+[a,b].map(m=>'<div class="place"><img '+MWMonsterArt.attrs(m.species)+' alt=""><strong>'+esc(M.monName(m))+' · Lv. '+m.level+'</strong></div>').join('')+'</div>';
   if(s.help[p.id])html+='<p class="app-note">'+esc(M.SPECIES[winner.species].name)+' hat sich durchgesetzt.</p>'+btn('winner','Sieger herausfordern',!MonsterUI.hasTeam());
   else html+=btn('observe','Zuschauen')+btn('support1',esc(M.SPECIES[a.species].name)+' unterstützen',!MonsterUI.hasTeam())+btn('support2',esc(M.SPECIES[b.species].name)+' unterstützen',!MonsterUI.hasTeam());
   return html;
@@ -414,7 +414,7 @@ function statsApp(){
  const max=Math.max(1,...Object.values(byType)),types=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
  const fav=[...all].sort((a,b)=>(b.friend|0)-(a.friend|0)||b.level-a.level)[0],top=[...all].sort((a,b)=>b.level-a.level)[0];
  const tile=(icon,label,val)=>'<div class="st-tile"><span>'+icon+'</span><strong>'+val+'</strong><small>'+label+'</small></div>';
- const monCard=(mon,label,extra)=>mon?'<div class="st-mon"><img '+MWMonsterArt.attrs(mon.species)+' alt=""'+(mon.shiny?' class="shiny"':'')+'><div><small>'+label+'</small><strong>'+(mon.shiny?'✦ ':'')+esc(mon.nick||M.SPECIES[mon.species].name)+'</strong><small>'+extra+'</small></div></div>':'';
+ const monCard=(mon,label,extra)=>mon?'<div class="st-mon"><img '+MWMonsterArt.attrs(mon.species)+' alt=""'+(mon.shiny?' class="shiny"':'')+'><div><small>'+label+'</small><strong>'+(mon.shiny?'✦ ':'')+esc(mon.nick||M.monName(mon))+'</strong><small>'+extra+'</small></div></div>':'';
  return bar('Statistik')
   +'<div class="st-grid">'+tile('⏱️','Spielzeit',(h?h+' Std ':'')+m+' Min')+tile('👣','Gelaufen',(s.stats.steps>=1000?(s.stats.steps/1000).toFixed(1).replace('.',',')+' km':s.stats.steps+' m'))+tile('⚔️','Siege',s.wins)+tile('🎯','Gefangen',s.stats.catches)
   +tile('📖','Arten',s.caught.length+'/'+M.ORDER.length)+tile('✦','Shiny-Arten',s.shinies.length)+tile('🏅','Orden',s.badges.length)+tile('🧢','Trainer besiegt',s.stats.trainers)
@@ -542,7 +542,7 @@ overlay.addEventListener('click',e=>{
  if(p==='camera'){close();Game.camera(true);return;}
  if(p==='pickitem'){if(!count(b.dataset.id)){itemMsg='Davon hast du gerade nichts. Kauf Nachschub bei einem Heiler oder im Laden.';render();return;}itemPick=b.dataset.id;itemMsg='';render();return;}
  if(p==='iteminfo'){itemMsg=esc(M.ITEMS[b.dataset.id].name)+' benutzt du im Kampf über „Fangen“ oder die Tasche.';render();return;}
- if(p==='useon'){const s=S(),m=[...s.team,...s.reserve].find(x=>x.id===+b.dataset.id),before=m?m.hp:0;if(m&&M.useItem(s,itemPick,m)){const it=M.ITEMS[itemPick];const old=m.level;itemMsg=it.kind==='level'?esc(M.SPECIES[m.species].name)+' ist jetzt Level '+m.level+'! ★'+MonsterUI.levelItem(m,old-1).map(n=>' Neue Attacke: '+esc(n)+'!').join(''):it.kind==='friend'?esc(M.SPECIES[m.species].name)+' knuspert den Keks und strahlt dich an! ♥':it.kind==='status'?esc(M.SPECIES[m.species].name)+' ist wieder gesund!':it.kind==='revive'?esc(M.SPECIES[m.species].name)+' ist wieder wach!':esc(M.SPECIES[m.species].name)+' erholt sich (+'+(m.hp-before)+' KP).';MonsterUI.save();if(!count(itemPick))itemPick=null;}render();return;}
+ if(p==='useon'){const s=S(),m=[...s.team,...s.reserve].find(x=>x.id===+b.dataset.id),before=m?m.hp:0;if(m&&M.useItem(s,itemPick,m)){const it=M.ITEMS[itemPick];const old=m.level;itemMsg=it.kind==='level'?esc(M.monName(m))+' ist jetzt Level '+m.level+'! ★'+MonsterUI.levelItem(m,old-1).map(n=>' Neue Attacke: '+esc(n)+'!').join(''):it.kind==='friend'?esc(M.monName(m))+' knuspert den Keks und strahlt dich an! ♥':it.kind==='status'?esc(M.monName(m))+' ist wieder gesund!':it.kind==='revive'?esc(M.monName(m))+' ist wieder wach!':esc(M.monName(m))+' erholt sich (+'+(m.hp-before)+' KP).';MonsterUI.save();if(!count(itemPick))itemPick=null;}render();return;}
  if(p==='tradeoffer'){tradeMode='offer';tradeMsg='';render();return;}
  if(p==='offerpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Weedmons, um eines anzubieten.';render();return;}
@@ -551,7 +551,7 @@ overlay.addEventListener('click',e=>{
   tradeRun(async()=>{const v=await MWOnline.Trade.view(code);if(!v){tradeMsg='Zu diesem Code gibt es kein Angebot.';return;}if(v.status!=='open'){tradeMsg='Dieses Angebot ist nicht mehr verfügbar.';return;}if(!v.offer||!M.isSpecies(v.offer.species)){tradeMsg='Ungültiges Angebot.';return;}v.offer.level=Math.max(1,Math.min(100,v.offer.level|0));v.from=String(v.from||'?').slice(0,14);tradeView={...v,code};tradeMode='accept';tradeMsg='';});return;}
  if(p==='acceptpick'){const id=+b.dataset.id,s=S(),mon=[...s.team,...s.reserve].find(m=>m.id===id);if(!mon||!tradeView)return;
   if(s.team.length+s.reserve.length<2){tradeMsg='Du brauchst mindestens zwei Weedmons zum Tauschen.';render();return;}
-  tradeRun(async()=>{const got=await MWOnline.Trade.accept(tradeView.code,mon);MonsterUI.giveAway(id);const m=MonsterUI.receive(got);s.stats.trades++;M.message(s,'ta'+tradeView.code,'Tauschbörse','Tausch abgeschlossen!','Du hast '+M.SPECIES[mon.species].name+' an '+tradeView.from+' gegeben und '+M.SPECIES[m.species].name+' (Lv. '+m.level+') bekommen!');MonsterUI.save();tradeMode='';tradeView=null;tradeMsg='Getauscht! '+esc(M.SPECIES[m.species].name)+' ist jetzt bei dir.';});return;}
+  tradeRun(async()=>{const got=await MWOnline.Trade.accept(tradeView.code,mon);MonsterUI.giveAway(id);const m=MonsterUI.receive(got);s.stats.trades++;M.message(s,'ta'+tradeView.code,'Tauschbörse','Tausch abgeschlossen!','Du hast '+M.monName(mon)+' an '+tradeView.from+' gegeben und '+M.monName(m)+' (Lv. '+m.level+') bekommen!');MonsterUI.save();tradeMode='';tradeView=null;tradeMsg='Getauscht! '+esc(M.monName(m))+' ist jetzt bei dir.';});return;}
  if(p==='tradecancel'){const code=b.dataset.code;tradeRun(async()=>{const s=S(),t=s.trades.find(x=>x.code===code);try{await MWOnline.Trade.cancel(code);}catch(e){if(/angenommen/.test(e.message)){await checkTrades();return;}throw e;}if(t){MonsterUI.receive(t.mon);s.trades=s.trades.filter(x=>x.code!==code);MonsterUI.save();tradeMsg=esc(M.SPECIES[t.mon.species].name)+' ist wieder bei dir.';}});return;}
  if(p==='tradecheck'){tradeRun(()=>checkTrades(false));return;}
  if(p==='tradecopy'){copy(fmtCode(b.dataset.code)).then(ok=>{tradeMsg=ok?'Code kopiert!':'Code: '+b.dataset.code;render();});return;}

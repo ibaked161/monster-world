@@ -1312,7 +1312,7 @@ function useField(a){
  if(!mon){say(F.icon+' '+F.obstacle[0].toUpperCase()+F.obstacle.slice(1)+' versperrt den Weg zu einer Truhe. Ein '+F.types.join('- oder ')+'-Weedmon ab Lv '+MWMonsters.FIELD_LEVEL+' im Team könnte helfen ('+F.name+').');return;}
  MWMonsters.fieldClear(st,s.id);MonsterUI.save();syncCleared();
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)clearFx.push({x:s.x+dx,y:s.y+dy,kind:s.kind,at:Date.now()});
- say(F.icon+' '+MWMonsters.SPECIES[mon.species].name+' '+F.verb+'! Dahinter wartet eine versteckte Truhe.');
+ say(F.icon+' '+MWMonsters.monName(mon)+' '+F.verb+'! Dahinter wartet eine versteckte Truhe.');
 }
 function drawClearFx(){const now=Date.now();clearFx=clearFx.filter(f=>now-f.at<900);for(const f of clearFx){const t=(now-f.at)/900,sx=(f.x+.5)*TILE-camera.x,sy=(f.y+.6)*TILE-camera.y,col=f.kind==='burn'?['#ffb347','#ff6a2a','#ffe08a']:f.kind==='cut'?['#5aa84a','#8fd06a','#3f7a36']:['#9a968c','#c9c4b6','#6a675f'];
  for(let i=0;i<6;i++){const a=i*1.05+f.x,r=4+t*12;rect(ctx,sx+Math.cos(a)*r,sy-6+Math.sin(a)*r-t*8,2,2,col[i%3]);}}}
