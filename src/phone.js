@@ -83,7 +83,7 @@ function cosmeticPreview(id){const t=THEMES.find(x=>x.id===id);if(t)return '<spa
 function applyTheme(){const mo=document.getElementById?.('monsterOverlay');if(mo?.classList)for(const t of THEMES)mo.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
 let fromSettings=false;
 function settingsApp(){
- const cur=theme(),houseMode=MWHouseArt.mode(),sway=window.Game?.treeSway?.()!==false,fps=window.Game?.perfMode?.()||'60';
+ const cur=theme(),houseMode=MWHouseArt.mode(),sway=!!window.Game?.treeSway?.(),fps=window.Game?.perfMode?.()||'30';
  const seg=(p,opts,curId)=>'<div class="set-seg">'+opts.map(([id,l])=>'<button class="seg'+(id===curId?' on':'')+'" data-p="'+p+'" data-id="'+id+'" aria-pressed="'+(id===curId)+'">'+l+'</button>').join('')+'</div>';
  const row=(title,sub,ctrl)=>'<div class="set-row"><div class="set-lbl"><b>'+title+'</b><small>'+sub+'</small></div>'+ctrl+'</div>';
  const themeTile=t=>{const lock=!owns(t.id),on=t.id===cur;return '<button class="set-theme'+(on?' on':'')+(lock?' locked':'')+'" data-p="theme" data-id="'+t.id+'"'+(lock?' disabled':'')+'><span class="set-sw" style="background:conic-gradient('+t.sw[0]+' 0 33%,'+t.sw[1]+' 0 66%,'+t.sw[2]+' 0)">'+(on?'<i style="color:#fff!important;text-shadow:0 1px 2px #000a!important">✓</i>':lock?'<i>🔒</i>':'')+'</span><b>'+t.name+'</b><small>'+(lock?price(t.id)+' 🪙':on?'Aktiv':t.text)+'</small></button>';};

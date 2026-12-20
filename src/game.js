@@ -16,7 +16,7 @@ MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if(b?.kind==='collector'&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 let scanKey='',scanItems=[],scanSparks=[],scanPuddles=[];
-const TREE_SWAY_KEY='mw-treesway-v1';let treeSway=(()=>{try{return localStorage.getItem(TREE_SWAY_KEY)!=='off';}catch{return true;}})();
+const TREE_SWAY_KEY='mw-treesway-v1';let treeSway=(()=>{try{return localStorage.getItem(TREE_SWAY_KEY)==='on';}catch{return false;}})(); // Grundeinstellung: still (spart Leistung)
 const treeChunks=new Map();let treeChunkSig='';
 const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
@@ -1425,7 +1425,7 @@ function update(dt){
  follow();
 }
 /* Energiesparen: weniger Bilder pro Sekunde im Stillstand oder hinter Menüs – das Handy bleibt kühler */
-const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{const m=localStorage.getItem(PERF_KEY);return m==='eco'||m==='30'?'30':'60';}catch{return '60';}})(),lastMoveAt=0,lastHX=0,lastHY=0,lastDraw=0,drawCount=0;
+const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{const m=localStorage.getItem(PERF_KEY);return m==='60'?'60':'30';}catch{return '30';}})(),lastMoveAt=0,lastHX=0,lastHY=0,lastDraw=0,drawCount=0;
 function targetFps(now){
  if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 12;
  if(hero.x!==lastHX||hero.y!==lastHY){lastHX=hero.x;lastHY=hero.y;lastMoveAt=now;}
