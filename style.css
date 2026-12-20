@@ -632,3 +632,5 @@ img{-webkit-user-drag:none}
 .phone-screen .set-theme.locked,.phone-screen .set-wall.locked{opacity:.6}
 .phone-screen button.set-link{display:flex!important;width:100%;align-items:center;justify-content:space-between;min-height:0!important;padding:11px 10px!important;border-radius:0!important;background:transparent!important;color:#1d2420!important;box-shadow:none!important;font-size:13px!important;font-weight:800}
 .phone-screen button.set-link small{font-size:11px;font-weight:600;color:#6b7068}
+.phone-screen .medal{position:relative}
+.phone-screen .medal-count{position:absolute;top:2px;right:2px;min-width:20px;padding:1px 5px;border-radius:9px;font-size:10px;font-weight:900;line-height:1.4;box-shadow:0 1px 3px #0005}

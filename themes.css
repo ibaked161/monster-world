@@ -78,6 +78,7 @@
 .phone.t-dunkel .phone-screen .set-wall.on span{border-color:#48a47a}
 .phone.t-dunkel .phone-screen button.set-link{color:#ccd2cf!important}
 .phone.t-dunkel .phone-screen button.set-link small{color:#8f928d}
+.phone.t-dunkel .phone-screen .medal-count{box-shadow:0 1px 3px #ebebeb55}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -157,6 +158,7 @@
 .phone.t-nacht .phone-screen .set-wall.on span{border-color:#486da4}
 .phone.t-nacht .phone-screen button.set-link{color:#c2c8dd!important}
 .phone.t-nacht .phone-screen button.set-link small{color:#717eaf}
+.phone.t-nacht .phone-screen .medal-count{box-shadow:0 1px 3px #e5e7f055}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -261,6 +263,7 @@
 .phone.t-sakura .phone-screen .set-wall.on span{border-color:#8f3f61}
 .phone.t-sakura .phone-screen button.set-link{color:#29181e!important}
 .phone.t-sakura .phone-screen button.set-link small{color:#875164}
+.phone.t-sakura .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -365,6 +368,7 @@
 .phone.t-ozean .phone-screen .set-wall.on span{border-color:#3f728f}
 .phone.t-ozean .phone-screen button.set-link{color:#182429!important}
 .phone.t-ozean .phone-screen button.set-link small{color:#517787}
+.phone.t-ozean .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -469,6 +473,7 @@
 .phone.t-retro .phone-screen .set-wall.on span{border-color:#306230}
 .phone.t-retro .phone-screen button.set-link{color:#0f380f!important}
 .phone.t-retro .phone-screen button.set-link small{color:#306230}
+.phone.t-retro .phone-screen .medal-count{box-shadow:0 1px 3px #0f380f55}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -573,6 +578,7 @@
 .phone.t-lavendel .phone-screen .set-wall.on span{border-color:#623f8f}
 .phone.t-lavendel .phone-screen button.set-link{color:#201829!important}
 .phone.t-lavendel .phone-screen button.set-link small{color:#695187}
+.phone.t-lavendel .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -677,6 +683,7 @@
 .phone.t-sonne .phone-screen .set-wall.on span{border-color:#8f743f}
 .phone.t-sonne .phone-screen button.set-link{color:#292318!important}
 .phone.t-sonne .phone-screen button.set-link small{color:#877551}
+.phone.t-sonne .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -781,6 +788,7 @@
 .phone.t-minze .phone-screen .set-wall.on span{border-color:#3f8f72}
 .phone.t-minze .phone-screen button.set-link{color:#182923!important}
 .phone.t-minze .phone-screen button.set-link small{color:#518774}
+.phone.t-minze .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -860,6 +868,7 @@
 .phone.t-gold .phone-screen .set-wall.on span{border-color:#cf9d1e}
 .phone.t-gold .phone-screen button.set-link{color:#d5d1ca!important}
 .phone.t-gold .phone-screen button.set-link small{color:#9d9483}
+.phone.t-gold .phone-screen .medal-count{box-shadow:0 1px 3px #edebe855}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -939,6 +948,7 @@
 .phone.t-aurora .phone-screen .set-wall.on span{border-color:#2fbd79}
 .phone.t-aurora .phone-screen button.set-link{color:#c1dede!important}
 .phone.t-aurora .phone-screen button.set-link small{color:#6fb1b1}
+.phone.t-aurora .phone-screen .medal-count{box-shadow:0 1px 3px #e4f1f155}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -1018,6 +1028,7 @@
 .phone.t-cyber .phone-screen .set-wall.on span{border-color:#db12a3}
 .phone.t-cyber .phone-screen button.set-link{color:#d5bfe0!important}
 .phone.t-cyber .phone-screen button.set-link small{color:#9e69b7}
+.phone.t-cyber .phone-screen .medal-count{box-shadow:0 1px 3px #ede3f255}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -1097,6 +1108,7 @@
 .phone.t-smaragd .phone-screen .set-wall.on span{border-color:#2fbd68}
 .phone.t-smaragd .phone-screen button.set-link{color:#c1decc!important}
 .phone.t-smaragd .phone-screen button.set-link small{color:#6fb189}
+.phone.t-smaragd .phone-screen .medal-count{box-shadow:0 1px 3px #e4f1e955}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -1201,6 +1213,7 @@
 .phone.t-marmor .phone-screen .set-wall.on span{border-color:#3b4655}
 .phone.t-marmor .phone-screen button.set-link{color:#1f2022!important}
 .phone.t-marmor .phone-screen button.set-link small{color:#666b72}
+.phone.t-marmor .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -1280,6 +1293,7 @@
 .phone.t-amethyst .phone-screen .set-wall.on span{border-color:#9635b7}
 .phone.t-amethyst .phone-screen button.set-link{color:#d3c1de!important}
 .phone.t-amethyst .phone-screen button.set-link small{color:#986fb1}
+.phone.t-amethyst .phone-screen .medal-count{box-shadow:0 1px 3px #ece4f155}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -1359,6 +1373,7 @@
 .phone.t-glut .phone-screen .set-wall.on span{border-color:#cf5d1e}
 .phone.t-glut .phone-screen button.set-link{color:#d8cac7!important}
 .phone.t-glut .phone-screen button.set-link small{color:#a4837c}
+.phone.t-glut .phone-screen .medal-count{box-shadow:0 1px 3px #eee8e755}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -1438,6 +1453,7 @@
 .phone.t-graphit .phone-screen .set-wall.on span{border-color:#417fac}
 .phone.t-graphit .phone-screen button.set-link{color:#cfcfcf!important}
 .phone.t-graphit .phone-screen button.set-link small{color:#909090}
+.phone.t-graphit .phone-screen .medal-count{box-shadow:0 1px 3px #ebebeb55}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
