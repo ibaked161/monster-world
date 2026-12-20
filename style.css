@@ -602,3 +602,33 @@ img{-webkit-user-drag:none}
 .sell-card .buy button.confirm{background:#c9533a;color:#fff}
 .skin-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}.skin-tabs button{font-size:13px;padding-left:4px;padding-right:4px;white-space:nowrap}
 .fps-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 14px;padding:4px;border-radius:14px;background:#0000000f}.fps-toggle button{padding:10px;border-radius:11px;border:0;background:transparent;font-weight:800;font-size:14px;box-shadow:none}.fps-toggle button.on{background:#3f9b5a;color:#fff}
+/* Einstellungen: kompakte Gruppen */
+.phone-screen .set-wrap{padding:4px 12px 18px}
+.phone-screen .set-h{font-size:12px;font-weight:800;letter-spacing:.02em;color:#2f6b55;margin:14px 4px 6px}
+.phone-screen .set-group{background:#ffffff;border:1px solid #e4dfd4;border-radius:14px;overflow:hidden}
+.phone-screen .set-pad{padding:8px}
+.phone-screen .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-top:1px solid #ece7dd}
+.phone-screen .set-group>.set-row:first-child,.phone-screen .set-group>.set-link:first-child{border-top:0}
+.phone-screen .set-lbl{display:flex;flex-direction:column;min-width:0}
+.phone-screen .set-lbl b{font-size:13px;color:#1d2420}
+.phone-screen .set-lbl small,.phone-screen .set-val{font-size:11px;color:#6b7068}
+.phone-screen .set-seg{display:flex;flex:0 0 auto;padding:3px;border-radius:10px;background:#efebe3}
+.phone-screen .set-seg>button.seg{min-height:0!important;padding:5px 11px!important;border-radius:8px!important;font-size:12px!important;font-weight:800;background:transparent!important;color:#6b7068!important;box-shadow:none!important}
+.phone-screen .set-seg>button.seg.on{background:#3f8f6a!important;color:#ffffff!important}
+.phone-screen .set-foot{font-size:11px;color:#6b7068;margin:6px 6px 0;line-height:1.35}
+.phone-screen .set-sub{font-size:11px;font-weight:800;color:#6b7068;margin:10px 2px 6px}
+.phone-screen .set-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.phone-screen button.set-theme{display:flex!important;flex-direction:column;align-items:center;gap:2px;min-height:0!important;padding:6px 2px!important;border-radius:11px!important;background:transparent!important;color:#1d2420!important;border:2px solid transparent!important;box-shadow:none!important}
+.phone-screen button.set-theme.on{border-color:#3f8f6a!important;background:#3f8f6a14!important}
+.phone-screen .set-sw{position:relative;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001f}
+.phone-screen .set-sw i,.phone-screen .set-wall span i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000a}
+.phone-screen .set-theme b{font-size:11px;line-height:1.1;text-align:center}
+.phone-screen .set-theme small{font-size:9px;opacity:.7;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.phone-screen .set-walls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.phone-screen button.set-wall{display:flex!important;flex-direction:column;align-items:center;gap:3px;min-height:0!important;padding:0!important;background:transparent!important;color:#1d2420!important;border:0!important;box-shadow:none!important}
+.phone-screen .set-wall span{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:9px;background-size:cover!important;background-position:center!important;border:2px solid transparent;box-shadow:inset 0 0 0 1px #0000001f}
+.phone-screen .set-wall.on span{border-color:#3f8f6a}
+.phone-screen .set-wall small{font-size:9px;font-weight:700;line-height:1.1;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:normal;max-width:100%}
+.phone-screen .set-theme.locked,.phone-screen .set-wall.locked{opacity:.6}
+.phone-screen button.set-link{display:flex!important;width:100%;align-items:center;justify-content:space-between;min-height:0!important;padding:11px 10px!important;border-radius:0!important;background:transparent!important;color:#1d2420!important;box-shadow:none!important;font-size:13px!important;font-weight:800}
+.phone-screen button.set-link small{font-size:11px;font-weight:600;color:#6b7068}

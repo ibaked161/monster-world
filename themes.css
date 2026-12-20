@@ -59,6 +59,25 @@
 .phone.t-dunkel .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 .phone.t-dunkel .phone-screen button.folder-name{color:#141414}
 .phone.t-dunkel .phone-screen button.folder-name{color:#141414!important}
+.phone.t-dunkel .phone-screen .set-h{color:#388066}
+.phone.t-dunkel .phone-screen .set-group{background:#141414;border:1px solid #39342b}
+.phone.t-dunkel .phone-screen .set-row{border-top:1px solid #322d23}
+.phone.t-dunkel .phone-screen .set-lbl b{color:#ccd2cf}
+.phone.t-dunkel .phone-screen .set-lbl small,.phone.t-dunkel .phone-screen .set-val{color:#8f928d}
+.phone.t-dunkel .phone-screen .set-seg{background:#2d2921}
+.phone.t-dunkel .phone-screen .set-seg>button.seg{color:#8f928d!important}
+.phone.t-dunkel .phone-screen .set-seg>button.seg.on{background:#48a47a!important;color:#141414!important}
+.phone.t-dunkel .phone-screen .set-foot{color:#8f928d}
+.phone.t-dunkel .phone-screen .set-sub{color:#8f928d}
+.phone.t-dunkel .phone-screen button.set-theme{color:#ccd2cf!important}
+.phone.t-dunkel .phone-screen button.set-theme.on{border-color:#48a47a!important;background:#48a47a14!important}
+.phone.t-dunkel .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #ebebeb1f}
+.phone.t-dunkel .phone-screen .set-sw i,.phone.t-dunkel .phone-screen .set-wall span i{color:#141414;text-shadow:0 1px 2px #ebebebaa}
+.phone.t-dunkel .phone-screen button.set-wall{color:#ccd2cf!important}
+.phone.t-dunkel .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #ebebeb1f}
+.phone.t-dunkel .phone-screen .set-wall.on span{border-color:#48a47a}
+.phone.t-dunkel .phone-screen button.set-link{color:#ccd2cf!important}
+.phone.t-dunkel .phone-screen button.set-link small{color:#8f928d}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -119,6 +138,25 @@
 .phone.t-nacht .app-ghost>span{box-shadow:0 10px 24px #e5e7f066}
 .phone.t-nacht .phone-screen button.folder-name{color:#0f111a}
 .phone.t-nacht .phone-screen button.folder-name{color:#0f111a!important}
+.phone.t-nacht .phone-screen .set-h{color:#385580}
+.phone.t-nacht .phone-screen .set-group{background:#0f111a;border:1px solid #242a40}
+.phone.t-nacht .phone-screen .set-row{border-top:1px solid #1f2437}
+.phone.t-nacht .phone-screen .set-lbl b{color:#c2c8dd}
+.phone.t-nacht .phone-screen .set-lbl small,.phone.t-nacht .phone-screen .set-val{color:#717eaf}
+.phone.t-nacht .phone-screen .set-seg{background:#1c2132}
+.phone.t-nacht .phone-screen .set-seg>button.seg{color:#717eaf!important}
+.phone.t-nacht .phone-screen .set-seg>button.seg.on{background:#486da4!important;color:#0f111a!important}
+.phone.t-nacht .phone-screen .set-foot{color:#717eaf}
+.phone.t-nacht .phone-screen .set-sub{color:#717eaf}
+.phone.t-nacht .phone-screen button.set-theme{color:#c2c8dd!important}
+.phone.t-nacht .phone-screen button.set-theme.on{border-color:#486da4!important;background:#486da414!important}
+.phone.t-nacht .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #e5e7f01f}
+.phone.t-nacht .phone-screen .set-sw i,.phone.t-nacht .phone-screen .set-wall span i{color:#0f111a;text-shadow:0 1px 2px #e5e7f0aa}
+.phone.t-nacht .phone-screen button.set-wall{color:#c2c8dd!important}
+.phone.t-nacht .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #e5e7f01f}
+.phone.t-nacht .phone-screen .set-wall.on span{border-color:#486da4}
+.phone.t-nacht .phone-screen button.set-link{color:#c2c8dd!important}
+.phone.t-nacht .phone-screen button.set-link small{color:#717eaf}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -204,6 +242,25 @@
 .phone.t-sakura .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-sakura .phone-screen button.folder-name{color:#ffffff}
 .phone.t-sakura .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-sakura .phone-screen .set-h{color:#6b2f48}
+.phone.t-sakura .phone-screen .set-group{background:#ffffff;border:1px solid #e4d4db}
+.phone.t-sakura .phone-screen .set-row{border-top:1px solid #ecdde3}
+.phone.t-sakura .phone-screen .set-lbl b{color:#29181e}
+.phone.t-sakura .phone-screen .set-lbl small,.phone.t-sakura .phone-screen .set-val{color:#875164}
+.phone.t-sakura .phone-screen .set-seg{background:#efe3e8}
+.phone.t-sakura .phone-screen .set-seg>button.seg{color:#875164!important}
+.phone.t-sakura .phone-screen .set-seg>button.seg.on{background:#8f3f61!important;color:#ffffff!important}
+.phone.t-sakura .phone-screen .set-foot{color:#875164}
+.phone.t-sakura .phone-screen .set-sub{color:#875164}
+.phone.t-sakura .phone-screen button.set-theme{color:#29181e!important}
+.phone.t-sakura .phone-screen button.set-theme.on{border-color:#8f3f61!important;background:#8f3f6114!important}
+.phone.t-sakura .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-sakura .phone-screen .set-sw i,.phone.t-sakura .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-sakura .phone-screen button.set-wall{color:#29181e!important}
+.phone.t-sakura .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-sakura .phone-screen .set-wall.on span{border-color:#8f3f61}
+.phone.t-sakura .phone-screen button.set-link{color:#29181e!important}
+.phone.t-sakura .phone-screen button.set-link small{color:#875164}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -289,6 +346,25 @@
 .phone.t-ozean .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-ozean .phone-screen button.folder-name{color:#ffffff}
 .phone.t-ozean .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-ozean .phone-screen .set-h{color:#2f556b}
+.phone.t-ozean .phone-screen .set-group{background:#ffffff;border:1px solid #d4dee4}
+.phone.t-ozean .phone-screen .set-row{border-top:1px solid #dde7ec}
+.phone.t-ozean .phone-screen .set-lbl b{color:#182429}
+.phone.t-ozean .phone-screen .set-lbl small,.phone.t-ozean .phone-screen .set-val{color:#517787}
+.phone.t-ozean .phone-screen .set-seg{background:#e3ebef}
+.phone.t-ozean .phone-screen .set-seg>button.seg{color:#517787!important}
+.phone.t-ozean .phone-screen .set-seg>button.seg.on{background:#3f728f!important;color:#ffffff!important}
+.phone.t-ozean .phone-screen .set-foot{color:#517787}
+.phone.t-ozean .phone-screen .set-sub{color:#517787}
+.phone.t-ozean .phone-screen button.set-theme{color:#182429!important}
+.phone.t-ozean .phone-screen button.set-theme.on{border-color:#3f728f!important;background:#3f728f14!important}
+.phone.t-ozean .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-ozean .phone-screen .set-sw i,.phone.t-ozean .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-ozean .phone-screen button.set-wall{color:#182429!important}
+.phone.t-ozean .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-ozean .phone-screen .set-wall.on span{border-color:#3f728f}
+.phone.t-ozean .phone-screen button.set-link{color:#182429!important}
+.phone.t-ozean .phone-screen button.set-link small{color:#517787}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -374,6 +450,25 @@
 .phone.t-retro .app-ghost>span{box-shadow:0 10px 24px #0f380f66}
 .phone.t-retro .phone-screen button.folder-name{color:#c8da8a}
 .phone.t-retro .phone-screen button.folder-name{color:#c8da8a!important}
+.phone.t-retro .phone-screen .set-h{color:#306230}
+.phone.t-retro .phone-screen .set-group{background:#c8da8a;border:1px solid #6f941a}
+.phone.t-retro .phone-screen .set-row{border-top:1px solid #9bbc0f}
+.phone.t-retro .phone-screen .set-lbl b{color:#0f380f}
+.phone.t-retro .phone-screen .set-lbl small,.phone.t-retro .phone-screen .set-val{color:#306230}
+.phone.t-retro .phone-screen .set-seg{background:#9bbc0f}
+.phone.t-retro .phone-screen .set-seg>button.seg{color:#306230!important}
+.phone.t-retro .phone-screen .set-seg>button.seg.on{background:#306230!important;color:#c8da8a!important}
+.phone.t-retro .phone-screen .set-foot{color:#306230}
+.phone.t-retro .phone-screen .set-sub{color:#306230}
+.phone.t-retro .phone-screen button.set-theme{color:#0f380f!important}
+.phone.t-retro .phone-screen button.set-theme.on{border-color:#306230!important;background:#30623014!important}
+.phone.t-retro .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0f380f1f}
+.phone.t-retro .phone-screen .set-sw i,.phone.t-retro .phone-screen .set-wall span i{color:#c8da8a;text-shadow:0 1px 2px #0f380faa}
+.phone.t-retro .phone-screen button.set-wall{color:#0f380f!important}
+.phone.t-retro .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0f380f1f}
+.phone.t-retro .phone-screen .set-wall.on span{border-color:#306230}
+.phone.t-retro .phone-screen button.set-link{color:#0f380f!important}
+.phone.t-retro .phone-screen button.set-link small{color:#306230}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -459,6 +554,25 @@
 .phone.t-lavendel .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-lavendel .phone-screen button.folder-name{color:#ffffff}
 .phone.t-lavendel .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-lavendel .phone-screen .set-h{color:#492f6b}
+.phone.t-lavendel .phone-screen .set-group{background:#ffffff;border:1px solid #dbd4e4}
+.phone.t-lavendel .phone-screen .set-row{border-top:1px solid #e4ddec}
+.phone.t-lavendel .phone-screen .set-lbl b{color:#201829}
+.phone.t-lavendel .phone-screen .set-lbl small,.phone.t-lavendel .phone-screen .set-val{color:#695187}
+.phone.t-lavendel .phone-screen .set-seg{background:#e8e3ef}
+.phone.t-lavendel .phone-screen .set-seg>button.seg{color:#695187!important}
+.phone.t-lavendel .phone-screen .set-seg>button.seg.on{background:#623f8f!important;color:#ffffff!important}
+.phone.t-lavendel .phone-screen .set-foot{color:#695187}
+.phone.t-lavendel .phone-screen .set-sub{color:#695187}
+.phone.t-lavendel .phone-screen button.set-theme{color:#201829!important}
+.phone.t-lavendel .phone-screen button.set-theme.on{border-color:#623f8f!important;background:#623f8f14!important}
+.phone.t-lavendel .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-lavendel .phone-screen .set-sw i,.phone.t-lavendel .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-lavendel .phone-screen button.set-wall{color:#201829!important}
+.phone.t-lavendel .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-lavendel .phone-screen .set-wall.on span{border-color:#623f8f}
+.phone.t-lavendel .phone-screen button.set-link{color:#201829!important}
+.phone.t-lavendel .phone-screen button.set-link small{color:#695187}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -544,6 +658,25 @@
 .phone.t-sonne .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-sonne .phone-screen button.folder-name{color:#ffffff}
 .phone.t-sonne .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-sonne .phone-screen .set-h{color:#6b572f}
+.phone.t-sonne .phone-screen .set-group{background:#ffffff;border:1px solid #e4dfd4}
+.phone.t-sonne .phone-screen .set-row{border-top:1px solid #ece7dd}
+.phone.t-sonne .phone-screen .set-lbl b{color:#292318}
+.phone.t-sonne .phone-screen .set-lbl small,.phone.t-sonne .phone-screen .set-val{color:#877551}
+.phone.t-sonne .phone-screen .set-seg{background:#efebe3}
+.phone.t-sonne .phone-screen .set-seg>button.seg{color:#877551!important}
+.phone.t-sonne .phone-screen .set-seg>button.seg.on{background:#8f743f!important;color:#ffffff!important}
+.phone.t-sonne .phone-screen .set-foot{color:#877551}
+.phone.t-sonne .phone-screen .set-sub{color:#877551}
+.phone.t-sonne .phone-screen button.set-theme{color:#292318!important}
+.phone.t-sonne .phone-screen button.set-theme.on{border-color:#8f743f!important;background:#8f743f14!important}
+.phone.t-sonne .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-sonne .phone-screen .set-sw i,.phone.t-sonne .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-sonne .phone-screen button.set-wall{color:#292318!important}
+.phone.t-sonne .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-sonne .phone-screen .set-wall.on span{border-color:#8f743f}
+.phone.t-sonne .phone-screen button.set-link{color:#292318!important}
+.phone.t-sonne .phone-screen button.set-link small{color:#877551}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -629,6 +762,25 @@
 .phone.t-minze .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-minze .phone-screen button.folder-name{color:#ffffff}
 .phone.t-minze .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-minze .phone-screen .set-h{color:#2f6b55}
+.phone.t-minze .phone-screen .set-group{background:#ffffff;border:1px solid #d4e4de}
+.phone.t-minze .phone-screen .set-row{border-top:1px solid #ddece7}
+.phone.t-minze .phone-screen .set-lbl b{color:#182923}
+.phone.t-minze .phone-screen .set-lbl small,.phone.t-minze .phone-screen .set-val{color:#518774}
+.phone.t-minze .phone-screen .set-seg{background:#e3efeb}
+.phone.t-minze .phone-screen .set-seg>button.seg{color:#518774!important}
+.phone.t-minze .phone-screen .set-seg>button.seg.on{background:#3f8f72!important;color:#ffffff!important}
+.phone.t-minze .phone-screen .set-foot{color:#518774}
+.phone.t-minze .phone-screen .set-sub{color:#518774}
+.phone.t-minze .phone-screen button.set-theme{color:#182923!important}
+.phone.t-minze .phone-screen button.set-theme.on{border-color:#3f8f72!important;background:#3f8f7214!important}
+.phone.t-minze .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-minze .phone-screen .set-sw i,.phone.t-minze .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-minze .phone-screen button.set-wall{color:#182923!important}
+.phone.t-minze .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-minze .phone-screen .set-wall.on span{border-color:#3f8f72}
+.phone.t-minze .phone-screen button.set-link{color:#182923!important}
+.phone.t-minze .phone-screen button.set-link small{color:#518774}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -689,6 +841,25 @@
 .phone.t-gold .app-ghost>span{box-shadow:0 10px 24px #edebe866}
 .phone.t-gold .phone-screen button.folder-name{color:#171512}
 .phone.t-gold .phone-screen button.folder-name{color:#171512!important}
+.phone.t-gold .phone-screen .set-h{color:#a27b17}
+.phone.t-gold .phone-screen .set-group{background:#171512;border:1px solid #38342c}
+.phone.t-gold .phone-screen .set-row{border-top:1px solid #302c26}
+.phone.t-gold .phone-screen .set-lbl b{color:#d5d1ca}
+.phone.t-gold .phone-screen .set-lbl small,.phone.t-gold .phone-screen .set-val{color:#9d9483}
+.phone.t-gold .phone-screen .set-seg{background:#2c2822}
+.phone.t-gold .phone-screen .set-seg>button.seg{color:#9d9483!important}
+.phone.t-gold .phone-screen .set-seg>button.seg.on{background:#cf9d1e!important;color:#171512!important}
+.phone.t-gold .phone-screen .set-foot{color:#9d9483}
+.phone.t-gold .phone-screen .set-sub{color:#9d9483}
+.phone.t-gold .phone-screen button.set-theme{color:#d5d1ca!important}
+.phone.t-gold .phone-screen button.set-theme.on{border-color:#cf9d1e!important;background:#cf9d1e14!important}
+.phone.t-gold .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #edebe81f}
+.phone.t-gold .phone-screen .set-sw i,.phone.t-gold .phone-screen .set-wall span i{color:#171512;text-shadow:0 1px 2px #edebe8aa}
+.phone.t-gold .phone-screen button.set-wall{color:#d5d1ca!important}
+.phone.t-gold .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #edebe81f}
+.phone.t-gold .phone-screen .set-wall.on span{border-color:#cf9d1e}
+.phone.t-gold .phone-screen button.set-link{color:#d5d1ca!important}
+.phone.t-gold .phone-screen button.set-link small{color:#9d9483}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -749,6 +920,25 @@
 .phone.t-aurora .app-ghost>span{box-shadow:0 10px 24px #e4f1f166}
 .phone.t-aurora .phone-screen button.folder-name{color:#0e1b1b}
 .phone.t-aurora .phone-screen button.folder-name{color:#0e1b1b!important}
+.phone.t-aurora .phone-screen .set-h{color:#25945f}
+.phone.t-aurora .phone-screen .set-group{background:#0e1b1b;border:1px solid #234141}
+.phone.t-aurora .phone-screen .set-row{border-top:1px solid #1e3737}
+.phone.t-aurora .phone-screen .set-lbl b{color:#c1dede}
+.phone.t-aurora .phone-screen .set-lbl small,.phone.t-aurora .phone-screen .set-val{color:#6fb1b1}
+.phone.t-aurora .phone-screen .set-seg{background:#1b3333}
+.phone.t-aurora .phone-screen .set-seg>button.seg{color:#6fb1b1!important}
+.phone.t-aurora .phone-screen .set-seg>button.seg.on{background:#2fbd79!important;color:#0e1b1b!important}
+.phone.t-aurora .phone-screen .set-foot{color:#6fb1b1}
+.phone.t-aurora .phone-screen .set-sub{color:#6fb1b1}
+.phone.t-aurora .phone-screen button.set-theme{color:#c1dede!important}
+.phone.t-aurora .phone-screen button.set-theme.on{border-color:#2fbd79!important;background:#2fbd7914!important}
+.phone.t-aurora .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #e4f1f11f}
+.phone.t-aurora .phone-screen .set-sw i,.phone.t-aurora .phone-screen .set-wall span i{color:#0e1b1b;text-shadow:0 1px 2px #e4f1f1aa}
+.phone.t-aurora .phone-screen button.set-wall{color:#c1dede!important}
+.phone.t-aurora .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #e4f1f11f}
+.phone.t-aurora .phone-screen .set-wall.on span{border-color:#2fbd79}
+.phone.t-aurora .phone-screen button.set-link{color:#c1dede!important}
+.phone.t-aurora .phone-screen button.set-link small{color:#6fb1b1}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -809,6 +999,25 @@
 .phone.t-cyber .app-ghost>span{box-shadow:0 10px 24px #ede3f266}
 .phone.t-cyber .phone-screen button.folder-name{color:#170d1c}
 .phone.t-cyber .phone-screen button.folder-name{color:#170d1c!important}
+.phone.t-cyber .phone-screen .set-h{color:#ab0e7f}
+.phone.t-cyber .phone-screen .set-group{background:#170d1c;border:1px solid #382043}
+.phone.t-cyber .phone-screen .set-row{border-top:1px solid #301c3a}
+.phone.t-cyber .phone-screen .set-lbl b{color:#d5bfe0}
+.phone.t-cyber .phone-screen .set-lbl small,.phone.t-cyber .phone-screen .set-val{color:#9e69b7}
+.phone.t-cyber .phone-screen .set-seg{background:#2c1934}
+.phone.t-cyber .phone-screen .set-seg>button.seg{color:#9e69b7!important}
+.phone.t-cyber .phone-screen .set-seg>button.seg.on{background:#db12a3!important;color:#170d1c!important}
+.phone.t-cyber .phone-screen .set-foot{color:#9e69b7}
+.phone.t-cyber .phone-screen .set-sub{color:#9e69b7}
+.phone.t-cyber .phone-screen button.set-theme{color:#d5bfe0!important}
+.phone.t-cyber .phone-screen button.set-theme.on{border-color:#db12a3!important;background:#db12a314!important}
+.phone.t-cyber .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #ede3f21f}
+.phone.t-cyber .phone-screen .set-sw i,.phone.t-cyber .phone-screen .set-wall span i{color:#170d1c;text-shadow:0 1px 2px #ede3f2aa}
+.phone.t-cyber .phone-screen button.set-wall{color:#d5bfe0!important}
+.phone.t-cyber .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #ede3f21f}
+.phone.t-cyber .phone-screen .set-wall.on span{border-color:#db12a3}
+.phone.t-cyber .phone-screen button.set-link{color:#d5bfe0!important}
+.phone.t-cyber .phone-screen button.set-link small{color:#9e69b7}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -869,6 +1078,25 @@
 .phone.t-smaragd .app-ghost>span{box-shadow:0 10px 24px #e4f1e966}
 .phone.t-smaragd .phone-screen button.folder-name{color:#0e1b13}
 .phone.t-smaragd .phone-screen button.folder-name{color:#0e1b13!important}
+.phone.t-smaragd .phone-screen .set-h{color:#259451}
+.phone.t-smaragd .phone-screen .set-group{background:#0e1b13;border:1px solid #23412f}
+.phone.t-smaragd .phone-screen .set-row{border-top:1px solid #1e3728}
+.phone.t-smaragd .phone-screen .set-lbl b{color:#c1decc}
+.phone.t-smaragd .phone-screen .set-lbl small,.phone.t-smaragd .phone-screen .set-val{color:#6fb189}
+.phone.t-smaragd .phone-screen .set-seg{background:#1b3325}
+.phone.t-smaragd .phone-screen .set-seg>button.seg{color:#6fb189!important}
+.phone.t-smaragd .phone-screen .set-seg>button.seg.on{background:#2fbd68!important;color:#0e1b13!important}
+.phone.t-smaragd .phone-screen .set-foot{color:#6fb189}
+.phone.t-smaragd .phone-screen .set-sub{color:#6fb189}
+.phone.t-smaragd .phone-screen button.set-theme{color:#c1decc!important}
+.phone.t-smaragd .phone-screen button.set-theme.on{border-color:#2fbd68!important;background:#2fbd6814!important}
+.phone.t-smaragd .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #e4f1e91f}
+.phone.t-smaragd .phone-screen .set-sw i,.phone.t-smaragd .phone-screen .set-wall span i{color:#0e1b13;text-shadow:0 1px 2px #e4f1e9aa}
+.phone.t-smaragd .phone-screen button.set-wall{color:#c1decc!important}
+.phone.t-smaragd .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #e4f1e91f}
+.phone.t-smaragd .phone-screen .set-wall.on span{border-color:#2fbd68}
+.phone.t-smaragd .phone-screen button.set-link{color:#c1decc!important}
+.phone.t-smaragd .phone-screen button.set-link small{color:#6fb189}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -954,6 +1182,25 @@
 .phone.t-marmor .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-marmor .phone-screen button.folder-name{color:#ffffff}
 .phone.t-marmor .phone-screen button.folder-name{color:#ffffff!important}
+.phone.t-marmor .phone-screen .set-h{color:#262d37}
+.phone.t-marmor .phone-screen .set-group{background:#ffffff;border:1px solid #b2bbc9}
+.phone.t-marmor .phone-screen .set-row{border-top:1px solid #bcc4d0}
+.phone.t-marmor .phone-screen .set-lbl b{color:#1f2022}
+.phone.t-marmor .phone-screen .set-lbl small,.phone.t-marmor .phone-screen .set-val{color:#666b72}
+.phone.t-marmor .phone-screen .set-seg{background:#c1c9d4}
+.phone.t-marmor .phone-screen .set-seg>button.seg{color:#666b72!important}
+.phone.t-marmor .phone-screen .set-seg>button.seg.on{background:#3b4655!important;color:#ffffff!important}
+.phone.t-marmor .phone-screen .set-foot{color:#666b72}
+.phone.t-marmor .phone-screen .set-sub{color:#666b72}
+.phone.t-marmor .phone-screen button.set-theme{color:#1f2022!important}
+.phone.t-marmor .phone-screen button.set-theme.on{border-color:#3b4655!important;background:#3b465514!important}
+.phone.t-marmor .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-marmor .phone-screen .set-sw i,.phone.t-marmor .phone-screen .set-wall span i{color:#ffffff;text-shadow:0 1px 2px #000000aa}
+.phone.t-marmor .phone-screen button.set-wall{color:#1f2022!important}
+.phone.t-marmor .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #0000001f}
+.phone.t-marmor .phone-screen .set-wall.on span{border-color:#3b4655}
+.phone.t-marmor .phone-screen button.set-link{color:#1f2022!important}
+.phone.t-marmor .phone-screen button.set-link small{color:#666b72}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -1014,6 +1261,25 @@
 .phone.t-amethyst .app-ghost>span{box-shadow:0 10px 24px #ece4f166}
 .phone.t-amethyst .phone-screen button.folder-name{color:#160e1b}
 .phone.t-amethyst .phone-screen button.folder-name{color:#160e1b!important}
+.phone.t-amethyst .phone-screen .set-h{color:#752a8f}
+.phone.t-amethyst .phone-screen .set-group{background:#160e1b;border:1px solid #352341}
+.phone.t-amethyst .phone-screen .set-row{border-top:1px solid #2e1e37}
+.phone.t-amethyst .phone-screen .set-lbl b{color:#d3c1de}
+.phone.t-amethyst .phone-screen .set-lbl small,.phone.t-amethyst .phone-screen .set-val{color:#986fb1}
+.phone.t-amethyst .phone-screen .set-seg{background:#2a1b33}
+.phone.t-amethyst .phone-screen .set-seg>button.seg{color:#986fb1!important}
+.phone.t-amethyst .phone-screen .set-seg>button.seg.on{background:#9635b7!important;color:#160e1b!important}
+.phone.t-amethyst .phone-screen .set-foot{color:#986fb1}
+.phone.t-amethyst .phone-screen .set-sub{color:#986fb1}
+.phone.t-amethyst .phone-screen button.set-theme{color:#d3c1de!important}
+.phone.t-amethyst .phone-screen button.set-theme.on{border-color:#9635b7!important;background:#9635b714!important}
+.phone.t-amethyst .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #ece4f11f}
+.phone.t-amethyst .phone-screen .set-sw i,.phone.t-amethyst .phone-screen .set-wall span i{color:#160e1b;text-shadow:0 1px 2px #ece4f1aa}
+.phone.t-amethyst .phone-screen button.set-wall{color:#d3c1de!important}
+.phone.t-amethyst .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #ece4f11f}
+.phone.t-amethyst .phone-screen .set-wall.on span{border-color:#9635b7}
+.phone.t-amethyst .phone-screen button.set-link{color:#d3c1de!important}
+.phone.t-amethyst .phone-screen button.set-link small{color:#986fb1}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -1074,6 +1340,25 @@
 .phone.t-glut .app-ghost>span{box-shadow:0 10px 24px #eee8e766}
 .phone.t-glut .phone-screen button.folder-name{color:#181211}
 .phone.t-glut .phone-screen button.folder-name{color:#181211!important}
+.phone.t-glut .phone-screen .set-h{color:#a24917}
+.phone.t-glut .phone-screen .set-group{background:#181211;border:1px solid #3b2c29}
+.phone.t-glut .phone-screen .set-row{border-top:1px solid #322623}
+.phone.t-glut .phone-screen .set-lbl b{color:#d8cac7}
+.phone.t-glut .phone-screen .set-lbl small,.phone.t-glut .phone-screen .set-val{color:#a4837c}
+.phone.t-glut .phone-screen .set-seg{background:#2e2220}
+.phone.t-glut .phone-screen .set-seg>button.seg{color:#a4837c!important}
+.phone.t-glut .phone-screen .set-seg>button.seg.on{background:#cf5d1e!important;color:#181211!important}
+.phone.t-glut .phone-screen .set-foot{color:#a4837c}
+.phone.t-glut .phone-screen .set-sub{color:#a4837c}
+.phone.t-glut .phone-screen button.set-theme{color:#d8cac7!important}
+.phone.t-glut .phone-screen button.set-theme.on{border-color:#cf5d1e!important;background:#cf5d1e14!important}
+.phone.t-glut .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #eee8e71f}
+.phone.t-glut .phone-screen .set-sw i,.phone.t-glut .phone-screen .set-wall span i{color:#181211;text-shadow:0 1px 2px #eee8e7aa}
+.phone.t-glut .phone-screen button.set-wall{color:#d8cac7!important}
+.phone.t-glut .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #eee8e71f}
+.phone.t-glut .phone-screen .set-wall.on span{border-color:#cf5d1e}
+.phone.t-glut .phone-screen button.set-link{color:#d8cac7!important}
+.phone.t-glut .phone-screen button.set-link small{color:#a4837c}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -1134,6 +1419,25 @@
 .phone.t-graphit .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 .phone.t-graphit .phone-screen button.folder-name{color:#141414}
 .phone.t-graphit .phone-screen button.folder-name{color:#141414!important}
+.phone.t-graphit .phone-screen .set-h{color:#336386}
+.phone.t-graphit .phone-screen .set-group{background:#141414;border:1px solid #323232}
+.phone.t-graphit .phone-screen .set-row{border-top:1px solid #2b2b2b}
+.phone.t-graphit .phone-screen .set-lbl b{color:#cfcfcf}
+.phone.t-graphit .phone-screen .set-lbl small,.phone.t-graphit .phone-screen .set-val{color:#909090}
+.phone.t-graphit .phone-screen .set-seg{background:#272727}
+.phone.t-graphit .phone-screen .set-seg>button.seg{color:#909090!important}
+.phone.t-graphit .phone-screen .set-seg>button.seg.on{background:#417fac!important;color:#141414!important}
+.phone.t-graphit .phone-screen .set-foot{color:#909090}
+.phone.t-graphit .phone-screen .set-sub{color:#909090}
+.phone.t-graphit .phone-screen button.set-theme{color:#cfcfcf!important}
+.phone.t-graphit .phone-screen button.set-theme.on{border-color:#417fac!important;background:#417fac14!important}
+.phone.t-graphit .phone-screen .set-sw{box-shadow:inset 0 0 0 1px #ebebeb1f}
+.phone.t-graphit .phone-screen .set-sw i,.phone.t-graphit .phone-screen .set-wall span i{color:#141414;text-shadow:0 1px 2px #ebebebaa}
+.phone.t-graphit .phone-screen button.set-wall{color:#cfcfcf!important}
+.phone.t-graphit .phone-screen .set-wall span{box-shadow:inset 0 0 0 1px #ebebeb1f}
+.phone.t-graphit .phone-screen .set-wall.on span{border-color:#417fac}
+.phone.t-graphit .phone-screen button.set-link{color:#cfcfcf!important}
+.phone.t-graphit .phone-screen button.set-link small{color:#909090}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
