@@ -183,7 +183,7 @@ Kai will der beste Trainer des Landes werden und taucht zu Meilensteinen plötzl
 
 ### Apps anordnen
 
-Lange auf ein App-Symbol drücken: Die Symbole wackeln wie beim echten Handy und lassen sich per Ziehen umsortieren. „Fertig“ (oder ein Tipp daneben) beendet den Modus, „Standard“ stellt die ursprüngliche Reihenfolge wieder her. Die Anordnung bleibt gespeichert.
+Lange auf ein App-Symbol drücken: Die Symbole wackeln wie beim echten Handy und lassen sich per Ziehen umsortieren. „Fertig“ (oder ein Tipp daneben) beendet den Modus, „Standard“ stellt die ursprüngliche Reihenfolge wieder her. **Ordner:** Eine App mitten auf eine andere ziehen und kurz halten → es entsteht ein Ordner (weitere Apps einfach auf den Ordner ziehen). Ordner antippen öffnet ihn, der Name lässt sich über ✏️ ändern. Zum Herausnehmen eine App im Bearbeiten-Modus aus dem Ordner ziehen; bleibt nur eine App übrig, löst sich der Ordner auf. Die Anordnung bleibt gespeichert.
 
 ### Tagesbonus & Statistik
 

@@ -57,6 +57,8 @@
 .phone.t-dunkel .chat .bubble:not(.me) small{color:#848987!important}
 .phone.t-dunkel .app-ghost{color:#141414}
 .phone.t-dunkel .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
+.phone.t-dunkel .phone-screen button.folder-name{color:#141414}
+.phone.t-dunkel .phone-screen button.folder-name{color:#141414!important}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -115,6 +117,8 @@
 .phone.t-nacht .chat .bubble:not(.me) small{color:#6574a8!important}
 .phone.t-nacht .app-ghost{color:#0f111a}
 .phone.t-nacht .app-ghost>span{box-shadow:0 10px 24px #e5e7f066}
+.phone.t-nacht .phone-screen button.folder-name{color:#0f111a}
+.phone.t-nacht .phone-screen button.folder-name{color:#0f111a!important}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -198,6 +202,8 @@
 .phone.t-sakura .home-res button.on{background:#f1d6e1;border-color:#8a3a5c}
 .phone.t-sakura .app-ghost{color:#ffffff}
 .phone.t-sakura .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-sakura .phone-screen button.folder-name{color:#ffffff}
+.phone.t-sakura .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -281,6 +287,8 @@
 .phone.t-ozean .home-res button.on{background:#d6e7f1;border-color:#3a6d8a}
 .phone.t-ozean .app-ghost{color:#ffffff}
 .phone.t-ozean .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-ozean .phone-screen button.folder-name{color:#ffffff}
+.phone.t-ozean .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -364,6 +372,8 @@
 .phone.t-retro .home-res button.on{background:#9bbc0f;border-color:#306230}
 .phone.t-retro .app-ghost{color:#c8da8a}
 .phone.t-retro .app-ghost>span{box-shadow:0 10px 24px #0f380f66}
+.phone.t-retro .phone-screen button.folder-name{color:#c8da8a}
+.phone.t-retro .phone-screen button.folder-name{color:#c8da8a!important}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -447,6 +457,8 @@
 .phone.t-lavendel .home-res button.on{background:#e2d6f1;border-color:#5d3a8a}
 .phone.t-lavendel .app-ghost{color:#ffffff}
 .phone.t-lavendel .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-lavendel .phone-screen button.folder-name{color:#ffffff}
+.phone.t-lavendel .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -530,6 +542,8 @@
 .phone.t-sonne .home-res button.on{background:#f1e8d6;border-color:#8a6f3a}
 .phone.t-sonne .app-ghost{color:#ffffff}
 .phone.t-sonne .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-sonne .phone-screen button.folder-name{color:#ffffff}
+.phone.t-sonne .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -613,6 +627,8 @@
 .phone.t-minze .home-res button.on{background:#d6f1e7;border-color:#3a8a6d}
 .phone.t-minze .app-ghost{color:#ffffff}
 .phone.t-minze .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-minze .phone-screen button.folder-name{color:#ffffff}
+.phone.t-minze .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -671,6 +687,8 @@
 .phone.t-gold .chat .bubble:not(.me) small{color:#958b78!important}
 .phone.t-gold .app-ghost{color:#171512}
 .phone.t-gold .app-ghost>span{box-shadow:0 10px 24px #edebe866}
+.phone.t-gold .phone-screen button.folder-name{color:#171512}
+.phone.t-gold .phone-screen button.folder-name{color:#171512!important}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -729,6 +747,8 @@
 .phone.t-aurora .chat .bubble:not(.me) small{color:#63abab!important}
 .phone.t-aurora .app-ghost{color:#0e1b1b}
 .phone.t-aurora .app-ghost>span{box-shadow:0 10px 24px #e4f1f166}
+.phone.t-aurora .phone-screen button.folder-name{color:#0e1b1b}
+.phone.t-aurora .phone-screen button.folder-name{color:#0e1b1b!important}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -787,6 +807,8 @@
 .phone.t-cyber .chat .bubble:not(.me) small{color:#965db1!important}
 .phone.t-cyber .app-ghost{color:#170d1c}
 .phone.t-cyber .app-ghost>span{box-shadow:0 10px 24px #ede3f266}
+.phone.t-cyber .phone-screen button.folder-name{color:#170d1c}
+.phone.t-cyber .phone-screen button.folder-name{color:#170d1c!important}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -845,6 +867,8 @@
 .phone.t-smaragd .chat .bubble:not(.me) small{color:#63ab7f!important}
 .phone.t-smaragd .app-ghost{color:#0e1b13}
 .phone.t-smaragd .app-ghost>span{box-shadow:0 10px 24px #e4f1e966}
+.phone.t-smaragd .phone-screen button.folder-name{color:#0e1b13}
+.phone.t-smaragd .phone-screen button.folder-name{color:#0e1b13!important}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -928,6 +952,8 @@
 .phone.t-marmor .home-res button.on{background:#bac3cf;border-color:#374150}
 .phone.t-marmor .app-ghost{color:#ffffff}
 .phone.t-marmor .app-ghost>span{box-shadow:0 10px 24px #00000066}
+.phone.t-marmor .phone-screen button.folder-name{color:#ffffff}
+.phone.t-marmor .phone-screen button.folder-name{color:#ffffff!important}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -986,6 +1012,8 @@
 .phone.t-amethyst .chat .bubble:not(.me) small{color:#8f63ab!important}
 .phone.t-amethyst .app-ghost{color:#160e1b}
 .phone.t-amethyst .app-ghost>span{box-shadow:0 10px 24px #ece4f166}
+.phone.t-amethyst .phone-screen button.folder-name{color:#160e1b}
+.phone.t-amethyst .phone-screen button.folder-name{color:#160e1b!important}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -1044,6 +1072,8 @@
 .phone.t-glut .chat .bubble:not(.me) small{color:#9c7971!important}
 .phone.t-glut .app-ghost{color:#181211}
 .phone.t-glut .app-ghost>span{box-shadow:0 10px 24px #eee8e766}
+.phone.t-glut .phone-screen button.folder-name{color:#181211}
+.phone.t-glut .phone-screen button.folder-name{color:#181211!important}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -1102,6 +1132,8 @@
 .phone.t-graphit .chat .bubble:not(.me) small{color:#878787!important}
 .phone.t-graphit .app-ghost{color:#141414}
 .phone.t-graphit .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
+.phone.t-graphit .phone-screen button.folder-name{color:#141414}
+.phone.t-graphit .phone-screen button.folder-name{color:#141414!important}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
@@ -1303,6 +1335,12 @@
 #monsterOverlay.t-dunkel .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-dunkel .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-dunkel .edit-bar button[data-p=editdone]{background:#67736b}
+#monsterOverlay.t-dunkel .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-dunkel .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-dunkel .folder-view{background:#00000066}
+#monsterOverlay.t-dunkel .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-dunkel .folder-name{color:#ffffff}
+#monsterOverlay.t-dunkel .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1504,6 +1542,12 @@
 #monsterOverlay.t-nacht .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-nacht .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-nacht .edit-bar button[data-p=editdone]{background:#3f599b}
+#monsterOverlay.t-nacht .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-nacht .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-nacht .folder-view{background:#00000066}
+#monsterOverlay.t-nacht .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-nacht .folder-name{color:#ffffff}
+#monsterOverlay.t-nacht .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -1705,6 +1749,12 @@
 #monsterOverlay.t-sakura .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-sakura .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-sakura .edit-bar button[data-p=editdone]{background:#9b3f66}
+#monsterOverlay.t-sakura .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-sakura .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-sakura .folder-view{background:#00000066}
+#monsterOverlay.t-sakura .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-sakura .folder-name{color:#ffffff}
+#monsterOverlay.t-sakura .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -1906,6 +1956,12 @@
 #monsterOverlay.t-ozean .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-ozean .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-ozean .edit-bar button[data-p=editdone]{background:#3f859b}
+#monsterOverlay.t-ozean .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-ozean .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-ozean .folder-view{background:#00000066}
+#monsterOverlay.t-ozean .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-ozean .folder-name{color:#ffffff}
+#monsterOverlay.t-ozean .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2107,6 +2163,12 @@
 #monsterOverlay.t-retro .edit-bar{background:#0f380faa;color:#c8da8a}
 #monsterOverlay.t-retro .edit-bar button{background:#c8da8a26;color:#c8da8a}
 #monsterOverlay.t-retro .edit-bar button[data-p=editdone]{background:#306230}
+#monsterOverlay.t-retro .folder-face{background:#c8da8a3a!important}
+#monsterOverlay.t-retro .merge-target>span{box-shadow:0 0 0 3px #c8da8acc,0 6px 16px #0f380f66!important}
+#monsterOverlay.t-retro .folder-view{background:#0f380f66}
+#monsterOverlay.t-retro .folder-panel{background:#c8da8a33;box-shadow:0 10px 30px #0f380f55}
+#monsterOverlay.t-retro .folder-name{color:#c8da8a}
+#monsterOverlay.t-retro .folder-hint{color:#c8da8acc}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2308,6 +2370,12 @@
 #monsterOverlay.t-lavendel .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-lavendel .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-lavendel .edit-bar button[data-p=editdone]{background:#673f9b}
+#monsterOverlay.t-lavendel .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-lavendel .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-lavendel .folder-view{background:#00000066}
+#monsterOverlay.t-lavendel .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-lavendel .folder-name{color:#ffffff}
+#monsterOverlay.t-lavendel .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2509,6 +2577,12 @@
 #monsterOverlay.t-sonne .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-sonne .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-sonne .edit-bar button[data-p=editdone]{background:#9b763f}
+#monsterOverlay.t-sonne .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-sonne .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-sonne .folder-view{background:#00000066}
+#monsterOverlay.t-sonne .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-sonne .folder-name{color:#ffffff}
+#monsterOverlay.t-sonne .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -2710,6 +2784,12 @@
 #monsterOverlay.t-minze .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-minze .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-minze .edit-bar button[data-p=editdone]{background:#3f9b7f}
+#monsterOverlay.t-minze .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-minze .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-minze .folder-view{background:#00000066}
+#monsterOverlay.t-minze .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-minze .folder-name{color:#ffffff}
+#monsterOverlay.t-minze .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -2911,6 +2991,12 @@
 #monsterOverlay.t-gold .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-gold .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-gold .edit-bar button[data-p=editdone]{background:#9b7c3f}
+#monsterOverlay.t-gold .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-gold .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-gold .folder-view{background:#00000066}
+#monsterOverlay.t-gold .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-gold .folder-name{color:#ffffff}
+#monsterOverlay.t-gold .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3112,6 +3198,12 @@
 #monsterOverlay.t-aurora .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-aurora .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-aurora .edit-bar button[data-p=editdone]{background:#3f9b90}
+#monsterOverlay.t-aurora .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-aurora .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-aurora .folder-view{background:#00000066}
+#monsterOverlay.t-aurora .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-aurora .folder-name{color:#ffffff}
+#monsterOverlay.t-aurora .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3313,6 +3405,12 @@
 #monsterOverlay.t-cyber .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-cyber .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-cyber .edit-bar button[data-p=editdone]{background:#9b3f92}
+#monsterOverlay.t-cyber .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-cyber .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-cyber .folder-view{background:#00000066}
+#monsterOverlay.t-cyber .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-cyber .folder-name{color:#ffffff}
+#monsterOverlay.t-cyber .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3514,6 +3612,12 @@
 #monsterOverlay.t-smaragd .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-smaragd .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-smaragd .edit-bar button[data-p=editdone]{background:#3f9b5e}
+#monsterOverlay.t-smaragd .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-smaragd .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-smaragd .folder-view{background:#00000066}
+#monsterOverlay.t-smaragd .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-smaragd .folder-name{color:#ffffff}
+#monsterOverlay.t-smaragd .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -3715,6 +3819,12 @@
 #monsterOverlay.t-marmor .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-marmor .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-marmor .edit-bar button[data-p=editdone]{background:#686c72}
+#monsterOverlay.t-marmor .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-marmor .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-marmor .folder-view{background:#00000066}
+#monsterOverlay.t-marmor .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-marmor .folder-name{color:#ffffff}
+#monsterOverlay.t-marmor .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -3916,6 +4026,12 @@
 #monsterOverlay.t-amethyst .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-amethyst .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-amethyst .edit-bar button[data-p=editdone]{background:#783f9b}
+#monsterOverlay.t-amethyst .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-amethyst .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-amethyst .folder-view{background:#00000066}
+#monsterOverlay.t-amethyst .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-amethyst .folder-name{color:#ffffff}
+#monsterOverlay.t-amethyst .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -4117,6 +4233,12 @@
 #monsterOverlay.t-glut .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-glut .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-glut .edit-bar button[data-p=editdone]{background:#9b553f}
+#monsterOverlay.t-glut .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-glut .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-glut .folder-view{background:#00000066}
+#monsterOverlay.t-glut .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-glut .folder-name{color:#ffffff}
+#monsterOverlay.t-glut .folder-hint{color:#ffffffcc}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -4318,3 +4440,9 @@
 #monsterOverlay.t-graphit .edit-bar{background:#000000aa;color:#ffffff}
 #monsterOverlay.t-graphit .edit-bar button{background:#ffffff26;color:#ffffff}
 #monsterOverlay.t-graphit .edit-bar button[data-p=editdone]{background:#6a6c70}
+#monsterOverlay.t-graphit .folder-face{background:#ffffff3a!important}
+#monsterOverlay.t-graphit .merge-target>span{box-shadow:0 0 0 3px #ffffffcc,0 6px 16px #00000066!important}
+#monsterOverlay.t-graphit .folder-view{background:#00000066}
+#monsterOverlay.t-graphit .folder-panel{background:#ffffff33;box-shadow:0 10px 30px #00000055}
+#monsterOverlay.t-graphit .folder-name{color:#ffffff}
+#monsterOverlay.t-graphit .folder-hint{color:#ffffffcc}

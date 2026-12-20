@@ -30,7 +30,7 @@ const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));retur
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
 function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
-function close(){editMode=false;overlay.hidden=true;Game.updateLocation();}
+function close(){editMode=false;openFolder=null;overlay.hidden=true;Game.updateLocation();}
 /* ---------- Einstellungen: Design + Cloud ---------- */
 const THEMES=[
  {id:'hell',name:'Hell',text:'Standard',sw:['#f4f1ea','#2f6b55','#1d2420']},
@@ -92,12 +92,27 @@ function settingsApp(){
 function bar(title,extra=''){return '<div class="app-bar"><button class="app-back" data-p="back" aria-label="Zurück">‹</button><strong>'+title+'</strong>'+extra+'</div>';}
 /* ---------- Home ---------- */
 /* App-Anordnung: lange auf ein Symbol drücken → Bearbeiten-Modus (wackeln), dann per Ziehen umsortieren */
-const ORDER_KEY='mw-apps-v1';let editMode=false,suppressClick=false;
-function appOrder(){let ids=[];try{ids=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');}catch{}const byId=new Map(APPS.map(a=>[a.id,a]));return [...ids.filter(id=>byId.has(id)).map(id=>byId.get(id)),...APPS.filter(a=>!ids.includes(a.id))];}
-function saveOrder(ids){try{localStorage.setItem(ORDER_KEY,JSON.stringify(ids));}catch{}}
+const ORDER_KEY='mw-apps-v1';let editMode=false,suppressClick=false,openFolder=null;
+/* Layout: Liste aus App-IDs und Ordnern {f,name,apps:[ids]} */
+function loadLayout(){
+ let raw=[];try{raw=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');}catch{}if(!Array.isArray(raw))raw=[];
+ const valid=new Set(APPS.map(a=>a.id)),seen=new Set(),out=[];
+ for(const e of raw){
+  if(typeof e==='string'){if(valid.has(e)&&!seen.has(e)){seen.add(e);out.push(e);}}
+  else if(e&&typeof e==='object'&&Array.isArray(e.apps)){const apps=e.apps.filter(id=>valid.has(id)&&!seen.has(id));apps.forEach(id=>seen.add(id));
+   if(apps.length>1)out.push({f:String(e.f||'f'+Date.now()),name:String(e.name||'Ordner').slice(0,18),apps});else if(apps.length)out.push(apps[0]);}
+ }
+ for(const a of APPS)if(!seen.has(a.id))out.push(a.id);
+ return out;
+}
+function saveLayout(l){try{localStorage.setItem(ORDER_KEY,JSON.stringify(l));}catch{}}
+const appById=id=>APPS.find(a=>a.id===id);
+function appIconHtml(a){return '<button class="app-icon" data-app="'+a.id+'"><span style="background:'+a.color+'">'+a.icon+(a.id==='msg'&&unread()?'<b class="phone-badge">'+unread()+'</b>':'')+'</span>'+a.name+'</button>';}
+function folderIconHtml(f){const n=f.apps.includes('msg')?unread():0;return '<button class="app-icon folder-icon" data-folder="'+esc(f.f)+'"><span class="folder-face">'+f.apps.slice(0,9).map(id=>'<i style="background:'+appById(id).color+'">'+appById(id).icon+'</i>').join('')+(n?'<b class="phone-badge">'+n+'</b>':'')+'</span>'+esc(f.name)+'</button>';}
 function home(){
- const s=S(),d=new Date();
- return (editMode?'<div class="edit-bar"><button data-p="resetapps">Standard</button><span>Ziehen zum Verschieben</span><button data-p="editdone">Fertig</button></div>':'')+'<div class="phone-home'+(editMode?' editing':'')+'"><div class="home-clock"><strong>'+clock()+'</strong><span>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</span></div><p class="home-hello">Hallo '+esc(s.hero?.name||'Abenteurer')+'!</p><div class="app-grid">'+appOrder().map(a=>'<button class="app-icon" data-app="'+a.id+'"><span style="background:'+a.color+'">'+a.icon+(a.id==='msg'&&unread()?'<b class="phone-badge">'+unread()+'</b>':'')+'</span>'+a.name+'</button>').join('')+'</div><div class="home-widget"><span>📍 '+esc(Game.region())+'</span><span>🪙 '+s.gold+'</span></div></div>';
+ const s=S(),d=new Date(),layout=loadLayout(),folder=openFolder&&layout.find(e=>typeof e==='object'&&e.f===openFolder);if(!folder)openFolder=null;
+ return (editMode?'<div class="edit-bar"><button data-p="resetapps">Standard</button><span>Ziehen · auf App ziehen = Ordner</span><button data-p="editdone">Fertig</button></div>':'')+'<div class="phone-home'+(editMode?' editing':'')+'"><div class="home-clock"><strong>'+clock()+'</strong><span>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</span></div><p class="home-hello">Hallo '+esc(s.hero?.name||'Abenteurer')+'!</p><div class="app-grid" data-grid="home">'+layout.map(e=>typeof e==='string'?appIconHtml(appById(e)):folderIconHtml(e)).join('')+'</div><div class="home-widget"><span>📍 '+esc(Game.region())+'</span><span>🪙 '+s.gold+'</span></div></div>'
+  +(folder?'<div class="folder-view"><div class="folder-panel"><button class="folder-name" data-p="renamefolder">'+esc(folder.name)+' <small>✏️</small></button><div class="app-grid" data-grid="folder">'+folder.apps.map(id=>appIconHtml(appById(id))).join('')+'</div>'+(editMode?'<p class="folder-hint">Zum Herausnehmen eine App aus dem Ordner ziehen.</p>':'')+'</div></div>':'');
 }
 /* ---------- Karte ---------- */
 function places(){
@@ -420,39 +435,68 @@ function render(){
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
 (function appDrag(){
- let timer=0,drag=null,start=null;
- const grid=()=>screenEl.querySelector('.app-grid');
+ let timer=0,drag=null,start=null,mergeT=0;
  const enter=()=>{editMode=true;suppressClick=true;navigator.vibrate?.(30);const top=screenEl.scrollTop;render();screenEl.scrollTop=top;};
+ const keyOf=n=>n.dataset.app||('folder:'+n.dataset.folder);
  screenEl.addEventListener('pointerdown',e=>{
-  const ic=e.target.closest('.app-icon');if(!ic||app!=='home')return;start={x:e.clientX,y:e.clientY,id:ic.dataset.app};
+  const ic=e.target.closest('.app-icon');if(!ic||app!=='home')return;start={x:e.clientX,y:e.clientY,key:keyOf(ic)};
   if(editMode){beginDrag(e,ic);return;}
-  clearTimeout(timer);timer=setTimeout(()=>{enter();const n=grid()?.querySelector('[data-app="'+start.id+'"]');if(n)beginDrag(e,n);},480);
+  clearTimeout(timer);timer=setTimeout(()=>{enter();const sel=start.key.startsWith('folder:')?'[data-folder="'+start.key.slice(7)+'"]':'[data-app="'+start.key+'"]';const n=screenEl.querySelector('.folder-view '+sel)||screenEl.querySelector(sel);if(n)beginDrag(e,n);},480);
  });
  function beginDrag(e,ic){
   e.preventDefault();const r=ic.getBoundingClientRect(),ghost=ic.cloneNode(true);ghost.classList.add('app-ghost');
   ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';ghost.style.width=r.width+'px';document.body.appendChild(ghost);
-  ic.classList.add('app-hole');drag={ic,ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+  ic.classList.add('app-hole');drag={ic,ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false,merge:null,fromFolder:!!ic.closest('.folder-view'),out:false};
  }
+ const setMerge=n=>{if(drag.merge===n)return;drag.merge?.classList.remove('merge-target');drag.merge=n;n?.classList.add('merge-target');};
  window.addEventListener('pointermove',e=>{
   if(start&&!drag&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)clearTimeout(timer);
   if(!drag)return;e.preventDefault();drag.moved=true;
   drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
-  drag.ghost.style.display='none';const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.app-icon');drag.ghost.style.display='';
-  if(under&&under!==drag.ic&&under.parentElement===drag.ic.parentElement){const g=under.parentElement,kids=[...g.children];g.insertBefore(drag.ic,kids.indexOf(under)>kids.indexOf(drag.ic)?under.nextSibling:under);}
+  drag.ghost.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY);drag.ghost.style.display='';
+  if(drag.fromFolder){const panel=screenEl.querySelector('.folder-panel');drag.out=!el||!panel||!panel.contains(el);panel?.classList.toggle('drop-out',drag.out);}
+  const under=el?.closest('.app-icon');
+  if(!under||under===drag.ic||under.parentElement!==drag.ic.parentElement){setMerge(null);clearTimeout(mergeT);drag.pending=null;return;}
+  const sp=under.querySelector('span').getBoundingClientRect(),inner=e.clientX>sp.left+sp.width*.1&&e.clientX<sp.right-sp.width*.1&&e.clientY>sp.top+sp.height*.08&&e.clientY<sp.bottom-sp.height*.08;
+  const canMerge=!drag.fromFolder&&!drag.ic.dataset.folder,mode=inner&&canMerge?'merge':'move',key=mode+keyOf(under);
+  if(drag.pending===key)return;drag.pending=key;clearTimeout(mergeT);setMerge(null);
+  // kurz verweilen: mitten auf einer App → Ordner, am Rand → Platz tauschen
+  const d=drag;mergeT=setTimeout(()=>{if(drag!==d)return;if(mode==='merge'){setMerge(under);return;}
+   const g=under.parentElement,kids=[...g.children];g.insertBefore(d.ic,kids.indexOf(under)>kids.indexOf(d.ic)?under.nextSibling:under);d.pending=null;},mode==='merge'?260:320);
  },{passive:false});
- const end=()=>{clearTimeout(timer);start=null;if(!drag)return;drag.ghost.remove();drag.ic.classList.remove('app-hole');
-  if(drag.moved){suppressClick=true;saveOrder([...grid().querySelectorAll('.app-icon')].map(n=>n.dataset.app));}drag=null;};
+ const end=()=>{clearTimeout(timer);clearTimeout(mergeT);start=null;if(!drag)return;const d=drag;drag=null;d.ghost.remove();d.ic.classList.remove('app-hole');d.merge?.classList.remove('merge-target');
+  if(!d.moved)return;suppressClick=true;
+  let layout=loadLayout();const homeGrid=screenEl.querySelector('[data-grid="home"]'),folderGrid=screenEl.querySelector('[data-grid="folder"]');
+  const fromDom=g=>[...g.children].map(keyOf);
+  if(d.fromFolder){
+   const f=layout.find(e=>typeof e==='object'&&e.f===openFolder);if(!f)return;const id=d.ic.dataset.app;
+   if(d.out){f.apps=f.apps.filter(x=>x!==id);const idx=layout.indexOf(f);layout.splice(idx+1,0,id);if(f.apps.length<2){layout[layout.indexOf(f)]=f.apps[0];openFolder=null;}}
+   else f.apps=fromDom(folderGrid);
+   saveLayout(layout);render();return;
+  }
+  if(d.merge){
+   const target=d.merge,src=d.ic.dataset.app;layout=layout.filter(e=>e!==src);
+   if(target.dataset.folder){const f=layout.find(e=>typeof e==='object'&&e.f===target.dataset.folder);f.apps.push(src);}
+   else{const t=target.dataset.app,idx=layout.indexOf(t);layout[idx]={f:'f'+Date.now().toString(36),name:'Ordner',apps:[t,src]};openFolder=layout[idx].f;}
+   saveLayout(layout);render();return;
+  }
+  const order=fromDom(homeGrid),folders=new Map(layout.filter(e=>typeof e==='object').map(f=>[f.f,f]));
+  saveLayout(order.map(k=>k.startsWith('folder:')?folders.get(k.slice(7)):k).filter(Boolean));
+ };
  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
  screenEl.addEventListener('contextmenu',e=>{if(e.target.closest('.app-icon'))e.preventDefault();});
 })();
 overlay.addEventListener('click',e=>{
  if(suppressClick){suppressClick=false;if(e.target.closest('.app-icon')){e.preventDefault();return;}}
  if(e.target===overlay){close();return;}
- if(editMode&&app==='home'&&!e.target.closest('.edit-bar')){if(!e.target.closest('.app-icon')){editMode=false;render();}return;}
+ if(app==='home'&&openFolder&&e.target.classList?.contains('folder-view')){openFolder=null;render();return;}
+ if(editMode&&app==='home'&&!e.target.closest('.edit-bar')&&!e.target.closest('.folder-name')){if(!e.target.closest('.app-icon')&&!e.target.closest('.folder-panel')){editMode=false;render();}return;}
+ {const fo=e.target.closest('[data-folder]');if(fo?.dataset?.folder&&app==='home'){openFolder=fo.dataset.folder;render();return;}}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
  if(p==='editdone'){editMode=false;render();return;}
- if(p==='resetapps'){saveOrder([]);render();return;}
+ if(p==='resetapps'){saveLayout([]);openFolder=null;render();return;}
+ if(p==='renamefolder'){const l=loadLayout(),f=l.find(x=>typeof x==='object'&&x.f===openFolder);if(f){const n=prompt('Name des Ordners',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,18);saveLayout(l);}}render();return;}
  if(b.dataset.app==='home'){close();window.MWHome?.open();return;}
  if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
