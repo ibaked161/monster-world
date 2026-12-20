@@ -1388,7 +1388,8 @@ const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{const m=localStorage.getItem(
 function targetFps(now){
  if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 12;
  if(hero.x!==lastHX||hero.y!==lastHY){lastHX=hero.x;lastHY=hero.y;lastMoveAt=now;}
- return perfMode==='30'?30:60;
+ const moving=now-lastMoveAt<1500;
+ return perfMode==='30'?(moving?30:20):(moving?60:30);
 }
 function frame(t){
  requestAnimationFrame(frame);
