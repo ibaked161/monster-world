@@ -228,3 +228,12 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  const re=M.normalize(JSON.parse(JSON.stringify(st)));assert.equal(re.home.level,1);assert.equal(re.home.deco.length,1);assert.deepEqual(re.home.residents,[2]);
  console.log('Home OK');
 }
+{ // Tagesbonus
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,team:[{id:1,species:'hainfenn',level:5,hp:20,xp:0}]});
+ for(let d=0;d<7;d++){const r=M.dailyClaim(st,500+d,()=>.5);assert.equal(r.index,d);assert.equal(M.dailyClaim(st,500+d),null);}
+ assert.equal(st.daily.streak,7);assert.ok(st.eggs.length===1);
+ assert.equal(M.dailyStatus(st,509).index,0,'missed day resets');
+ assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).daily.streak,7);
+ console.log('Daily bonus OK');
+}

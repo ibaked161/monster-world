@@ -173,6 +173,25 @@
 .phone.t-sakura /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-sakura .mq-box,.phone.t-sakura .mq-box .mq-prog span,.phone.t-sakura .mq-box .mq-prog strong{color:#27181d!important}
 .phone.t-sakura .chat .bubble:not(.me) small{color:#95596f!important}
+.phone.t-sakura .home-overlay{background:#140b0fcc}
+.phone.t-sakura .home-card{background:#f4e2ea;box-shadow:0 20px 60px #00000088;color:#301d24}
+.phone.t-sakura .home-top .eyebrow{color:#7a3a55}
+.phone.t-sakura .home-x{background:#301d2414}
+.phone.t-sakura .home-msg{color:#6a2a45}
+.phone.t-sakura .home-tabs button{border:1px solid #d8b6c4;background:#fff0f6;color:#50303c}
+.phone.t-sakura .home-tabs button.on{background:#8a3a5c;color:#ffffff;border-color:#8a3a5c}
+.phone.t-sakura .home-note{color:#744656}
+.phone.t-sakura .home-row{background:#fff0f6;box-shadow:0 1px 2px #00000011}
+.phone.t-sakura .home-row small{color:#885165}
+.phone.t-sakura .home-row button,.phone.t-sakura .home-main{background:#8a3a5c;color:#ffffff}
+.phone.t-sakura .home-row button:disabled,.phone.t-sakura .home-main:disabled{background:#d4a5b6;color:#885165}
+.phone.t-sakura .home-link{color:#b53f71}
+.phone.t-sakura .home-buy{background:#fff0f6}
+.phone.t-sakura .home-buy p{color:#643c4a}
+.phone.t-sakura .home-res button{border:1px solid #d8b6c4;background:#fff0f6}
+.phone.t-sakura .home-res button span{color:#301d24}
+.phone.t-sakura .home-res button small{color:#885165}
+.phone.t-sakura .home-res button.on{background:#f1d6e1;border-color:#8a3a5c}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -235,6 +254,25 @@
 .phone.t-ozean /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-ozean .mq-box,.phone.t-ozean .mq-box .mq-prog span,.phone.t-ozean .mq-box .mq-prog strong{color:#182327!important}
 .phone.t-ozean .chat .bubble:not(.me) small{color:#598395!important}
+.phone.t-ozean .home-overlay{background:#0b1114cc}
+.phone.t-ozean .home-card{background:#e2eef4;box-shadow:0 20px 60px #00000088;color:#1d2a30}
+.phone.t-ozean .home-top .eyebrow{color:#3a637a}
+.phone.t-ozean .home-x{background:#1d2a3014}
+.phone.t-ozean .home-msg{color:#2a536a}
+.phone.t-ozean .home-tabs button{border:1px solid #b6ccd8;background:#f0faff;color:#304650}
+.phone.t-ozean .home-tabs button.on{background:#3a6d8a;color:#ffffff;border-color:#3a6d8a}
+.phone.t-ozean .home-note{color:#466674}
+.phone.t-ozean .home-row{background:#f0faff;box-shadow:0 1px 2px #00000011}
+.phone.t-ozean .home-row small{color:#517788}
+.phone.t-ozean .home-row button,.phone.t-ozean .home-main{background:#3a6d8a;color:#ffffff}
+.phone.t-ozean .home-row button:disabled,.phone.t-ozean .home-main:disabled{background:#a9c4d0;color:#517788}
+.phone.t-ozean .home-link{color:#3f8bb5}
+.phone.t-ozean .home-buy{background:#f0faff}
+.phone.t-ozean .home-buy p{color:#3c5864}
+.phone.t-ozean .home-res button{border:1px solid #b6ccd8;background:#f0faff}
+.phone.t-ozean .home-res button span{color:#1d2a30}
+.phone.t-ozean .home-res button small{color:#517788}
+.phone.t-ozean .home-res button.on{background:#d6e7f1;border-color:#3a6d8a}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -297,6 +335,25 @@
 .phone.t-retro /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-retro .mq-box,.phone.t-retro .mq-box .mq-prog span,.phone.t-retro .mq-box .mq-prog strong{color:#0f380f!important}
 .phone.t-retro .chat .bubble:not(.me) small{color:#306230!important}
+.phone.t-retro .home-overlay{background:#0f380fcc}
+.phone.t-retro .home-card{background:#9bbc0f;box-shadow:0 20px 60px #0f380f88;color:#0f380f}
+.phone.t-retro .home-top .eyebrow{color:#306230}
+.phone.t-retro .home-x{background:#0f380f14}
+.phone.t-retro .home-msg{color:#306230}
+.phone.t-retro .home-tabs button{border:1px solid #6f941a;background:#c8da8a;color:#306230}
+.phone.t-retro .home-tabs button.on{background:#306230;color:#c8da8a;border-color:#306230}
+.phone.t-retro .home-note{color:#306230}
+.phone.t-retro .home-row{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
+.phone.t-retro .home-row small{color:#306230}
+.phone.t-retro .home-row button,.phone.t-retro .home-main{background:#306230;color:#c8da8a}
+.phone.t-retro .home-row button:disabled,.phone.t-retro .home-main:disabled{background:#6f941a;color:#306230}
+.phone.t-retro .home-link{color:#306230}
+.phone.t-retro .home-buy{background:#c8da8a}
+.phone.t-retro .home-buy p{color:#306230}
+.phone.t-retro .home-res button{border:1px solid #6f941a;background:#c8da8a}
+.phone.t-retro .home-res button span{color:#0f380f}
+.phone.t-retro .home-res button small{color:#306230}
+.phone.t-retro .home-res button.on{background:#9bbc0f;border-color:#306230}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -359,6 +416,25 @@
 .phone.t-lavendel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-lavendel .mq-box,.phone.t-lavendel .mq-box .mq-prog span,.phone.t-lavendel .mq-box .mq-prog strong{color:#1f1827!important}
 .phone.t-lavendel .chat .bubble:not(.me) small{color:#735995!important}
+.phone.t-lavendel .home-overlay{background:#0f0b14cc}
+.phone.t-lavendel .home-card{background:#eae2f4;box-shadow:0 20px 60px #00000088;color:#251d30}
+.phone.t-lavendel .home-top .eyebrow{color:#563a7a}
+.phone.t-lavendel .home-x{background:#251d3014}
+.phone.t-lavendel .home-msg{color:#462a6a}
+.phone.t-lavendel .home-tabs button{border:1px solid #c5b6d8;background:#f7f0ff;color:#3e3050}
+.phone.t-lavendel .home-tabs button.on{background:#5d3a8a;color:#ffffff;border-color:#5d3a8a}
+.phone.t-lavendel .home-note{color:#5a4674}
+.phone.t-lavendel .home-row{background:#f7f0ff;box-shadow:0 1px 2px #00000011}
+.phone.t-lavendel .home-row small{color:#695188}
+.phone.t-lavendel .home-row button,.phone.t-lavendel .home-main{background:#5d3a8a;color:#ffffff}
+.phone.t-lavendel .home-row button:disabled,.phone.t-lavendel .home-main:disabled{background:#baa9d0;color:#695188}
+.phone.t-lavendel .home-link{color:#733fb5}
+.phone.t-lavendel .home-buy{background:#f7f0ff}
+.phone.t-lavendel .home-buy p{color:#4e3c64}
+.phone.t-lavendel .home-res button{border:1px solid #c5b6d8;background:#f7f0ff}
+.phone.t-lavendel .home-res button span{color:#251d30}
+.phone.t-lavendel .home-res button small{color:#695188}
+.phone.t-lavendel .home-res button.on{background:#e2d6f1;border-color:#5d3a8a}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -421,6 +497,25 @@
 .phone.t-sonne /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-sonne .mq-box,.phone.t-sonne .mq-box .mq-prog span,.phone.t-sonne .mq-box .mq-prog strong{color:#272218!important}
 .phone.t-sonne .chat .bubble:not(.me) small{color:#958159!important}
+.phone.t-sonne .home-overlay{background:#14110bcc}
+.phone.t-sonne .home-card{background:#f4eee2;box-shadow:0 20px 60px #00000088;color:#302a1d}
+.phone.t-sonne .home-top .eyebrow{color:#7a643a}
+.phone.t-sonne .home-x{background:#302a1d14}
+.phone.t-sonne .home-msg{color:#6a542a}
+.phone.t-sonne .home-tabs button{border:1px solid #d8ccb6;background:#fffaf0;color:#504530}
+.phone.t-sonne .home-tabs button.on{background:#8a6f3a;color:#ffffff;border-color:#8a6f3a}
+.phone.t-sonne .home-note{color:#746446}
+.phone.t-sonne .home-row{background:#fffaf0;box-shadow:0 1px 2px #00000011}
+.phone.t-sonne .home-row small{color:#887551}
+.phone.t-sonne .home-row button,.phone.t-sonne .home-main{background:#8a6f3a;color:#ffffff}
+.phone.t-sonne .home-row button:disabled,.phone.t-sonne .home-main:disabled{background:#dac69f;color:#887551}
+.phone.t-sonne .home-link{color:#b58d3f}
+.phone.t-sonne .home-buy{background:#fffaf0}
+.phone.t-sonne .home-buy p{color:#64563c}
+.phone.t-sonne .home-res button{border:1px solid #d8ccb6;background:#fffaf0}
+.phone.t-sonne .home-res button span{color:#302a1d}
+.phone.t-sonne .home-res button small{color:#887551}
+.phone.t-sonne .home-res button.on{background:#f1e8d6;border-color:#8a6f3a}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -483,6 +578,25 @@
 .phone.t-minze /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-minze .mq-box,.phone.t-minze .mq-box .mq-prog span,.phone.t-minze .mq-box .mq-prog strong{color:#182722!important}
 .phone.t-minze .chat .bubble:not(.me) small{color:#59957f!important}
+.phone.t-minze .home-overlay{background:#0b1411cc}
+.phone.t-minze .home-card{background:#e2f4ee;box-shadow:0 20px 60px #00000088;color:#1d3029}
+.phone.t-minze .home-top .eyebrow{color:#3a7a63}
+.phone.t-minze .home-x{background:#1d302914}
+.phone.t-minze .home-msg{color:#2a6a53}
+.phone.t-minze .home-tabs button{border:1px solid #b6d8cc;background:#f0fffa;color:#305044}
+.phone.t-minze .home-tabs button.on{background:#3a8a6d;color:#ffffff;border-color:#3a8a6d}
+.phone.t-minze .home-note{color:#467464}
+.phone.t-minze .home-row{background:#f0fffa;box-shadow:0 1px 2px #00000011}
+.phone.t-minze .home-row small{color:#518874}
+.phone.t-minze .home-row button,.phone.t-minze .home-main{background:#3a8a6d;color:#ffffff}
+.phone.t-minze .home-row button:disabled,.phone.t-minze .home-main:disabled{background:#a9d0c2;color:#518874}
+.phone.t-minze .home-link{color:#3fb58b}
+.phone.t-minze .home-buy{background:#f0fffa}
+.phone.t-minze .home-buy p{color:#3c6456}
+.phone.t-minze .home-res button{border:1px solid #b6d8cc;background:#f0fffa}
+.phone.t-minze .home-res button span{color:#1d3029}
+.phone.t-minze .home-res button small{color:#518874}
+.phone.t-minze .home-res button.on{background:#d6f1e7;border-color:#3a8a6d}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -769,6 +883,25 @@
 .phone.t-marmor /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-marmor .mq-box,.phone.t-marmor .mq-box .mq-prog span,.phone.t-marmor .mq-box .mq-prog strong{color:#1e1f21!important}
 .phone.t-marmor .chat .bubble:not(.me) small{color:#70767e!important}
+.phone.t-marmor .home-overlay{background:#262c36cc}
+.phone.t-marmor .home-card{background:#c3cbd6;box-shadow:0 20px 60px #00000088;color:#242629}
+.phone.t-marmor .home-top .eyebrow{color:#313946}
+.phone.t-marmor .home-x{background:#24262914}
+.phone.t-marmor .home-msg{color:#262c36}
+.phone.t-marmor .home-tabs button{border:1px solid #99a5b8;background:#d2d8e0;color:#3c3f44}
+.phone.t-marmor .home-tabs button.on{background:#374150;color:#ffffff;border-color:#374150}
+.phone.t-marmor .home-note{color:#575c63}
+.phone.t-marmor .home-row{background:#d2d8e0;box-shadow:0 1px 2px #00000011}
+.phone.t-marmor .home-row small{color:#666b73}
+.phone.t-marmor .home-row button,.phone.t-marmor .home-main{background:#374150;color:#ffffff}
+.phone.t-marmor .home-row button:disabled,.phone.t-marmor .home-main:disabled{background:#b9bcc0;color:#666b73}
+.phone.t-marmor .home-link{color:#4b586c}
+.phone.t-marmor .home-buy{background:#d2d8e0}
+.phone.t-marmor .home-buy p{color:#4b4f55}
+.phone.t-marmor .home-res button{border:1px solid #99a5b8;background:#d2d8e0}
+.phone.t-marmor .home-res button span{color:#242629}
+.phone.t-marmor .home-res button small{color:#666b73}
+.phone.t-marmor .home-res button.on{background:#bac3cf;border-color:#374150}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -1128,6 +1261,13 @@
 #monsterOverlay.t-dunkel .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-dunkel .wx-slot{background:#0000000d}
 #monsterOverlay.t-dunkel .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-dunkel #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-dunkel .dl-day{background:#0000000c}
+#monsterOverlay.t-dunkel .dl-day.done{background:#62675d26}
+#monsterOverlay.t-dunkel .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-dunkel .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-dunkel .st-tile{background:#0000000a}
+#monsterOverlay.t-dunkel .st-mon{background:#0000000a}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1319,6 +1459,13 @@
 #monsterOverlay.t-nacht .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-nacht .wx-slot{background:#0000000d}
 #monsterOverlay.t-nacht .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-nacht #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-nacht .dl-day{background:#0000000c}
+#monsterOverlay.t-nacht .dl-day.done{background:#3a508a26}
+#monsterOverlay.t-nacht .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-nacht .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-nacht .st-tile{background:#0000000a}
+#monsterOverlay.t-nacht .st-mon{background:#0000000a}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -1510,6 +1657,13 @@
 #monsterOverlay.t-sakura .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-sakura .wx-slot{background:#0000000d}
 #monsterOverlay.t-sakura .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-sakura #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-sakura .dl-day{background:#0000000c}
+#monsterOverlay.t-sakura .dl-day.done{background:#8a3a5c26}
+#monsterOverlay.t-sakura .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-sakura .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-sakura .st-tile{background:#0000000a}
+#monsterOverlay.t-sakura .st-mon{background:#0000000a}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -1701,6 +1855,13 @@
 #monsterOverlay.t-ozean .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-ozean .wx-slot{background:#0000000d}
 #monsterOverlay.t-ozean .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-ozean #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-ozean .dl-day{background:#0000000c}
+#monsterOverlay.t-ozean .dl-day.done{background:#3a778a26}
+#monsterOverlay.t-ozean .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-ozean .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-ozean .st-tile{background:#0000000a}
+#monsterOverlay.t-ozean .st-mon{background:#0000000a}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -1892,6 +2053,13 @@
 #monsterOverlay.t-retro .wx-now{background:linear-gradient(135deg,#306230,#306230);color:#c8da8a}
 #monsterOverlay.t-retro .wx-slot{background:#0f380f0d}
 #monsterOverlay.t-retro .wx-slot.on{background:#30623022;box-shadow:inset 0 0 0 1.5px #306230}
+#monsterOverlay.t-retro #homeCanvas{box-shadow:0 2px 10px #0f380f33}
+#monsterOverlay.t-retro .dl-day{background:#0f380f0c}
+#monsterOverlay.t-retro .dl-day.done{background:#30623026}
+#monsterOverlay.t-retro .dl-day.now{background:#30623022;box-shadow:inset 0 0 0 2px #306230}
+#monsterOverlay.t-retro .dl-day.big{background:linear-gradient(135deg,#9bbc0f,#6f941a)}
+#monsterOverlay.t-retro .st-tile{background:#0f380f0a}
+#monsterOverlay.t-retro .st-mon{background:#0f380f0a}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2083,6 +2251,13 @@
 #monsterOverlay.t-lavendel .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-lavendel .wx-slot{background:#0000000d}
 #monsterOverlay.t-lavendel .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-lavendel #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-lavendel .dl-day{background:#0000000c}
+#monsterOverlay.t-lavendel .dl-day.done{background:#5d3a8a26}
+#monsterOverlay.t-lavendel .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-lavendel .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-lavendel .st-tile{background:#0000000a}
+#monsterOverlay.t-lavendel .st-mon{background:#0000000a}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2274,6 +2449,13 @@
 #monsterOverlay.t-sonne .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-sonne .wx-slot{background:#0000000d}
 #monsterOverlay.t-sonne .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-sonne #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-sonne .dl-day{background:#0000000c}
+#monsterOverlay.t-sonne .dl-day.done{background:#8a6a3a26}
+#monsterOverlay.t-sonne .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-sonne .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-sonne .st-tile{background:#0000000a}
+#monsterOverlay.t-sonne .st-mon{background:#0000000a}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -2465,6 +2647,13 @@
 #monsterOverlay.t-minze .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-minze .wx-slot{background:#0000000d}
 #monsterOverlay.t-minze .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-minze #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-minze .dl-day{background:#0000000c}
+#monsterOverlay.t-minze .dl-day.done{background:#3a8a7226}
+#monsterOverlay.t-minze .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-minze .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-minze .st-tile{background:#0000000a}
+#monsterOverlay.t-minze .st-mon{background:#0000000a}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -2656,6 +2845,13 @@
 #monsterOverlay.t-gold .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-gold .wx-slot{background:#0000000d}
 #monsterOverlay.t-gold .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-gold #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-gold .dl-day{background:#0000000c}
+#monsterOverlay.t-gold .dl-day.done{background:#8a6f3a26}
+#monsterOverlay.t-gold .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-gold .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-gold .st-tile{background:#0000000a}
+#monsterOverlay.t-gold .st-mon{background:#0000000a}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -2847,6 +3043,13 @@
 #monsterOverlay.t-aurora .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-aurora .wx-slot{background:#0000000d}
 #monsterOverlay.t-aurora .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-aurora #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-aurora .dl-day{background:#0000000c}
+#monsterOverlay.t-aurora .dl-day.done{background:#3a8a8026}
+#monsterOverlay.t-aurora .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-aurora .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-aurora .st-tile{background:#0000000a}
+#monsterOverlay.t-aurora .st-mon{background:#0000000a}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3038,6 +3241,13 @@
 #monsterOverlay.t-cyber .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-cyber .wx-slot{background:#0000000d}
 #monsterOverlay.t-cyber .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-cyber #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-cyber .dl-day{background:#0000000c}
+#monsterOverlay.t-cyber .dl-day.done{background:#8a3a8226}
+#monsterOverlay.t-cyber .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-cyber .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-cyber .st-tile{background:#0000000a}
+#monsterOverlay.t-cyber .st-mon{background:#0000000a}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3229,6 +3439,13 @@
 #monsterOverlay.t-smaragd .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-smaragd .wx-slot{background:#0000000d}
 #monsterOverlay.t-smaragd .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-smaragd #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-smaragd .dl-day{background:#0000000c}
+#monsterOverlay.t-smaragd .dl-day.done{background:#3a8a5526}
+#monsterOverlay.t-smaragd .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-smaragd .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-smaragd .st-tile{background:#0000000a}
+#monsterOverlay.t-smaragd .st-mon{background:#0000000a}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -3420,6 +3637,13 @@
 #monsterOverlay.t-marmor .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-marmor .wx-slot{background:#0000000d}
 #monsterOverlay.t-marmor .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-marmor #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-marmor .dl-day{background:#0000000c}
+#monsterOverlay.t-marmor .dl-day.done{background:#5d616726}
+#monsterOverlay.t-marmor .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-marmor .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-marmor .st-tile{background:#0000000a}
+#monsterOverlay.t-marmor .st-mon{background:#0000000a}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -3611,6 +3835,13 @@
 #monsterOverlay.t-amethyst .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-amethyst .wx-slot{background:#0000000d}
 #monsterOverlay.t-amethyst .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-amethyst #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-amethyst .dl-day{background:#0000000c}
+#monsterOverlay.t-amethyst .dl-day.done{background:#6c3a8a26}
+#monsterOverlay.t-amethyst .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-amethyst .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-amethyst .st-tile{background:#0000000a}
+#monsterOverlay.t-amethyst .st-mon{background:#0000000a}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -3802,6 +4033,13 @@
 #monsterOverlay.t-glut .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-glut .wx-slot{background:#0000000d}
 #monsterOverlay.t-glut .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-glut #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-glut .dl-day{background:#0000000c}
+#monsterOverlay.t-glut .dl-day.done{background:#8a4d3a26}
+#monsterOverlay.t-glut .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-glut .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-glut .st-tile{background:#0000000a}
+#monsterOverlay.t-glut .st-mon{background:#0000000a}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -3993,3 +4231,10 @@
 #monsterOverlay.t-graphit .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
 #monsterOverlay.t-graphit .wx-slot{background:#0000000d}
 #monsterOverlay.t-graphit .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
+#monsterOverlay.t-graphit #homeCanvas{box-shadow:0 2px 10px #00000033}
+#monsterOverlay.t-graphit .dl-day{background:#0000000c}
+#monsterOverlay.t-graphit .dl-day.done{background:#5f616526}
+#monsterOverlay.t-graphit .dl-day.now{background:#c9733a22;box-shadow:inset 0 0 0 2px #c9733a}
+#monsterOverlay.t-graphit .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
+#monsterOverlay.t-graphit .st-tile{background:#0000000a}
+#monsterOverlay.t-graphit .st-mon{background:#0000000a}

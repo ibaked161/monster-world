@@ -20,6 +20,8 @@ const APPS=[
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
  {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'},
  {id:'home',name:'Zuhause',icon:'🏡',color:'#7a9a4a'},
+ {id:'daily',name:'Bonus',icon:'📅',color:'#c9733a'},
+ {id:'stats',name:'Statistik',icon:'📊',color:'#5a6ab0'},
  {id:'radar',name:'Radar',icon:'📡',color:'#2f6f5a'},
  {id:'weather',name:'Wetter',icon:'⛅',color:'#3a7fc0'},
  {id:'settings',name:'Einstellungen',icon:'⚙️',color:'#5f6b78'}
@@ -359,6 +361,30 @@ function adventureAction(id){
  if(id==='ghost'&&p.kind==='ghost'&&!s.done[p.id]&&A.fullMoon(Date.now())){fight(A.encounter(p,'ghost'),'ghost',Game.region());return;}
 }
 let listScroll=0,restoreScroll=null;
+let dailyMsg='';
+function dailyApp(){
+ const s=S(),st=M.dailyStatus(s),cur=st.claimed?st.index:st.index;
+ const cells=M.DAILY.map((r,i)=>{const done=st.claimed?i<=st.index:i<st.index,now=!st.claimed&&i===st.index;return '<div class="dl-day'+(done?' done':'')+(now?' now':'')+(r.big?' big':'')+'"><small>Tag '+(i+1)+'</small><span>'+(done?'✅':r.big?'🎁':r.gold?'🪙':r.stones?'⚪':'🎀')+'</span><em>'+esc(r.text)+'</em></div>';}).join('');
+ return bar('Tagesbonus','<span class="app-sub">Serie: '+(st.claimed?st.streak:st.streak)+' Tage</span>')
+  +'<p class="app-note">Hol dir jeden Tag deinen Bonus ab. Am 7. Tag wartet die große Belohnung! '+(st.broken?'<strong>Du hast einen Tag verpasst – die Serie beginnt neu.</strong>':'')+'</p><div class="dl-grid">'+cells+'</div>'
+  +(st.claimed?'<p class="app-note dl-ok">✅ Heute schon abgeholt. Komm morgen wieder!</p>':'<button class="mq-done dl-claim" data-p="dailyclaim">🎁 Tag '+(st.index+1)+' abholen</button>')
+  +(dailyMsg?'<p class="app-note dl-ok">'+dailyMsg+'</p>':'')+'<p class="app-note">Längste Serie: '+(s.daily.best||0)+' Tage · Insgesamt abgeholt: '+s.stats.dailies+'×</p>';
+}
+function statsApp(){
+ const s=S(),all=[...s.team,...s.reserve],h=Math.floor(s.stats.playtime/3600),m=Math.floor(s.stats.playtime%3600/60);
+ const byType={};for(const [id,n] of Object.entries(s.caughtBy||{})){const t=M.SPECIES[id]?.type;if(t)byType[t]=(byType[t]||0)+n;}
+ const max=Math.max(1,...Object.values(byType)),types=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
+ const fav=[...all].sort((a,b)=>(b.friend|0)-(a.friend|0)||b.level-a.level)[0],top=[...all].sort((a,b)=>b.level-a.level)[0];
+ const tile=(icon,label,val)=>'<div class="st-tile"><span>'+icon+'</span><strong>'+val+'</strong><small>'+label+'</small></div>';
+ const monCard=(mon,label,extra)=>mon?'<div class="st-mon"><img '+MWMonsterArt.attrs(mon.species)+' alt=""'+(mon.shiny?' class="shiny"':'')+'><div><small>'+label+'</small><strong>'+(mon.shiny?'✦ ':'')+esc(mon.nick||M.SPECIES[mon.species].name)+'</strong><small>'+extra+'</small></div></div>':'';
+ return bar('Statistik')
+  +'<div class="st-grid">'+tile('⏱️','Spielzeit',(h?h+' Std ':'')+m+' Min')+tile('👣','Gelaufen',(s.stats.steps>=1000?(s.stats.steps/1000).toFixed(1).replace('.',',')+' km':s.stats.steps+' m'))+tile('⚔️','Siege',s.wins)+tile('🎯','Gefangen',s.stats.catches)
+  +tile('📖','Arten',s.caught.length+'/'+M.ORDER.length)+tile('✦','Shiny-Arten',s.shinies.length)+tile('🏅','Orden',s.badges.length)+tile('🧢','Trainer besiegt',s.stats.trainers)
+  +tile('🎣','Geangelt',s.stats.fished)+tile('✨','Entwickelt',s.stats.evolutions)+tile('🥚','Geschlüpft',s.stats.eggs)+tile('📋','Aufträge',s.stats.mquests+s.stats.sidequests)
+  +tile('🧺','Ernten',s.stats.harvests)+tile('💰','Kopfgelder',s.stats.bounties)+tile('🔁','Getauscht',s.stats.trades)+tile('📅','Beste Serie',(s.daily.best||0)+' Tage')+'</div>'
+  +'<h3 class="app-h">Lieblinge</h3>'+monCard(fav,'💚 Lieblings-Weedmon','Freundschaft '+'♥'.repeat(M.friendTier?M.friendTier(fav):0)+' · Lv '+(fav?.level||0))+monCard(top,'💪 Stärkstes Weedmon','Level '+(top?.level||0))
+  +'<h3 class="app-h">Fänge nach Typ</h3>'+(types.length?'<div class="st-bars">'+types.map(([t,n])=>'<div class="st-bar"><span>'+esc(t)+'</span><i style="width:'+Math.max(4,Math.round(n/max*100))+'%;background:'+(TYPE_COLORS[t]||'#888')+'"></i><b>'+n+'</b></div>').join('')+'</div>':'<p class="app-note">Noch keine Fänge.</p>');
+}
 const RADAR_KIND={legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c']};
 function radarApp(){
  const scan=window.Game?.radarScan?.();if(!scan)return bar('Radar')+'<p class="app-note">Radar nicht verfügbar.</p>';
@@ -385,7 +411,7 @@ function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
- screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
+ screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='daily'?dailyApp():app==='stats'?statsApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
@@ -406,6 +432,7 @@ overlay.addEventListener('click',e=>{
  if(p==='msgdel'){const top=screenEl.scrollTop;if(M.deleteMessages(S(),[b.dataset.q]))MonsterUI.save();render();screenEl.scrollTop=top;return;}
  if(p==='msgdelchat'){const st=S(),from=detail.slice(5);if(M.deleteMessages(st,st.messages.filter(m=>m.from===from).map(m=>m.id)))MonsterUI.save();render();return;}
  if(p==='msgdelread'){const st=S();if(M.deleteMessages(st,st.messages.filter(m=>m.read).map(m=>m.id)))MonsterUI.save();render();return;}
+ if(p==='dailyclaim'){const r=M.dailyClaim(S());if(r){MonsterUI.save();dailyMsg='🎉 '+esc(r.text)+(r.big?(r.egg?' – das Ei liegt in deinem Korb!':''):'')+' erhalten!';}render();return;}
  if(p==='mqclaim'){const top=screenEl.scrollTop,r=M.questClaim(S(),b.dataset.q);if(r){MonsterUI.save();}render();screenEl.scrollTop=r?screenEl.scrollHeight:top;return;}
  if(p==='wall'){try{localStorage.setItem(WALL_KEY,b.dataset.id);}catch{}render();return;}
  if(p==='theme'){try{localStorage.setItem(THEME_KEY,b.dataset.id);}catch{}applyTheme();render();return;}
@@ -440,6 +467,7 @@ overlay.addEventListener('click',e=>{
 toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
+setTimeout(function dailyPop(){try{const s=S();if(!s.team.length||M.dailyStatus(s).claimed)return;if(MonsterUI.busy()){setTimeout(dailyPop,4000);return;}open('daily');}catch{}},2500);
 setInterval(()=>{if(!overlay.hidden&&app==='radar'){const top=screenEl.scrollTop;render();screenEl.scrollTop=top;}},2500);
 applyTheme();
 window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};

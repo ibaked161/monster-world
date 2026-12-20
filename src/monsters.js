@@ -336,7 +336,7 @@ function befriend(mon,amount){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0}};}
+function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -379,6 +379,7 @@ function normalize(raw){
  if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read,...(typeof m.done==='string'?{done:m.done.slice(0,400)}:{})}));
  if(Array.isArray(raw.sqTaken))result.sqTaken=raw.sqTaken.filter(k=>typeof k==='string'&&k.length<40).slice(-200);
  if(Array.isArray(raw.sideQuests))result.sideQuests=raw.sideQuests.filter(q=>q&&typeof q.id==='string'&&MQ_KINDS[q.kind]&&TYPES.includes(q.type)&&Number.isInteger(q.goal)&&q.goal>0&&Number.isInteger(q.base)&&q.base>=0&&Number.isInteger(q.gold)&&q.gold>=0&&ITEMS[q.item]&&Number.isInteger(q.count)).slice(0,SQ_MAX).map(q=>({id:q.id.slice(0,40),kind:q.kind,type:q.type,goal:Math.min(q.goal,999),base:q.base,from:String(q.from||'').slice(0,40),gold:Math.min(q.gold,5000),item:q.item,count:Math.min(q.count,10),told:!!q.told}));
+ if(raw.daily&&typeof raw.daily==='object'){const d=raw.daily,n=v=>Number.isInteger(v)&&v>=0?v:0;result.daily={day:n(d.day),streak:Math.min(n(d.streak),100000),best:n(d.best)};}
  if(raw.home&&typeof raw.home==='object'){const h=raw.home,lv=Number.isInteger(h.level)?clamp(h.level,0,HOME_LEVELS.length-1):0,L=HOME_LEVELS[lv];
   result.home={level:lv,beds:L?Array.from({length:L.beds},(_,i)=>{const b=Array.isArray(h.beds)?h.beds[i]:null;return b&&SEEDS[b.seed]&&Number.isFinite(b.t)?{seed:b.seed,t:b.t}:{seed:'',t:0};}):[],
    deco:L&&Array.isArray(h.deco)?h.deco.filter(d=>d&&DECOS[d.id]&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>0&&d.y>0&&d.x<L.w-1&&d.y<L.h-1).slice(0,L.deco).map(d=>({id:d.id,x:d.x,y:d.y})):[],
@@ -764,6 +765,25 @@ function homeVisit(state){
  if(state.home.visitDay===day)return 0;state.home.visitDay=day;let n=0;
  for(const id of state.home.residents){const m=state.reserve.find(x=>x.id===id);if(m){befriend(m,3);n++;}}return n;
 }
+/* Tagesbonus: jeden Tag einmal abholen, Tag 7 ist der große Bonus; wer einen Tag auslässt, beginnt wieder bei Tag 1 */
+const DAILY=[
+ {gold:300,text:'300 Taler'},{stones:5,text:'5 Fangsteine'},{items:{superpotion:3},text:'3 Supertränke'},{gold:800,text:'800 Taler'},
+ {items:{superstone:3},text:'3 Supersteine'},{items:{sternbonbon:2},text:'2 Sternbonbons'},
+ {gold:2500,items:{sternbonbon:3},egg:true,text:'2500 Taler, 3 Sternbonbons + seltenes Ei',big:true}];
+const today=()=>Math.floor((Date.now()+3600000)/86400000);
+function dailyStatus(state,day=today()){
+ const d=state.daily,claimed=d.day===day,cont=d.day===day-1;const streak=claimed||cont?d.streak:0;
+ return {claimed,index:claimed?(streak-1)%7:streak%7,streak,broken:!claimed&&!cont&&d.streak>0};
+}
+function dailyClaim(state,day=today(),random=Math.random){
+ const st=dailyStatus(state,day);if(st.claimed)return null;const r=DAILY[st.index];
+ if(r.gold)state.gold+=r.gold;if(r.stones)state.stones=Math.min(99,state.stones+r.stones);
+ for(const [id,c] of Object.entries(r.items||{}))state.items[id]=Math.min(99,(state.items[id]||0)+c);
+ let egg=false;if(r.egg&&state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(random()*pool.length)],steps:EGG_STEPS,shiny:random()<0.25});egg=true;}
+ else if(r.egg)state.items.sternbonbon=Math.min(99,(state.items.sternbonbon||0)+3);
+ state.daily={day,streak:st.streak+1,best:Math.max(state.daily.best||0,st.streak+1)};state.stats.dailies++;
+ return {...r,index:st.index,egg};
+}
 function villain(kind,key,level){
  const T={
   grunt:{leader:'Nebelkralle-Rüpel',team:[['schattling',0],['kieselkatz',1]],intro:'Hehehe! Team Nebelkralle übernimmt diese Stadt. Verschwinde, oder ich mach dich nebelig!',reward:120},
@@ -1100,7 +1120,7 @@ function areaWild(world,x,y,seed,rare){
 }
 /* Level-Bereich der wilden Weedmons rund um einen Ort (gleiche Formel wie beim Spawnen, Umkreis r Felder) */
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(2+Math.floor(Math.max(0,d-r)/24),2,70),clamp(4+Math.floor((d+r)/24),2,70)];}
-const api={HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

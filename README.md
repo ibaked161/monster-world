@@ -181,6 +181,12 @@ Kai will der beste Trainer des Landes werden und taucht zu Meilensteinen plötzl
 - **Einrichten:** 10 Dekos (Blumenbeet, Wimpel, Bank, Laterne, Pilzring, Obstbaum, Weedmon-Hütte, Brunnen, Teich, Statue) frei platzieren; Rückgabe für den halben Preis.
 - **Bewohner:** Weedmons aus der Box ziehen ein und laufen im Garten herum. Beim ersten Besuch am Tag wächst ihre Freundschaft.
 
+### Tagesbonus & Statistik
+
+📅 **Tagesbonus:** Einmal am Tag abholen (öffnet sich beim Start automatisch). Tag 1–6: 300 Taler, 5 Fangsteine, 3 Supertränke, 800 Taler, 3 Supersteine, 2 Sternbonbons – Tag 7: 2500 Taler, 3 Sternbonbons und ein seltenes Ei (25 % Shiny). Wer einen Tag auslässt, beginnt wieder bei Tag 1.
+
+📊 **Statistik:** Spielzeit, gelaufene Strecke, Siege, Fänge, Arten, Shinys, Orden, Trainer, Angeln, Entwicklungen, Eier, Aufträge, Ernten, Kopfgelder, Tausche, beste Bonus-Serie, Lieblings- und stärkstes Weedmon sowie Fänge nach Typ als Balken.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:
