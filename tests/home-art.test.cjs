@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const M=require('../src/monsters');
+const bytes=fs.readFileSync('assets/home/garden-v1.webp');
+assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+assert.equal(bytes.toString('ascii',12,16),'VP8L','lossless WebP');
+assert.equal(bytes[20],0x2f);const h=bytes.readUInt32LE(21);
+assert.ok(h&(1<<28),'atlas contains alpha');
+assert.equal((h&0x3fff)+1,512);assert.equal(((h>>>14)&0x3fff)+1,512);
+assert.ok(bytes.length<400000,'mobile atlas stays lightweight');
+let image,loadCount=0;
+const sandbox={Image:function(){image=this;loadCount++;this.complete=false;this.naturalWidth=0},MWMonsters:M,addEventListener(){},setInterval(){}};
+sandbox.window=sandbox;vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync('src/home-art.js','utf8'),sandbox);
+const A=sandbox.MWHomeArt,ids=[...Object.keys(M.DECOS),'beet',...Object.keys(M.SEEDS),'keimling'];
+assert.equal(ids.length,16);assert.equal(Object.keys(A.SPRITES).length,16);
+assert.equal(new Set(ids.map(id=>A.SPRITES[id].index)).size,16);
+let calls=[];const ctx={imageSmoothingEnabled:false,imageSmoothingQuality:'low',drawImage:(...a)=>calls.push(a)};
+assert.equal(loadCount,0,'art is loaded lazily');
+assert.equal(A.draw(ctx,'brunnen',50,80,16),false,'fallback while loading');
+assert.equal(loadCount,1);image.complete=true;image.naturalWidth=512;
+for(const id of ids){
+ assert.ok(A.draw(ctx,id,50,80,16));
+ const s=A.SPRITES[id],a=calls.at(-1),[,sx,sy,sw,sh,dx,dy,w,h]=a;
+ assert.equal(sx,s.x);assert.equal(sy,s.y);assert.equal(sw,128);assert.equal(sh,128);
+ assert.equal(w,h);assert.ok(Math.abs(dx+w/2-50)<=1);assert.ok(Math.abs(dy+h*124/128-80)<=1.5);
+ assert.equal(ctx.imageSmoothingEnabled,false);assert.equal(ctx.imageSmoothingQuality,'low');
+}
+assert.equal(loadCount,1,'one shared texture');
+assert.equal(A.draw(ctx,'invalid',0,0,16),false);assert.equal(A.iconPosition('invalid'),null);
+A.plant(ctx,'rotbeere',50,80,16,.5);assert.deepEqual(calls.at(-1).slice(1,3),[384,384]);
+A.plant(ctx,'rotbeere',50,80,16,1);assert.deepEqual(calls.at(-1).slice(1,3),[384,256]);
+assert.ok(A.bedBase(ctx,50,80,16));
+vm.runInContext(fs.readFileSync('src/home.js','utf8').replace('function artIcon(id,fallback){','globalThis.testArtIcon=artIcon;function artIcon(id,fallback){'),sandbox);
+for(const id of ids){assert.match(sandbox.testArtIcon(id,'?'),/home-art-icon/);assert.match(sandbox.testArtIcon(id,'?'),/background-position:/);}
+assert.equal(A.URL,'assets/home/garden-v1.webp');
+const index=fs.readFileSync('index.html','utf8');
+assert.ok(index.indexOf('src/home-art.js')<index.indexOf('src/game.js'));
+assert.ok(index.indexOf('src/home-art.js')<index.indexOf('src/home.js'));
+console.log('All 10 garden decorations and 6 plant/bed sprites mapped, anchored, shared and displayed in the home shop.');

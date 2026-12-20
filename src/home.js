@@ -1,6 +1,6 @@
 /* Zuhause: eigenes Grundstück mit Haus, Beeten, Deko und Weedmon-Bewohnern */
 (function(){
-const M=window.MWMonsters;
+const M=window.MWMonsters,A=window.MWHomeArt;
 let el=null,cv=null,ctx=null,tab='garden',placing=null,msg='',raf=0,tile=32,walkers=[],tapInfo=null,lastT=0;
 const S=()=>MonsterUI.getState();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,15 +36,16 @@ function draw(){
  house(T,T,L.house[0]*T,L.house[1]*T,st.home.level);
  // Beete
  M.homeBedSpots(L).forEach(([bx,by],i)=>bed(bx*T,by*T,st.home.beds[i],now,placing==null));
- // Deko
- for(const d of st.home.deco)deco(d);
- // Platzier-Vorschau
- if(placing){for(let y=1;y<L.h-1;y++)for(let x=1;x<L.w-1;x++)if(M.homeFree(st,x,y)){ctx.strokeStyle='#ffffffaa';ctx.setLineDash([3,3]);ctx.strokeRect(x*T+2,y*T+2,T-4,T-4);ctx.setLineDash([]);}}
+ // Deko und Bewohner nach Bodenkontakt sortiert.
+ const props=st.home.deco.map(d=>({d,y:d.y+.875}));
+ const objects=[...props,...walkers.map(w=>({w,y:w.y+.35}))].sort((a,b)=>a.y-b.y);
  // Bewohner
- for(const w of [...walkers].sort((a,b)=>a.y-b.y)){const img=sprite(w.mon.species,w.mon.shiny),s=T*.95,bx=w.x*T,by=w.y*T+T*.35,bob=w.moving?Math.abs(Math.sin(now*.012))*2:0;
+ for(const o of objects){if(o.d){deco(o.d);continue;}const w=o.w,img=sprite(w.mon.species,w.mon.shiny),s=T*.95,bx=w.x*T,by=w.y*T+T*.35,bob=w.moving?Math.abs(Math.sin(now*.012))*2:0;
   ctx.fillStyle='#0000002a';ctx.beginPath();ctx.ellipse(bx,by,s*.28,s*.09,0,0,Math.PI*2);ctx.fill();
   if(img&&(img.getContext||(img.complete&&img.naturalWidth))){ctx.save();ctx.translate(bx,by-bob);ctx.scale(w.face,1);ctx.imageSmoothingEnabled=true;ctx.drawImage(img,-s/2,-s,s,s);ctx.restore();}
   if(w.heart&&now<w.heart){ctx.font=Math.round(T*.4)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('💚',bx,by-s-2-(1-(w.heart-now)/1500)*8);}}
+ // Platzier-Vorschau
+ if(placing){for(let y=1;y<L.h-1;y++)for(let x=1;x<L.w-1;x++)if(M.homeFree(st,x,y)){ctx.strokeStyle='#ffffffaa';ctx.setLineDash([3,3]);ctx.strokeRect(x*T+2,y*T+2,T-4,T-4);ctx.setLineDash([]);}}
  if(tapInfo&&now<tapInfo.until){const t=tapInfo;ctx.font='bold '+Math.max(11,Math.round(T*.34))+'px sans-serif';const tw=ctx.measureText?ctx.measureText(t.text).width:80;const x=Math.min(Math.max(t.x*T-tw/2-6,2),cv.width-tw-14),y=Math.max(t.y*T-T*1.3,2);
   px(x,y,tw+12,T*.5,'#fffaf0ee');ctx.fillStyle='#2b2a22';ctx.textAlign='left';ctx.fillText(t.text,x+6,y+T*.37);}
 }
@@ -61,7 +62,15 @@ function house(x,y,w,h,lv){
  px(x+w*.72,y-T*.05,T*.3,T*.5,'#7a5a4a');if(lv>=4){ctx.font=Math.round(T*.5)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('🚩',x+w*.25,y+T*.15);}
 }
 function bed(x,y,b,now){
- const T=tile;px(x+2,y+4,T-4,T-6,'#6b4a2e');px(x+4,y+6,T-8,T-10,'#7d5636');for(let i=0;i<3;i++)px(x+5,y+8+i*(T-14)/3,T-10,2,'#5c3d24');
+ const T=tile;
+ if(A.bedBase(ctx,x+T/2,y+T*.875,T)){
+  if(!b||!b.seed){ctx.font=Math.round(T*.26)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffffaa';ctx.fillText('+',x+T/2,y+T*.65);return;}
+  const S=M.SEEDS[b.seed],p=Math.max(0,Math.min(1,(now-b.t)/(S.min*60000)));
+  A.plant(ctx,b.seed,x+T/2,y+T*.875,T,p);
+  if(p<1){px(x+T*.1,y+T*.91,T*.8,2,'#4c5138');px(x+T*.1,y+T*.91,T*.8*p,2,'#b4e77d');}
+  return;
+ }
+ px(x+2,y+4,T-4,T-6,'#6b4a2e');px(x+4,y+6,T-8,T-10,'#7d5636');for(let i=0;i<3;i++)px(x+5,y+8+i*(T-14)/3,T-10,2,'#5c3d24');
  if(!b||!b.seed){ctx.font=Math.round(T*.32)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffffaa';ctx.fillText('+',x+T/2,y+T*.62);return;}
  const S=M.SEEDS[b.seed],p=Math.min(1,(now-b.t)/(S.min*60000));
  if(p<1){const h=T*(.15+p*.45);px(x+T/2-1,y+T-6-h,3,h,'#3f8a3a');px(x+T/2-5,y+T-6-h*.7,5,3,'#5aa84a');if(p>.5)px(x+T/2+1,y+T-6-h*.9,5,3,'#5aa84a');
@@ -71,6 +80,8 @@ function bed(x,y,b,now){
 }
 function deco(d){
  const T=tile,x=d.x*T,y=d.y*T,D=M.DECOS[d.id];
+ const hour=new Date().getHours();
+ if(A.decoration(ctx,d.id,x+T/2,y+T*.875,T,hour>=18||hour<7))return;
  if(d.id==='teich'){ctx.fillStyle='#4f9ccf';ctx.beginPath();ctx.ellipse(x+T/2,y+T*.6,T*.6,T*.34,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8fd0f0';ctx.beginPath();ctx.ellipse(x+T*.4,y+T*.52,T*.2,T*.06,0,0,Math.PI*2);ctx.fill();return;}
  ctx.fillStyle='#0000002a';ctx.beginPath();ctx.ellipse(x+T/2,y+T*.85,T*.32,T*.1,0,0,Math.PI*2);ctx.fill();
  ctx.font=Math.round(T*(d.id==='baum'?.95:.72))+'px sans-serif';ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText(D.icon,x+T/2,y+T*.82);
@@ -86,6 +97,10 @@ function loop(t){
   const sp=1.1*dt;w.x+=dx/d*Math.min(sp,d);w.y+=dy/d*Math.min(sp,d);w.moving=true;if(Math.abs(dx)>.02)w.face=dx>0?-1:1;
  }
  draw();raf=requestAnimationFrame(loop);
+}
+function artIcon(id,fallback){
+ const p=A.iconPosition(id);
+ return p?'<span class="home-ico home-art-icon" aria-hidden="true" style="background-position:'+p[0]+'% '+p[1]+'%"></span>':'<span class="home-ico">'+esc(fallback)+'</span>';
 }
 /* ---------- Panel ---------- */
 function render(){
@@ -104,12 +119,12 @@ function render(){
  const P=el.querySelector('#homePanel');
  if(tab==='garden'){
   P.innerHTML='<p class="home-note">Tippe ein Beet im Bild oder hier unten an. Pflanzen wachsen auch, wenn du unterwegs bist.</p>'+st.home.beds.map((b,i)=>{const S=b.seed&&M.SEEDS[b.seed];
-   if(!S)return '<div class="home-row"><span class="home-ico">🟫</span><div><strong>Beet '+(i+1)+'</strong><small>leer</small></div><button data-h="pick" data-i="'+i+'">Pflanzen</button></div>';
-   const left=Math.max(0,S.min*60000-(Date.now()-b.t));return '<div class="home-row"><span class="home-ico">'+S.icon+'</span><div><strong>'+esc(S.name)+'</strong><small>'+(left?'reif in '+fmt(left):'✨ reif!')+'</small></div>'+(left?'':'<button data-h="harvest" data-i="'+i+'">Ernten</button>')+'</div>';}).join('')
-   +(pickBed!=null?'<h3 class="home-h">Was pflanzen in Beet '+(pickBed+1)+'?</h3>'+Object.entries(M.SEEDS).map(([id,S])=>'<div class="home-row"><span class="home-ico">'+S.icon+'</span><div><strong>'+esc(S.name)+' <small>'+(S.min>=60?S.min/60+' Std':S.min+' Min')+'</small></strong><small>'+esc(S.text)+'</small></div><button data-h="plant" data-id="'+id+'" '+(st.gold>=S.price?'':'disabled')+'>'+S.price+' 🪙</button></div>').join(''):'');
+   if(!S)return '<div class="home-row">'+artIcon('beet','🟫')+'<div><strong>Beet '+(i+1)+'</strong><small>leer</small></div><button data-h="pick" data-i="'+i+'">Pflanzen</button></div>';
+   const left=Math.max(0,S.min*60000-(Date.now()-b.t));return '<div class="home-row">'+artIcon(b.seed,S.icon)+'<div><strong>'+esc(S.name)+'</strong><small>'+(left?'reif in '+fmt(left):'✨ reif!')+'</small></div>'+(left?'':'<button data-h="harvest" data-i="'+i+'">Ernten</button>')+'</div>';}).join('')
+   +(pickBed!=null?'<h3 class="home-h">Was pflanzen in Beet '+(pickBed+1)+'?</h3>'+Object.entries(M.SEEDS).map(([id,S])=>'<div class="home-row">'+artIcon(id,S.icon)+'<div><strong>'+esc(S.name)+' <small>'+(S.min>=60?S.min/60+' Std':S.min+' Min')+'</small></strong><small>'+esc(S.text)+'</small></div><button data-h="plant" data-id="'+id+'" '+(st.gold>=S.price?'':'disabled')+'>'+S.price+' 🪙</button></div>').join(''):'');
  }else if(tab==='deco'){
   P.innerHTML=(placing?'<p class="home-note">📍 Tippe im Bild auf ein freies Feld (gestrichelt), um '+esc(M.DECOS[placing].name)+' aufzustellen. <button class="home-link" data-h="cancel">Abbrechen</button></p>':'<p class="home-note">'+st.home.deco.length+' / '+L.deco+' Plätze belegt. Tippe eine Deko im Bild an, um sie für den halben Preis zurückzugeben.</p>')
-   +Object.entries(M.DECOS).map(([id,D])=>'<div class="home-row"><span class="home-ico">'+D.icon+'</span><div><strong>'+esc(D.name)+'</strong><small>'+st.home.deco.filter(d=>d.id===id).length+'× aufgestellt</small></div><button data-h="place" data-id="'+id+'" '+(st.gold>=D.price&&st.home.deco.length<L.deco?'':'disabled')+'>'+D.price+' 🪙</button></div>').join('');
+   +Object.entries(M.DECOS).map(([id,D])=>'<div class="home-row">'+artIcon(id,D.icon)+'<div><strong>'+esc(D.name)+'</strong><small>'+st.home.deco.filter(d=>d.id===id).length+'× aufgestellt</small></div><button data-h="place" data-id="'+id+'" '+(st.gold>=D.price&&st.home.deco.length<L.deco?'':'disabled')+'>'+D.price+' 🪙</button></div>').join('');
  }else if(tab==='res'){
   const box=st.reserve;P.innerHTML='<p class="home-note">'+st.home.residents.length+' / '+L.residents+' Bewohner. Weedmons aus der Box können hier leben. Bei jedem ersten Besuch am Tag wächst ihre Freundschaft.</p>'
    +(box.length?'<div class="home-res">'+[...box].sort((a,b)=>(st.home.residents.includes(b.id)-st.home.residents.includes(a.id))||(b.fav?1:0)-(a.fav?1:0)).map(m=>{const on=st.home.residents.includes(m.id);return '<button data-h="res" data-id="'+m.id+'" class="'+(on?'on':'')+'">'+'<span>'+(m.shiny?'✦ ':'')+esc(M.SPECIES[m.species].name)+'</span><small>Lv '+m.level+(on?' · wohnt hier':'')+'</small></button>';}).join('')+'</div>':'<p class="home-note">Deine Box ist leer. Fang mehr Weedmons!</p>');

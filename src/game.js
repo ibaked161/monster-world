@@ -1255,9 +1255,15 @@ function drawHomePlot(x0,y0,x1,y1,drawable){
  const h=homePlotLayout(),X=x=>x*TILE-camera.x,Y=y=>y*TILE-camera.y;
  if(!h.owned){const sx=X(h.sign.x)+8,sy=Y(h.sign.y)+14;drawable.push({y:sy,fn:()=>{rect(ctx,sx-1,sy-14,3,14,'#7a5530');rect(ctx,sx-19,sy-25,39,15,'#c89a5a');rect(ctx,sx-18,sy-24,37,13,'#e2c088');ctx.fillStyle='#5a3a1a';ctx.font='bold 5px sans-serif';ctx.textAlign='center';ctx.fillText('ZU',sx+1,sy-18);ctx.fillText('VERKAUFEN',sx+1,sy-12);bubble(sx,sy-30,'!','#ffd36a');}});return;}
  const {L,ox,oy,door}=h,now=Date.now();
- // Beete (flach)
- for(const b of h.beds){const bx=X(b.x),by=Y(b.y),bd=MonsterUI.getState().home.beds[b.i];rect(ctx,bx+1,by+2,14,12,'#6b4a2e');rect(ctx,bx+2,by+3,12,10,'#7d5636');rect(ctx,bx+3,by+6,10,1,'#5c3d24');rect(ctx,bx+3,by+9,10,1,'#5c3d24');
-  if(bd&&bd.seed){const S=MWMonsters.SEEDS[bd.seed],p=Math.min(1,(now-bd.t)/(S.min*60000));if(p<1){const hh=3+p*7;rect(ctx,bx+7,by+12-hh,2,hh,'#3f8a3a');rect(ctx,bx+4,by+12-hh*.7,3,2,'#5aa84a');}else{drawable.push({y:by+14,fn:()=>{ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(S.icon,bx+8,by+11+Math.sin(now*.004));}});}}}
+ // Beete: soil is flat, plants use the same depth sorting as garden props.
+ for(const b of h.beds){
+  const bx=X(b.x),by=Y(b.y),bd=MonsterUI.getState().home.beds[b.i],cx=bx+8,base=by+14;
+  if(!MWHomeArt.bedBase(ctx,cx,base,TILE)){rect(ctx,bx+1,by+2,14,12,'#6b4a2e');rect(ctx,bx+2,by+3,12,10,'#7d5636');rect(ctx,bx+3,by+6,10,1,'#5c3d24');rect(ctx,bx+3,by+9,10,1,'#5c3d24');}
+  if(bd&&bd.seed){const S=MWMonsters.SEEDS[bd.seed],p=Math.max(0,Math.min(1,(now-bd.t)/(S.min*60000)));
+   drawable.push({y:base,fn:()=>{if(MWHomeArt.plant(ctx,bd.seed,cx,base,TILE,p))return;
+    if(p<1){const hh=3+p*7;rect(ctx,bx+7,by+12-hh,2,hh,'#3f8a3a');rect(ctx,bx+4,by+12-hh*.7,3,2,'#5aa84a');}else{ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(S.icon,cx,by+11);}}});
+  }
+ }
  // Zaun
  const fenceH=(x,y)=>drawable.push({y:Y(y)+12,fn:()=>{const fx=X(x),fy=Y(y);rect(ctx,fx,fy+8,16,2,'#8a6238');rect(ctx,fx,fy+4,16,2,'#a5763f');rect(ctx,fx+2,fy+2,3,11,'#9a6c3a');rect(ctx,fx+10,fy+2,3,11,'#9a6c3a');}});
  const fenceV=(x,y)=>drawable.push({y:Y(y)+12,fn:()=>{const fx=X(x),fy=Y(y);rect(ctx,fx+6,fy-2,3,16,'#9a6c3a');rect(ctx,fx+4,fy+4,7,2,'#a5763f');}});
@@ -1271,9 +1277,14 @@ function drawHomePlot(x0,y0,x1,y1,drawable){
   for(const wx of [hx+6,hx+hw-16])rect(ctx,wx,hy+hh*.5,10,8,isNight()?'#ffd77a':'#8fc4e8');
   rect(ctx,hx+hw*.72,hy-10,5,9,'#7a5a4a');if(!reducedMotion)MWLife.smoke(ctx,hx+hw*.72+2,hy-14,lifeTime(),77,isNight());
   ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffffdd';ctx.fillText((MonsterUI.getState().hero?.name||'Mein')+'s Zuhause',hx+hw/2,hy-17);}});
- // Deko
- for(const d of h.deco){const dx=X(d.x)+8,dy=Y(d.y)+14;if(d.id==='teich'){ctx.fillStyle='#4f9ccf';ctx.beginPath();ctx.ellipse(dx,dy-4,10,6,0,0,Math.PI*2);ctx.fill();continue;}
-  drawable.push({y:dy,fn:()=>{ctx.font=(d.id==='baum'?16:12)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(MWMonsters.DECOS[d.id].icon,dx,dy);}});}
+ // Original sprite art for every existing decoration. Logical footprints stay unchanged.
+ for(const d of h.deco){const dx=X(d.x)+8,dy=Y(d.y)+14;
+  drawable.push({y:dy,fn:()=>{
+   if(MWHomeArt.decoration(ctx,d.id,dx,dy,TILE,isNight()))return;
+   if(d.id==='teich'){ctx.fillStyle='#4f9ccf';ctx.beginPath();ctx.ellipse(dx,dy-4,10,6,0,0,Math.PI*2);ctx.fill();}
+   else{ctx.font=(d.id==='baum'?16:12)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(MWMonsters.DECOS[d.id].icon,dx,dy);}
+  }});
+ }
  // Bewohner
  for(const w of homeWalkers){const px=(w.x+.5)*TILE-camera.x,py=(w.y+.85)*TILE-camera.y;drawable.push({y:py,fn:()=>{const img=wildSprite(w.mon.species),s=18,bob=w.moving?Math.abs(Math.sin(now*.012))*1.5:0;rect(ctx,px-5,py-1,10,2,'#00000030');
   const im=(w.mon.shiny&&shinySprite(w.mon.species))||img;if(im&&(im.getContext||(im.complete&&im.naturalWidth))){ctx.save();ctx.translate(px,py-bob);ctx.scale(w.face,1);ctx.drawImage(im,-s/2,-s,s,s);ctx.restore();}}});}

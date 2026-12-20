@@ -6,12 +6,12 @@ const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster;
-const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
+const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:()=>null,setItem:(k,v)=>{if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -186,6 +186,24 @@ st.home.level=4;sandbox.Game.refreshHome();hp=H.homePlotLayout();
 assert.equal(H.get().room.tier,4);assert.ok(I.walk(H.get().room,H.get().x,H.get().y));
 assert.equal(sandbox.Game.hero().x,hp.step.x);assert.equal(sandbox.Game.hero().y,hp.step.y);
 H.leaveInterior();
+// Verify existing purchasable decorations and planted beds use the exact
+// atlas cells in the real overworld renderer, not their legacy emoji.
+for(const id of Object.keys(M.DECOS)){
+ let spot=null,L=M.homeInfo(st);
+ for(let y=1;y<L.h-1&&!spot;y++)for(let x=1;x<L.w-1&&!spot;x++)if(M.homeFree(st,x,y))spot={x,y};
+ assert.ok(spot);assert.ok(M.homeDecoBuy(st,id,spot.x,spot.y));
+}
+const seedIds=Object.keys(M.SEEDS);
+for(let i=0;i<seedIds.length;i++){assert.ok(M.homePlant(st,i,seedIds[i]));st.home.beds[i].t=Date.now()-M.SEEDS[seedIds[i]].min*60000-1000;}
+assert.ok(M.homePlant(st,4,'rotbeere'));
+sandbox.Game.refreshHome();
+const drawables=[];
+spriteDraws.length=0;H.drawHomePlot(W.HOME_PLOT.x-3,W.HOME_PLOT.y-3,W.HOME_PLOT.x+W.HOME_PLOT.w+3,W.HOME_PLOT.y+W.HOME_PLOT.h+3,drawables);
+drawables.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+const gardenSprites=spriteDraws.filter(a=>a[0]?.src==='assets/home/garden-v1.webp');
+for(const [id,s] of Object.entries(sandbox.MWHomeArt.SPRITES))assert.ok(gardenSprites.some(a=>a[1]===s.x&&a[2]===s.y),'world draws '+id);
+assert.equal(new Set(gardenSprites.map(a=>a[0])).size,1,'all objects use one loaded atlas');
+console.log('Actual world draws all 16 garden art cells');
 delete sandbox.MWHome;
 console.log('Own home purchase, entry, walking, sleep, desk, upgrade, restore and garden exit OK');
 const heal=W.houses.find(b=>b.kind==='heal');

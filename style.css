@@ -589,3 +589,6 @@ img{-webkit-user-drag:none}
 #homeCanvas{max-width:100%}
 .home-top strong{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-top>div{min-width:0}
 .home-gold{white-space:nowrap}
+
+/* Garden shop uses the same original 16-cell art atlas as the world. */
+.home-art-icon{display:block;flex:0 0 42px;width:42px;height:42px;background-image:url('assets/home/garden-v1.webp');background-repeat:no-repeat;background-size:400% 400%;}
