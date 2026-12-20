@@ -601,3 +601,4 @@ img{-webkit-user-drag:none}
 .sell-card.shiny{box-shadow:inset 0 0 0 1.5px #e2c060}
 .sell-card .buy button.confirm{background:#c9533a;color:#fff}
 .skin-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}.skin-tabs button{font-size:13px;padding-left:4px;padding-right:4px;white-space:nowrap}
+.fps-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 14px;padding:4px;border-radius:14px;background:#0000000f}.fps-toggle button{padding:10px;border-radius:11px;border:0;background:transparent;font-weight:800;font-size:14px;box-shadow:none}.fps-toggle button.on{background:#3f9b5a;color:#fff}
