@@ -1050,7 +1050,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
  const push=(x,y,species,level,extra)=>{
   const key=extra?.key||x+','+y;
   if(x<x0||x>x1||y<y0||y>y1||used.has(x+','+y)||!world.walk(x,y)||world.terrain(x,y)!==world.T.GRASS)return;
-  const c=world.cell(x,y);if(c.settlement)return;
+  const c=world.cell(x,y);if(c.settlement||c.home)return;
   used.add(x+','+y);result.push({key,x,y,species,level,biome:c.biome||null,...extra});
  };
  if(options.boss)push(BOSS.x,BOSS.y,BOSS.species,BOSS.level,{key:BOSS.key,boss:true});

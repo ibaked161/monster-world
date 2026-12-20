@@ -931,6 +931,7 @@ function draw(){
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
  const comp=companionPos();if(comp)drawable.push({y:comp.y-camera.y,fn:()=>drawCompanion(comp)});
  for(const a of actorsIn(x0,y0,x1,y1))drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawActor(a)});
+ if(!MW.isCave(hero.tx,hero.ty))drawHomePlot(x0,y0,x1,y1,drawable);
  drawFishing();
  drawable.push({y:hero.y-camera.y,fn:drawHero});drawable.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
  const here=zone(hero.tx,hero.ty);
@@ -1137,6 +1138,7 @@ function runAction(){
  else if(a.type==='event')runEvent(a.ev);
  else if(a.type==='adventure'){const p=a.site,s=MonsterUI.getState().adventure;if(p.kind==='material'){if(MWAdventure.collect(s,p)){MonsterUI.save();say('+1 '+MWAdventure.MATERIALS[p.material]);}else say('Hier gibt es gerade nichts zu sammeln.');}else if(p.kind==='ghost'&&!MWAdventure.fullMoon(Date.now()))say('Das Dorf ist im Nebel verschwunden.');else Phone.openAdventure(p);}
  else if(a.type==='door'){hero.dir='up';enterInterior(a.house,0,null,a.quick);}
+ else if(a.type==='homeplot'){hero.dir='up';window.MWHome?.open();}
  else if(a.type==='chest'){face(a.x2,a.y2);MonsterUI.openChest(a.key,levelHere(a.x2,a.y2)+4,caveGuard());}
  else if(a.type==='cave'){const info=MW.caveInfo(a.cave);teleport(info.spawn.x,info.spawn.y);hero.dir='right';say('Du betrittst eine dunkle Höhle …');}
  else if(a.type==='exit'){const c=MW.caveFromPoint(hero.tx,hero.ty).entrance;if(c){teleport(c.x,c.y+1);hero.dir='down';say('Wieder an der frischen Luft!');}}
@@ -1147,9 +1149,71 @@ function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||S
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b,quick=false){move(b.door.x,b.door.y,{type:'door',house:b,quick})}
+/* ---------- Eigenes Grundstück neben Sonnenruh ---------- */
+let homeLayout=null,homeSig='',homeWalkers=[];
+function homePlotLayout(){
+ const st=MonsterUI.getState(),HP=MW.HOME_PLOT,L=MWMonsters.homeInfo(st);
+ const sig=st.home.level+'|'+st.home.deco.map(d=>d.id+d.x+','+d.y).join(';')+'|'+st.home.residents.join(',');
+ if(sig===homeSig&&homeLayout)return homeLayout;homeSig=sig;
+ const blocked=new Set(),path=new Set(),k=(x,y)=>x+','+y;
+ if(!L){const sign={x:HP.x+8,y:HP.y+HP.h-2};blocked.add(k(sign.x,sign.y));homeLayout={owned:false,sign,HP};homeWalkers=[];}
+ else{
+  const ox=HP.x+Math.floor((HP.w-L.w)/2),oy=HP.y+HP.h-L.h,door=ox+1+Math.floor(L.house[0]/2);
+  for(let x=0;x<L.w;x++){blocked.add(k(ox+x,oy));if(ox+x!==door)blocked.add(k(ox+x,oy+L.h-1));}
+  for(let y=1;y<L.h-1;y++){blocked.add(k(ox,oy+y));blocked.add(k(ox+L.w-1,oy+y));}
+  for(let y=0;y<L.house[1];y++)for(let x=0;x<L.house[0];x++)blocked.add(k(ox+1+x,oy+1+y));
+  for(let y=oy+1+L.house[1];y<oy+L.h;y++)path.add(k(door,y));
+  const beds=MWMonsters.homeBedSpots(L).map(([x,y],i)=>({x:ox+x,y:oy+y,i}));for(const b of beds)blocked.add(k(b.x,b.y));
+  const deco=st.home.deco.map(d=>({id:d.id,x:ox+d.x,y:oy+d.y}));for(const d of deco)blocked.add(k(d.x,d.y));
+  homeLayout={owned:true,L,ox,oy,door,step:{x:door,y:oy+1+L.house[1]},beds,deco,HP,blocked};
+  const res=st.home.residents.map(id=>st.reserve.find(m=>m.id===id)).filter(Boolean);
+  homeWalkers=res.map(m=>{const old=homeWalkers.find(w=>w.mon.id===m.id);if(old){old.mon=m;return old;}const p=homeFreeSpot();return {mon:m,x:p.x,y:p.y,tx:p.x,ty:p.y,wait:Math.random()*2,face:1};});
+ }
+ MW.setHomePlot({blocked,path});chunkCache.clear();return homeLayout;
+}
+function homeFreeSpot(){const h=homeLayout;for(let i=0;i<60;i++){const x=h.ox+1+Math.floor(Math.random()*(h.L.w-2)),y=h.oy+1+Math.floor(Math.random()*(h.L.h-2));if(!h.blocked.has(x+','+y))return {x,y};}return h.step;}
+function inHomePlot(x,y){const HP=MW.HOME_PLOT;return x>=HP.x&&y>=HP.y&&x<HP.x+HP.w&&y<HP.y+HP.h;}
+function homePlotTap(tx,ty){
+ const h=homePlotLayout();if(!inHomePlot(tx,ty))return false;
+ if(!h.owned){if(Math.abs(tx-h.sign.x)<=1&&Math.abs(ty-h.sign.y)<=1){move(h.sign.x,h.sign.y+1,{type:'homeplot'});return true;}return false;}
+ const inHouse=tx>h.ox&&tx<=h.ox+h.L.house[0]&&ty>=h.oy&&ty<=h.oy+h.L.house[1];
+ const onBed=h.beds.some(b=>b.x===tx&&b.y===ty),onRes=homeWalkers.some(w=>Math.abs(w.x-tx)<.8&&Math.abs(w.y-ty)<.9);
+ if(inHouse||onBed||onRes){move(h.step.x,h.step.y,{type:'homeplot'});return true;}
+ return false;
+}
+function updateHomeWalkers(dt){const h=homePlotLayout();if(!h||!h.owned)return;for(const w of homeWalkers){if(w.wait>0){w.wait-=dt;w.moving=false;continue;}const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.05){w.wait=1.5+Math.random()*3;const p=homeFreeSpot();w.tx=p.x;w.ty=p.y;continue;}const sp=1.2*dt;w.x+=dx/d*Math.min(sp,d);w.y+=dy/d*Math.min(sp,d);w.moving=true;if(Math.abs(dx)>.02)w.face=dx>0?-1:1;}}
+function drawHomePlot(x0,y0,x1,y1,drawable){
+ const HP=MW.HOME_PLOT;if(HP.x>x1+2||HP.x+HP.w<x0-2||HP.y>y1+4||HP.y+HP.h<y0-2)return;
+ const h=homePlotLayout(),X=x=>x*TILE-camera.x,Y=y=>y*TILE-camera.y;
+ if(!h.owned){const sx=X(h.sign.x)+8,sy=Y(h.sign.y)+14;drawable.push({y:sy,fn:()=>{rect(ctx,sx-1,sy-14,3,14,'#7a5530');rect(ctx,sx-19,sy-25,39,15,'#c89a5a');rect(ctx,sx-18,sy-24,37,13,'#e2c088');ctx.fillStyle='#5a3a1a';ctx.font='bold 5px sans-serif';ctx.textAlign='center';ctx.fillText('ZU',sx+1,sy-18);ctx.fillText('VERKAUFEN',sx+1,sy-12);bubble(sx,sy-30,'!','#ffd36a');}});return;}
+ const {L,ox,oy,door}=h,now=Date.now();
+ // Beete (flach)
+ for(const b of h.beds){const bx=X(b.x),by=Y(b.y),bd=MonsterUI.getState().home.beds[b.i];rect(ctx,bx+1,by+2,14,12,'#6b4a2e');rect(ctx,bx+2,by+3,12,10,'#7d5636');rect(ctx,bx+3,by+6,10,1,'#5c3d24');rect(ctx,bx+3,by+9,10,1,'#5c3d24');
+  if(bd&&bd.seed){const S=MWMonsters.SEEDS[bd.seed],p=Math.min(1,(now-bd.t)/(S.min*60000));if(p<1){const hh=3+p*7;rect(ctx,bx+7,by+12-hh,2,hh,'#3f8a3a');rect(ctx,bx+4,by+12-hh*.7,3,2,'#5aa84a');}else{drawable.push({y:by+14,fn:()=>{ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(S.icon,bx+8,by+11+Math.sin(now*.004));}});}}}
+ // Zaun
+ const fenceH=(x,y)=>drawable.push({y:Y(y)+12,fn:()=>{const fx=X(x),fy=Y(y);rect(ctx,fx,fy+8,16,2,'#8a6238');rect(ctx,fx,fy+4,16,2,'#a5763f');rect(ctx,fx+2,fy+2,3,11,'#9a6c3a');rect(ctx,fx+10,fy+2,3,11,'#9a6c3a');}});
+ const fenceV=(x,y)=>drawable.push({y:Y(y)+12,fn:()=>{const fx=X(x),fy=Y(y);rect(ctx,fx+6,fy-2,3,16,'#9a6c3a');rect(ctx,fx+4,fy+4,7,2,'#a5763f');}});
+ for(let x=0;x<L.w;x++){fenceH(ox+x,oy);if(ox+x!==door)fenceH(ox+x,oy+L.h-1);}for(let y=1;y<L.h-1;y++){fenceV(ox,oy+y);fenceV(ox+L.w-1,oy+y);}
+ // Haus
+ const hx=X(ox+1),hy=Y(oy+1),hw=L.house[0]*TILE,hh=L.house[1]*TILE,lv=MonsterUI.getState().home.level;
+ drawable.push({y:hy+hh,fn:()=>{const roof=lv>=3?'#4a6aa8':lv>=2?'#b0503a':'#a86a3a',wall=lv>=4?'#f1e6d2':'#e8d7b6';
+  rect(ctx,hx+2,hy+hh*.38,hw-4,hh*.62,wall);rect(ctx,hx+2,hy+hh-3,hw-4,3,'#b9a17a');
+  ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(hx-3,hy+hh*.42);ctx.lineTo(hx+hw/2,hy-14);ctx.lineTo(hx+hw+3,hy+hh*.42);ctx.closePath();ctx.fill();rect(ctx,hx-3,hy+hh*.38,hw+6,2,'#00000033');
+  const dx=X(door)+3;rect(ctx,dx,hy+hh-14,10,14,'#6b4426');rect(ctx,dx+7,hy+hh-8,2,2,'#e8c46a');
+  for(const wx of [hx+6,hx+hw-16])rect(ctx,wx,hy+hh*.5,10,8,isNight()?'#ffd77a':'#8fc4e8');
+  rect(ctx,hx+hw*.72,hy-10,5,9,'#7a5a4a');if(!reducedMotion)MWLife.smoke(ctx,hx+hw*.72+2,hy-14,lifeTime(),77,isNight());
+  ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffffdd';ctx.fillText((MonsterUI.getState().hero?.name||'Mein')+'s Zuhause',hx+hw/2,hy-17);}});
+ // Deko
+ for(const d of h.deco){const dx=X(d.x)+8,dy=Y(d.y)+14;if(d.id==='teich'){ctx.fillStyle='#4f9ccf';ctx.beginPath();ctx.ellipse(dx,dy-4,10,6,0,0,Math.PI*2);ctx.fill();continue;}
+  drawable.push({y:dy,fn:()=>{ctx.font=(d.id==='baum'?16:12)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(MWMonsters.DECOS[d.id].icon,dx,dy);}});}
+ // Bewohner
+ for(const w of homeWalkers){const px=(w.x+.5)*TILE-camera.x,py=(w.y+.85)*TILE-camera.y;drawable.push({y:py,fn:()=>{const img=wildSprite(w.mon.species),s=18,bob=w.moving?Math.abs(Math.sin(now*.012))*1.5:0;rect(ctx,px-5,py-1,10,2,'#00000030');
+  const im=(w.mon.shiny&&shinySprite(w.mon.species))||img;if(im&&(im.getContext||(im.complete&&im.naturalWidth))){ctx.save();ctx.translate(px,py-bob);ctx.scale(w.face,1);ctx.drawImage(im,-s/2,-s,s,s);ctx.restore();}}});}
+}
 function teleport(x,y){footprints=[];indoor=null;if(mount==='fly')mount=null;trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
+ updateHomeWalkers(dt);
  if(indoor){updateIndoor(dt);return;}
  if(MonsterUI.busy()){follow();return;}
  let remaining=dt*54*speedFactor();
@@ -1181,6 +1245,7 @@ canvas.addEventListener('pointerdown',e=>{
  for(const a of actorsIn(tx-2,ty-2,tx+2,ty+3)){const ax=(a.x+.5)*TILE-camera.x,ay=(a.y+.8)*TILE-camera.y;if(Math.abs(px-ax)<(a.kind==='cart'?18:10)&&py>ay-26&&py<ay+3){const spot=adjacentTo(Math.round(a.x),Math.round(a.y));if(spot)move(spot.x,spot.y,{type:'actor',actor:a});return}}
  for(const n of MW.npcsIn(tx-2,ty-2,tx+2,ty+3)){if(n.role==='villager')continue;const {x:nx,y:ny}=npcPosition(n);if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){interactNpc(n);return}}
  for(const a of agents.values()){if(a.inside||!villagesNear().includes(a.v))continue;const nx=(a.x+.5)*TILE-camera.x,ny=(a.y+.8)*TILE-camera.y;if(Math.abs(px-nx)<10&&py>ny-29&&py<ny+3){const rx=Math.round(a.x),ry=Math.round(a.y);a.path=[];a.stay=Date.now()+8000;interactNpc({...a.f,x:rx,y:ry,prof:a.f.prof,act:a.act,home:a.f.home||a.v.s||{label:a.v.label,name:a.v.label}});return}}
+ if(homePlotTap(tx,ty))return;
  if(c.object==='house'&&c.house){enterHouse(c.house);return}
  const door=MW.housesIn(tx-1,ty-1,tx+1,ty+1).find(b=>b.door.x===tx&&b.door.y===ty);if(door){enterHouse(door);return}
  const roof=MW.housesIn(tx-6,ty,tx+6,ty+2).find(b=>tx>=b.x&&tx<b.x+b.w&&ty>=b.y-1&&ty<b.y);if(roof){enterHouse(roof);return}
@@ -1211,6 +1276,7 @@ function renderMapTo(canvas,zoom){
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
   for(const b of MonsterUI.getState().bounties)dot(b.x,b.y,'#ff8a3d',3);
   for(const r of MonsterUI.getState().rumors||[])dot(r.x,r.y,'#ffd36a',3);
+  if(MonsterUI.getState().home.level)dot(MW.HOME_PLOT.x+8,MW.HOME_PLOT.y+6,'#7fd36a',4);
  const wp=MonsterUI.getState().waypoint;if(wp)dot(wp.x,wp.y,'#ff5f5f',3);
  }
  {const px=(hero.tx+.5-ox)/step,py=(hero.ty+.5-oy)/step,a={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[hero.dir]??-Math.PI/2;
@@ -1320,7 +1386,7 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={debugHomeTap:(x,y)=>homePlotTap(x,y),refreshHome:()=>{homeSig='';homePlotLayout();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),

@@ -281,7 +281,14 @@ function baseCell(x,y){
 }
 const adventureBridges=new Set();
 function setAdventureBridges(tiles){adventureBridges.clear();for(const p of tiles)if(inside(p.x,p.y)&&baseCell(p.x,p.y).t===T.WATER)adventureBridges.add(p.x+','+p.y);}
-function cell(x,y){const c=baseCell(x,y);return adventureBridges.has(x+','+y)?{...c,t:T.BRIDGE,blocked:false,object:''}:c;}
+/* Eigenes Grundstück neben Sonnenruh (17×12 Felder). Das Spiel meldet Zaun/Haus/Deko als blockiert und den Weg. */
+const HOME_PLOT={x:87,y:114,w:17,h:12};let homePlot={blocked:new Set(),path:new Set()};
+function setHomePlot(p){homePlot=p||{blocked:new Set(),path:new Set()};}
+function homePlotCell(x,y){
+ if(x<HOME_PLOT.x||y<HOME_PLOT.y||x>=HOME_PLOT.x+HOME_PLOT.w||y>=HOME_PLOT.y+HOME_PLOT.h)return null;
+ const k=x+','+y,b=homePlot.blocked.has(k);return {t:homePlot.path.has(k)?T.PATH:T.GRASS,object:b?'homeplot':'',blocked:b,biome:null,home:true};
+}
+function cell(x,y){const hp=homePlotCell(x,y);if(hp)return hp;const c=baseCell(x,y);return adventureBridges.has(x+','+y)?{...c,t:T.BRIDGE,blocked:false,object:''}:c;}
 const terrain=(x,y)=>cell(x,y).t;
 const walk=(x,y)=>inside(x,y)&&!cell(x,y).blocked;
 /* Bewegungsarten: walk (zu Fuß/Reiten), swim (auch Wasser), fly (über alles außer Häuser, nicht in Höhlen) */
@@ -385,6 +392,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={HOME_PLOT,setHomePlot,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -176,6 +176,7 @@ Kai will der beste Trainer des Landes werden und taucht zu Meilensteinen plötzl
 ### Zuhause 🏡
 
 Über die Handy-App „Zuhause“ kaufst du ein Grundstück am Rand von Sonnenruh (5.000 Taler) und baust es aus: Gartenhaus (15.000), Landhaus (40.000), Anwesen (100.000) – jedes Mal größer, mit mehr Beeten, Bewohnern und Deko-Plätzen.
+- **Echtes Grundstück:** Es liegt nordwestlich von Sonnenruh direkt an der Straße (vorher Schild „Zu verkaufen“). Haus, Zaun, Beete, Deko und Bewohner stehen wirklich in der Welt; ein Tipp aufs Haus läuft zur Tür und öffnet dein Zuhause. Auf der Karte grün markiert.
 - **Garten:** Rotbeere (10 Min → 2 Tränke), Blaukraut (25 Min → Supertrank + Gegengift), Goldbeere (45 Min → 400–650 Taler), Sternfrucht (3 Std → Sternbonbon). Pflanzen wachsen auch, wenn du unterwegs bist.
 - **Einrichten:** 10 Dekos (Blumenbeet, Wimpel, Bank, Laterne, Pilzring, Obstbaum, Weedmon-Hütte, Brunnen, Teich, Statue) frei platzieren; Rückgabe für den halben Preis.
 - **Bewohner:** Weedmons aus der Box ziehen ein und laufen im Garten herum. Beim ersten Besuch am Tag wächst ihre Freundschaft.

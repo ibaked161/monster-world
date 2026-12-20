@@ -14,7 +14,7 @@ function ensure(){
  el.addEventListener('click',onClick);cv.addEventListener('click',onCanvas);
 }
 function open(){ensure();const st=S();const n=st.home.level?M.homeVisit(st):0;if(n)msg='💚 Deine '+n+' Bewohner freuen sich über deinen Besuch (+Freundschaft).';else msg='';save();tab='garden';placing=null;el.hidden=false;layout();render();loop();}
-function close(){if(!el)return;el.hidden=true;cancelAnimationFrame(raf);raf=0;window.Game?.updateLocation?.();}
+function close(){if(!el)return;el.hidden=true;cancelAnimationFrame(raf);raf=0;window.Game?.refreshHome?.();}
 function layout(){
  const L=M.homeInfo(S());if(!L)return;const maxW=Math.min(window.innerWidth-28,520);
  tile=Math.floor(maxW/L.w);cv.width=L.w*tile;cv.height=L.h*tile;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
@@ -95,7 +95,7 @@ function render(){
  if(!L){
   el.querySelector('#homeTitle').textContent='Noch kein Zuhause';cv.hidden=true;el.querySelector('.home-tabs').innerHTML='';
   const N=M.HOME_LEVELS[1];
-  el.querySelector('#homePanel').innerHTML='<div class="home-buy"><span class="home-big">🏡</span><h3>'+esc(N.name)+' am Rand von Sonnenruh</h3><p>Ein eigenes Grundstück mit kleinem Haus, '+N.beds+' Beeten für Beeren und Kräuter und Platz für '+N.residents+' Weedmons aus deiner Box. Später kannst du es zum Gartenhaus, Landhaus und Anwesen ausbauen.</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Kaufen · '+N.price+' 🪙</button></div>';return;
+  el.querySelector('#homePanel').innerHTML='<div class="home-buy"><span class="home-big">🏡</span><h3>'+esc(N.name)+' am Rand von Sonnenruh</h3><p>Das Grundstück liegt nordwestlich von Sonnenruh direkt an der Straße (Schild „Zu verkaufen“). Ein eigenes Grundstück mit kleinem Haus, '+N.beds+' Beeten für Beeren und Kräuter und Platz für '+N.residents+' Weedmons aus deiner Box. Später kannst du es zum Gartenhaus, Landhaus und Anwesen ausbauen.</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Kaufen · '+N.price+' 🪙</button></div>';return;
  }
  cv.hidden=false;el.querySelector('#homeTitle').textContent=L.name+' · Stufe '+st.home.level;
  const ready=st.home.beds.filter(b=>M.bedReady(b)).length;
