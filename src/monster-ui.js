@@ -464,7 +464,7 @@ function battleButtons(ours){
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
- return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button attack-'+typeClass(move.type)+'"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
+ return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button attack-'+typeClass(move.type)+'"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')'+(noCatch?'':' · ~'+Math.round(catchOdds()*100)+' %')+'</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+name(mon.species)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
 }
 function renderBattle(){
  battle.playFx=battle.fx&&battle.fx!==battle.lastFx&&!battle.finishing?battle.fx:null;
@@ -649,10 +649,12 @@ function attack(index){
  if(enemy.hp===0){enemyDown(log);return;}
  queueEnemy(log);
 }
+// Fangglück: jeder misslungene Wurf im selben Kampf erhöht die Chance um 5 % (max. +25 %)
+function catchOdds(kind='stone'){return Math.min(.95,M.captureChance(battle.enemy,(kind==='superstone'?0.3:0)+Math.min(.25,(battle.fails||0)*.05)));}
 function capture(kind='stone'){
  if(battle.locked||battle.trainer||isBoss())return;
  if(kind==='stone'){if(state.stones<=0)return;state.stones--;}else{if(state.items.superstone<=0)return;state.items.superstone--;}
- const chance=M.captureChance(battle.enemy,kind==='superstone'?0.3:0),success=Math.random()<chance;
+ const chance=catchOdds(kind),success=Math.random()<chance;if(!success)battle.fails=(battle.fails||0)+1;
  battle.locked=true;battle.bag=false;battle.fx={on:'enemy',throw:true,kind};battle.log='Du wirfst einen '+(kind==='superstone'?'Superstein':'Fangstein')+' …';
  setSave();renderBattle();
  later(()=>{
@@ -665,7 +667,7 @@ function capture(kind='stone'){
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das schillernde ':'')+name(mon.species)+' ist jetzt'+added+earnTeam(ours,8+e.level*2));return;
   }
-  battle.fx={on:'enemy',breakout:true};queueEnemy('Das Weedmon befreit sich aus dem Stein!');
+  battle.fx={on:'enemy',breakout:true};queueEnemy('Das Weedmon befreit sich aus dem Stein!'+(battle.fails>1?' Aber es wird müde – deine Chance steigt.':''));
  },1150);
 }
 function battleItem(id){

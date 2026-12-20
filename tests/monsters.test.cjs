@@ -255,3 +255,9 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  const g=st.gold;assert.equal(M.sellMon(st,2),p);assert.equal(st.gold,g+p);assert.equal(st.reserve.length,1);
  console.log('Selling OK');
 }
+{ // Fangchance: auch hohe Level mit wenig KP gut fangbar
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const low={species:'blubbi',level:45,hp:1};assert.ok(M.captureChance(low)>=.5,'low HP lv45 should be catchable');
+ const full={species:'blubbi',level:45,hp:M.maxHP('blubbi',45)};assert.ok(M.captureChance(full)<=.15);
+ console.log('Catch chance OK');
+}

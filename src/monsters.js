@@ -611,8 +611,9 @@ function strike(attacker,defender,move,random=Math.random,weather=''){
 function captureChance(mon,bonus=0,boss=false){
  if(boss||SPECIES[mon.species].boss)return 0;
  if(mon.status)bonus+=0.1;
- const remaining=mon.hp/maxHP(mon.species,mon.level);
- const base=clamp(0.18+bonus+(1-remaining)*0.75-(mon.level-2)*0.025,0.12,0.95);
+ const remaining=clamp(mon.hp/maxHP(mon.species,mon.level),0,1);
+ // Wenig KP zählen viel, das Level nur noch mäßig (max. −25 %): auch hohe Level lassen sich mit schwachen KP gut fangen
+ const base=clamp(0.25+bonus+(1-remaining)*0.65-Math.min(0.25,Math.max(0,mon.level-2)*0.006),0.12,0.95);
  return SPECIES[mon.species].legendary?clamp(.015+bonus*.23+(1-remaining)*.17-Math.max(0,mon.level-42)*.0015,.015,.28):SPECIES[mon.species].elite?Math.max(.04,base*.65):base;
 }
 function gainXP(mon,amount){
