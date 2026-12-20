@@ -11,7 +11,7 @@ sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -140,6 +140,54 @@ H.enterHouse(lootHouse);
 assert.ok(sandbox.MonsterUI.getState().houseLoot.includes(loot.id),'loot stays collected after entering again');
 assert.equal(sandbox.MonsterUI.getState().gold,gold);assert.equal(JSON.stringify(sandbox.MonsterUI.getState().items),items);
 H.leaveInterior();
+// A purchase creates a real, walkable room on the existing plot; further
+// purchases change its floor plan without removing the garden or residents.
+assert.equal(H.get(),null);
+st.gold=200000;
+let freed=0;
+sandbox.MWHome={open:()=>freed++,isOpen:()=>false};
+for(let tier=1;tier<=4;tier++){
+ assert.ok(M.homeBuy(st));sandbox.Game.refreshHome();
+ const hp=H.homePlotLayout();
+ assert.ok(W.walk(hp.step.x,hp.step.y));
+ H.teleport(hp.step.x,hp.step.y+1);
+ assert.equal(sandbox.Game.debugHomeTap(hp.ox+1,hp.oy+1),true);
+ for(let i=0;i<80;i++)raf((1200+tier*150+i)*16.67);
+ const h=H.get();
+ assert.ok(h,'walking to the player house enters the room');
+ assert.equal(h.room.kind,'ownhome');
+ assert.equal(h.room.tier,tier);
+ assert.equal(JSON.parse(stored).interior.ownHome,true);
+ const rest=h.room.entities.find(e=>e.action==='rest');
+ st.team[0].hp=1;
+ const l=H.layout();
+ nodes.world.handlers.pointerdown({pointerType:'touch',clientX:(l.ox+(rest.x+.5)*16*l.z)*2,clientY:(l.oy+(rest.y+.5)*16*l.z)*2});
+ for(let i=0;i<300;i++)H.updateIndoor(.05);
+ assert.equal(st.team[0].hp,M.maxHP(st.team[0].species,st.team[0].level));
+ assert.ok(!I.covers(rest,H.get().x,H.get().y),'player stops beside the bed');
+ const desk=h.room.entities.find(e=>e.action==='managehome');
+ H.indoorMove(desk.x,desk.y,desk);for(let i=0;i<300;i++)H.updateIndoor(.05);
+ assert.equal(freed,tier,'desk opens current home manager');
+ // Same restore path used on page reload; exit is anchored to the garden.
+ const savedHouse=JSON.parse(stored).interior;
+ H.leaveInterior();H.restoreInterior(savedHouse);
+ assert.equal(H.get().room.tier,tier);
+ assert.equal(H.get().x,savedHouse.x);assert.equal(H.get().y,savedHouse.y);
+ nodes.home.handlers.click();for(let i=0;i<300;i++)H.updateIndoor(.05);
+ assert.equal(H.get(),null);assert.equal(sandbox.Game.hero().x,hp.step.x);assert.equal(sandbox.Game.hero().y,hp.step.y);
+ assert.equal(JSON.parse(stored).interior,undefined);
+}
+// An upgrade purchased at the desk also corrects the outdoor spawn and
+// invalid indoor positions immediately.
+st.home.level=1;sandbox.Game.refreshHome();
+let hp=H.homePlotLayout();H.teleport(hp.step.x,hp.step.y);sandbox.Game.enterHome();
+assert.equal(H.get().room.tier,1);
+st.home.level=4;sandbox.Game.refreshHome();hp=H.homePlotLayout();
+assert.equal(H.get().room.tier,4);assert.ok(I.walk(H.get().room,H.get().x,H.get().y));
+assert.equal(sandbox.Game.hero().x,hp.step.x);assert.equal(sandbox.Game.hero().y,hp.step.y);
+H.leaveInterior();
+delete sandbox.MWHome;
+console.log('Own home purchase, entry, walking, sleep, desk, upgrade, restore and garden exit OK');
 const heal=W.houses.find(b=>b.kind==='heal');
 H.teleport(heal.door.x,heal.door.y);H.enterHouse(heal,true);
 assert.equal(H.get().room.kind,'heal');

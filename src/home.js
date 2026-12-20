@@ -9,7 +9,7 @@ function sprite(id,shiny){return window.Game?.sprite?.(id,shiny)||null;}
 function ensure(){
  if(el)return;
  el=document.createElement('section');el.id='homeOverlay';el.className='home-overlay';el.hidden=true;
- el.innerHTML='<div class="home-card"><div class="home-top"><div><p class="eyebrow">🏡 Zuhause</p><strong id="homeTitle"></strong></div><span id="homeGold" class="home-gold"></span><button class="home-x" data-h="close" aria-label="Schließen">×</button></div><canvas id="homeCanvas"></canvas><p id="homeMsg" class="home-msg"></p><nav class="home-tabs"></nav><div id="homePanel" class="home-panel"></div></div>';
+ el.innerHTML='<div class="home-card"><div class="home-top"><div><p class="eyebrow">🏡 Zuhause</p><strong id="homeTitle"></strong></div><span id="homeGold" class="home-gold"></span><button class="home-x" data-h="close" aria-label="Schließen">×</button></div><canvas id="homeCanvas"></canvas><button class="home-main" data-h="enter" hidden>🚪 Haus betreten</button><p id="homeMsg" class="home-msg"></p><nav class="home-tabs"></nav><div id="homePanel" class="home-panel"></div></div>';
  document.body.appendChild(el);cv=el.querySelector('#homeCanvas');ctx=cv.getContext('2d');
  el.addEventListener('click',onClick);cv.addEventListener('click',onCanvas);
 }
@@ -92,10 +92,11 @@ function render(){
  const st=S(),L=M.homeInfo(st);
  el.querySelector('#homeGold').textContent='🪙 '+st.gold;
  el.querySelector('#homeMsg').innerHTML=msg;
+ const entry=el.querySelector('[data-h=enter]');entry.hidden=!L;entry.textContent=window.Game?.inOwnHome?.()?'🚪 Zurück ins Haus':'🚪 Zum Haus / Betreten';
  if(!L){
   el.querySelector('#homeTitle').textContent='Noch kein Zuhause';el.querySelector('.home-top .eyebrow').textContent='🏡 Zuhause';cv.hidden=true;el.querySelector('.home-tabs').innerHTML='';
   const N=M.HOME_LEVELS[1];
-  el.querySelector('#homePanel').innerHTML='<div class="home-buy"><span class="home-big">🏡</span><h3>'+esc(N.name)+' am Rand von Sonnenruh</h3><p>Das Grundstück liegt nordwestlich von Sonnenruh direkt an der Straße (Schild „Zu verkaufen“). Ein eigenes Grundstück mit kleinem Haus, '+N.beds+' Beeten für Beeren und Kräuter und Platz für '+N.residents+' Weedmons aus deiner Box. Später kannst du es zum Gartenhaus, Landhaus und Anwesen ausbauen.</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Kaufen · '+N.price+' 🪙</button></div>';return;
+  el.querySelector('#homePanel').innerHTML='<div class="home-buy"><span class="home-big">🏡</span><h3>'+esc(N.name)+' am Rand von Sonnenruh</h3><p>Das Grundstück liegt nordwestlich von Sonnenruh direkt an der Straße (Schild „Zu verkaufen“). Ein eigenes Grundstück mit begehbarem kleinen Haus, '+N.beds+' Beeten für Beeren und Kräuter und Platz für '+N.residents+' Weedmons aus deiner Box. Später kannst du es zum Gartenhaus, Landhaus und Anwesen ausbauen.</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Kaufen · '+N.price+' 🪙</button></div>';return;
  }
  cv.hidden=false;el.querySelector('#homeTitle').textContent=L.name;el.querySelector('.home-top .eyebrow').textContent='🏡 Zuhause · Stufe '+st.home.level+' von 4';
  const ready=st.home.beds.filter(b=>M.bedReady(b)).length;
@@ -115,7 +116,7 @@ function render(){
  }else{
   const N=M.HOME_LEVELS[st.home.level+1];
   P.innerHTML='<div class="home-row"><span class="home-ico">🏡</span><div><strong>'+esc(L.name)+'</strong><small>'+L.w+'×'+L.h+' Felder · '+L.beds+' Beete · '+L.residents+' Bewohner · '+L.deco+' Deko</small></div></div>'
-   +(N?'<div class="home-buy"><h3>Ausbau: '+esc(N.name)+'</h3><p>'+N.w+'×'+N.h+' Felder · '+N.beds+' Beete · '+N.residents+' Bewohner · '+N.deco+' Deko-Plätze'+(st.home.level+1>=3?' · größeres Haus':'')+'</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Ausbauen · '+N.price+' 🪙</button></div>':'<p class="home-note">🏆 Dein Anwesen ist voll ausgebaut!</p>');
+   +(N?'<div class="home-buy"><h3>Ausbau: '+esc(N.name)+'</h3><p>'+N.w+'×'+N.h+' Felder · '+N.beds+' Beete · '+N.residents+' Bewohner · '+N.deco+' Deko-Plätze'+' · größerer Innenraum'+'</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Ausbauen · '+N.price+' 🪙</button></div>':'<p class="home-note">🏆 Dein Anwesen ist voll ausgebaut!</p>');
  }
 }
 let pickBed=null;
@@ -123,6 +124,7 @@ const fmt=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+' Std '
 function onClick(e){
  const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h,st=S();
  if(h==='close'){close();return;}
+ if(h==='enter'){close();window.Game?.enterHome?.();return;}
  if(h==='tab'){tab=b.dataset.id;placing=null;pickBed=null;msg='';render();return;}
  if(h==='buy'){const was=st.home.level;if(M.homeBuy(st)){msg=was?'🏗️ Ausgebaut! Willkommen im '+esc(M.homeInfo(st).name)+'.':'🎉 Das Grundstück gehört dir! Pflanze Beeren und lade Weedmons ein.';save();layout();tab='garden';}render();return;}
  if(h==='pick'){pickBed=+b.dataset.i;render();return;}

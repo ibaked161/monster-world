@@ -69,6 +69,24 @@ function roomFor(b,level=0){
  }
  return room;
 }
+/* The player's house is independent of random NPC houses. Tier changes
+   change its actual floor plan, not just its name or exterior. */
+function ownHome(tier){
+ const sizes=[[7,6,'oak','Kleines Haus'],[9,7,'honey','Gartenhaus'],[11,8,'walnut','Landhaus'],[13,9,'walnut','Anwesen']];
+ if(!Number.isInteger(tier)||tier<1||tier>sizes.length)return null;
+ const [w,h,palette,label]=sizes[tier-1],mid=Math.floor(w/2);
+ const room={key:'own-home',kind:'ownhome',tier,level:0,w,h,palette,label:'Zuhause · '+label,spawn:point(mid,h-2),exit:point(mid,h-1),entities:[]};
+ const add=(type,x,y,w=1,h=1,action=null)=>room.entities.push({type,x,y,w,h,block:type!=='exit',...(action?{action}:{})});
+ add('bed',1,1,tier>=3?2:1,2,'rest');
+ add('shelf',w-2,1);
+ add('desk',w-2,h-2,1,1,'managehome');
+ add('table',1,h-2,tier>=2?2:1,1);
+ if(tier>=2){if(tier<4)add('stove',w-2,3);add('plant',1,3);}
+ if(tier>=3){add('sofa',mid-1,1,3,1);add('cabinet',w-3,1);add('plant',w-2,h-3);}
+ if(tier>=4){add('aquarium',1,4,2,1);add('fireplace',w-3,3,2,1);add('banner',mid+2,1);}
+ add('exit',mid,h-1,1,1,'exit');
+ return room;
+}
 function covers(e,x,y){return x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h;}
 function walk(room,x,y){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<1||x>=room.w-1||y<1||y>=room.h)return false;
@@ -86,7 +104,8 @@ function path(room,from,to){
  return null;
 }
 function pathTo(room,from,e){
- const targets=e.block?DIRS.map(([dx,dy])=>point(e.x+dx,e.y+dy)):[point(e.x,e.y)];
+ const targets=[];
+ if(e.block){for(let x=e.x;x<e.x+e.w;x++){targets.push(point(x,e.y-1),point(x,e.y+e.h));}for(let y=e.y;y<e.y+e.h;y++){targets.push(point(e.x-1,y),point(e.x+e.w,y));}}else targets.push(point(e.x,e.y));
  const paths=targets.map(p=>path(room,from,p)).filter(p=>p!==null).sort((a,b)=>a.length-b.length);
  return paths.length?paths[0]:null;
 }
@@ -105,7 +124,7 @@ function draw(ctx,room,opts={}){
  // Two windows, curtains, baseboard, a patterned rug and a clearly lit exit.
  if(!stone){for(const x of [25,w-39]){R(x,3,14,9,'#503a33');R(x+2,4,10,6,'#93c4d2');R(x+6,4,1,6,'#e6d9aa');R(x,3,2,9,'#8e5853');R(x+12,3,2,9,'#8e5853');}}
  const rugX=(Math.floor(room.w/2)-1)*16,rugY=room.kind==='arena'?39:48,rugH=room.kind==='arena'?32:24;
- R(rugX,rugY,48,rugH,'#5b3e50');R(rugX+2,rugY+2,44,rugH-4,stone?'#75658b':room.kind==='heal'?'#729e8f':'#a65751');R(rugX+4,rugY+4,40,rugH-8,stone?'#9782ad':room.kind==='heal'?'#9bc7b5':'#c37c5f');
+ R(rugX,rugY,48,rugH,'#5b3e50');R(rugX+2,rugY+2,44,rugH-4,stone?'#75658b':room.kind==='heal'?'#729e8f':room.kind==='ownhome'&&room.tier>=3?'#367a73':'#a65751');R(rugX+4,rugY+4,40,rugH-8,stone?'#9782ad':room.kind==='heal'?'#9bc7b5':room.kind==='ownhome'&&room.tier>=3?'#6da89c':'#c37c5f');
  for(let i=8;i<43;i+=8){R(rugX+i,rugY+5,2,2,'#e8c38b');R(rugX+i,rugY+rugH-7,2,2,'#e8c38b');}
  const ex=room.exit.x*16;R(16,h-16,w-32,16,'#4e3634');R(ex-2,h-16,20,16,'#2c252b');R(ex,h-16,16,16,'#e9c78e');R(ex+2,h-14,12,10,'#b38857');R(ex+5,h-5,6,2,'#f8e6ab');
  const drawn=[];
@@ -119,6 +138,10 @@ function draw(ctx,room,opts={}){
     case 'bed':case 'clinicbed':R(x+1,y+1,ew-2,eh-1,'#553c32');R(x+3,y+3,ew-6,eh-5,'#e6d9bd');R(x+4,y+4,ew-8,8,'#faf1de');R(x+3,y+13,ew-6,eh-16,e.type==='clinicbed'?'#76a99b':'#8c5160');R(x+3,y+eh-6,ew-6,2,'#edc589');break;
     case 'shelf':case 'cabinet':R(x+1,y+1,ew-2,14,'#5d4031');R(x+3,y+2,ew-6,10,'#956a45');for(let i=4;i<ew-4;i+=5){R(x+i,y+4,3,5,pick(['#e4b46a','#63918b','#ac675a'],((i+e.x)%3)/3));R(x+i,y+4,1,3,'#efe0b3');}R(x+2,y+10,ew-4,2,'#d3a76f');break;
     case 'table':R(x+2,y+3,ew-4,11,'#5a3b2c');R(x+1,y+1,ew-2,10,'#b68050');R(x+3,y+2,ew-6,1,'#e5b97d');R(x+ew/2-3,y+3,7,5,'#e8dbc4');R(x+ew/2-1,y+4,3,3,'#c87c52');break;
+    case 'desk':R(x+1,y+2,14,13,'#52382c');R(x+2,y+2,12,9,'#b48455');R(x+3,y+3,10,1,'#e5bf84');R(x+4,y+4,8,6,'#e7d8b6');R(x+8,y+5,1,4,'#a89170');R(x+5,y+6,2,1,'#a89170');R(x+10,y+6,1,1,'#a89170');R(x+3,y+12,3,3,'#765139');R(x+10,y+12,3,3,'#765139');break;
+    case 'sofa':R(x+1,y+2,ew-2,13,'#423238');R(x+2,y+2,ew-4,9,'#437e70');R(x+4,y+4,ew-8,6,'#75a995');R(x+2,y+9,ew-4,5,'#36655d');for(let i=8;i<ew-4;i+=16){R(x+i,y+4,1,8,'#315a52');R(x+i-5,y+5,5,4,'#d7b681');}R(x+1,y+6,4,7,'#599081');R(x+ew-5,y+6,4,7,'#599081');break;
+    case 'aquarium':R(x+1,y+1,ew-2,14,'#483b3b');R(x+3,y+2,ew-6,9,'#325965');R(x+4,y+3,ew-8,7,'#65b4bb');R(x+5,y+9,ew-10,1,'#d6b67d');R(x+6,y+5,7,3,'#f1bb71');R(x+12,y+4,2,5,'#d58b54');R(x+ew-12,y+6,4,3,'#e0848e');R(x+ew-8,y+4,1,1,'#f1f3db');R(x+4,y+12,ew-8,2,'#9b7955');break;
+    case 'fireplace':R(x+1,y+1,ew-2,14,'#59464a');R(x+2,y+2,ew-4,3,'#a99891');R(x+3,y+6,ew-6,8,'#2c2529');R(x+7,y+11,ew-14,2,'#865039');R(x+ew/2-4,y+8+Math.sin((opts.time||0)*.009),9,5,'#f28a36');R(x+ew/2-2,y+9,5,4,'#ffd77c');R(x+2,y+14,ew-4,1,'#c2a58c');break;
     case 'stove':R(x+1,y+1,14,14,'#514e51');R(x+3,y+3,10,5,'#767377');R(x+3,y+10,10,4,'#332b29');R(x+6,y+10,4,3,'#e4a44b');break;
     case 'plant':R(x+5,y+9,7,6,'#a96b4a');R(x+7,y+3,3,8,'#477d51');R(x+3,y+3,5,4,'#75a663');R(x+9,y+1,5,5,'#8ebc72');break;
     case 'crate':R(x+1,y+3,14,12,'#694631');R(x+3,y+4,10,9,'#aa7b50');R(x+4,y+5,2,7,'#d1a26d');R(x+10,y+5,2,7,'#785338');break;
@@ -131,12 +154,13 @@ function draw(ctx,room,opts={}){
     case 'item':R(x+5,y+4,6,3,'#c9b291');R(x+4,y+7,8,7,'#3c5a67');R(x+5,y+8,6,5,'#75ced0');R(x+5,y+8,2,3,'#d3f0e2');break;
     case 'rare':R(x+7,y+3,3,3,'#e5d7ff');R(x+4,y+6,9,5,'#9b76d1');R(x+6,y+11,5,3,'#664990');R(x+6,y+6,3,3,'#f5e1ff');break;
    }
+   if(room.kind==='ownhome'&&(e.action==='rest'||e.action==='managehome')){R(x+ew-5,y+2,3,3,'#433c35');R(x+ew-4,y+3,1,1,'#ffe7a0');}
    if(e.action==='loot'&&!claimed&&Math.sin((opts.time||0)*.007+e.x)>0){R(x+12,y+2,2,2,'#fff3b1');}
   }});
  }
  if(opts.player)drawn.push({y:opts.player.py,draw:opts.drawPlayer});
  drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.draw?.());
 }
-const api={roomFor,hasCellar,key,walk,path,pathTo,hit,draw,covers};
+const api={roomFor,ownHome,hasCellar,key,walk,path,pathTo,hit,draw,covers};
 root.MWInteriors=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

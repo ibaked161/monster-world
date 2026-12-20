@@ -970,7 +970,7 @@ function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw*WORLD_DETAIL;canvas.height=vh*WORLD_DETAIL;ctx.setTransform(WORLD_DETAIL,0,0,WORLD_DETAIL,0,0);ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y}}:{})}))}catch{}}
+function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y,...(indoor.room.kind==='ownhome'?{ownHome:true}: {})}}:{})}))}catch{}}
 
 /* ---------- Begehbare, deterministische Häuser ---------- */
 function indoorLayout(){
@@ -997,25 +997,49 @@ function indoorService(){
  MonsterUI.openBuilding(kind,r.settlement?.npcs.find(n=>n.role===role)||null,r.settlement);
 }
 function enterInterior(b,level=0,position=null,quick=false){
- const room=MWInteriors.roomFor(b,level);
+ openRoom(b,MWInteriors.roomFor(b,level),position,quick);
+}
+function openRoom(b,room,position=null,quick=false){
  const s=cell(b.door.x,b.door.y).settlement;
  const p=position&&MWInteriors.walk(room,position.x,position.y)?position:room.spawn;
- mount=null;fishing=null;route=[];next=null;marker=null;pendingAction=null;trail=[];footprints=[];
+ stopAuto();mount=null;fishing=null;route=[];next=null;marker=null;pendingAction=null;trail=[];footprints=[];
  indoor={building:b,settlement:s,room,x:p.x,y:p.y,px:(p.x+.5)*TILE,py:(p.y+.8)*TILE,dir:'up',time:0,route:[],next:null,action:null};
- save();updateLocation();updateFishBtn();updateMountBtn();
+ save();updateLocation();updateFishBtn();updateMountBtn();updateAutoBtn();
  if(quick)indoorService();else say(room.level?'Du hast einen geheimen Keller entdeckt!':room.label+' betreten');
+}
+function ownHomeBuilding(h){return {kind:'ownhome',x:h.HP.x,y:h.HP.y,door:h.step};}
+function anchorAtHome(h){hero.tx=h.step.x;hero.ty=h.step.y;hero.x=(hero.tx+.5)*TILE;hero.y=(hero.ty+.5)*TILE;hero.dir='up';}
+function enterOwnHome(position=null,restoring=false){
+ const h=homePlotLayout(),st=MonsterUI.getState();
+ if(!h.owned)return;
+ if(!restoring&&(hero.tx!==h.step.x||hero.ty!==h.step.y))return;
+ anchorAtHome(h);
+ openRoom(ownHomeBuilding(h),MWInteriors.ownHome(st.home.level),position);
+ if(!restoring){MWMonsters.homeVisit(st);MonsterUI.save();say('Willkommen zuhause! Tippe aufs Bett zum Heilen oder auf den Schreibtisch für deinen Garten.');}
+}
+function refreshOwnHome(){
+ const h=homePlotLayout();
+ if(indoor?.room.kind==='ownhome'&&h.owned&&indoor.room.tier!==MonsterUI.getState().home.level){
+  // An upgrade while using the home desk replaces the plan safely.
+  enterOwnHome(null,true);
+ }else if(!indoor&&h.owned&&inHomePlot(hero.tx,hero.ty)&&!walk(hero.tx,hero.ty)){
+  // An expanded building or fence can cover the old exterior position.
+  anchorAtHome(h);route=[];next=null;marker=null;pendingAction=null;save();follow();updateLocation();
+ }
 }
 function leaveInterior(){
  if(!indoor)return;
- indoor=null;mount=null;hero.dir='down';trail=[];save();updateLocation();follow();updateFishBtn();updateMountBtn();say('Wieder draußen!');
+ if(indoor.room.kind==='ownhome'){const h=homePlotLayout();if(h.owned)anchorAtHome(h);}
+ indoor=null;mount=null;hero.dir='down';trail=[];save();updateLocation();follow();updateFishBtn();updateMountBtn();updateAutoBtn();say('Wieder draußen!');
 }
-function restoreInterior(){
- const d=saved.interior;if(!d||!Number.isInteger(d.houseX)||!Number.isInteger(d.houseY)||![0,1].includes(d.level))return;
+function restoreInterior(d=saved.interior){
+ if(d?.ownHome){if(homePlotLayout().owned)enterOwnHome({x:d.x,y:d.y},true);return;}
+ if(!d||!Number.isInteger(d.houseX)||!Number.isInteger(d.houseY)||![0,1].includes(d.level))return;
  const b=MW.housesIn(d.houseX,d.houseY,d.houseX,d.houseY).find(b=>b.x===d.houseX&&b.y===d.houseY&&b.door.x===hero.tx&&b.door.y===hero.ty);
  if(b&&(!d.level||MWInteriors.hasCellar(b)))enterInterior(b,d.level,{x:d.x,y:d.y});
 }
 function indoorMove(x,y,e=null){
- if(!indoor||MonsterUI.busy())return;
+ if(!indoor||MonsterUI.busy()||window.MWHome?.isOpen?.())return;
  const i=indoor,from=i.next||{x:i.x,y:i.y};
  const p=e?MWInteriors.pathTo(i.room,from,e):MWInteriors.path(i.room,from,{x,y});
  if(p===null){say('Hier ist kein Weg.');return;}
@@ -1029,7 +1053,9 @@ function indoorAction(e){
  if(e.action==='down'){enterInterior(i.building,1);return;}
  if(e.action==='service'){indoorService();return;}
  const dx=e.x-i.x,dy=e.y-i.y;if(dx||dy)i.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
- if(e.action==='talk'){
+ if(e.action==='rest'&&i.room.kind==='ownhome'){MWMonsters.heal(MonsterUI.getState());MonsterUI.save();say('Gut ausgeruht! Deine Weedmons sind wieder fit.');}
+ else if(e.action==='managehome'&&i.room.kind==='ownhome'){window.MWHome?.open();}
+ else if(e.action==='talk'){
   MonsterUI.talk(interiorNpc(i,e));
  }else if(e.action==='loot'){
   const st=MonsterUI.getState();
@@ -1044,7 +1070,7 @@ function indoorAction(e){
  }
 }
 function updateIndoor(dt){
- if(!indoor||MonsterUI.busy())return;
+ if(!indoor||MonsterUI.busy()||window.MWHome?.isOpen?.())return;
  const i=indoor;let remaining=dt*54;
  while(remaining>0){
   if(!i.next){i.next=i.route.shift()||null;if(!i.next)break;}
@@ -1141,6 +1167,7 @@ function runAction(){
  else if(a.type==='adventure'){const p=a.site,s=MonsterUI.getState().adventure;if(p.kind==='material'){if(MWAdventure.collect(s,p)){MonsterUI.save();say('+1 '+MWAdventure.MATERIALS[p.material]);}else say('Hier gibt es gerade nichts zu sammeln.');}else if(p.kind==='ghost'&&!MWAdventure.fullMoon(Date.now()))say('Das Dorf ist im Nebel verschwunden.');else Phone.openAdventure(p);}
  else if(a.type==='door'){hero.dir='up';enterInterior(a.house,0,null,a.quick);}
  else if(a.type==='obst')useField(a);
+ else if(a.type==='ownhome'){enterOwnHome();}
  else if(a.type==='homeplot'){hero.dir='up';window.MWHome?.open();}
  else if(a.type==='chest'){face(a.x2,a.y2);MonsterUI.openChest(a.key,levelHere(a.x2,a.y2)+4,caveGuard());}
  else if(a.type==='cave'){const info=MW.caveInfo(a.cave);teleport(info.spawn.x,info.spawn.y);hero.dir='right';say('Du betrittst eine dunkle Höhle …');}
@@ -1189,6 +1216,8 @@ function homePlotLayout(){
   for(let y=oy+1+L.house[1];y<oy+L.h;y++)path.add(k(door,y));
   const beds=MWMonsters.homeBedSpots(L).map(([x,y],i)=>({x:ox+x,y:oy+y,i}));for(const b of beds)blocked.add(k(b.x,b.y));
   const deco=st.home.deco.map(d=>({id:d.id,x:ox+d.x,y:oy+d.y}));for(const d of deco)blocked.add(k(d.x,d.y));
+  // Keep the entrance reachable even if decorative items predate a house upgrade.
+  for(const k of path)blocked.delete(k);
   homeLayout={owned:true,L,ox,oy,door,step:{x:door,y:oy+1+L.house[1]},beds,deco,HP,blocked};
   const res=st.home.residents.map(id=>st.reserve.find(m=>m.id===id)).filter(Boolean);
   homeWalkers=res.map(m=>{const old=homeWalkers.find(w=>w.mon.id===m.id);if(old){old.mon=m;return old;}const p=homeFreeSpot();return {mon:m,x:p.x,y:p.y,tx:p.x,ty:p.y,wait:Math.random()*2,face:1};});
@@ -1202,8 +1231,23 @@ function homePlotTap(tx,ty){
  if(!h.owned){if(Math.abs(tx-h.sign.x)<=1&&Math.abs(ty-h.sign.y)<=1){move(h.sign.x,h.sign.y+1,{type:'homeplot'});return true;}return false;}
  const inHouse=tx>h.ox&&tx<=h.ox+h.L.house[0]&&ty>=h.oy&&ty<=h.oy+h.L.house[1];
  const onBed=h.beds.some(b=>b.x===tx&&b.y===ty),onRes=homeWalkers.some(w=>Math.abs(w.x-tx)<.8&&Math.abs(w.y-ty)<.9);
- if(inHouse||onBed||onRes){move(h.step.x,h.step.y,{type:'homeplot'});return true;}
+ if(inHouse||(tx===h.step.x&&ty===h.step.y)){goToOwnHome();return true;}
+ if(onBed||onRes){move(h.step.x,h.step.y,{type:'homeplot'});return true;}
  return false;
+}
+function goToOwnHome(){
+ if(MonsterUI.busy())return;
+ const h=homePlotLayout();
+ if(!h.owned){say('Kaufe zuerst dein Grundstück.');return;}
+ if(indoor){if(indoor.room.kind!=='ownhome')say('Verlasse zuerst das Gebäude.');return;}
+ if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle.');return;}
+ stopAuto();refreshOwnHome();
+ const {x,y}=h.step;
+ // The home app also works far away: navigate via the normal map instead of teleporting.
+ if(Math.hypot(x-hero.tx,y-hero.ty)>100){
+  const st=MonsterUI.getState();st.waypoint={x,y,label:'Zuhause'};MonsterUI.save();updateLocation();updateAutoBtn();say('Dein Zuhause ist als Wegpunkt markiert. Nutze Auto-Lauf oder folge der Karte.');return;
+ }
+ move(x,y,{type:'ownhome'});
 }
 function updateHomeWalkers(dt){syncCleared();const h=homePlotLayout();if(!h||!h.owned)return;for(const w of homeWalkers){if(w.wait>0){w.wait-=dt;w.moving=false;continue;}const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.05){w.wait=1.5+Math.random()*3;const p=homeFreeSpot();w.tx=p.x;w.ty=p.y;continue;}const sp=1.2*dt;w.x+=dx/d*Math.min(sp,d);w.y+=dy/d*Math.min(sp,d);w.moving=true;if(Math.abs(dx)>.02)w.face=dx>0?-1:1;}}
 function drawHomePlot(x0,y0,x1,y1,drawable){
@@ -1238,6 +1282,7 @@ function teleport(x,y){footprints=[];indoor=null;if(mount==='fly')mount=null;tra
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!');}}
 function update(dt){
  updateHomeWalkers(dt);
+ if(indoor?.room.kind==='ownhome')refreshOwnHome();
  if(indoor){updateIndoor(dt);return;}
  if(MonsterUI.busy()){follow();return;}
  let remaining=dt*54*speedFactor();
@@ -1254,7 +1299,7 @@ function update(dt){
 }
 function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 canvas.addEventListener('pointerdown',e=>{
- if(camOn||MonsterUI.busy()||(e.button!==0&&e.pointerType==='mouse'))return;
+ if(camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||(e.button!==0&&e.pointerType==='mouse'))return;
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  if(indoor){indoorTap(px,py);return;}
  if(auto){stopAuto('Auto-Lauf angehalten.');route=[];marker=null;return;}
@@ -1281,7 +1326,7 @@ canvas.addEventListener('pointerdown',e=>{
  move(tx,ty);
 });
 $('home').addEventListener('click',()=>{if(MonsterUI.busy())return;if(indoor){const e=indoor.room.entities.find(e=>e.action==='exit');indoorMove(e.x,e.y,e);return}if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle (Leiter am Eingang).');return}const h=MW.nearestHeal(hero.tx,hero.ty);enterHouse(h,true);if(hero.tx!==h.door.x||hero.ty!==h.door.y)say('Auf zum nächsten Heilhaus!')});
-window.addEventListener('keydown',e=>{if(MonsterUI.busy())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();if(indoor){const p=indoor.next||indoor;const x=p.x+d[0],y=p.y+d[1],target=MWInteriors.hit(indoor.room,x,y,MonsterUI.getState().houseLoot||[]);indoorMove(x,y,target);return;}const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
+window.addEventListener('keydown',e=>{if(MonsterUI.busy()||window.MWHome?.isOpen?.())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();if(indoor){const p=indoor.next||indoor;const x=p.x+d[0],y=p.y+d[1],target=MWInteriors.hit(indoor.room,x,y,MonsterUI.getState().houseLoot||[]);indoorMove(x,y,target);return;}const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
 
 function mapColor(c,x,y){
  if(c.object==='house')return '#b5523f';if(c.object==='cave')return '#ff5fd2';if(c.object==='chest')return '#ffd24a';
@@ -1412,7 +1457,7 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),refreshHome:()=>{homeSig='';homePlotLayout();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
@@ -1425,7 +1470,7 @@ MonsterUI.init({
  setWaypoint:(x,y,label)=>{const st=MonsterUI.getState();st.waypoint={x,y,label:String(label).slice(0,40)};MonsterUI.save();updateLocation();},
  onChange:()=>{window.Phone?.badge();updateLocation();}
 });
-restoreInterior();updateLocation();
+homePlotLayout();restoreInterior();refreshOwnHome();updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();
