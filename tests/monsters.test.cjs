@@ -201,3 +201,11 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.notDeepEqual(M.nestsIn(MW,-300,-300,700,700,day+1).map(x=>x.key+x.x),ns.map(x=>x.key+x.x));
  console.log('Nests OK');
 }
+{ // Sternschnuppen
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const sp=M.spaceWild(30);assert.ok(sp&&M.SPECIES[sp]);
+ const st=M.normalize({version:1,team:[{id:1,species:'hainfenn',level:5,hp:20,xp:0}],items:{sternsplitter:4}});
+ assert.ok(!M.starEgg(st));st.items.sternsplitter=6;assert.ok(M.starEgg(st));assert.equal(st.items.sternsplitter,1);assert.equal(st.eggs.length,1);
+ assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).items.sternsplitter,1);
+ console.log('Meteors OK');
+}

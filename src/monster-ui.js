@@ -480,7 +480,8 @@ function startTrainer(tr){
 function trainerNpc(tr){return tr.kind==='arena'?arenaNpc(tr):{id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal||{}};}
 let pendingTrainer=null;
 function eggCard(){
- return '<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Weedmon-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
+ const sp=state.items.sternsplitter||0;
+ return '<h3>✧ Sternen-Ei</h3><article class="item-card egg-card"><span class="item-icon">🌠</span><div><strong>Sternen-Ei <small>du hast '+sp+'× Sternensplitter</small></strong><small>Gegen '+M.STAR_EGG_COST+' Sternensplitter. Darin schläft ein Weltraum-Weedmon – 30 % Chance auf ein Shiny!</small></div><div class="buy"><button data-action="stareegg" '+(sp>=M.STAR_EGG_COST&&state.eggs.length<M.EGG_MAX?'':'disabled')+'>'+M.STAR_EGG_COST+' ✧</button></div></article>'+'<h3>🥚 Geheimnisvolles Ei</h3><article class="item-card egg-card"><span class="item-icon">🥚</span><div><strong>Weedmon-Ei <small>'+state.eggs.length+'/'+M.EGG_MAX+' unterwegs</small></strong><small>Niemand weiß, was darin schläft. Schlüpft nach etwa '+M.EGG_STEPS+' Schritten – manchmal sogar schillernd!</small></div><div class="buy"><button data-action="buyegg"'+(state.eggs.length>=M.EGG_MAX||state.gold<M.EGG_PRICE?' disabled':'')+'>🪙 '+M.EGG_PRICE+'</button></div></article>';
 }
 /* ---------- Zufallsereignisse & Reisende ---------- */
 let hurtPending=null;
@@ -800,6 +801,7 @@ content.addEventListener('click',event=>{
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
    const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':!M.skinUnlocked(state,id)?'Du brauchst mehr Orden für dieses Outfit.':'Dieses Outfit kannst du gerade nicht auswählen.');return;
   }
+  if(action==='stareegg'){renderShop(M.starEgg(state)?'Oh … es leuchtet von innen. Dieses Ei kommt von ganz weit oben.':'Dafür brauchst du '+M.STAR_EGG_COST+' Sternensplitter – und Platz für ein Ei.');setSave();return;}
   if(action==='buyegg'){renderShop(M.buyEgg(state)?'Gute Wahl … Trag es immer bei dir. Wenn du genug läufst, schlüpft es.':'Das geht gerade nicht.');setSave();return;}
   if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}
   return;

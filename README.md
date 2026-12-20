@@ -159,6 +159,10 @@ Das Höchstlevel aller Weedmons ist **250**. In der Weedmon-Box gibt es den Reit
 
 Jeden Tag liegen an anderen Stellen der Welt Nester (Ring aus Zweigen mit Eiern). Dort lebt eine Gruppe von 5–8 Weedmons derselben Art, angeführt von einem stärkeren, oft entwickelten Alpha-Tier (♛). Jedes Nest-Weedmon schillert mit 4 % Wahrscheinlichkeit (sonst 1 %).
 
+### Sternschnuppen-Nächte
+
+Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder ein Weltraum-Weedmon (Stern-, Mond-, Kometen-, Kosmo-Arten; 5 % Shiny) oder 1–3 Sternensplitter. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (Weltraum-Weedmon, 30 % Shiny).
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:
