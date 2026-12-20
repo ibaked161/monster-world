@@ -584,3 +584,8 @@ img{-webkit-user-drag:none}
 .phone-screen button.folder-name{background:none;box-shadow:none;color:#fff;font-size:18px;font-weight:800;min-height:0;padding:2px 8px}
 .phone .phone-screen button.folder-name{background:transparent!important;box-shadow:none!important;color:#fff!important}
 .phone-home.editing .home-clock{opacity:.35}
+.home-overlay{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow-x:hidden;align-items:start}
+.home-card{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-x:hidden;margin:auto 0}
+#homeCanvas{max-width:100%}
+.home-top strong{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-top>div{min-width:0}
+.home-gold{white-space:nowrap}

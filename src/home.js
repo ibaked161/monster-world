@@ -16,8 +16,8 @@ function ensure(){
 function open(){ensure();const st=S();const n=st.home.level?M.homeVisit(st):0;if(n)msg='💚 Deine '+n+' Bewohner freuen sich über deinen Besuch (+Freundschaft).';else msg='';save();tab='garden';placing=null;el.hidden=false;layout();render();loop();}
 function close(){if(!el)return;el.hidden=true;cancelAnimationFrame(raf);raf=0;window.Game?.refreshHome?.();}
 function layout(){
- const L=M.homeInfo(S());if(!L)return;const maxW=Math.min(window.innerWidth-28,520);
- tile=Math.floor(maxW/L.w);cv.width=L.w*tile;cv.height=L.h*tile;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
+ const L=M.homeInfo(S());if(!L)return;const card=el.querySelector('.home-card'),inner=card?card.clientWidth-28:window.innerWidth-48,maxW=Math.max(200,Math.min(inner,520));
+ tile=Math.max(8,Math.floor(maxW/L.w));const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=L.w*tile;cv.height=L.h*tile;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
  const res=S().home.residents.map(id=>S().reserve.find(m=>m.id===id)).filter(Boolean);
  walkers=res.map((m,i)=>{const old=walkers.find(w=>w.mon.id===m.id);if(old){old.mon=m;return old;}const p=freeSpot(i*7+3);return {mon:m,x:p[0]+.5,y:p[1]+.5,tx:p[0]+.5,ty:p[1]+.5,wait:Math.random()*2,face:1};});
 }
@@ -93,11 +93,11 @@ function render(){
  el.querySelector('#homeGold').textContent='🪙 '+st.gold;
  el.querySelector('#homeMsg').innerHTML=msg;
  if(!L){
-  el.querySelector('#homeTitle').textContent='Noch kein Zuhause';cv.hidden=true;el.querySelector('.home-tabs').innerHTML='';
+  el.querySelector('#homeTitle').textContent='Noch kein Zuhause';el.querySelector('.home-top .eyebrow').textContent='🏡 Zuhause';cv.hidden=true;el.querySelector('.home-tabs').innerHTML='';
   const N=M.HOME_LEVELS[1];
   el.querySelector('#homePanel').innerHTML='<div class="home-buy"><span class="home-big">🏡</span><h3>'+esc(N.name)+' am Rand von Sonnenruh</h3><p>Das Grundstück liegt nordwestlich von Sonnenruh direkt an der Straße (Schild „Zu verkaufen“). Ein eigenes Grundstück mit kleinem Haus, '+N.beds+' Beeten für Beeren und Kräuter und Platz für '+N.residents+' Weedmons aus deiner Box. Später kannst du es zum Gartenhaus, Landhaus und Anwesen ausbauen.</p><button class="home-main" data-h="buy" '+(st.gold>=N.price?'':'disabled')+'>Kaufen · '+N.price+' 🪙</button></div>';return;
  }
- cv.hidden=false;el.querySelector('#homeTitle').textContent=L.name+' · Stufe '+st.home.level;
+ cv.hidden=false;el.querySelector('#homeTitle').textContent=L.name;el.querySelector('.home-top .eyebrow').textContent='🏡 Zuhause · Stufe '+st.home.level+' von 4';
  const ready=st.home.beds.filter(b=>M.bedReady(b)).length;
  el.querySelector('.home-tabs').innerHTML=[['garden','🌱 Garten'+(ready?' ('+ready+')':'')],['deco','🪑 Einrichten'],['res','🐾 Bewohner'],['up','🏗️ Ausbau']].map(([id,t])=>'<button data-h="tab" data-id="'+id+'" class="'+(tab===id?'on':'')+'">'+t+'</button>').join('');
  const P=el.querySelector('#homePanel');
@@ -144,5 +144,6 @@ function onCanvas(e){
  if(d&&tab==='deco'){M.homeDecoRemove(st,x,y);msg=esc(M.DECOS[d.id].name)+' zurückgegeben (+'+Math.floor(M.DECOS[d.id].price/2)+' Taler).';save();render();}
 }
 setInterval(()=>{if(el&&!el.hidden&&tab==='garden')render();},15000);
+window.addEventListener('resize',()=>{if(el&&!el.hidden){layout();}});
 window.MWHome={open,close,isOpen:()=>!!el&&!el.hidden};
 })();
