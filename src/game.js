@@ -100,7 +100,7 @@ function getChunk(cx,cy){
   const z=!MW.isHomeLook(wx,wy)&&ZONES[wc.biome]?wc.biome:zone(wx,wy);
   MWLife.ground(c,wx,wy,x*TILE,y*TILE,0,'grass',z,ZONES[z]||ZONES['']);
  }
- chunkCache.set(key,cv);if(chunkCache.size>(terrainHD?8:16))chunkCache.delete(chunkCache.keys().next().value);
+ chunkCache.set(key,cv);if(chunkCache.size>(terrainHD?16:24))chunkCache.delete(chunkCache.keys().next().value);
  return cv;
 }
 function tree(x,y,pine,variant){
@@ -1383,7 +1383,19 @@ function update(dt){
  if(auto&&!next&&!route.length&&!MonsterUI.busy())autoLeg();
  follow();
 }
-function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
+/* Energiesparen: weniger Bilder pro Sekunde im Stillstand oder hinter Menüs – das Handy bleibt kühler */
+const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{return localStorage.getItem(PERF_KEY)||'auto';}catch{return 'auto';}})(),lastMoveAt=0,lastHX=0,lastHY=0,lastDraw=0,drawCount=0;
+function targetFps(now){
+ if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 12;
+ if(hero.x!==lastHX||hero.y!==lastHY){lastHX=hero.x;lastHY=hero.y;lastMoveAt=now;}
+ if(perfMode==='smooth')return 60;if(perfMode==='eco')return now-lastMoveAt<600?30:20;
+ return now-lastMoveAt<1500?60:30;
+}
+function frame(t){
+ requestAnimationFrame(frame);
+ if(t-lastDraw<1000/targetFps(t)-2)return;lastDraw=t;
+ let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();drawCount++;
+}
 canvas.addEventListener('pointerdown',e=>{
  if(camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||(e.button!==0&&e.pointerType==='mouse'))return;
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
@@ -1543,7 +1555,7 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=['smooth','auto','eco'].includes(m)?m:'auto';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
