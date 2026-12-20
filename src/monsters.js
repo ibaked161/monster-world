@@ -156,7 +156,8 @@ const SPECIES = {
 const ORDER=['leafenn','hainfenn','glutling','glutdrak','blubbi','blubbon','honigwirr','honigfuerstin','pilzknirps','pilzmeister','mooskrabb','daemmerflaum','minzhopp','glimmraupe','funkenfalter','zitterigel','donnerigel','wolkenschaf','teichkroet','schleimschneck','rankennatter','hornkaefer','kieselkatz','felsbrock','sturmfalke','glutferkel','glutkeiler','flockenrobbe','gletscherrobbe','raureiffuchs','schattling','mondflatter','flossling','wellenhai','sumpflurch','pingeis','kaiserpingeis','kristallis','kaktling','eichhorni','rindenbaer','florelle','sandskorp','felsbock','maulwurz','magmolch','irrlicht','sturmling','laternfisch','schattenflaum','knospling','rosenwacht','kleeotter','kleehain','zapfenzwerg','tannengroll','orchidechse','birkengeist','beerenmops','farnwiesel','aschefloh','ascheklaue','funkenmarder','brandmarder','kohlenkrabbe','schmelzkrabbe','sonnenskink','glutgeier','ofenmaus','fackelfant','tropfenkoala','flutkoala','perlnudel','perlwyrm','muschelkind','riffpanzer','quellpanda','schaumrochen','seifenqualle','schilfente','seidenpunkt','seidenschwinge','lackameise','panzerameise','blattzikade','chorzikade','glanzlibelle','tropfenspinne','bernsteinlaus','moosmantis','granithamster','granitkoloss','kieselschuppe','basaltwall','quarzkitz','quarzgeweih','sandgolem','obsidianeule','marmormaul','dornfossil','windspatz','wirbelfeder','wolkendachs','himmelsdachs','papierdrache','fahnenwyrm','mondkauz','segelmaki','nimbusgeist','luftkrake','voltmaus','voltknall','spulenmolch','induktivyrm','stromhase','blitzlaeufer','lampenfrosch','funkenkoi','akkuwicht','magnetkrabb','schneemaus','frostnager','eissprotte','schollenwyrm','frostluchs','gletscherluchs','hagelhirsch','polarmotte','reifpanda','eiskiesel','sumpfknolle','morastwacht','moorlampion','moorkron','korallich','korallenhain','algenhund','nebelpilz','wuestenrose','glowfarn','sternwelpe','kosmowacht','kristallgreif','prismagreif','mondhorn','nachtgalopp','sonnenphoenix','felswyvern','polarwyrm','donnerrabe'];
 /* Neue eigenständige Arten (650 Gesamtarten). */
 const REEF=typeof module!=='undefined'&&module.exports?require('./expansion-reef.js'):(root.MWReefSpecies||{});
-const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies),...REEF};
+const SPACE=typeof module!=='undefined'&&module.exports?require('./expansion-space.js'):(root.MWSpaceSpecies||{});
+const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies),...REEF,...SPACE};
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
@@ -191,7 +192,7 @@ function mountsOf(state){
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
-const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss);
+const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss&&!SPECIES[id].meteorOnly);
 const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht','mondkauz','nimbusgeist','nebelpilz'];
 const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
@@ -212,11 +213,30 @@ const ITEMS={
 /* ---------- Geheimnisvoller Händler (nur nachts) ---------- */
 const NIGHT_STOCK=['sternbonbon','freundkeks','stone','superstone','superpotion','revive'];
 const EGG_PRICE=900,EGG_STEPS=350,EGG_MAX=3;
-function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega;});}
+function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly;});}
 /* Sternschnuppen: Weltraum-Weedmons und Sternen-Ei */
 const STAR_EGG_COST=5;
-function spacePool(){if(!spacePool.c){const r=/(kosmo|astro|stern|nova|meteor|galax|komet|orbit|luna|cosmo|nebul|stellar|quasar|zenit|plejad|eklips|mond)/i;spacePool.c=ORDER.filter(id=>{const s=SPECIES[id];return r.test(s.name)&&!/seestern/i.test(s.name)&&!s.boss&&!s.fishOnly&&!s.starter;});}return spacePool.c;}
-function spaceWild(level,random=Math.random){const pool=spacePool().filter(id=>(SPECIES[id].minLevel||1)<=Math.max(level,1)),list=pool.length?pool:spacePool();return list[Math.floor(random()*list.length)];}
+function spacePool(){if(!spacePool.c){const r=/(kosmo|astro|stern|nova|meteor|galax|komet|orbit|luna|cosmo|nebul|stellar|quasar|zenit|plejad|eklips|mond)/i;spacePool.c=ORDER.filter(id=>{const s=SPECIES[id];return (s.meteorOnly||r.test(s.name)&&!/seestern/i.test(s.name))&&!s.boss&&!s.fishOnly&&!s.starter;});}return spacePool.c;}
+// The 50 new cosmic species are event-exclusive. Prefer them while retaining
+// the older meteor encounters, with rare legendary and elite encounters level-gated.
+function spaceWild(level,random=Math.random){
+ const lvl=Math.max(1,level),eligible=spacePool().filter(id=>(SPECIES[id].minLevel||1)<=lvl);
+ const novel=eligible.filter(id=>SPECIES[id].meteorOnly),legacy=eligible.filter(id=>!SPECIES[id].meteorOnly);
+ const normal=novel.filter(id=>!SPECIES[id].elite&&!SPECIES[id].legendary);
+ const elite=novel.filter(id=>SPECIES[id].elite),legend=novel.filter(id=>SPECIES[id].legendary);
+ const pick=(ids,r)=>ids[Math.min(ids.length-1,Math.floor(r*ids.length))];
+ const roll=Math.max(0,Math.min(.999999999,random()));
+ if(novel.length&&(!legacy.length||roll<.7)){
+  let r=legacy.length?roll/.7:roll;
+  if(legend.length&&r<.02)return pick(legend,r/.02);
+  if(legend.length)r=(r-.02)/.98;
+  if(elite.length&&r<.10)return pick(elite,r/.10);
+  if(elite.length)r=(r-.10)/.90;
+  return pick(normal.length?normal:novel,r);
+ }
+ const list=legacy.length?legacy:eligible.length?eligible:spacePool().filter(id=>!SPECIES[id].meteorOnly);
+ return pick(list,novel.length?(roll-.7)/.3:roll);
+}
 function starEgg(state,random=Math.random){
  if(state.eggs.length>=EGG_MAX||(state.items.sternsplitter||0)<STAR_EGG_COST)return false;
  const pool=spacePool().filter(id=>!SPECIES[id].from&&!SPECIES[id].legendary),list=pool.length?pool:spacePool();
@@ -661,7 +681,7 @@ const TRAINER_CLASSES=[
  {title:'Vogelfreund',types:['Luft'],names:['Anton','Emil','Kalle','Moritz']}
 ];
 const TRAINER_LINES=['Hey, du da! Unsere Blicke haben sich getroffen. Das heißt: Kampf!','Ich trainiere schon den ganzen Tag. Zeig mal, was du drauf hast!','Halt! Niemand kommt hier vorbei, ohne gegen mich zu kämpfen.','Endlich ein Gegner! Ich hab mich schon gelangweilt.','Meine Weedmons sind bereit. Sind deine es auch?'];
-const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter&&!SPECIES[id].legendary&&!SPECIES[id].elite);
+const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly);
 function roadTrainer(t,level){
  const r=n=>((Math.imul(t.seed+n*7919,2654435761)>>>0)%100000)/100000;
  const cls=TRAINER_CLASSES[Math.floor(r(1)*TRAINER_CLASSES.length)];
@@ -784,7 +804,7 @@ function fishFor(area,level,random=Math.random){
 const LEADERS=['Arenaleiterin Wilma','Arenaleiter Bosse','Arenaleiterin Juna','Arenaleiter Ferro','Arenaleiterin Kaja','Arenaleiter Lasse','Arenaleiterin Smilla','Arenaleiter Rune'];
 function arenaFor(town,hash){
  const type=TYPES[Math.floor(hash(town.ci,town.cj,801)*TYPES.length)];
- const pool=Object.keys(SPECIES).filter(id=>SPECIES[id].type===type&&!SPECIES[id].boss&&!SPECIES[id].legendary&&!SPECIES[id].elite);
+ const pool=Object.keys(SPECIES).filter(id=>SPECIES[id].type===type&&!SPECIES[id].boss&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly);
  const dist=Math.abs(town.x-111)+Math.abs(town.y-127),lvl=clamp(6+Math.floor(dist/20),6,75);
  const base=pool.filter(id=>!SPECIES[id].from&&(SPECIES[id].minLevel||1)<=lvl),evo=pool.filter(id=>SPECIES[id].from&&(SPECIES[id].minLevel||14)<=lvl+4);
  const pickFrom=(list,i)=>list[Math.floor(hash(town.ci+i,town.cj,802)*list.length)%list.length];
@@ -820,7 +840,7 @@ const BOUNTY_MAX=3;
 function bountyHash(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
 /* Gerüchte: Leute in entfernten Orten verraten, wo sie ein seltenes oder legendäres Weedmon gesehen haben */
 const RUMOR_MAX=3,RUMOR_DAYS=3,RUMOR_FAR=180;
-function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly;rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
+function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly&&!s.meteorOnly;rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
 function rumorOffer(state,seed,town,place){
  if(!town||state.rumors.length>=RUMOR_MAX||Math.hypot(town.x-111,town.y-130)<RUMOR_FAR)return null;
  const day=Math.floor(Date.now()/86400000),key='r'+((seed>>>0)%1e8)+'-'+day,h=bountyHash(key);
@@ -1001,6 +1021,7 @@ const MEGA_HABITATS={
  Elektro:['Ostweiden','Bergland','Glutsenke','Wiese','Höhle']
 };
 for(const [id,sp] of Object.entries(MEGA)){
+ if(sp.meteorOnly)continue;
  for(const area of MEGA_HABITATS[sp.type])POOLS[area].push(id);
  if(sp.fishOnly&&!REEF[id]){for(const area of ['default','Sumpf','Höhle'])FISH[area].push(id);}
 }
