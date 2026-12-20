@@ -106,6 +106,24 @@ checkVegetation(false);checkWorldProps(false);
 nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'houseart',id:'hd'}})}});checkVegetation(true);checkWorldProps(true);
 assert.equal(storedHouseArt,'hd');assert.equal(ta.ready(),true);assert.ok(ta.drawNamed(ctx,'grass',0,0,0,0,16));assert.equal(JSON.stringify(sandbox.MonsterUI.getState()),artSave);
 spriteDraws.length=0;sandbox.testRenderHouse(build);assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/houses/houses-v1.webp'));
+// Kai's actual world renderer and talk portrait always use the authored sheet.
+const rival=sandbox.MWMonsters.rivalTrainer(sandbox.MonsterUI.getState(),{ch:0});
+const rivalLater=sandbox.MWMonsters.rivalTrainer(sandbox.MonsterUI.getState(),{ch:8});
+const NA=sandbox.MWNpcArt;
+assert.equal(NA.portrait(rival),NA.portrait({kind:'rival',key:rivalLater.key,name:rivalLater.leader}));
+for(const [dir,row] of [['down',0],['up',1],['left',2],['right',2]]){
+ spriteDraws.length=0;assert.ok(NA.draw(ctx,rival,30,50,dir));
+ const call=spriteDraws.find(a=>a[0]?.src==='assets/npcs/rival-kai.png');
+ assert.ok(call,'Kai uses dedicated sprite');assert.equal(call[2],row*56);
+}
+for(const [kind,z] of [['cut','Wald'],['smash','Schneefeld'],['burn','Sumpf']]){
+ spriteDraws.length=0;sandbox.testWorldObjects.drawObstacle(kind,60,90,.5,z);
+ assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/world-hd/obstacles-v1.webp'));
+}
+const oa=loadedImages.find(im=>im.src==='assets/world-hd/obstacles-v1.webp');assert.ok(oa);
+oa.complete=false;spriteDraws.length=0;sandbox.testWorldObjects.drawObstacle('burn',60,90,.5,'Sumpf');assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/world-hd/special-v1.webp'));oa.complete=true;
+ha.setMode('classic');spriteDraws.length=0;sandbox.testWorldObjects.drawObstacle('burn',60,90,.5,'Sumpf');assert.ok(!spriteDraws.some(a=>a[0]?.src?.includes('/world-hd/')));
+ha.setMode('hd');
 const tt=sandbox.testTerrain;
 tt.draw();assert.equal(tt.mode(),true);assert.equal(tt.detail(),true);assert.equal(tt.chunk(3,3).width,1024);
 ha.setMode('classic');tt.draw();assert.equal(tt.mode(),false);assert.equal(tt.detail(),false);assert.equal(tt.chunk(3,3).width,512);

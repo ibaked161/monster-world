@@ -21,4 +21,12 @@ const trainer=M.roadTrainer({key:'t1,2',seed:12345},12);
 assert.deepEqual(N.profile(trainer),N.profile({key:trainer.key,id:'trainer',kind:trainer.kind,name:trainer.leader,pal:trainer.pal}));
 assert.notEqual(N.profile({id:'h:12,22:0:room:npc',name:'Mara'}).id,N.profile({id:'h:13,22:0:room:npc',name:'Mara'}).id);
 assert.ok(N.TEMPLATES.includes(N.profile({id:'constructor',name:'Mara'}).template));
-console.log('NPC appearance stable after world regeneration:',found.size,'NPCs,',styles.size,'distinct visual combinations; 15 sprite templates verified.');
+const state=M.fresh(),kai=N.profile(M.rivalTrainer(state,{ch:0}));
+assert.equal(kai.id,'kai');assert.equal(kai.template,'rival-kai');assert.equal(kai.native,true);
+for(let ch=0;ch<16;ch++){
+ const tr=M.rivalTrainer(state,{ch});
+ assert.deepEqual(N.profile(tr),kai);
+ assert.deepEqual(N.profile({id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal}),kai);
+}
+assert.notEqual(N.profile({id:'not-rival',name:'Kai',kind:'road'}).template,'rival-kai');
+console.log('NPC appearance stable after world regeneration:',found.size,'NPCs,',styles.size,'distinct visual combinations; 16 sprite templates, unique Kai for every chapter verified.');

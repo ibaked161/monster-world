@@ -979,7 +979,7 @@ function draw(){
  else if(object==='reed'||object==='bones'||object==='cave')drawWorldProp(object,x,y,sx,sy);
  else if(object==='exit'||object==='up')drawable.push({y:sy-30,fn:()=>drawWorldProp(object,x,y,sx,sy)});
  else if(object==='down')drawWorldProp(object,x,y,sx,sy);
- else if(object==='obst'){const k=cell(x,y).obst,hh=hash(x,y,9);drawable.push({y:sy,fn:()=>drawObstacle(k,sx,sy,hh)});}
+ else if(object==='obst'){const k=worldCell.obst,hh=hash(x,y,9),z=zone(x,y);drawable.push({y:sy,fn:()=>drawObstacle(k,sx,sy,hh,z)});}
  else if(object==='well'||object==='crystal'||object==='chest')drawable.push({y:sy,fn:()=>drawWorldProp(object,x,y,sx,sy)});
  }
  drawPuddles(x0,y0,x1,y1);
@@ -1249,7 +1249,8 @@ function enterHouse(b,quick=false){move(b.door.x,b.door.y,{type:'door',house:b,q
 /* ---------- Feld-Fähigkeiten: Hindernisse um versteckte Truhen ---------- */
 let clearedSig='',clearFx=[];
 function syncCleared(){const c=MonsterUI.getState().cleared||[];const sig=c.length+':'+(c[c.length-1]||'');if(sig!==clearedSig){clearedSig=sig;MW.setClearedSecrets(c);invalidateTerrain();}}
-function drawObstacle(kind,sx,sy,h){
+function drawObstacle(kind,sx,sy,h,z=''){
+ if(MWWorldArt.draw(ctx,MWWorldArt.obstacle(kind,z,h),sx,sy,23))return;
  if(MWWorldArt.draw(ctx,kind==='cut'?'obstacle-hedge':kind==='smash'?'obstacle-rock':'obstacle-barrier',sx,sy,19))return;
  if(kind==='cut'){rect(ctx,sx-8,sy-3,16,4,'#2f5a2e');for(let i=0;i<7;i++){const ox=-7+i*2.3,hh=10+((h*97+i*13)%7);rect(ctx,sx+ox,sy-hh,2,hh,i%2?'#3f7a36':'#2f6a2c');rect(ctx,sx+ox-1,sy-hh,4,2,'#5a9a48');}rect(ctx,sx-6,sy-9,12,6,'#3a7034');rect(ctx,sx-3,sy-12,6,3,'#5aa04a');rect(ctx,sx+3,sy-7,2,2,'#c9e07a');}
  else if(kind==='smash'){rect(ctx,sx-8,sy-2,16,3,'#00000033');rect(ctx,sx-7,sy-12,14,12,'#7d7a72');rect(ctx,sx-6,sy-14,12,3,'#9a968c');rect(ctx,sx-7,sy-12,3,10,'#6a675f');rect(ctx,sx-1,sy-13,1,5,'#3e3c38');rect(ctx,sx,sy-9,1,4,'#3e3c38');rect(ctx,sx+1,sy-6,1,3,'#3e3c38');rect(ctx,sx-3,sy-6,3,1,'#3e3c38');rect(ctx,sx+3,sy-11,2,1,'#c9c4b6');}

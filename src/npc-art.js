@@ -1,14 +1,15 @@
 /* NPC appearance v1. A permanent identity is the seed, never a visit counter.
- * The 15 template IDs and color tables are intentionally stable; future
+ * The original 15 template IDs and color tables are intentionally stable; future
  * expansions should introduce a new version instead of reordering them. */
 (function(root){
 'use strict';
 const W=40,H=56;
-const TEMPLATES=['villager-m','worker-m','farmer-m','villager-w','scholar-w','elder-villager-w','healer-w','healer-m','merchant-w','merchant-m','elder-m','elder-w','child-m','child-w','fisher-m'];
+const TEMPLATES=['villager-m','worker-m','farmer-m','villager-w','scholar-w','elder-villager-w','healer-w','healer-m','merchant-w','merchant-m','elder-m','elder-w','child-m','child-w','fisher-m','rival-kai'];
 const SHIRTS=['#386d9c','#4f875b','#774f9b','#ac6650','#a13f49','#43898c','#92733f','#c0973e','#5765a0','#536450','#80535c','#2e596a'];
 const HAIRS=['#3a2b26','#a96038','#d3a65b','#77716c','#63442f','#241c29','#a34d30','#c3b4a1'];
 const SKINS=['#efc6a0','#e2b893','#c99673','#a8754f','#f0c9a3','#8a5a3a'];
 const fixed={
+ kai:{template:'rival-kai',shirt:'#2457b2',hair:'#d3482d',skin:'#f0c8a0',native:true},
  ruben:{template:'elder-m',shirt:'#7a5b9a',hair:'#e8e4dc',skin:'#e2b893'},
  lina:{template:'healer-w',shirt:'#e8e1d4',hair:'#c0643f',skin:'#efc6a0'},
  mira:{template:'merchant-w',shirt:'#3f6f9e',hair:'#3a2b26',skin:'#c99673'},
@@ -18,7 +19,7 @@ const fixed={
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function unit(id,salt){let h=hash('weedmon-npc-v1|'+id+'|'+salt);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967296;}
 const pick=(arr,id,salt)=>arr[Math.floor(unit(id,salt)*arr.length)];
-function identity(n){return String(n?.key||n?.id||((n?.name||n?.leader||'npc')+'@'+(n?.x||0)+','+(n?.y||0)));}
+function identity(n){if(n?.kind==='rival'||n?.role==='rival')return 'kai';return String(n?.key||n?.id||((n?.name||n?.leader||'npc')+'@'+(n?.x||0)+','+(n?.y||0)));}
 function gender(n,id){
  const name=String(n?.name||n?.leader||'');
  if(n?.gender==='w'||n?.gender==='m')return n.gender;
@@ -83,6 +84,9 @@ function getArt(p){
  const key=signature(p),prev=variants.get(key);
  if(prev){variants.delete(key);variants.set(key,prev);return prev;}
  const src=source(p.template);if(!src||src.status!=='ready'||!src.img.naturalWidth)return null;
+ // Kai has deliberately authored colours and a unique silhouette, not a
+ // randomly tinted trainer template. Use the same sheet in all chapters.
+ if(p.native)return src.img;
  try{
   const c=document.createElement('canvas');c.width=W;c.height=H*3;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
   ctx.drawImage(src.img,0,0,W,H*3);ctx.putImageData(recolor(ctx.getImageData(0,0,W,H*3),p),0,0);

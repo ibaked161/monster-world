@@ -5,7 +5,7 @@ let mode='classic',loads=0,images=[];
 const sandbox={MW:W,MWHouseArt:{mode:()=>mode},Image:function(){loads++;images.push(this);this.complete=false;this.naturalWidth=0}};
 vm.runInNewContext(fs.readFileSync('src/world-art.js','utf8'),sandbox);
 const A=sandbox.MWWorldArt,ids=Object.values(A.SHEETS).flat();
-assert.equal(Object.keys(A.SHEETS).length,6);assert.equal(ids.length,96);assert.equal(new Set(ids).size,96);
+assert.equal(Object.keys(A.SHEETS).length,7);assert.equal(ids.length,112);assert.equal(new Set(ids).size,112);
 for(const [sheet,sprites] of Object.entries(A.SHEETS)){
  assert.equal(sprites.length,16);const bytes=fs.readFileSync(A.url(sheet));
  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,16),'WEBPVP8L');assert.equal(bytes[20],0x2f);
@@ -32,7 +32,7 @@ for(const [sheet,sprites] of Object.entries(A.SHEETS)){
   assert.deepEqual([dx,dy,dw,dh],[40,50,20,30]);
  }
 }
-assert.equal(loads,6);assert.equal(ctx.imageSmoothingEnabled,false);assert.equal(ctx.imageSmoothingQuality,'low');
+assert.equal(loads,7);assert.equal(ctx.imageSmoothingEnabled,false);assert.equal(ctx.imageSmoothingQuality,'low');
 assert.equal(A.choose('well','Wüste',.5),'well-desert');
 assert.equal(A.choose('rock','snow',.5),'rock-snow');assert.equal(A.choose('rock','Vulkanland',.5),'rock-volcanic');
 assert.equal(A.choose('cave','Schneefeld',.1),'cave-snow');assert.equal(A.choose('cave','Wüste',.1),'cave-sand');
@@ -48,5 +48,13 @@ for(const kind of ['rabbit','fox','squirrel','snowhare','frog','lizard','bat','b
  assert.ok(A.animal(ctx,kind,30,40,1,true,.5));const second=calls.at(-1);
  assert.notDeepEqual(first.slice(1,3),second.slice(1,3),'two animation frames for '+kind);
 }
-mode='classic';for(const id of ids)assert.equal(A.draw(ctx,id,50,80,30),false);assert.equal(loads,6);
-console.log('96 distinct transparent HD world sprites, lazy loading, stable weighted regional variants, animation frames, fit and classic mode validated.');
+const obstacles=new Set();
+for(const kind of ['cut','smash','burn'])for(const z of ['Wiese','Wald','Tannenwald','Schneefeld','Wüste','Sumpf','Vulkanland','Höhle'])for(const r of [.1,.9]){
+ const id=A.obstacle(kind,z,r);assert.ok(A.SHEETS.obstacles.includes(id));obstacles.add(id);
+}
+assert.equal(obstacles.size,16);
+assert.equal(A.obstacle('cut','Wiese',.1),'hedge-green');
+assert.equal(A.obstacle('smash','Schneefeld',.5),'boulder-frost');
+assert.equal(A.obstacle('burn','Höhle',.5),'vines-cave');
+mode='classic';for(const id of ids)assert.equal(A.draw(ctx,id,50,80,30),false);assert.equal(loads,7);
+console.log('112 distinct transparent HD world sprites, lazy loading, stable weighted regional variants, animation frames, fit and classic mode validated.');
