@@ -288,7 +288,29 @@ function homePlotCell(x,y){
  if(x<HOME_PLOT.x||y<HOME_PLOT.y||x>=HOME_PLOT.x+HOME_PLOT.w||y>=HOME_PLOT.y+HOME_PLOT.h)return null;
  const k=x+','+y,b=homePlot.blocked.has(k);return {t:homePlot.path.has(k)?T.PATH:T.GRASS,object:b?'homeplot':'',blocked:b,biome:null,home:true};
 }
-function cell(x,y){const hp=homePlotCell(x,y);if(hp)return hp;const c=baseCell(x,y);return adventureBridges.has(x+','+y)?{...c,t:T.BRIDGE,blocked:false,object:''}:c;}
+/* Versteckte Truhen: ringsum Dickicht, rissiger Fels oder Dornenranken – nur mit Feld-Fähigkeiten freizulegen */
+const SECRET_R=40,secretCache=new Map();let clearedSecrets=new Set();
+function setClearedSecrets(list){clearedSecrets=new Set(list||[]);}
+function secretFor(rx,ry){
+ const key=rx+','+ry;if(secretCache.has(key))return secretCache.get(key);let res=null;
+ if(hash(rx,ry,1201)<.32){
+  const x=rx*SECRET_R+5+Math.floor(hash(rx,ry,1202)*(SECRET_R-10)),y=ry*SECRET_R+5+Math.floor(hash(rx,ry,1203)*(SECRET_R-10));
+  let ok=!isCave(x,y)&&Math.abs(x-START.x)+Math.abs(y-START.y)>28&&!(x>=HOME_PLOT.x-2&&x<HOME_PLOT.x+HOME_PLOT.w+2&&y>=HOME_PLOT.y-2&&y<HOME_PLOT.y+HOME_PLOT.h+2);
+  for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2&&ok;dx++){const c=baseCell(x+dx,y+dy);if(c.settlement||c.t===T.WATER||c.t===T.LAVA||c.t===T.PATH||c.t===T.BRIDGE||c.object==='house'||c.object==='npc'||c.object==='cave'||c.object==='chest'||c.object==='sign')ok=false;}
+  if(ok){const b=baseCell(x,y).biome||'',kind=/Wald|Tannen|Hain|Blüten|Wiese|Dschungel/.test(b)?'cut':/Berg|Fels|Wüste|Frost|Schnee|Höhle|Stein/.test(b)?'smash':/Sumpf|Glut|Moor|Vulkan|Asche/.test(b)?'burn':['cut','smash','burn'][Math.floor(hash(rx,ry,1204)*3)];
+   res={id:'s'+rx+','+ry,x,y,kind,biome:baseCell(x,y).biome||null};}
+ }
+ if(secretCache.size>4000)secretCache.clear();secretCache.set(key,res);return res;
+}
+function secretCell(x,y){
+ const s=secretFor(Math.floor(x/SECRET_R),Math.floor(y/SECRET_R));if(!s||Math.abs(x-s.x)>1||Math.abs(y-s.y)>1)return null;
+ const t=baseCell(x,y).t===T.SAND?T.SAND:T.GRASS;
+ if(x===s.x&&y===s.y)return {t,object:'chest',blocked:true,biome:s.biome,chest:'sec:'+s.id,secret:s};
+ if(clearedSecrets.has(s.id))return {t,object:'',blocked:false,biome:s.biome};
+ return {t,object:'obst',obst:s.kind,blocked:true,biome:s.biome,secret:s};
+}
+function secretsIn(x0,y0,x1,y1){const out=[];for(let ry=Math.floor(y0/SECRET_R);ry<=Math.floor(y1/SECRET_R);ry++)for(let rx=Math.floor(x0/SECRET_R);rx<=Math.floor(x1/SECRET_R);rx++){const s=secretFor(rx,ry);if(s&&s.x>=x0&&s.x<=x1&&s.y>=y0&&s.y<=y1)out.push(s);}return out;}
+function cell(x,y){const hp=homePlotCell(x,y);if(hp)return hp;if(!isCave(x,y)){const sc=secretCell(x,y);if(sc)return sc;}const c=baseCell(x,y);return adventureBridges.has(x+','+y)?{...c,t:T.BRIDGE,blocked:false,object:''}:c;}
 const terrain=(x,y)=>cell(x,y).t;
 const walk=(x,y)=>inside(x,y)&&!cell(x,y).blocked;
 /* Bewegungsarten: walk (zu Fuß/Reiten), swim (auch Wasser), fly (über alles außer Häuser, nicht in Höhlen) */
@@ -392,6 +414,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={HOME_PLOT,setHomePlot,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={HOME_PLOT,setHomePlot,setClearedSecrets,secretsIn,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

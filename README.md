@@ -191,6 +191,15 @@ Lange auf ein App-Symbol drücken: Die Symbole wackeln wie beim echten Handy und
 
 📊 **Statistik:** Spielzeit, gelaufene Strecke, Siege, Fänge, Arten, Shinys, Orden, Trainer, Angeln, Entwicklungen, Eier, Aufträge, Ernten, Kopfgelder, Tausche, beste Bonus-Serie, Lieblings- und stärkstes Weedmon sowie Fänge nach Typ als Balken.
 
+### Feld-Fähigkeiten & versteckte Truhen
+
+In der ganzen Welt stehen versteckte Truhen, ringsum eingeschlossen von Hindernissen. Ein passendes Weedmon ab Lv 12 im Team räumt sie weg:
+- 🌿 **Zerschneiden** (Natur/Insekt) – Dickicht, meist in Wäldern und Wiesen
+- 🪨 **Zertrümmern** (Stein/Eis) – rissiger Fels, meist in Bergen, Schnee und Wüste
+- 🔥 **Verbrennen** (Feuer/Elektro) – Dornenranken, meist in Sümpfen und der Glutsenke
+
+Die Truhen enthalten deutlich mehr als normale Truhen (Taler, Fangsteine und 2 seltene Items wie Supersteine, Beleber, Freundschaftskekse oder Sternbonbons). Das Radar zeigt versteckte Truhen in der Nähe an, im Bestiarium steht die Feld-Fähigkeit jeder Art.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

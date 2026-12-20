@@ -163,6 +163,7 @@ function dexApp(){
   '<h3 class="app-h">Werte</h3>'+statBar('KP',sp.hp)+statBar('Angriff',sp.attack)+statBar('Verteidigung',sp.defense)+
   '<h3 class="app-h">Typ</h3><p class="beast-line">Stark gegen: '+((M.STRONG[sp.type]||[]).map(badge).join(' ')||'–')+'</p><p class="beast-line">Anfällig für: '+(weakTo(sp.type).map(badge).join(' ')||'–')+'</p>'+
   '<h3 class="app-h">Attacken</h3>'+M.learnset(id).map(m=>'<p class="beast-line move-row"><span>Lv. '+m.level+'</span><strong>'+esc(m.name)+'</strong> '+badge(m.type)+(m.status?' <em>'+M.STATUS[m.status].name+'</em>':'')+'<small>'+m.power+'</small></p>').join('')+
+  (()=>{const f=Object.values(M.FIELD).filter(F=>F.types.includes(sp.type));return f.length?'<h3 class="app-h">Feld-Fähigkeit</h3><p class="beast-line">'+f.map(F=>F.icon+' '+F.name+' – räumt '+F.obstacle+' weg (ab Lv '+M.FIELD_LEVEL+', im Team).').join(' ')+'</p>':'';})()+
   (M.mountTypes(id).length?'<h3 class="app-h">Reittier</h3><p class="beast-line">'+M.mountTypes(id).map(t=>({land:'🐾 Man kann darauf reiten.',swim:'🌊 Trägt dich übers Wasser.',fly:'🪽 Kann mit dir fliegen (ab '+M.FLY_BADGES+' Orden).'})[t]).join(' ')+'</p>':'')+
   '<h3 class="app-h">Lebensraum</h3><p class="beast-line">'+(sp.boss?'Mooswald (einzigartig)':sp.from?'Durch Entwicklung'+(hab.length?' · '+esc(hab.join(', ')):''):sp.fishOnly?'Beim Angeln':sp.night?'Nachts in der Wildnis':hab.length?esc(hab.join(', '))+(sp.legendary?' · Extrem selten ab Level 42':sp.elite?' · Elite ab Level 24':sp.rare?' · Selten, ab Level 18':''):'Wildnis')+'</p>';
  }
@@ -404,7 +405,7 @@ function statsApp(){
   +'<h3 class="app-h">Lieblinge</h3>'+monCard(fav,'💚 Lieblings-Weedmon','Freundschaft '+'♥'.repeat(M.friendTier?M.friendTier(fav):0)+' · Lv '+(fav?.level||0))+monCard(top,'💪 Stärkstes Weedmon','Level '+(top?.level||0))
   +'<h3 class="app-h">Fänge nach Typ</h3>'+(types.length?'<div class="st-bars">'+types.map(([t,n])=>'<div class="st-bar"><span>'+esc(t)+'</span><i style="width:'+Math.max(4,Math.round(n/max*100))+'%;background:'+(TYPE_COLORS[t]||'#888')+'"></i><b>'+n+'</b></div>').join('')+'</div>':'<p class="app-note">Noch keine Fänge.</p>');
 }
-const RADAR_KIND={legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c']};
+const RADAR_KIND={legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c'],secret:['🗝️','Versteckte Truhe','#8fe0c0']};
 function radarApp(){
  const scan=window.Game?.radarScan?.();if(!scan)return bar('Radar')+'<p class="app-note">Radar nicht verfügbar.</p>';
  if(scan.cave)return bar('Radar')+'<p class="app-note">📡 Kein Signal – in Höhlen und Häusern funktioniert das Radar nicht.</p>';

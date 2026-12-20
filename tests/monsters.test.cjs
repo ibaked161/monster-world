@@ -237,3 +237,13 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).daily.streak,7);
  console.log('Daily bonus OK');
 }
+{ // Feld-Fähigkeiten
+ const assert=require('assert'),M=require('../src/monsters.js'),MW=require('../src/world.js');
+ const s=MW.secretsIn(-200,-200,400,400)[0];assert.ok(s);assert.equal(MW.cell(s.x,s.y-1).object,'obst');assert.ok(!MW.walk(s.x,s.y-1));
+ const st=M.normalize({version:1,team:[{id:1,species:'glutling',level:14,hp:20,xp:0}]});
+ assert.ok(M.fieldHelper(st,'burn'));assert.equal(M.fieldHelper(st,'cut'),null);st.team[0].level=5;assert.equal(M.fieldHelper(st,'burn'),null,'level gate');
+ assert.ok(M.fieldClear(st,s.id));MW.setClearedSecrets(st.cleared);assert.ok(MW.walk(s.x,s.y-1));MW.setClearedSecrets([]);
+ assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(st))).cleared,[s.id]);
+ assert.ok(M.chestLoot('sec:'+s.id,20).gold>=430);
+ console.log('Field abilities OK');
+}
