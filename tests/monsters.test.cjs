@@ -209,3 +209,12 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).items.sternsplitter,1);
  console.log('Meteors OK');
 }
+{ // Rivale
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,wins:1,team:[{id:1,species:'hainfenn',level:20,hp:40,xp:0}]});
+ assert.equal(M.rivalDue(st),null);st.wins=5;const d=M.rivalDue(st);assert.equal(d.ch,0);
+ const t=M.rivalTrainer(st,d);assert.equal(t.team.length,2);assert.ok(t.team.some(m=>m.level>=21));
+ M.rivalBeaten(st,t);assert.equal(st.rival.ch,1);assert.equal(M.rivalDue(st),null,'cooldown');
+ assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).rival.ch,1);
+ console.log('Rival OK');
+}

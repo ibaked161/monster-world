@@ -169,6 +169,10 @@ Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Di
 
 ⛅ **Wetter:** aktuelles Wetter, Vorhersage für die nächsten 7 Zeitfenster (je 4 Min) und Regen/Gewitter/Schnee in der Umgebung (8 Richtungen, ca. 160 m) – jeweils mit den Weedmons, die dann häufiger auftauchen.
 
+### Rivale Kai
+
+Kai will der beste Trainer des Landes werden und taucht zu Meilensteinen plötzlich in der Wildnis auf (nach 5 Siegen, dann bei 2, 4, 8, 12 und 20 Orden). Sein Team wächst mit deinem mit (bis 6 Weedmons, stärkstes knapp über deinem höchsten Level). Seine Geschichte: der strenge Vater, die Versuchung durch Team Nebelkralle und das große Rivalen-Finale (10 Sternbonbons + seltenes Ei). Danach fordert er dich alle 15 Orden zum Rückkampf. Nach jedem Kapitel schreibt er dir im Handy.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

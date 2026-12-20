@@ -508,6 +508,7 @@ function challenge(tr){
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
+ if(outcome==='defeat'&&battle.trainer?.kind==='rival'){M.rivalLost(state);rivalSpot=null;message+='<span class="reward">'+esc(battle.trainer.leader)+': „'+esc(battle.trainer.lose)+'“</span>';}
  if(battle.wild?.rumorKey&&(outcome==='win'||outcome==='capture')){M.rumorDone(state,battle.wild.rumorKey);if(state.waypoint&&state.waypoint.x===battle.wild.x&&state.waypoint.y===battle.wild.y)state.waypoint=null;}
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
  if(battle.wild?.thief&&(outcome==='win'||outcome==='capture')){const g=30+battle.enemy.level*8,it=['hyperpotion','superstone','revive','superpotion'][Math.floor(Math.random()*4)];state.gold+=g;state.items[it]=Math.min(99,(state.items[it]||0)+1);message+='<span class="reward">💰 Die Diebesbeute gehört dir: +'+g+' Taler und 1× '+M.ITEMS[it].name+'!</span>';}
@@ -553,6 +554,7 @@ function enemyDown(log){
  }
  if(tr&&tr.kind!=='arena'){
   state.gold+=tr.reward;if(!state.beaten.includes(tr.key))state.beaten.push(tr.key);
+  if(tr.kind==='rival'){const r=M.rivalBeaten(state,tr);rivalSpot=null;state.beaten=state.beaten.filter(k=>!k.startsWith('rival'));text+='<span class="reward">'+esc(tr.leader)+': „'+esc(tr.win)+'“ +'+tr.reward+' Taler'+(r?.final?' · 10× Sternbonbon'+(r.egg?' · 🥚 seltenes Ei':''):'')+'</span>';later(()=>battle&&finish('trainer',text),1050);return;}
   const statKey={road:'trainers',grunt:'grunts',commander:'commander',morgrim:'morgrim'}[tr.kind];state.stats[statKey]=(state.stats[statKey]||0)+1;
   const outro={road:'Wow, du bist richtig gut!',grunt:'Argh! Das war nicht das letzte Mal! Team Nebelkralle vergisst nichts!',commander:'Unmöglich … Ich muss dem Nebelfürsten Bericht erstatten. Er wartet am Ende des alten Pfads im Mooswald …',morgrim:'Der Nebel … lichtet sich. Vielleicht war ich im Unrecht. Team Nebelkralle löst sich auf.'}[tr.kind];
   if(tr.kind==='morgrim')M.message(state,'morgrim','Ältester Ruben','Du hast es geschafft!','Ganz Sonnenruh hat gesehen, wie sich der Nebel lichtet! Komm zu mir, du hast dir eine große Belohnung verdient.');
@@ -657,8 +659,20 @@ function switchMon(id){
  state.activeId=mon.id;battle.fx=null;queueEnemy(name(mon.species)+' betritt den Kampf.');
 }
 /* ---------- Story-Gegner ---------- */
+let rivalSpot=null,rivalAnnounced='';
+function rivalActor(x0,y0,x1,y1){
+ const due=M.rivalDue(state),h=window.Game?.hero?.();if(!due||!h||!M.active(state)||MW.isCave(h.x,h.y)||MW.settlementAt(h.x,h.y)){if(!due)rivalSpot=null;return null;}
+ if(!rivalSpot||rivalSpot.ch!==due.ch||Math.abs(rivalSpot.x-h.x)+Math.abs(rivalSpot.y-h.y)>30){
+  rivalSpot=null;for(const [dx,dy] of [[3,1],[-3,1],[2,-3],[-2,-3],[4,0],[-4,0],[0,4],[1,3],[-1,3],[3,-2]]){const x=h.x+dx,y=h.y+dy;if(MW.walk(x,y)&&!MW.cell(x,y).object&&!MW.settlementAt(x,y)){rivalSpot={x,y,ch:due.ch};break;}}
+  if(!rivalSpot)return null;
+  if(rivalAnnounced!=='c'+due.ch+'@'+rivalSpot.x+','+rivalSpot.y){rivalAnnounced='c'+due.ch+'@'+rivalSpot.x+','+rivalSpot.y;later(()=>hooks.say?.('„Hey, warte mal!“ – dein Rivale '+M.RIVAL_NAME+' steht plötzlich vor dir!'),200);}
+ }
+ if(rivalSpot.x<x0||rivalSpot.x>x1||rivalSpot.y<y0||rivalSpot.y>y1)return null;
+ return {...M.rivalTrainer(state,due),x:rivalSpot.x,y:rivalSpot.y};
+}
 function storyActors(x0,y0,x1,y1){
  const step=M.storyStep(state),out=[];
+ const rv=rivalActor(x0,y0,x1,y1);if(rv)out.push(rv);
  if(step===7){
   for(let cj=Math.floor(y0/MW.CELL);cj<=Math.floor(y1/MW.CELL);cj++)for(let ci=Math.floor(x0/MW.CELL);ci<=Math.floor(x1/MW.CELL);ci++){
    const s=MW.settlement(ci,cj);if(!s||!s.town)continue;const key='g'+s.key;if(state.beaten.includes(key))continue;
