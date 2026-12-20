@@ -661,7 +661,7 @@ function switchMon(id){
 /* ---------- Story-Gegner ---------- */
 let rivalSpot=null,rivalAnnounced='';
 function rivalActor(x0,y0,x1,y1){
- const due=M.rivalDue(state),h=window.Game?.hero?.();if(!due||!h||!M.active(state)||MW.isCave(h.x,h.y)||MW.settlementAt(h.x,h.y)){if(!due)rivalSpot=null;return null;}
+ const due=M.rivalDue(state),h=window.Game?.hero?.();if(!due||!h||!M.active(state)||MW.isCave(h.x,h.y)||MW.settlementAt(h.x,h.y)||Math.abs(h.x-111)+Math.abs(h.y-130)<28){if(!due)rivalSpot=null;return null;}
  if(!rivalSpot||rivalSpot.ch!==due.ch||Math.abs(rivalSpot.x-h.x)+Math.abs(rivalSpot.y-h.y)>30){
   rivalSpot=null;for(const [dx,dy] of [[3,1],[-3,1],[2,-3],[-2,-3],[4,0],[-4,0],[0,4],[1,3],[-1,3],[3,-2]]){const x=h.x+dx,y=h.y+dy;if(MW.walk(x,y)&&!MW.cell(x,y).object&&!MW.settlementAt(x,y)){rivalSpot={x,y,ch:due.ch};break;}}
   if(!rivalSpot)return null;

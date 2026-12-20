@@ -325,7 +325,7 @@ function befriend(mon,amount){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],rival:{ch:0,next:0,wins:0,losses:0}};}
+function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -368,6 +368,10 @@ function normalize(raw){
  if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read,...(typeof m.done==='string'?{done:m.done.slice(0,400)}:{})}));
  if(Array.isArray(raw.sqTaken))result.sqTaken=raw.sqTaken.filter(k=>typeof k==='string'&&k.length<40).slice(-200);
  if(Array.isArray(raw.sideQuests))result.sideQuests=raw.sideQuests.filter(q=>q&&typeof q.id==='string'&&MQ_KINDS[q.kind]&&TYPES.includes(q.type)&&Number.isInteger(q.goal)&&q.goal>0&&Number.isInteger(q.base)&&q.base>=0&&Number.isInteger(q.gold)&&q.gold>=0&&ITEMS[q.item]&&Number.isInteger(q.count)).slice(0,SQ_MAX).map(q=>({id:q.id.slice(0,40),kind:q.kind,type:q.type,goal:Math.min(q.goal,999),base:q.base,from:String(q.from||'').slice(0,40),gold:Math.min(q.gold,5000),item:q.item,count:Math.min(q.count,10),told:!!q.told}));
+ if(raw.home&&typeof raw.home==='object'){const h=raw.home,lv=Number.isInteger(h.level)?clamp(h.level,0,HOME_LEVELS.length-1):0,L=HOME_LEVELS[lv];
+  result.home={level:lv,beds:L?Array.from({length:L.beds},(_,i)=>{const b=Array.isArray(h.beds)?h.beds[i]:null;return b&&SEEDS[b.seed]&&Number.isFinite(b.t)?{seed:b.seed,t:b.t}:{seed:'',t:0};}):[],
+   deco:L&&Array.isArray(h.deco)?h.deco.filter(d=>d&&DECOS[d.id]&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>0&&d.y>0&&d.x<L.w-1&&d.y<L.h-1).slice(0,L.deco).map(d=>({id:d.id,x:d.x,y:d.y})):[],
+   residents:L&&Array.isArray(h.residents)?[...new Set(h.residents.filter(Number.isInteger))].slice(0,L.residents):[],visitDay:Number.isInteger(h.visitDay)?h.visitDay:0};}
  if(raw.rival&&typeof raw.rival==='object'){const r=raw.rival,n=v=>Number.isInteger(v)&&v>=0?v:0;result.rival={ch:Math.min(n(r.ch),999),next:Number.isFinite(r.next)?r.next:0,wins:n(r.wins),losses:n(r.losses)};}
  if(Array.isArray(raw.rumors))result.rumors=raw.rumors.filter(r=>r&&typeof r.key==='string'&&isSpecies(r.species)&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&Number.isInteger(r.level)).slice(0,RUMOR_MAX).map(r=>({key:r.key.slice(0,40),species:r.species,level:clamp(r.level,1,MAX_LEVEL),x:r.x,y:r.y,town:String(r.town||'').slice(0,40),t:Number.isFinite(r.t)?r.t:Date.now()}));
  if(Array.isArray(raw.rumorDone))result.rumorDone=raw.rumorDone.filter(k=>typeof k==='string'&&k.length<=40).slice(-200);
@@ -702,6 +706,53 @@ function rivalBeaten(state,tr){
  return {final:tr.ch===RIVAL_CH.length-1,egg};
 }
 function rivalLost(state){state.rival.next=Date.now()+5*60000;state.rival.losses++;}
+/* Eigenes Zuhause: Grundstück mit Haus, Beeten, Deko und Weedmon-Bewohnern – in 4 Stufen ausbaubar */
+const HOME_LEVELS=[null,
+ {name:'Kleines Grundstück',price:5000,w:9,h:7,beds:2,residents:3,deco:4,house:[4,3]},
+ {name:'Gartenhaus',price:15000,w:11,h:8,beds:4,residents:5,deco:8,house:[4,3]},
+ {name:'Landhaus',price:40000,w:13,h:9,beds:6,residents:8,deco:12,house:[5,3]},
+ {name:'Anwesen',price:100000,w:15,h:10,beds:9,residents:12,deco:18,house:[6,4]}];
+const SEEDS={
+ rotbeere:{name:'Rotbeere',icon:'🍓',price:60,min:10,yield:{potion:2},text:'Wird zu 2 Tränken.'},
+ blaukraut:{name:'Blaukraut',icon:'🌿',price:150,min:25,yield:{superpotion:1,antidote:1},text:'Wird zu 1 Supertrank + 1 Gegengift.'},
+ goldbeere:{name:'Goldbeere',icon:'🟡',price:300,min:45,gold:[400,650],text:'Lässt sich für 400–650 Taler verkaufen.'},
+ sternfrucht:{name:'Sternfrucht',icon:'⭐',price:900,min:180,yield:{sternbonbon:1},bonus:'sternbonbon',text:'Wird zu 1 Sternbonbon (20 % Chance auf 2).'}
+};
+const DECOS={
+ blumen:{name:'Blumenbeet',icon:'🌷',price:200},zaunfahne:{name:'Wimpel',icon:'🚩',price:300},bank:{name:'Bank',icon:'🪑',price:400},
+ laterne:{name:'Laterne',icon:'🏮',price:500},pilzring:{name:'Pilzring',icon:'🍄',price:600},baum:{name:'Obstbaum',icon:'🌳',price:800},
+ huette:{name:'Weedmon-Hütte',icon:'🛖',price:1200},brunnen:{name:'Brunnen',icon:'⛲',price:1500},teich:{name:'Teich',icon:'💧',price:2500},statue:{name:'Statue',icon:'🗿',price:3000}
+};
+function homeInfo(state){return HOME_LEVELS[state.home.level]||null;}
+function homeBuy(state){const lv=state.home.level+1,L=HOME_LEVELS[lv];if(!L||state.gold<L.price)return false;state.gold-=L.price;state.home.level=lv;while(state.home.beds.length<L.beds)state.home.beds.push({seed:'',t:0});return true;}
+function bedReady(bed,now=Date.now()){return !!bed.seed&&now-bed.t>=SEEDS[bed.seed].min*60000;}
+function homePlant(state,i,seed){const b=state.home.beds[i],S=SEEDS[seed];if(!b||b.seed||!S||state.gold<S.price)return false;state.gold-=S.price;b.seed=seed;b.t=Date.now();return true;}
+function homeHarvest(state,i,random=Math.random){
+ const b=state.home.beds[i];if(!b||!bedReady(b))return null;const S=SEEDS[b.seed],got=[];
+ if(S.gold){const g=S.gold[0]+Math.floor(random()*(S.gold[1]-S.gold[0]+1));state.gold+=g;got.push(g+' Taler');}
+ for(const [id,c0] of Object.entries(S.yield||{})){const c=c0+(S.bonus===id&&random()<.2?1:0);state.items[id]=Math.min(99,(state.items[id]||0)+c);got.push(c+'× '+ITEMS[id].name);}
+ b.seed='';b.t=0;state.stats.harvests=(state.stats.harvests||0)+1;return got;
+}
+function homeFree(state,x,y){
+ const L=homeInfo(state);if(!L||x<1||y<1||x>=L.w-1||y>=L.h-1)return false;
+ if(x<1+L.house[0]&&y<1+L.house[1])return false;
+ const door=1+Math.floor(L.house[0]/2);if(x===door&&y>=1+L.house[1])return false;
+ if(homeBedSpots(L).some(([bx,by])=>bx===x&&by===y))return false;
+ return !state.home.deco.some(d=>d.x===x&&d.y===y);
+}
+function homeBedSpots(L){const out=[];for(let i=0;i<L.beds;i++)out.push([L.w-2-(i%3)*2,L.h-2-Math.floor(i/3)*2]);return out;}
+function homeDecoBuy(state,id,x,y){const D=DECOS[id],L=homeInfo(state);if(!D||!L||state.home.deco.length>=L.deco||state.gold<D.price||!homeFree(state,x,y))return false;state.gold-=D.price;state.home.deco.push({id,x,y});return true;}
+function homeDecoRemove(state,x,y){const i=state.home.deco.findIndex(d=>d.x===x&&d.y===y);if(i<0)return false;const d=state.home.deco.splice(i,1)[0];state.gold+=Math.floor(DECOS[d.id].price/2);return true;}
+function homeToggleResident(state,id){
+ const L=homeInfo(state),r=state.home.residents;if(!L)return false;
+ if(r.includes(id)){state.home.residents=r.filter(x=>x!==id);return true;}
+ if(r.length>=L.residents||!state.reserve.some(m=>m.id===id))return false;r.push(id);return true;
+}
+function homeVisit(state){
+ const day=Math.floor(Date.now()/86400000);state.home.residents=state.home.residents.filter(id=>state.reserve.some(m=>m.id===id));
+ if(state.home.visitDay===day)return 0;state.home.visitDay=day;let n=0;
+ for(const id of state.home.residents){const m=state.reserve.find(x=>x.id===id);if(m){befriend(m,3);n++;}}return n;
+}
 function villain(kind,key,level){
  const T={
   grunt:{leader:'Nebelkralle-Rüpel',team:[['schattling',0],['kieselkatz',1]],intro:'Hehehe! Team Nebelkralle übernimmt diese Stadt. Verschwinde, oder ich mach dich nebelig!',reward:120},
@@ -1037,7 +1088,7 @@ function areaWild(world,x,y,seed,rare){
 }
 /* Level-Bereich der wilden Weedmons rund um einen Ort (gleiche Formel wie beim Spawnen, Umkreis r Felder) */
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(2+Math.floor(Math.max(0,d-r)/24),2,70),clamp(4+Math.floor((d+r)/24),2,70)];}
-const api={RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

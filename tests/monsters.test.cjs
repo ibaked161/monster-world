@@ -218,3 +218,13 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.equal(M.normalize(JSON.parse(JSON.stringify(st))).rival.ch,1);
  console.log('Rival OK');
 }
+{ // Zuhause
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,gold:30000,team:[{id:1,species:'hainfenn',level:20,hp:40,xp:0}],reserve:[{id:2,species:'blubbi',level:5,hp:10,xp:0}]});
+ assert.ok(M.homeBuy(st)&&st.home.level===1&&st.home.beds.length===2);
+ assert.ok(M.homePlant(st,0,'rotbeere'));assert.equal(M.homeHarvest(st,0),null);st.home.beds[0].t=0;assert.ok(M.homeHarvest(st,0));
+ assert.ok(M.homeToggleResident(st,2));assert.ok(!M.homeToggleResident(st,1),'team mons cannot move in');
+ const spot=[[5,1],[6,2],[7,1]].find(([x,y])=>M.homeFree(st,x,y));assert.ok(M.homeDecoBuy(st,'bank',...spot));
+ const re=M.normalize(JSON.parse(JSON.stringify(st)));assert.equal(re.home.level,1);assert.equal(re.home.deco.length,1);assert.deepEqual(re.home.residents,[2]);
+ console.log('Home OK');
+}

@@ -19,6 +19,7 @@ const APPS=[
  {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
  {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'},
+ {id:'home',name:'Zuhause',icon:'🏡',color:'#7a9a4a'},
  {id:'radar',name:'Radar',icon:'📡',color:'#2f6f5a'},
  {id:'weather',name:'Wetter',icon:'⛅',color:'#3a7fc0'},
  {id:'settings',name:'Einstellungen',icon:'⚙️',color:'#5f6b78'}
@@ -392,6 +393,7 @@ overlay.addEventListener('click',e=>{
  if(e.target===overlay){close();return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
+ if(b.dataset.app==='home'){close();window.MWHome?.open();return;}
  if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}
  if(b.dataset.beast){listScroll=screenEl.scrollTop;detail=b.dataset.beast;render();return;}
