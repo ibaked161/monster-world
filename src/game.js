@@ -104,6 +104,18 @@ function snowcap(x,y,pine){x+=Math.round(MWLife.wind(lifeTime(),x+camera.x,y+cam
 function cactus(x,y){rect(ctx,x-6,y-2,12,3,'#00000022');rect(ctx,x-2,y-18,5,18,'#3f8a4a');rect(ctx,x-1,y-17,1,16,'#6cbf6a');rect(ctx,x-7,y-12,4,3,'#3f8a4a');rect(ctx,x-7,y-16,3,6,'#3f8a4a');rect(ctx,x+4,y-10,4,3,'#3f8a4a');rect(ctx,x+6,y-14,3,6,'#3f8a4a');rect(ctx,x,y-20,2,2,'#f28ab0')}
 function deadtree(x,y){rect(ctx,x-6,y-2,12,3,'#00000033');rect(ctx,x-2,y-20,4,20,'#3b2e28');rect(ctx,x-8,y-16,7,2,'#3b2e28');rect(ctx,x+2,y-13,7,2,'#3b2e28');rect(ctx,x-8,y-19,2,4,'#3b2e28');rect(ctx,x+7,y-17,2,5,'#3b2e28')}
 function swamptree(x,y){rect(ctx,x-9,y-2,18,4,'#3a5232');rect(ctx,x-3,y-12,6,12,'#4a3a2c');rect(ctx,x-12,y-22,24,12,'#3f6a3c');rect(ctx,x-9,y-26,18,8,'#4f7c46');for(const ox of [-10,-4,3,9])rect(ctx,x+ox,y-11,1,7,'#6f9a5a')}
+// All five vegetation objects share the HD setting; classic art is also the
+// loading/error fallback. The original ground anchor and depth sort are kept.
+const TREE_OBJECTS=new Set(['tree','pine','deadtree','swamptree','cactus']);
+function drawTreeObject(kind,wx,wy,x,y){
+ const z=zone(wx,wy),sway=reducedMotion?0:MWLife.wind(lifeTime(),x+camera.x,y+camera.y)*.035;
+ if(MWTreeArt.draw(ctx,kind,z,wx,wy,x,y,sway))return true;
+ if(kind==='tree'||kind==='pine'){tree(x,y,kind==='pine',hash(wx,wy,4));if(snowy(z))snowcap(x,y,kind==='pine');}
+ else if(kind==='deadtree')deadtree(x,y);
+ else if(kind==='swamptree')swamptree(x,y);
+ else if(kind==='cactus')cactus(x,y);
+ return false;
+}
 function reed(x,y,v){for(const ox of [-3,0,3]){rect(ctx,x+ox,y-8-(ox===0?3:0),1,9,'#6b8a3a');}rect(ctx,x-1,y-12-(v>.5?2:0),2,4,'#7a5232')}
 function bones(x,y){rect(ctx,x-4,y-3,8,2,'#efe6d2');rect(ctx,x-5,y-4,2,4,'#efe6d2');rect(ctx,x+3,y-4,2,4,'#efe6d2')}
 function crystal(x,y,v){const c=v>.5?['#9ad8ff','#d8f3ff','#4f8fd0']:['#d4a6ff','#f1e0ff','#8a5fd0'];rect(ctx,x-7,y-2,14,3,'#00000044');rect(ctx,x-3,y-16,6,15,c[0]);rect(ctx,x-1,y-15,2,12,c[1]);rect(ctx,x-7,y-9,4,8,c[2]);rect(ctx,x+3,y-11,4,10,c[0]);const g=Math.sin(last*0.004+v*9)>.7;if(g)rect(ctx,x-1,y-18,2,2,'#ffffff')}
@@ -915,7 +927,7 @@ function draw(){
   const z=!MW.isHomeLook(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.GRASS?'grass':t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
  }
  if(object==='flower')flower(sx,sy,hash(x,y,7));
- else if(object==='tree'||object==='pine'){const z=zone(x,y);drawable.push({y:sy,fn:()=>{tree(sx,sy,object==='pine',hash(x,y,4));if(snowy(z))snowcap(sx,sy,object==='pine');}})}
+ else if(TREE_OBJECTS.has(object))drawable.push({y:sy,fn:()=>drawTreeObject(object,x,y,sx,sy)});
  else if(object==='rock')drawable.push({y:sy,fn:()=>rock(sx,sy)});
  else if(object==='reed')reed(sx,sy,hash(x,y,7));
  else if(object==='bones')bones(sx,sy);
@@ -923,7 +935,7 @@ function draw(){
  else if(object==='exit'||object==='up')drawable.push({y:sy-30,fn:()=>caveExit(sx,sy)});
  else if(object==='down')stairsDown(sx,sy);
  else if(object==='obst'){const k=cell(x,y).obst,hh=hash(x,y,9);drawable.push({y:sy,fn:()=>drawObstacle(k,sx,sy,hh)});}
- else if(object){const fn={cactus,deadtree,swamptree,well,crystal:(a,b)=>crystal(a,b,hash(x,y,7)),chest:(a,b)=>chest(a,b,MonsterUI.chestOpened(cell(x,y).chest))}[object];if(fn)drawable.push({y:sy,fn:()=>fn(sx,sy)});}
+ else if(object){const fn={well,crystal:(a,b)=>crystal(a,b,hash(x,y,7)),chest:(a,b)=>chest(a,b,MonsterUI.chestOpened(cell(x,y).chest))}[object];if(fn)drawable.push({y:sy,fn:()=>fn(sx,sy)});}
  }
  drawPuddles(x0,y0,x1,y1);
  sparkles(x0,y0,x1,y1);
