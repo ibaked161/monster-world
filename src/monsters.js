@@ -216,30 +216,21 @@ const EGG_PRICE=900,EGG_STEPS=350,EGG_MAX=3;
 function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly;});}
 /* Sternschnuppen: Weltraum-Weedmons und Sternen-Ei */
 const STAR_EGG_COST=5;
-function spacePool(){if(!spacePool.c){const r=/(kosmo|astro|stern|nova|meteor|galax|komet|orbit|luna|cosmo|nebul|stellar|quasar|zenit|plejad|eklips|mond)/i;spacePool.c=ORDER.filter(id=>{const s=SPECIES[id];return (s.meteorOnly||r.test(s.name)&&!/seestern/i.test(s.name))&&!s.boss&&!s.fishOnly&&!s.starter;});}return spacePool.c;}
-// The 50 new cosmic species are event-exclusive. Prefer them while retaining
-// the older meteor encounters, with rare legendary and elite encounters level-gated.
+// Nur die eigens gemachten Weltraum-Weedmons (meteorOnly) kommen aus Meteoren – sonst nirgends.
+function meteorPool(){if(!meteorPool.c)meteorPool.c=ORDER.filter(id=>SPECIES[id].meteorOnly);return meteorPool.c;}
 function spaceWild(level,random=Math.random){
- const lvl=Math.max(1,level),eligible=spacePool().filter(id=>(SPECIES[id].minLevel||1)<=lvl);
- const novel=eligible.filter(id=>SPECIES[id].meteorOnly),legacy=eligible.filter(id=>!SPECIES[id].meteorOnly);
- const normal=novel.filter(id=>!SPECIES[id].elite&&!SPECIES[id].legendary);
- const elite=novel.filter(id=>SPECIES[id].elite),legend=novel.filter(id=>SPECIES[id].legendary);
+ const lvl=Math.max(1,level),all=meteorPool(),eligible=all.filter(id=>(SPECIES[id].minLevel||1)<=lvl);
+ const list=eligible.length?eligible:all.filter(id=>!SPECIES[id].from);
+ const normal=list.filter(id=>!SPECIES[id].elite&&!SPECIES[id].legendary),elite=list.filter(id=>SPECIES[id].elite),legend=list.filter(id=>SPECIES[id].legendary);
  const pick=(ids,r)=>ids[Math.min(ids.length-1,Math.floor(r*ids.length))];
- const roll=Math.max(0,Math.min(.999999999,random()));
- if(novel.length&&(!legacy.length||roll<.7)){
-  let r=legacy.length?roll/.7:roll;
-  if(legend.length&&r<.02)return pick(legend,r/.02);
-  if(legend.length)r=(r-.02)/.98;
-  if(elite.length&&r<.10)return pick(elite,r/.10);
-  if(elite.length)r=(r-.10)/.90;
-  return pick(normal.length?normal:novel,r);
- }
- const list=legacy.length?legacy:eligible.length?eligible:spacePool().filter(id=>!SPECIES[id].meteorOnly);
- return pick(list,novel.length?(roll-.7)/.3:roll);
+ let r=Math.max(0,Math.min(.999999999,random()));
+ if(legend.length&&r<.02)return pick(legend,r/.02);if(legend.length)r=(r-.02)/.98;
+ if(elite.length&&r<.10)return pick(elite,r/.10);if(elite.length)r=(r-.10)/.90;
+ return pick(normal.length?normal:list,r);
 }
 function starEgg(state,random=Math.random){
  if(state.eggs.length>=EGG_MAX||(state.items.sternsplitter||0)<STAR_EGG_COST)return false;
- const pool=spacePool().filter(id=>!SPECIES[id].from&&!SPECIES[id].legendary),list=pool.length?pool:spacePool();
+ const pool=meteorPool().filter(id=>!SPECIES[id].from&&!SPECIES[id].legendary),list=pool.length?pool:meteorPool();
  state.items.sternsplitter-=STAR_EGG_COST;state.eggs.push({id:Date.now()%1e9+Math.floor(random()*1000),species:list[Math.floor(random()*list.length)],steps:EGG_STEPS,shiny:random()<0.3});return true;
 }
 function buyEgg(state,random=Math.random){
@@ -852,7 +843,7 @@ function rumorOffer(state,seed,town,place){
 function rumorAccept(state,r){if(!r||state.rumors.length>=RUMOR_MAX||state.rumors.some(x=>x.key===r.key))return false;state.rumors.push({key:r.key,species:r.species,level:r.level,x:r.x,y:r.y,town:r.town,t:Date.now()});return true;}
 function rumorDone(state,key){const n=state.rumors.length;state.rumors=state.rumors.filter(r=>r.key!==key);if(state.rumors.length<n){state.rumorDone.push(key);state.rumorDone=state.rumorDone.slice(-200);return true;}return false;}
 function rumorsExpire(state){const now=Date.now(),n=state.rumors.length;state.rumors=state.rumors.filter(r=>now-r.t<RUMOR_DAYS*86400000);return n-state.rumors.length;}
-function bountyPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.evolve&&!s.legendary&&!s.elite&&!s.minLevel;});}
+function bountyPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.meteorOnly&&!s.boss&&!s.starter&&!s.fishOnly&&!s.evolve&&!s.legendary&&!s.elite&&!s.minLevel;});}
 function bountyOffers(state,town,day,place){
  const pool=bountyPool(),out=[];
  for(let i=0;i<3;i++){

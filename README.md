@@ -161,7 +161,7 @@ Jeden Tag liegen an anderen Stellen der Welt Nester (Ring aus Zweigen mit Eiern)
 
 ### Sternschnuppen-Nächte
 
-Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder ein Weltraum-Weedmon (Stern-, Mond-, Kometen-, Kosmo-Arten; 5 % Shiny) oder 1–3 Sternensplitter. 70 % der Weedmon-Begegnungen bei passenden Leveln bevorzugen die 50 neuen Meteor-Arten; Elite ab Level 24 und legendäre ab Level 42 sind seltener. Sie erscheinen nicht in normalen Biomen oder normalen Eiern. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (Weltraum-Weedmon, 30 % Shiny).
+Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder eines der 50 exklusiven Weltraum-Weedmons (nur hier zu finden; 5 % Shiny) oder 1–3 Sternensplitter. 70 % der Weedmon-Begegnungen bei passenden Leveln bevorzugen die 50 neuen Meteor-Arten; Elite ab Level 24 und legendäre ab Level 42 sind seltener. Sie erscheinen nicht in normalen Biomen oder normalen Eiern. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (exklusives Weltraum-Weedmon, 30 % Shiny).
 
 ### Radar- und Wetter-App
 
