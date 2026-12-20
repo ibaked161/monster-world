@@ -22,7 +22,7 @@ function npcMotion(n,t,night=false,held=false){
 }
 function pixel(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
 function ground(c,wx,wy,x,y,t,terrain,zone,colors){
- const h=hash(wx,wy,310),s=wind(t,wx*16,wy*16),px=x+2+Math.floor(hash(wx,wy,311)*10),py=y+4+Math.floor(hash(wx,wy,312)*9);
+ const h=hash(wx,wy,310),px=x+2+Math.floor(hash(wx,wy,311)*10),py=y+4+Math.floor(hash(wx,wy,312)*9);
  if(terrain==='water'){
   const p=mod(t*.0011+h*3,3);if(h>.28){const a=Math.round(p*5);pixel(c,x+2+a,y+5+Math.floor(h*5),4+Math.floor(h*3),1,'#a5e0dc66');if(p<1.4)pixel(c,x+3+a,y+6+Math.floor(h*5),2,1,'#e1f8e98a');}
   if(h>.92){c.strokeStyle='#c9f3ee77';c.lineWidth=.6;c.beginPath();c.ellipse(x+8,y+8,2+p*2,.7+p*.7,0,0,Math.PI*2);c.stroke();}
@@ -34,12 +34,12 @@ function ground(c,wx,wy,x,y,t,terrain,zone,colors){
  if(zone==='Wüste'){if(h>.87&&root.MWWorldArt?.draw(c,'grass-dry',px,py+1,7))return;if(h>.70){pixel(c,px,py,3,1,'#a98a4b70');pixel(c,px+2,py-1,1,1,'#f9df9f');}return;}
  if(zone==='Höhle'||zone==='Vulkanland'||zone==='ash')return;
  if(h>.60){
-  if(root.MWWorldArt?.draw(c,h>.985?'mushrooms':h>.965?'mushroom-tan':h>.91?'fern':h>.85?'clover':'grass-tuft',px+(t?s*.45:0),py+1,7))return;
-  const shift=Math.round(s*1.6);pixel(c,px-3,py+1,7,1,colors[4]+'55');pixel(c,px-2,py-1,1,3,colors[4]);pixel(c,px,py-3,1,5,colors[4]);pixel(c,px+2,py-2,1,4,colors[4]);pixel(c,px+shift,py-4,1,2,colors[3]);pixel(c,px+2+shift,py-3,1,2,colors[3]);
+  if(root.MWWorldArt?.draw(c,h>.985?'mushrooms':h>.965?'mushroom-tan':h>.91?'fern':h>.85?'clover':'grass-tuft',px,py+1,7))return;
+  pixel(c,px-3,py+1,7,1,colors[4]+'55');pixel(c,px-2,py-1,1,3,colors[4]);pixel(c,px,py-3,1,5,colors[4]);pixel(c,px+2,py-2,1,4,colors[4]);pixel(c,px,py-4,1,2,colors[3]);pixel(c,px+2,py-3,1,2,colors[3]);
   if((zone==='Blütenwiese'||h>.88)&&h>.80){
    const flower=h>.96?'#fff5b8':h>.91?'#f6c371':'#e6a3c6';
-   pixel(c,px+shift,py-5,2,2,flower);pixel(c,px+shift,py-5,1,1,'#fff0c4');
-   if(zone==='Blütenwiese'||h>.95){pixel(c,px-4,py-1,1,3,colors[4]);pixel(c,px-4+shift,py-3,2,2,flower);}
+   pixel(c,px,py-5,2,2,flower);pixel(c,px,py-5,1,1,'#fff0c4');
+   if(zone==='Blütenwiese'||h>.95){pixel(c,px-4,py-1,1,3,colors[4]);pixel(c,px-4,py-3,2,2,flower);}
   }
  }
 }

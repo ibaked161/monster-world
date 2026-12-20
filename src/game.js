@@ -15,7 +15,7 @@ let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,mark
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
-const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,visitedKey='',indoor=null;
+const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
@@ -92,6 +92,14 @@ function getChunk(cx,cy){
  if(data){chunkCache.delete(key);chunkCache.set(key,data);return data}
  const detail=terrainHD?WORLD_DETAIL:1;let cv=document.createElement('canvas');cv.width=cv.height=CHUNK*TILE*detail;let c=cv.getContext('2d',{alpha:false});c.setTransform(detail,0,0,detail,0,0);c.imageSmoothingEnabled=false;
  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)ground(c,x*TILE,y*TILE,cx*CHUNK+x,cy*CHUNK+y);
+ // Static grass is baked once into each terrain chunk, including a one-tile
+ // border for tufts that overlap a neighbouring chunk. No per-frame sway.
+ for(let y=-1;y<=CHUNK;y++)for(let x=-1;x<=CHUNK;x++){
+  const wx=cx*CHUNK+x,wy=cy*CHUNK+y,wc=cell(wx,wy);
+  if(wc.t!==T.GRASS||wc.object)continue;
+  const z=!MW.isHomeLook(wx,wy)&&ZONES[wc.biome]?wc.biome:zone(wx,wy);
+  MWLife.ground(c,wx,wy,x*TILE,y*TILE,0,'grass',z,ZONES[z]||ZONES['']);
+ }
  chunkCache.set(key,cv);if(chunkCache.size>(terrainHD?8:16))chunkCache.delete(chunkCache.keys().next().value);
  return cv;
 }
@@ -953,8 +961,8 @@ function drawStall(st){
 }
 function draw(){
  if(indoor){drawIndoor();return;}
- const hd=MWTerrainArt.ready(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props");
- if(terrainHD!==hd||terrainDetailHD!==detail||terrainPropsHD!==props){terrainHD=hd;terrainDetailHD=detail;terrainPropsHD=props;invalidateTerrain();}
+ const hd=MWTerrainArt.ready(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props"),grassArt=(MWWorldArt.ready("grass-tuft")?1:0)|(MWWorldArt.ready("fern")?2:0);
+ if(terrainHD!==hd||terrainDetailHD!==detail||terrainPropsHD!==props||grassArtHD!==grassArt){terrainHD=hd;terrainDetailHD=detail;terrainPropsHD=props;grassArtHD=grassArt;invalidateTerrain();}
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
  const n=CHUNK*TILE;
  for(let cy=Math.floor(camera.y/n);cy<=Math.floor((camera.y+vh)/n);cy++)for(let cx=Math.floor(camera.x/n);cx<=Math.floor((camera.x+vw)/n);cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y),n,n);
@@ -962,8 +970,8 @@ function draw(){
  const drawable=[];
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let worldCell=cell(x,y),{object,t}=worldCell;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
- if(!object&&(t===T.GRASS||t===T.WATER||t===T.LAVA)){
-  const z=!MW.isHomeLook(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);const flowed=terrainDetailHD&&MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain);if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.GRASS?'grass':t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
+ if(!object&&(t===T.WATER||t===T.LAVA)){
+  const z=!MW.isHomeLook(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);const flowed=terrainDetailHD&&MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain);if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
  }
  if(object==='flower')drawWorldProp(object,x,y,sx,sy);
  else if(TREE_OBJECTS.has(object))drawable.push({y:sy,fn:()=>drawTreeObject(object,x,y,sx,sy)});
@@ -1240,7 +1248,7 @@ function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier komms
 function enterHouse(b,quick=false){move(b.door.x,b.door.y,{type:'door',house:b,quick})}
 /* ---------- Feld-Fähigkeiten: Hindernisse um versteckte Truhen ---------- */
 let clearedSig='',clearFx=[];
-function syncCleared(){const c=MonsterUI.getState().cleared||[];const sig=c.length+':'+(c[c.length-1]||'');if(sig!==clearedSig){clearedSig=sig;MW.setClearedSecrets(c);}}
+function syncCleared(){const c=MonsterUI.getState().cleared||[];const sig=c.length+':'+(c[c.length-1]||'');if(sig!==clearedSig){clearedSig=sig;MW.setClearedSecrets(c);invalidateTerrain();}}
 function drawObstacle(kind,sx,sy,h){
  if(MWWorldArt.draw(ctx,kind==='cut'?'obstacle-hedge':kind==='smash'?'obstacle-rock':'obstacle-barrier',sx,sy,19))return;
  if(kind==='cut'){rect(ctx,sx-8,sy-3,16,4,'#2f5a2e');for(let i=0;i<7;i++){const ox=-7+i*2.3,hh=10+((h*97+i*13)%7);rect(ctx,sx+ox,sy-hh,2,hh,i%2?'#3f7a36':'#2f6a2c');rect(ctx,sx+ox-1,sy-hh,4,2,'#5a9a48');}rect(ctx,sx-6,sy-9,12,6,'#3a7034');rect(ctx,sx-3,sy-12,6,3,'#5aa04a');rect(ctx,sx+3,sy-7,2,2,'#c9e07a');}

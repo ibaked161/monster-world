@@ -110,6 +110,19 @@ const tt=sandbox.testTerrain;
 tt.draw();assert.equal(tt.mode(),true);assert.equal(tt.detail(),true);assert.equal(tt.chunk(3,3).width,1024);
 ha.setMode('classic');tt.draw();assert.equal(tt.mode(),false);assert.equal(tt.detail(),false);assert.equal(tt.chunk(3,3).width,512);
 ha.setMode('hd');tt.draw();assert.equal(tt.chunk(3,3).width,1024);
+// Ground vegetation is static and never redrawn per frame once visible chunks are cached.
+const drawGroundOriginal=sandbox.MWLife.ground;
+let grassCalls=0;
+sandbox.MWLife.ground=(...args)=>{if(args[6]==='grass'){grassCalls++;assert.equal(args[5],0);}return drawGroundOriginal(...args);};
+for(const mode of ['hd','classic','hd']){
+ ha.setMode(mode);sandbox.Game.refreshTerrain();grassCalls=0;tt.draw();assert.ok(grassCalls>0);
+ const baked=grassCalls;tt.draw();assert.equal(grassCalls,baked,'stationary grass reuses cached chunks');
+}
+// An asynchronously loaded grass atlas must regenerate chunks, not leave fallback art permanently cached.
+const grassAtlas=loadedImages.find(im=>im.src==='assets/world-hd/air-v1.webp');
+assert.ok(grassAtlas);grassAtlas.complete=false;tt.draw();const beforeGrassLoad=grassCalls;
+grassAtlas.complete=true;tt.draw();assert.ok(grassCalls>beforeGrassLoad);
+sandbox.MWLife.ground=drawGroundOriginal;
 console.log('Unified texture setting, terrain chunk invalidation and original graphics validated; save unchanged');
 assert.ok(sandbox.MonsterUI.getState().messages.some(m=>m.id==='welcome'));
 nodes.phoneToggle.handlers.click();assert.equal(nodes.phoneOverlay.hidden,true);
