@@ -15,7 +15,7 @@ let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,mark
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));return p&&walk(p.x,p.y)?p:START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
-const chunkCache=new Map();let visitedKey='',indoor=null;
+const chunkCache=new Map();let terrainHD=false,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
@@ -60,6 +60,14 @@ function zone(wx,wy){
 const snowy=z=>z==='snow'||z==='Schneefeld';
 function ground(c,x,y,wx,wy){
  const t=terrain(wx,wy), n=hash(wx,wy,5), zn=zone(wx,wy), z=ZONES[t===T.GRASS||t===T.ROCK?zn:''];
+ if(terrainHD&&MWTerrainArt.drawWorld(c,t,zn,wx,wy,x,y,TILE)){
+  if(t===T.ROCK){
+   const cave=zn==='Höhle',snow=snowy(zn),up=terrain(wx,wy-1)!==T.ROCK,down=terrain(wx,wy+1)!==T.ROCK;
+   if(up)rect(c,x,y,16,2,cave?'#9b93a03b':snow?'#ffffff8c':'#d7cdb04d');
+   if(down){rect(c,x,y+12,16,4,cave?'#17141cb3':snow?'#73879a66':'#302a2666');rect(c,x,y+12,16,1,'#00000026');}
+  }
+  return;
+ }
  if(t===T.ROCK){
   const cave=zn==='Höhle',snow=snowy(zn),up=terrain(wx,wy-1)!==T.ROCK,down=terrain(wx,wy+1)!==T.ROCK;
   const base=cave?'#2b2732':snow?'#c4ced6':zn==='Vulkanland'?'#5a4a42':'#7d7a74',dark=cave?'#1d1a22':snow?'#9aa8b4':zn==='Vulkanland'?'#3e322c':'#5f5c57',light=cave?'#3a3542':snow?'#ffffff':zn==='Vulkanland'?'#76625a':'#a19d95';
@@ -78,9 +86,9 @@ function ground(c,x,y,wx,wy){
 function getChunk(cx,cy){
  let key=cx+','+cy, data=chunkCache.get(key);
  if(data){chunkCache.delete(key);chunkCache.set(key,data);return data}
- let cv=document.createElement('canvas');cv.width=cv.height=CHUNK*TILE;let c=cv.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;
+ const detail=terrainHD?WORLD_DETAIL:1;let cv=document.createElement('canvas');cv.width=cv.height=CHUNK*TILE*detail;let c=cv.getContext('2d',{alpha:false});c.setTransform(detail,0,0,detail,0,0);c.imageSmoothingEnabled=false;
  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)ground(c,x*TILE,y*TILE,cx*CHUNK+x,cy*CHUNK+y);
- chunkCache.set(key,cv);if(chunkCache.size>16)chunkCache.delete(chunkCache.keys().next().value);
+ chunkCache.set(key,cv);if(chunkCache.size>(terrainHD?8:16))chunkCache.delete(chunkCache.keys().next().value);
  return cv;
 }
 function tree(x,y,pine,variant){
@@ -895,9 +903,10 @@ function drawStall(st){
 }
 function draw(){
  if(indoor){drawIndoor();return;}
+ const hd=MWTerrainArt.ready();if(terrainHD!==hd){terrainHD=hd;chunkCache.clear();}
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
  const n=CHUNK*TILE;
- for(let cy=Math.floor(camera.y/n);cy<=Math.floor((camera.y+vh)/n);cy++)for(let cx=Math.floor(camera.x/n);cx<=Math.floor((camera.x+vw)/n);cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y));
+ for(let cy=Math.floor(camera.y/n);cy<=Math.floor((camera.y+vh)/n);cy++)for(let cx=Math.floor(camera.x/n);cx<=Math.floor((camera.x+vw)/n);cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y),n,n);
  if(marker){let x=(marker.x+.5)*TILE-camera.x,y=(marker.y+.5)*TILE-camera.y;ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-5),Math.round(y-5),10,10);rect(ctx,x-1,y-1,2,2,'#fff0a2')}
  const drawable=[];
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;

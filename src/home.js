@@ -26,9 +26,9 @@ function freeSpot(seed){const st=S(),L=M.homeInfo(st);for(let k=0;k<80;k++){cons
 function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
 function draw(){
  const st=S(),L=M.homeInfo(st);if(!L)return;const T=tile,now=Date.now();
- for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const h=((x*73856093)^(y*19349663))>>>0;px(x*T,y*T,T,T,h%3===0?'#7cb35e':h%3===1?'#74ab57':'#80b862');if(h%7===0)px(x*T+T*.3,y*T+T*.5,2,3,'#5e9446');}
+ for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){if(window.MWTerrainArt?.drawNamed(ctx,'grass',x,y,x*T,y*T,T))continue;const h=((x*73856093)^(y*19349663))>>>0;px(x*T,y*T,T,T,h%3===0?'#7cb35e':h%3===1?'#74ab57':'#80b862');if(h%7===0)px(x*T+T*.3,y*T+T*.5,2,3,'#5e9446');}
  // Weg vom Tor zur Tür
- const door=1+Math.floor(L.house[0]/2);for(let y=1+L.house[1];y<L.h;y++){px(door*T+T*.15,y*T,T*.7,T,'#d8c08a');px(door*T+T*.2,y*T+T*.4,3,2,'#c4a86e');}
+ const door=1+Math.floor(L.house[0]/2);for(let y=1+L.house[1];y<L.h;y++){if(window.MWTerrainArt?.drawNamed(ctx,'path',door,y,door*T,y*T,T))continue;px(door*T+T*.15,y*T,T*.7,T,'#d8c08a');px(door*T+T*.2,y*T+T*.4,3,2,'#c4a86e');}
  // Zaun
  for(let x=0;x<L.w;x++){if(x===door)continue;fence(x*T,0);fence(x*T,(L.h-1)*T);}
  for(let y=1;y<L.h-1;y++){fenceV(0,y*T);fenceV((L.w-1)*T,y*T);}

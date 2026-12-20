@@ -117,7 +117,7 @@ function draw(ctx,room,opts={}){
  const w=room.w*TILE,h=room.h*TILE,stone=room.palette==='stone',wood=room.palette==='walnut'?['#79543e','#896149','#9d7355']:room.palette==='honey'?['#bd9665','#cdaa76','#d6b883']:['#a77b51','#b88e61','#c59b6c'];
  const floor=stone?['#67626a','#77717a','#827c85']:wood;
  R(0,0,w,h,'#332c34');R(2,2,w-4,h-4,'#533d36');R(TILE,TILE,w-2*TILE,h-TILE,floor[1]);
- for(let y=1;y<room.h-1;y++)for(let x=1;x<room.w-1;x++){const c=floor[(x*17+y*7+(x*y)%5)%floor.length];R(x*TILE,y*TILE,TILE,TILE,c);if(stone){R(x*TILE,y*TILE,TILE,1,'#595760');R(x*TILE+(y%2?7:0),y*TILE,1,TILE,'#595760');}else{R(x*TILE,y*TILE,TILE,1,'#795941');if((x+y)%3===0)R(x*TILE+3,y*TILE+5,9,1,'#a47c56');}}
+ for(let y=1;y<room.h-1;y++)for(let x=1;x<room.w-1;x++){if(root.MWTerrainArt?.drawNamed(ctx,root.MWTerrainArt.roomMaterial(room.palette),x,y,x*TILE,y*TILE,TILE))continue;const c=floor[(x*17+y*7+(x*y)%5)%floor.length];R(x*TILE,y*TILE,TILE,TILE,c);if(stone){R(x*TILE,y*TILE,TILE,1,'#595760');R(x*TILE+(y%2?7:0),y*TILE,1,TILE,'#595760');}else{R(x*TILE,y*TILE,TILE,1,'#795941');if((x+y)%3===0)R(x*TILE+3,y*TILE+5,9,1,'#a47c56');}}
  const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':room.kind==='shop'?'#d9b786':'#cfae88';
  R(3,3,w-6,13,'#5a443b');R(5,3,w-10,9,wall);R(4,12,w-8,3,'#765848');
  for(let y=16;y<h;y+=16){R(3,y,10,16,wall);R(13,y,3,16,'#6d5044');R(w-13,y,10,16,wall);R(w-16,y,3,16,'#6d5044');}
