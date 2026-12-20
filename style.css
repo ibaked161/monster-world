@@ -592,3 +592,7 @@ img{-webkit-user-drag:none}
 
 /* Garden shop uses the same original 16-cell art atlas as the world. */
 .home-art-icon{display:block;flex:0 0 42px;width:42px;height:42px;background-image:url('assets/home/garden-v1.webp');background-repeat:no-repeat;background-size:400% 400%;}
+/* Box-Raster: Flex statt Grid – Safari quetscht Grid-Zeilen mit aspect-ratio in scrollbaren Containern */
+.box-grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px}
+.box-grid>.box-tile{flex:0 0 calc((100% - 20px)/5);height:auto;aspect-ratio:1/1}
+@supports not (aspect-ratio:1/1){.box-grid>.box-tile{height:0;padding-bottom:calc((100% - 20px)/5)}}
