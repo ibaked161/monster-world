@@ -198,7 +198,7 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.416 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 1553 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 920 KI-gestützt originalnah restaurierte ältere Grafiken) werden erst für Kämpfe, Entwicklungsanimationen und Bestiarium-Details als verlustfreie WebP-Bögen geladen. Die Weltkarte bleibt bei der bisherigen Auflösung; bei Ladefehlern greift automatisch die Standardgrafik.
+- `assets/monster-hd/`: 1753 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 1120 KI-gestützt originalnah restaurierte ältere Grafiken) werden erst für Kämpfe, Entwicklungsanimationen und Bestiarium-Details als verlustfreie WebP-Bögen geladen. Die Weltkarte bleibt bei der bisherigen Auflösung; bei Ladefehlern greift automatisch die Standardgrafik.
 - **Sprite-Standard für neue Weedmons:** Jede neue Art und Entwicklungsform erhält von Anfang an eine echte, detailreiche 192×192-Grafik mit sauberer Transparenz und klarer, typgerechter Silhouette. Die Weltgrafik bleibt mobilfreundlich; der HD-Test lässt nur explizit gelistete Altgrafiken ohne HD zu. Siehe `AGENTS.md`.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
