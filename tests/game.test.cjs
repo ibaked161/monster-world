@@ -67,7 +67,7 @@ for(const a of ['map','dex','msg','rank','badge','cam','ach','trade','cloud','it
 const ha=sandbox.MWHouseArt,ta=sandbox.MWTerrainArt,build=sandbox.MW.houses[0];
 assert.equal(ta.ready(),true);
 assert.ok(ta.drawNamed(ctx,'grass',111,126,0,0,16));
-assert.ok(nodes.phoneScreen.innerHTML.includes('HD-Texturen'));
+assert.ok(nodes.phoneScreen.innerHTML.includes('data-p="houseart" data-id="hd"'));
 assert.equal(ha.mode(),'hd');
 spriteDraws.length=0;sandbox.testRenderHouse(build);
 assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/houses/houses-v1.webp'));
