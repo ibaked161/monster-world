@@ -50,11 +50,11 @@ function drawTransitions(c,t,z,wx,wy,x,y,tile,terrainAt,zoneAt,W=root.MW){
   if(![W.T.GRASS,W.T.PATH,W.T.SAND,W.T.WATER].includes(nt))continue;
   const next=material(nt,zoneAt(nx,ny),W.T);
   if(!(EDGE_RANK[next]>rank))continue;
-  // Four stepped, pixel-aligned pieces make natural-looking small edges
+  // Eight stepped, pixel-aligned pieces make natural-looking small edges
   // instead of ruler-straight square joins. Geometry is world-coordinate stable.
   c.save();c.beginPath();
-  for(let i=0;i<4;i++){
-   const k=tile/4,h=Math.round((.5+W.hash(wx*4+i,wy,910+d)*1.8)*2)/2*tile/16;
+  for(let i=0;i<8;i++){
+   const k=tile/8,h=Math.round((.7+W.hash(wx*8+i,wy,910+d)*2.5)*2)/2*tile/16;
    if(d===0)c.rect(x+i*k,y,k,h);
    else if(d===1)c.rect(x+tile-h,y+i*k,h,k);
    else if(d===2)c.rect(x+i*k,y+tile-h,k,h);

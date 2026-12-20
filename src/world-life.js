@@ -34,7 +34,7 @@ function ground(c,wx,wy,x,y,t,terrain,zone,colors){
  if(zone==='Wüste'){if(h>.87&&root.MWWorldArt?.draw(c,'grass-dry',px,py+1,7))return;if(h>.70){pixel(c,px,py,3,1,'#a98a4b70');pixel(c,px+2,py-1,1,1,'#f9df9f');}return;}
  if(zone==='Höhle'||zone==='Vulkanland'||zone==='ash')return;
  if(h>.60){
-  if(h>.76&&root.MWWorldArt?.draw(c,h>.985?'mushrooms':h>.965?'mushroom-tan':h>.91?'fern':h>.85?'clover':'grass-tuft',px,py+1,7))return;
+  if(root.MWWorldArt?.draw(c,h>.985?'mushrooms':h>.965?'mushroom-tan':h>.91?'fern':h>.85?'clover':'grass-tuft',px+(t?s*.45:0),py+1,7))return;
   const shift=Math.round(s*1.6);pixel(c,px-3,py+1,7,1,colors[4]+'55');pixel(c,px-2,py-1,1,3,colors[4]);pixel(c,px,py-3,1,5,colors[4]);pixel(c,px+2,py-2,1,4,colors[4]);pixel(c,px+shift,py-4,1,2,colors[3]);pixel(c,px+2+shift,py-3,1,2,colors[3]);
   if((zone==='Blütenwiese'||h>.88)&&h>.80){
    const flower=h>.96?'#fff5b8':h>.91?'#f6c371':'#e6a3c6';
@@ -45,7 +45,7 @@ function ground(c,wx,wy,x,y,t,terrain,zone,colors){
 }
 function smoke(c,x,y,t,seed,night){
  for(let i=0;i<5;i++){const p=mod(t*.00065+i*.2+seed,1),dx=wind(t-p*1200,x,y)*p*10;
-  c.globalAlpha=(1-p)*(.16+(!night?.12:0));const size=2+Math.floor(p*4);pixel(c,x+dx-size/2,y-p*23,size,size,'#c7d4d7');pixel(c,x+dx-size/2-1,y-p*23+1,size+2,Math.max(1,size-2),'#c7d4d7');
+  c.globalAlpha=(1-p)*(.16+(!night?.12:0));const size=2+Math.floor(p*4);if(!root.MWTerrainDetail?.prop(c,'smoke',x+dx-size,y-p*23,size*2,size*2)){pixel(c,x+dx-size/2,y-p*23,size,size,'#c7d4d7');pixel(c,x+dx-size/2-1,y-p*23+1,size+2,Math.max(1,size-2),'#c7d4d7');}
  }c.globalAlpha=1;
 }
 /* Original hand-pixelled bird sprites: body, feathered wings, tail and three flap poses.
@@ -128,9 +128,9 @@ function air(c,zone,t,w,h,night,cameraX=0,cameraY=0){
   const a=hash(i,8,425),b=hash(i,19,426),p=t*.001+a*40;
   const x=mod(a*w+t*(desert?.036:snow?.014:.008)+Math.sin(p*1.4)*12,w+20)-10,y=mod(b*h+t*(lava?-.021:snow?.022:desert?.005:.012)+Math.sin(p)*5,h+20)-10;
   if(swamp){const fade=.13+Math.sin(p)*.04;c.globalAlpha=fade;pixel(c,x,y,18,2,'#b4d2a7');pixel(c,x+4,y-2,15,2,'#b4d2a7');c.globalAlpha=1;continue;}
-  if(night&&!snow&&!desert&&!lava){const f=Math.sin(p*2.7);if(f>.15){c.globalAlpha=.3+f*.4;pixel(c,x-1,y-1,3,3,'#e5f591');pixel(c,x,y,1,1,'#fffddb');c.globalAlpha=1;}continue;}
+  if(night&&!snow&&!desert&&!lava){const f=Math.sin(p*2.7);if(f>.15){c.globalAlpha=.3+f*.4;if(!root.MWTerrainDetail?.prop(c,'firefly',x-3,y-3,6,6)){pixel(c,x-1,y-1,3,3,'#e5f591');pixel(c,x,y,1,1,'#fffddb');}c.globalAlpha=1;}continue;}
   if(snow){pixel(c,x,y,1+(a>.6),1,'#ffffffbb');continue;}
-  if(lava){if(Math.sin(p*2)>.1)pixel(c,x,y,1,2,'#ffc075');continue;}
+  if(lava){if(Math.sin(p*2)>.1&&!root.MWTerrainDetail?.prop(c,'ember',x-1.5,y-1.5,4,4))pixel(c,x,y,1,2,'#ffc075');continue;}
   if(desert){pixel(c,x,y,3+(a>.5?3:0),1,'#f7dda273');continue;}
   if(a>.44){pixel(c,x,y,2,1,a>.8?'#efcd7a':'#b0d27c');pixel(c,x+1,y+1,1,1,'#6d9d54');}
  }
@@ -139,6 +139,7 @@ function air(c,zone,t,w,h,night,cameraX=0,cameraY=0){
 }
 function footprint(c,x,y,dir,zone,age){if(age<0||age>7500)return;const snow=zone==='Schneefeld'||zone==='snow';if(!snow&&zone!=='Wüste')return;
  c.globalAlpha=(1-age/7500)*.62;const col=snow?'#819aab':'#b38d4f';const side=dir==='left'||dir==='right';
+ if(root.MWTerrainDetail?.prop(c,snow?'foot-snow':'foot-sand',x-3.5,y-3.5,7,7,{angle:dir==='right'?Math.PI/2:dir==='left'?-Math.PI/2:dir==='down'?Math.PI:0})){c.globalAlpha=1;return;}
  pixel(c,x+(side?-2:-3),y+(side?-3:-1),2,side?2:3,col);pixel(c,x+(side?1:2),y+(side?1:-3),2,side?2:3,col);c.globalAlpha=1;
 }
 
