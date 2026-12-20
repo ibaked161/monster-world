@@ -32,4 +32,12 @@ for(const id of A.IDS){
  }
 }
 mode='classic';assert.equal(A.drawNamed(ctx,'grass',0,0,0,0,16),false);mode='hd';assert.ok(A.drawNamed(ctx,'grass',0,0,0,0,16));assert.equal(count,1);
+
+const edges=[],edgeCtx={drawImage:(...a)=>edges.push(a),save(){},restore(){},beginPath(){},rect(){},clip(){}};
+const terrainAt=(x,y)=>x===1&&y===0?T.GRASS:T.PATH,zoneAt=()=>'';
+assert.equal(A.drawTransitions(edgeCtx,T.PATH,'',0,0,0,0,16,terrainAt,zoneAt),1);
+assert.equal(edges.length,1);assert.deepEqual(edges[0].slice(1,3),[A.sample('grass',0,0).x,A.sample('grass',0,0).y]);
+assert.equal(A.drawTransitions(edgeCtx,T.GRASS,'',0,0,0,0,16,()=>T.PATH,zoneAt),0);
+mode='classic';assert.equal(A.drawTransitions(edgeCtx,T.PATH,'',0,0,0,0,16,terrainAt,zoneAt),0);
+assert.equal(edges.length,1);mode='hd';
 console.log('25 seamless terrain materials, every terrain/biome and floor palette, repeat coordinates, shared texture mode and load fallback OK');

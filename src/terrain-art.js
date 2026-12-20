@@ -36,6 +36,34 @@ function drawNamed(ctx,id,wx,wy,x,y,tile){
  ctx.drawImage(img,s.x,s.y,SAMPLE,SAMPLE,x,y,tile,tile);return true;
 }
 function drawWorld(ctx,t,zone,wx,wy,x,y,tile){return drawNamed(ctx,material(t,zone),wx,wy,x,y,tile);}
-const api={URL,CELL,SAMPLE,PERIOD,IDS,enabled,ready,material,roomMaterial,sample,drawNamed,drawWorld};
+// Draw narrow, irregular joins between neighboring materials on the lower
+// priority tile. At most four clipped atlas samples are drawn per boundary
+// tile, on the cached terrain chunks (never every animation frame).
+const EDGE_RANK={water:0,path:1,sand:2,desert:3,grass:4,meadow:5,forest:6,fir:7,swamp:8,mountain:9,ash:10,volcanic:11,snow:12};
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+function drawTransitions(c,t,z,wx,wy,x,y,tile,terrainAt,zoneAt,W=root.MW){
+ const id=material(t,z,W.T),rank=EDGE_RANK[id];
+ if(rank===undefined||!ready()||typeof c.clip!=='function')return 0;
+ let count=0;
+ for(let d=0;d<4;d++){
+  const [dx,dy]=DIRS[d],nx=wx+dx,ny=wy+dy,nt=terrainAt(nx,ny);
+  if(![W.T.GRASS,W.T.PATH,W.T.SAND,W.T.WATER].includes(nt))continue;
+  const next=material(nt,zoneAt(nx,ny),W.T);
+  if(!(EDGE_RANK[next]>rank))continue;
+  // Four stepped, pixel-aligned pieces make natural-looking small edges
+  // instead of ruler-straight square joins. Geometry is world-coordinate stable.
+  c.save();c.beginPath();
+  for(let i=0;i<4;i++){
+   const k=tile/4,h=Math.round((.5+W.hash(wx*4+i,wy,910+d)*1.8)*2)/2*tile/16;
+   if(d===0)c.rect(x+i*k,y,k,h);
+   else if(d===1)c.rect(x+tile-h,y+i*k,h,k);
+   else if(d===2)c.rect(x+i*k,y+tile-h,k,h);
+   else c.rect(x,y+i*k,h,k);
+  }
+  c.clip();drawNamed(c,next,wx,wy,x,y,tile);c.restore();count++;
+ }
+ return count;
+}
+const api={URL,CELL,SAMPLE,PERIOD,IDS,enabled,ready,material,roomMaterial,sample,drawNamed,drawWorld,drawTransitions};
 root.MWTerrainArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -31,9 +31,10 @@ function ground(c,wx,wy,x,y,t,terrain,zone,colors){
  if(terrain==='lava'){if(h>.6){const p=mod(t*.003+h*4,4);pixel(c,px,py-p,1,1,'#ffd57c');if(p<2)pixel(c,px-2,py+2-p,1,1,'#ffb251');}return;}
  if(terrain!=='grass')return;
  if(zone==='Schneefeld'||zone==='snow'){if(h>.73){pixel(c,px-1,py,4,1,'#b7cbd85c');pixel(c,px,py-1,2,1,'#ffffffaa');}return;}
- if(zone==='Wüste'){if(h>.70){pixel(c,px,py,3,1,'#a98a4b70');pixel(c,px+2,py-1,1,1,'#f9df9f');}return;}
+ if(zone==='Wüste'){if(h>.87&&root.MWWorldArt?.draw(c,'grass-dry',px,py+1,7))return;if(h>.70){pixel(c,px,py,3,1,'#a98a4b70');pixel(c,px+2,py-1,1,1,'#f9df9f');}return;}
  if(zone==='Höhle'||zone==='Vulkanland'||zone==='ash')return;
  if(h>.60){
+  if(h>.76&&root.MWWorldArt?.draw(c,h>.985?'mushrooms':h>.965?'mushroom-tan':h>.91?'fern':h>.85?'clover':'grass-tuft',px,py+1,7))return;
   const shift=Math.round(s*1.6);pixel(c,px-3,py+1,7,1,colors[4]+'55');pixel(c,px-2,py-1,1,3,colors[4]);pixel(c,px,py-3,1,5,colors[4]);pixel(c,px+2,py-2,1,4,colors[4]);pixel(c,px+shift,py-4,1,2,colors[3]);pixel(c,px+2+shift,py-3,1,2,colors[3]);
   if((zone==='Blütenwiese'||h>.88)&&h>.80){
    const flower=h>.96?'#fff5b8':h>.91?'#f6c371':'#e6a3c6';
@@ -84,9 +85,10 @@ function birdPixels(c,rows,pal,x,y,flipX,flipY){
   }
  }
 }
-function drawBird(c,x,y,phase,direction,species){
+function drawBird(c,x,y,phase,direction,species,artType){
  const pal=BIRD_PALETTES[species],pose=phase>.42?0:phase<-.42?2:1,flip=direction<0;
  x=Math.round(x);y=Math.round(y);
+ if(root.MWWorldArt?.animal(c,artType||['hawk','riverbird','kingfisher'][species],x,y,direction,true,phase)||root.MWWorldArt?.animal(c,'bird',x,y,direction,true,phase))return;
  // Far wing, near wing, body: the head and eye always stay above the feather roots.
  birdPixels(c,BIRD_WINGS[pose],pal,x,y-1,flip,false);
  birdPixels(c,BIRD_WINGS[pose],pal,x,y+1,flip,true);
@@ -109,12 +111,13 @@ function birds(c,zone,t,w,h,cameraX,cameraY,eligible){
  if(!flock&&eligible&&t>=nextFlockAt){
   const n=flockNumber++,direction=n%2===0?1:-1;
   flock={started:t,direction,x:cameraX+(direction>0?-65:w+65),y:cameraY+h*(.28+hash(n,21,811)*.23),type:zone==='Silberfluss'?1:Math.floor(hash(n,24,810)*BIRD_PALETTES.length)};
+  flock.artType=flock.type===0&&hash(n,21,812)<.35?'bird':null;
   nextFlockAt=t+BIRD_INTERVAL;
  }
  if(!flock||!eligible)return;
  for(const p of birdPositions(flock,t,cameraX,cameraY)){
   if(p.x<-15||p.x>w+15||p.y<-15||p.y>h+15)continue;
-  drawBird(c,p.x,p.y,p.phase,flock.direction,flock.type);
+  drawBird(c,p.x,p.y,p.phase,flock.direction,flock.type,flock.artType);
  }
 }
 function air(c,zone,t,w,h,night,cameraX=0,cameraY=0){
@@ -176,6 +179,7 @@ function drawWildlife(c,a,x,y){
  const hop=bat?6+Math.sin(a.phase)*1.6:a.moving?((a.kind==='rabbit'||a.kind==='snowhare'||a.kind==='frog')?Math.max(0,phase)*3:Math.abs(phase)):0;
  x=Math.round(x);y=Math.round(y);const shade=bat?'#20312d28':'#20312d40';pixel(c,x-4,y-2,8,1,shade);pixel(c,x-6,y-1,12,1,shade);pixel(c,x-4,y,8,1,shade);
  const by=Math.round(y-hop);
+ if(root.MWWorldArt?.animal(c,a.kind,x,by,a.face,a.moving,phase))return;
  if(bat){
   const wing=BAT_WINGS[phase>.4?0:phase<-.4?2:1];birdPixels(c,wing,pal,x,by,false,false);birdPixels(c,wing,pal,x,by,true,false);
   birdPixels(c,def.rows,pal,x,by,flip,false);return;

@@ -6,12 +6,12 @@ const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster,storedHouseArt;
-const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:k=>k==='mw-house-art-v1'?storedHouseArt||null:null,setItem:(k,v)=>{if(k==='mw-house-art-v1')storedHouseArt=v;if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/terrain/terrain-v1.webp'))this.naturalWidth=1280;if(v.includes('/trees/trees-v1.webp'))this.naturalWidth=768;if(v.includes('/houses/houses-v1.webp'))this.naturalWidth=768;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
+const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:k=>k==='mw-house-art-v1'?storedHouseArt||null:null,setItem:(k,v)=>{if(k==='mw-house-art-v1')storedHouseArt=v;if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/terrain/terrain-v1.webp'))this.naturalWidth=1280;if(v.includes('/world-hd/'))this.naturalWidth=768;if(v.includes('/trees/trees-v1.webp'))this.naturalWidth=768;if(v.includes('/houses/houses-v1.webp'))this.naturalWidth=768;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -82,6 +82,19 @@ function checkVegetation(hd){
  }
 }
 checkVegetation(true);
+function checkWorldProps(hd){
+ for(const kind of ['well','rock','flower','reed','bones','cave','exit','up','down','chest','crystal']){
+  spriteDraws.length=0;drawCalls.length=0;
+  assert.equal(sandbox.testWorldProp(kind,111,126,60,90),hd,kind);
+  assert.equal(spriteDraws.some(a=>a[0]?.src?.includes('/world-hd/')),hd,kind);
+  if(!hd)assert.ok(drawCalls.length>0,kind+' classic fallback');
+ }
+ const props=sandbox.testWorldObjects;
+ for(const fn of [()=>props.drawLamp({x:111,y:126}),()=>props.drawCart({dir:'right'},60,90),()=>props.drawObstacle('cut',60,90,.5),()=>props.drawAdventure({x:111,y:126,kind:'material',material:'ore',id:'test'}),()=>props.drawNest({x:111,y:126}),()=>props.drawWorldEvent({x:111,y:126,type:'meteor',fallAt:Date.now()-4000}),()=>sandbox.MWLife.drawWildlife(ctx,{kind:'rabbit',face:1,moving:true,phase:2},60,90)]){
+  spriteDraws.length=0;fn();assert.equal(spriteDraws.some(a=>a[0]?.src?.includes('/world-hd/')),hd,'HD setting affects scenery and wildlife');
+ }
+}
+checkWorldProps(true);
 const artSave=JSON.stringify(sandbox.MonsterUI.getState());
 nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'houseart',id:'classic'}})}});
 assert.equal(ha.mode(),'classic');assert.equal(storedHouseArt,'classic');assert.equal(ta.ready(),false);assert.equal(ta.drawNamed(ctx,'grass',0,0,0,0,16),false);
@@ -89,8 +102,8 @@ assert.match(nodes.phoneScreen.innerHTML,/data-p="houseart" data-id="classic" ar
 spriteDraws.length=0;drawCalls.length=0;sandbox.testRenderHouse(build);
 assert.ok(!spriteDraws.some(a=>a[0]?.src==='assets/houses/houses-v1.webp'));
 assert.ok(drawCalls.includes('#e1c59a'),'original classic building drawing still works');
-checkVegetation(false);
-nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'houseart',id:'hd'}})}});checkVegetation(true);
+checkVegetation(false);checkWorldProps(false);
+nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{p:'houseart',id:'hd'}})}});checkVegetation(true);checkWorldProps(true);
 assert.equal(storedHouseArt,'hd');assert.equal(ta.ready(),true);assert.ok(ta.drawNamed(ctx,'grass',0,0,0,0,16));assert.equal(JSON.stringify(sandbox.MonsterUI.getState()),artSave);
 spriteDraws.length=0;sandbox.testRenderHouse(build);assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/houses/houses-v1.webp'));
 const tt=sandbox.testTerrain;
