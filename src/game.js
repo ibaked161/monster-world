@@ -15,6 +15,7 @@ let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,mark
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if(b?.kind==='collector'&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
+let scanKey='',scanItems=[],scanSparks=[],scanPuddles=[];
 const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
@@ -58,7 +59,7 @@ function zone(wx,wy){
  const r=region(wx,wy+Math.floor(hash(wx,wy,11)*5)-2);return r==='Frosthang'?'snow':r==='Glutsenke'?'ash':'';
 }
 const snowy=z=>z==='snow'||z==='Schneefeld';
-function invalidateTerrain(){chunkCache.clear();MWTerrainDetail.reset();}
+function invalidateTerrain(){chunkCache.clear();scanKey='';MWTerrainDetail.reset();}
 function ground(c,x,y,wx,wy){
  const t=terrain(wx,wy), n=hash(wx,wy,5), zn=zone(wx,wy), z=ZONES[t===T.GRASS||t===T.ROCK?zn:''];
  if(terrainHD&&MWTerrainArt.drawWorld(c,t,zn,wx,wy,x,y,TILE)){
@@ -573,10 +574,10 @@ function drawWild(mon){
  if(mon.alpha)bubble(p.x,p.y-size-2,'♛','#e8c46a');
 }
 function sparkles(x0,y0,x1,y1){
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-  const tt=terrain(x,y);if(tt!==T.WATER&&tt!==T.LAVA)continue;const h=hash(x,y,8);if(h<.7)continue;
+ scanObjects(x0,y0,x1,y1);
+ for(const sp of scanSparks){const {x,y,tt,h}=sp;
   const t=(last*0.0012+h*7)%3;if(t>1)continue;
-  const sx=x*TILE-camera.x+2+Math.floor(h*9),sy=y*TILE-camera.y+3+Math.floor(hash(x,y,9)*10);
+  const sx=x*TILE-camera.x+2+Math.floor(h*9),sy=y*TILE-camera.y+3+Math.floor(sp.h9*10);
   if(terrainDetailHD){if(!reducedMotion&&h>.90){const a=ctx.globalAlpha;ctx.globalAlpha=(1-Math.abs(t-.5)*2)*.5;MWTerrainDetail.prop(ctx,tt===T.LAVA?'ember':'ripple',sx-2,sy-1,tt===T.LAVA?4:8,tt===T.LAVA?4:3);ctx.globalAlpha=a;}continue;}
   rect(ctx,sx+Math.round(t*3),sy,t<.5?3:2,1,tt===T.LAVA?'#ffe08a':'#c8f0f2');if(t>.3&&t<.7)rect(ctx,sx+1+Math.round(t*3),sy-1,1,1,'#ffffff');
  }
@@ -774,7 +775,7 @@ function rainSlot(x,y,slot){const h=hash(Math.floor(x/160)+slot*31,Math.floor(y/
 function puddleLevel(){const s=Math.floor(Date.now()/240000);if(rainSlot(hero.tx,hero.ty,s))return 1;if(rainSlot(hero.tx,hero.ty,s-1))return Math.max(0,1-(Date.now()%240000)/240000);return 0;}
 function drawPuddles(x0,y0,x1,y1){
  const lv=puddleLevel();if(lv<=0.02||!ctx.ellipse)return;const raining=['Regen','Gewitter'].includes(weatherAt(hero.tx,hero.ty));
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(hash(x,y,557)<.9)continue;const c=cell(x,y);if((c.t!==T.GRASS&&c.t!==T.PATH)||c.object)continue;
+ scanObjects(x0,y0,x1,y1);for(const {x,y} of scanPuddles){
   const sx=(x+.5)*TILE-camera.x+(hash(x,y,558)-.5)*6,sy=(y+.6)*TILE-camera.y,w=4+hash(x,y,559)*4;
   ctx.globalAlpha=.55*lv;if(!MWTerrainDetail.prop(ctx,hash(x,y,561)>.5?'puddle-a':'puddle-b',sx-w,sy-w*.48,w*2,w*.96)){ctx.fillStyle='#4f7392';ctx.beginPath();ctx.ellipse(sx,sy,w,w*.38,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b9d6ea';ctx.fillRect(Math.round(sx-w*.4),Math.round(sy-1),2,1);}
   if(raining){const p=((last*0.0012)+hash(x,y,560))%1;ctx.strokeStyle='rgba(220,236,255,'+(0.7*(1-p))+')';ctx.lineWidth=.6;ctx.beginPath();ctx.ellipse(sx,sy,1+p*w*.8,(1+p*w*.8)*.38,0,0,Math.PI*2);ctx.stroke();}
@@ -960,6 +961,18 @@ function drawStall(st){
   else{const p=(h-6.3)/0.7;rect(ctx,x-6,y-13,Math.round(10*p),3,'#c9a06a');}}
  else{rect(ctx,x-8,y-13,16,3,'#5f6a5a');rect(ctx,x-7,y-14,14,1,'#7a8574');}
 }
+/* Sichtbare Objekte/Wasser nur neu einsammeln, wenn sich der Ausschnitt oder die Welt ändert (spart viele cell()-Abfragen pro Bild) */
+function scanObjects(x0,y0,x1,y1){
+ const key=x0+','+y0+','+x1+','+y1+'|'+clearedSig+'|'+homeSig+'|'+terrainDetailHD;if(key===scanKey)return scanItems;
+ const items=[],sparks=[],puds=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=cell(x,y),{object,t}=c;
+  {const tt=terrain(x,y);if((tt===T.WATER||tt===T.LAVA)&&hash(x,y,8)>=.7)sparks.push({x,y,tt,h:hash(x,y,8),h9:hash(x,y,9)});}
+  if(hash(x,y,557)>=.9&&(t===T.GRASS||t===T.PATH)&&!object)puds.push({x,y});
+  if(object==='flower'||object==='reed'||object==='bones'||object==='cave'||object==='down'||object==='rock'||object==='exit'||object==='up'||object==='well'||object==='crystal'||object==='chest'||TREE_OBJECTS.has(object))items.push({x,y,object,t});
+  else if(object==='obst')items.push({x,y,object,t,obst:c.obst,z:zone(x,y)});
+  else if(!object&&(t===T.WATER||t===T.LAVA))items.push({x,y,object,t,z:!MW.isHomeLook(x,y)&&ZONES[c.biome]?c.biome:zone(x,y)});}
+ scanKey=key;scanItems=items;scanSparks=sparks;scanPuddles=puds;return items;
+}
+function invalidateScan(){scanKey='';}
 function draw(){
  if(indoor){drawIndoor();return;}
  const hd=MWTerrainArt.ready(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props"),grassArt=(MWWorldArt.ready("grass-tuft")?1:0)|(MWWorldArt.ready("fern")?2:0);
@@ -970,9 +983,9 @@ function draw(){
  if(marker){let x=(marker.x+.5)*TILE-camera.x,y=(marker.y+.5)*TILE-camera.y;ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-5),Math.round(y-5),10,10);rect(ctx,x-1,y-1,2,2,'#fff0a2')}
  const drawable=[];
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let worldCell=cell(x,y),{object,t}=worldCell;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
+ for(const it of scanObjects(x0,y0,x1,y1)){const {x,y,object,t}=it,worldCell=it;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
  if(!object&&(t===T.WATER||t===T.LAVA)){
-  const z=!MW.isHomeLook(x,y)&&ZONES[worldCell.biome]?worldCell.biome:zone(x,y);const flowed=terrainDetailHD&&MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain);if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
+  const z=it.z;const flowed=terrainDetailHD&&MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain);if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
  }
  if(object==='flower')drawWorldProp(object,x,y,sx,sy);
  else if(TREE_OBJECTS.has(object))drawable.push({y:sy,fn:()=>drawTreeObject(object,x,y,sx,sy)});
@@ -980,7 +993,7 @@ function draw(){
  else if(object==='reed'||object==='bones'||object==='cave')drawWorldProp(object,x,y,sx,sy);
  else if(object==='exit'||object==='up')drawable.push({y:sy-30,fn:()=>drawWorldProp(object,x,y,sx,sy)});
  else if(object==='down')drawWorldProp(object,x,y,sx,sy);
- else if(object==='obst'){const k=worldCell.obst,hh=hash(x,y,9),z=zone(x,y);drawable.push({y:sy,fn:()=>drawObstacle(k,sx,sy,hh,z)});}
+ else if(object==='obst'){const k=worldCell.obst,hh=hash(x,y,9),z=it.z;drawable.push({y:sy,fn:()=>drawObstacle(k,sx,sy,hh,z)});}
  else if(object==='well'||object==='crystal'||object==='chest')drawable.push({y:sy,fn:()=>drawWorldProp(object,x,y,sx,sy)});
  }
  drawPuddles(x0,y0,x1,y1);
