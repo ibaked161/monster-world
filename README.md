@@ -209,6 +209,10 @@ In der ganzen Welt stehen versteckte Truhen, ringsum eingeschlossen von Hinderni
 
 Die Truhen enthalten deutlich mehr als normale Truhen (Taler, Fangsteine und 2 seltene Items wie Supersteine, Beleber, Freundschaftskekse oder Sternbonbons). Das Radar zeigt versteckte Truhen in der Nähe an, im Bestiarium steht die Feld-Fähigkeit jeder Art.
 
+### Weedmon-Ankauf
+
+In jedem Laden (Reiter „🐾 Ankauf“) kann man Weedmons aus der Box verkaufen. Der Preis steigt mit Seltenheit und Level: gewöhnlich ab ca. 30 Taler, entwickelte Formen mehr, seltene (Elite) ab 250, legendäre ab 1.500 Taler – jeweils ×(1 + Level/10). Weltraum-Weedmons zählen ×1,5, Shinys ×8. Team-Weedmons und ★ Favoriten werden nicht angekauft; jeder Verkauf muss einmal bestätigt werden.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

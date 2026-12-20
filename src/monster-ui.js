@@ -360,6 +360,14 @@ function visit(s){const first=M.visit(state,s.key);if(first)setSave();return fir
 /* ---------- Shop ---------- */
 let shopNpc=null;
 let shopStock=null,shopTab='items';
+let sellConfirm=null,sellSort='price';
+function shopSellCards(){
+ const list=[...state.reserve].sort(sellSort==='price'?(a,b)=>M.sellPrice(b)-M.sellPrice(a):(a,b)=>M.SPECIES[a.species].name.localeCompare(M.SPECIES[b.species].name,'de')||b.level-a.level);
+ const rar=m=>{const s=M.SPECIES[m.species];return (m.shiny?'✦ Shiny · ':'')+(s.legendary?'Legendär':s.elite?'Selten':s.from?'Entwickelt':'Gewöhnlich');};
+ return '<p class="inventory-line">🐾 Ich kaufe Weedmons aus deiner Box. Seltene, schillernde und starke zahlen sich aus! Team-Mitglieder und ★ Favoriten verkaufe ich nicht.</p>'
+  +'<div class="sell-sort"><button data-action="sellsort" data-id="price" class="'+(sellSort==='price'?'on':'')+'">Wert</button><button data-action="sellsort" data-id="name" class="'+(sellSort==='name'?'on':'')+'">Name</button></div>'
+  +(list.length?'<div class="item-list">'+list.map(m=>{const p=M.sellPrice(m),c=sellConfirm===m.id;return '<article class="item-card sell-card'+(m.shiny?' shiny':'')+'"><span class="sell-art">'+art(m.species,m.shiny?'shiny':'')+'</span><div><strong>'+(m.shiny?'✦ ':'')+esc(m.nick||M.SPECIES[m.species].name)+' <small>Lv '+m.level+'</small></strong><small>'+rar(m)+(state.home.residents.includes(m.id)?' · wohnt bei dir':'')+'</small></div><div class="buy">'+(m.fav?'<button disabled>★ Favorit</button>':'<button data-action="sellmon" data-id="'+m.id+'" class="'+(c?'confirm':'')+'">'+(c?'Sicher? '+p+' 🪙':p+' 🪙')+'</button>')+'</div></article>';}).join('')+'</div>':'<p class="inventory-line">Deine Box ist leer – Team-Weedmons kaufe ich nicht.</p>');
+}
 function shopPhoneCards(){
  const prev=id=>window.Phone?.cosmeticPreview?.(id)||'';
  return '<p class="inventory-line">📱 Edle Designs und Hintergründe fürs Handy. Nach dem Kauf in Einstellungen auswählen.</p><div class="item-list cosmetic-list">'+M.COSMETICS.map(c=>{const own=state.cosmetics.includes(c.id);return '<article class="item-card cosmetic-card '+c.kind+'"><span class="cos-prev">'+prev(c.id)+'</span><div><strong>'+esc(c.name)+'</strong><small>'+(c.kind==='theme'?'Handy-Design (Farben für Handy & Menüs)':'Handy-Hintergrund')+'</small></div><div class="buy">'+(own?'<button disabled>✓ Gekauft</button>':'<button data-action="buycos" data-id="'+c.id+'" '+(state.gold<c.price?'disabled':'')+'>'+c.price+' 🪙</button>')+'</div></article>';}).join('')+'</div>';
@@ -375,9 +383,9 @@ function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
  const village=shopNpc?.home&&!shopNpc.home.town;
  const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone'));
- const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
+ const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button><button data-action="shoptab" data-id="sell" class="'+(shopTab==='sell'?'on':'')+'">🐾 Ankauf</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
- show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
+ show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():!shopStock&&shopTab==='sell'?shopSellCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
 function battleHP(mon,side){
@@ -811,7 +819,9 @@ content.addEventListener('click',event=>{
   return;
  }
  if(screen==='shop'){
-  if(action==='shoptab'&&!shopStock&&['items','skins','phone'].includes(id)){shopTab=id;renderShop();return;}
+  if(action==='shoptab'&&!shopStock&&['items','skins','phone','sell'].includes(id)){shopTab=id;sellConfirm=null;renderShop();return;}
+  if(action==='sellsort'){sellSort=id==='name'?'name':'price';sellConfirm=null;renderShop();return;}
+  if(action==='sellmon'){const mid=+id;if(sellConfirm!==mid){sellConfirm=mid;renderShop();return;}const m=state.reserve.find(x=>x.id===mid),nm=m&&M.SPECIES[m.species].name,p=M.sellPrice(m||{});sellConfirm=null;const got=M.sellMon(state,mid);if(got){setSave();renderShop('Abgemacht! '+esc(nm)+' kommt in gute Hände. Hier sind '+got+' Taler.');}else renderShop();return;}
   if(action==='buycos'){const c=M.COSMETICS.find(x=>x.id===id);if(M.buyCosmetic(state,id)){setSave();renderShop('Eine ausgezeichnete Wahl! „'+esc(c.name)+'“ gehört jetzt dir. Du findest es im Handy unter Einstellungen.');}else renderShop('Das kannst du dir leider noch nicht leisten.');return;}
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
    const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':!M.skinUnlocked(state,id)?'Du brauchst mehr Orden für dieses Outfit.':'Dieses Outfit kannst du gerade nicht auswählen.');return;

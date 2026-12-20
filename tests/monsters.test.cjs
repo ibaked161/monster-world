@@ -247,3 +247,11 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.ok(M.chestLoot('sec:'+s.id,20).gold>=430);
  console.log('Field abilities OK');
 }
+{ // Ankauf
+ const assert=require('assert'),M=require('../src/monsters.js');
+ const st=M.normalize({version:1,team:[{id:1,species:'hainfenn',level:5,hp:20,xp:0}],reserve:[{id:2,species:'blubbi',level:10,hp:10,xp:0},{id:3,species:'blubbi',level:10,hp:10,xp:0,fav:true}]});
+ const p=M.sellPrice(st.reserve[0]);assert.ok(p>0&&M.sellPrice({...st.reserve[0],level:50})>p&&M.sellPrice({...st.reserve[0],shiny:true})>p);
+ assert.equal(M.sellMon(st,1),0,'team not sellable');assert.equal(M.sellMon(st,3),0,'favorite protected');
+ const g=st.gold;assert.equal(M.sellMon(st,2),p);assert.equal(st.gold,g+p);assert.equal(st.reserve.length,1);
+ console.log('Selling OK');
+}
