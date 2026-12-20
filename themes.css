@@ -1117,6 +1117,17 @@
 #monsterOverlay.t-dunkel .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-dunkel .mq-done{background:#67736b;color:#ffffff}
 #monsterOverlay.t-dunkel .mq-done:disabled{background:#c8c8c8;color:#6c6c6c}
+#monsterOverlay.t-dunkel .travel-list .lv-range{color:#adb5ab}
+#monsterOverlay.t-dunkel .radar{background:radial-gradient(circle,#242827 0,#171a19 70%,#0f1211 100%);box-shadow:0 0 0 2px #4b5350,inset 0 0 30px #000000aa}
+#monsterOverlay.t-dunkel .rd-ring{border:1px solid #707d7844}
+#monsterOverlay.t-dunkel .rd-sweep{background:conic-gradient(from 0deg,#9bb0a555,transparent 60deg)}
+#monsterOverlay.t-dunkel .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-dunkel .rd-n{color:#bcc3c0}
+#monsterOverlay.t-dunkel .rd-bars i{background:#00000022}
+#monsterOverlay.t-dunkel .rd-bars i.on{background:#67766f}
+#monsterOverlay.t-dunkel .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-dunkel .wx-slot{background:#0000000d}
+#monsterOverlay.t-dunkel .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1297,6 +1308,17 @@
 #monsterOverlay.t-nacht .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-nacht .mq-done{background:#3f599b;color:#ffffff}
 #monsterOverlay.t-nacht .mq-done:disabled{background:#bcc3d4;color:#546284}
+#monsterOverlay.t-nacht .travel-list .lv-range{color:#8ca0d4}
+#monsterOverlay.t-nacht .radar{background:radial-gradient(circle,#151e37 0,#0d1424 70%,#090d18 100%);box-shadow:0 0 0 2px #2f416f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-nacht .rd-ring{border:1px solid #415fac44}
+#monsterOverlay.t-nacht .rd-sweep{background:conic-gradient(from 0deg,#7d94ce55,transparent 60deg)}
+#monsterOverlay.t-nacht .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-nacht .rd-n{color:#a3b3dc}
+#monsterOverlay.t-nacht .rd-bars i{background:#00000022}
+#monsterOverlay.t-nacht .rd-bars i.on{background:#3d59a0}
+#monsterOverlay.t-nacht .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-nacht .wx-slot{background:#0000000d}
+#monsterOverlay.t-nacht .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -1477,6 +1499,17 @@
 #monsterOverlay.t-sakura .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-sakura .mq-done{background:#9b3f66;color:#ffffff}
 #monsterOverlay.t-sakura .mq-done:disabled{background:#d6bac6;color:#875168}
+#monsterOverlay.t-sakura .travel-list .lv-range{color:#d68aaa}
+#monsterOverlay.t-sakura .radar{background:radial-gradient(circle,#391323 0,#250c17 70%,#19080f 100%);box-shadow:0 0 0 2px #6f2f4a,inset 0 0 30px #000000aa}
+#monsterOverlay.t-sakura .rd-ring{border:1px solid #ae3f6e44}
+#monsterOverlay.t-sakura .rd-sweep{background:conic-gradient(from 0deg,#d2799e55,transparent 60deg)}
+#monsterOverlay.t-sakura .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-sakura .rd-n{color:#dfa0ba}
+#monsterOverlay.t-sakura .rd-bars i{background:#00000022}
+#monsterOverlay.t-sakura .rd-bars i.on{background:#a63766}
+#monsterOverlay.t-sakura .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-sakura .wx-slot{background:#0000000d}
+#monsterOverlay.t-sakura .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -1657,6 +1690,17 @@
 #monsterOverlay.t-ozean .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-ozean .mq-done{background:#3f859b;color:#ffffff}
 #monsterOverlay.t-ozean .mq-done:disabled{background:#bacfd6;color:#517a87}
+#monsterOverlay.t-ozean .travel-list .lv-range{color:#8ac4d6}
+#monsterOverlay.t-ozean .radar{background:radial-gradient(circle,#12303a 0,#0b2026 70%,#07151a 100%);box-shadow:0 0 0 2px #2f606f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-ozean .rd-ring{border:1px solid #3f93ae44}
+#monsterOverlay.t-ozean .rd-sweep{background:conic-gradient(from 0deg,#74bfd755,transparent 60deg)}
+#monsterOverlay.t-ozean .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-ozean .rd-n{color:#9fd0e0}
+#monsterOverlay.t-ozean .rd-bars i{background:#00000022}
+#monsterOverlay.t-ozean .rd-bars i.on{background:#328eab}
+#monsterOverlay.t-ozean .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-ozean .wx-slot{background:#0000000d}
+#monsterOverlay.t-ozean .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -1837,6 +1881,17 @@
 #monsterOverlay.t-retro .mq-box{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
 #monsterOverlay.t-retro .mq-done{background:#306230;color:#c8da8a}
 #monsterOverlay.t-retro .mq-done:disabled{background:#6f941a;color:#306230}
+#monsterOverlay.t-retro .travel-list .lv-range{color:#306230}
+#monsterOverlay.t-retro .radar{background:radial-gradient(circle,#0f380f 0,#0f380f 70%,#0f380f 100%);box-shadow:0 0 0 2px #306230,inset 0 0 30px #0f380faa}
+#monsterOverlay.t-retro .rd-ring{border:1px solid #30623044}
+#monsterOverlay.t-retro .rd-sweep{background:conic-gradient(from 0deg,#30623055,transparent 60deg)}
+#monsterOverlay.t-retro .rd-me{background:#c8da8a;box-shadow:0 0 6px #c8da8a}
+#monsterOverlay.t-retro .rd-n{color:#6f941a}
+#monsterOverlay.t-retro .rd-bars i{background:#0f380f22}
+#monsterOverlay.t-retro .rd-bars i.on{background:#306230}
+#monsterOverlay.t-retro .wx-now{background:linear-gradient(135deg,#306230,#306230);color:#c8da8a}
+#monsterOverlay.t-retro .wx-slot{background:#0f380f0d}
+#monsterOverlay.t-retro .wx-slot.on{background:#30623022;box-shadow:inset 0 0 0 1.5px #306230}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2017,6 +2072,17 @@
 #monsterOverlay.t-lavendel .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-lavendel .mq-done{background:#673f9b;color:#ffffff}
 #monsterOverlay.t-lavendel .mq-done:disabled{background:#c6bad6;color:#695187}
+#monsterOverlay.t-lavendel .travel-list .lv-range{color:#ab8ad6}
+#monsterOverlay.t-lavendel .radar{background:radial-gradient(circle,#241339 0,#170c25 70%,#100819 100%);box-shadow:0 0 0 2px #4b2f6f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-lavendel .rd-ring{border:1px solid #703fae44}
+#monsterOverlay.t-lavendel .rd-sweep{background:conic-gradient(from 0deg,#a079d255,transparent 60deg)}
+#monsterOverlay.t-lavendel .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-lavendel .rd-n{color:#bca0df}
+#monsterOverlay.t-lavendel .rd-bars i{background:#00000022}
+#monsterOverlay.t-lavendel .rd-bars i.on{background:#6837a6}
+#monsterOverlay.t-lavendel .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-lavendel .wx-slot{background:#0000000d}
+#monsterOverlay.t-lavendel .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2197,6 +2263,17 @@
 #monsterOverlay.t-sonne .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-sonne .mq-done{background:#9b763f;color:#ffffff}
 #monsterOverlay.t-sonne .mq-done:disabled{background:#d9cbb8;color:#8c724c}
+#monsterOverlay.t-sonne .travel-list .lv-range{color:#d6b88a}
+#monsterOverlay.t-sonne .radar{background:radial-gradient(circle,#3a2a12 0,#261b0b 70%,#1a1207 100%);box-shadow:0 0 0 2px #6f552f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-sonne .rd-ring{border:1px solid #ae823f44}
+#monsterOverlay.t-sonne .rd-sweep{background:conic-gradient(from 0deg,#d7af7455,transparent 60deg)}
+#monsterOverlay.t-sonne .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-sonne .rd-n{color:#e0c69f}
+#monsterOverlay.t-sonne .rd-bars i{background:#00000022}
+#monsterOverlay.t-sonne .rd-bars i.on{background:#ab7b32}
+#monsterOverlay.t-sonne .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-sonne .wx-slot{background:#0000000d}
+#monsterOverlay.t-sonne .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -2377,6 +2454,17 @@
 #monsterOverlay.t-minze .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-minze .mq-done{background:#3f9b7f;color:#ffffff}
 #monsterOverlay.t-minze .mq-done:disabled{background:#bad6ce;color:#518777}
+#monsterOverlay.t-minze .travel-list .lv-range{color:#8ad6bf}
+#monsterOverlay.t-minze .radar{background:radial-gradient(circle,#13392e 0,#0c251d 70%,#081914 100%);box-shadow:0 0 0 2px #2f6f5c,inset 0 0 30px #000000aa}
+#monsterOverlay.t-minze .rd-ring{border:1px solid #3fae8d44}
+#monsterOverlay.t-minze .rd-sweep{background:conic-gradient(from 0deg,#79d2b755,transparent 60deg)}
+#monsterOverlay.t-minze .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-minze .rd-n{color:#a0dfcc}
+#monsterOverlay.t-minze .rd-bars i{background:#00000022}
+#monsterOverlay.t-minze .rd-bars i.on{background:#37a685}
+#monsterOverlay.t-minze .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-minze .wx-slot{background:#0000000d}
+#monsterOverlay.t-minze .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -2557,6 +2645,17 @@
 #monsterOverlay.t-gold .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-gold .mq-done{background:#9b7c3f;color:#ffffff}
 #monsterOverlay.t-gold .mq-done:disabled{background:#dbceb5;color:#927846}
+#monsterOverlay.t-gold .travel-list .lv-range{color:#d6bc8a}
+#monsterOverlay.t-gold .radar{background:radial-gradient(circle,#3a2c12 0,#261d0b 70%,#1a1407 100%);box-shadow:0 0 0 2px #6f592f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-gold .rd-ring{border:1px solid #ae883f44}
+#monsterOverlay.t-gold .rd-sweep{background:conic-gradient(from 0deg,#e4ba6755,transparent 60deg)}
+#monsterOverlay.t-gold .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-gold .rd-n{color:#e0ca9f}
+#monsterOverlay.t-gold .rd-bars i{background:#00000022}
+#monsterOverlay.t-gold .rd-bars i.on{background:#ae832f}
+#monsterOverlay.t-gold .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-gold .wx-slot{background:#0000000d}
+#monsterOverlay.t-gold .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -2737,6 +2836,17 @@
 #monsterOverlay.t-aurora .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-aurora .mq-done{background:#3f9b90;color:#ffffff}
 #monsterOverlay.t-aurora .mq-done:disabled{background:#b8d9d5;color:#4c8c85}
+#monsterOverlay.t-aurora .travel-list .lv-range{color:#8ad6cd}
+#monsterOverlay.t-aurora .radar{background:radial-gradient(circle,#123a35 0,#0b2623 70%,#071a17 100%);box-shadow:0 0 0 2px #2f6f67,inset 0 0 30px #000000aa}
+#monsterOverlay.t-aurora .rd-ring{border:1px solid #3faea144}
+#monsterOverlay.t-aurora .rd-sweep{background:conic-gradient(from 0deg,#74d7cb55,transparent 60deg)}
+#monsterOverlay.t-aurora .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-aurora .rd-n{color:#9fe0d8}
+#monsterOverlay.t-aurora .rd-bars i{background:#00000022}
+#monsterOverlay.t-aurora .rd-bars i.on{background:#32ab9d}
+#monsterOverlay.t-aurora .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-aurora .wx-slot{background:#0000000d}
+#monsterOverlay.t-aurora .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -2917,6 +3027,17 @@
 #monsterOverlay.t-cyber .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-cyber .mq-done{background:#9b3f92;color:#ffffff}
 #monsterOverlay.t-cyber .mq-done:disabled{background:#deb2da;color:#97418f}
+#monsterOverlay.t-cyber .travel-list .lv-range{color:#d68ace}
+#monsterOverlay.t-cyber .radar{background:radial-gradient(circle,#3a1236 0,#260b23 70%,#1a0718 100%);box-shadow:0 0 0 2px #6f2f69,inset 0 0 30px #000000aa}
+#monsterOverlay.t-cyber .rd-ring{border:1px solid #ae3fa344}
+#monsterOverlay.t-cyber .rd-sweep{background:conic-gradient(from 0deg,#e962db55,transparent 60deg)}
+#monsterOverlay.t-cyber .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-cyber .rd-n{color:#e09fda}
+#monsterOverlay.t-cyber .rd-bars i{background:#00000022}
+#monsterOverlay.t-cyber .rd-bars i.on{background:#ae2fa1}
+#monsterOverlay.t-cyber .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-cyber .wx-slot{background:#0000000d}
+#monsterOverlay.t-cyber .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3097,6 +3218,17 @@
 #monsterOverlay.t-smaragd .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-smaragd .mq-done{background:#3f9b5e;color:#ffffff}
 #monsterOverlay.t-smaragd .mq-done:disabled{background:#b8d9c3;color:#4c8c62}
+#monsterOverlay.t-smaragd .travel-list .lv-range{color:#8ad6a4}
+#monsterOverlay.t-smaragd .radar{background:radial-gradient(circle,#123a20 0,#0b2614 70%,#071a0d 100%);box-shadow:0 0 0 2px #2f6f45,inset 0 0 30px #000000aa}
+#monsterOverlay.t-smaragd .rd-ring{border:1px solid #3fae6544}
+#monsterOverlay.t-smaragd .rd-sweep{background:conic-gradient(from 0deg,#70db9455,transparent 60deg)}
+#monsterOverlay.t-smaragd .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-smaragd .rd-n{color:#9fe0b5}
+#monsterOverlay.t-smaragd .rd-bars i{background:#00000022}
+#monsterOverlay.t-smaragd .rd-bars i.on{background:#2fae5a}
+#monsterOverlay.t-smaragd .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-smaragd .wx-slot{background:#0000000d}
+#monsterOverlay.t-smaragd .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -3277,6 +3409,17 @@
 #monsterOverlay.t-marmor .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-marmor .mq-done{background:#686c72;color:#ffffff}
 #monsterOverlay.t-marmor .mq-done:disabled{background:#c5c7cb;color:#676b71}
+#monsterOverlay.t-marmor .travel-list .lv-range{color:#acafb4}
+#monsterOverlay.t-marmor .radar{background:radial-gradient(circle,#242628 0,#17181a 70%,#101011 100%);box-shadow:0 0 0 2px #4b4e53,inset 0 0 30px #000000aa}
+#monsterOverlay.t-marmor .rd-ring{border:1px solid #71757c44}
+#monsterOverlay.t-marmor .rd-sweep{background:conic-gradient(from 0deg,#a1a5aa55,transparent 60deg)}
+#monsterOverlay.t-marmor .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-marmor .rd-n{color:#bcbfc3}
+#monsterOverlay.t-marmor .rd-bars i{background:#00000022}
+#monsterOverlay.t-marmor .rd-bars i.on{background:#696d74}
+#monsterOverlay.t-marmor .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-marmor .wx-slot{background:#0000000d}
+#monsterOverlay.t-marmor .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -3457,6 +3600,17 @@
 #monsterOverlay.t-amethyst .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-amethyst .mq-done{background:#783f9b;color:#ffffff}
 #monsterOverlay.t-amethyst .mq-done:disabled{background:#ccb8d9;color:#744c8c}
+#monsterOverlay.t-amethyst .travel-list .lv-range{color:#b98ad6}
+#monsterOverlay.t-amethyst .radar{background:radial-gradient(circle,#2b123a 0,#1c0b26 70%,#13071a 100%);box-shadow:0 0 0 2px #572f6f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-amethyst .rd-ring{border:1px solid #843fae44}
+#monsterOverlay.t-amethyst .rd-sweep{background:conic-gradient(from 0deg,#b174d755,transparent 60deg)}
+#monsterOverlay.t-amethyst .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-amethyst .rd-n{color:#c79fe0}
+#monsterOverlay.t-amethyst .rd-bars i{background:#00000022}
+#monsterOverlay.t-amethyst .rd-bars i.on{background:#7d32ab}
+#monsterOverlay.t-amethyst .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-amethyst .wx-slot{background:#0000000d}
+#monsterOverlay.t-amethyst .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -3637,6 +3791,17 @@
 #monsterOverlay.t-glut .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-glut .mq-done{background:#9b553f;color:#ffffff}
 #monsterOverlay.t-glut .mq-done:disabled{background:#dbbeb5;color:#925846}
+#monsterOverlay.t-glut .travel-list .lv-range{color:#d69c8a}
+#monsterOverlay.t-glut .radar{background:radial-gradient(circle,#3a1c12 0,#26110b 70%,#1a0c07 100%);box-shadow:0 0 0 2px #6f3e2f,inset 0 0 30px #000000aa}
+#monsterOverlay.t-glut .rd-ring{border:1px solid #ae5a3f44}
+#monsterOverlay.t-glut .rd-sweep{background:conic-gradient(from 0deg,#e0876b55,transparent 60deg)}
+#monsterOverlay.t-glut .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-glut .rd-n{color:#e0af9f}
+#monsterOverlay.t-glut .rd-bars i{background:#00000022}
+#monsterOverlay.t-glut .rd-bars i.on{background:#ae4d2f}
+#monsterOverlay.t-glut .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-glut .wx-slot{background:#0000000d}
+#monsterOverlay.t-glut .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -3817,3 +3982,14 @@
 #monsterOverlay.t-graphit .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
 #monsterOverlay.t-graphit .mq-done{background:#6a6c70;color:#ffffff}
 #monsterOverlay.t-graphit .mq-done:disabled{background:#c6c8ca;color:#696b6f}
+#monsterOverlay.t-graphit .travel-list .lv-range{color:#aeb0b2}
+#monsterOverlay.t-graphit .radar{background:radial-gradient(circle,#252627 0,#181819 70%,#101011 100%);box-shadow:0 0 0 2px #4d4f51,inset 0 0 30px #000000aa}
+#monsterOverlay.t-graphit .rd-ring{border:1px solid #73767a44}
+#monsterOverlay.t-graphit .rd-sweep{background:conic-gradient(from 0deg,#a3a5a855,transparent 60deg)}
+#monsterOverlay.t-graphit .rd-me{background:#ffffff;box-shadow:0 0 6px #ffffff}
+#monsterOverlay.t-graphit .rd-n{color:#bebfc1}
+#monsterOverlay.t-graphit .rd-bars i{background:#00000022}
+#monsterOverlay.t-graphit .rd-bars i.on{background:#6b6e72}
+#monsterOverlay.t-graphit .wx-now{background:linear-gradient(135deg,#5aa8e6,#3a7fc0);color:#ffffff}
+#monsterOverlay.t-graphit .wx-slot{background:#0000000d}
+#monsterOverlay.t-graphit .wx-slot.on{background:#3a7fc022;box-shadow:inset 0 0 0 1.5px #3a7fc0}

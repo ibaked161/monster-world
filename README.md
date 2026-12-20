@@ -163,6 +163,12 @@ Jeden Tag liegen an anderen Stellen der Welt Nester (Ring aus Zweigen mit Eiern)
 
 Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder ein Weltraum-Weedmon (Stern-, Mond-, Kometen-, Kosmo-Arten; 5 % Shiny) oder 1–3 Sternensplitter. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (Weltraum-Weedmon, 30 % Shiny).
 
+### Radar- und Wetter-App
+
+📡 **Radar:** zeigt im Umkreis von 45 m besondere Signale als blinkende Punkte – Legendäre, Shinys, seltene Weedmons, Nester, Sternschnuppen, Gerüchte und Kopfgeld-Ziele – mit Richtung, Entfernung und Signalstärke (1–5 Balken). Die Art verrät sich erst aus der Nähe. „Ziel“ setzt einen Wegpunkt. Aktualisiert sich alle 2,5 s.
+
+⛅ **Wetter:** aktuelles Wetter, Vorhersage für die nächsten 7 Zeitfenster (je 4 Min) und Regen/Gewitter/Schnee in der Umgebung (8 Richtungen, ca. 160 m) – jeweils mit den Weedmons, die dann häufiger auftauchen.
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:

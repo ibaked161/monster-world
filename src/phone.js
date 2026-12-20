@@ -19,6 +19,8 @@ const APPS=[
  {id:'ach',name:'Erfolge',icon:'⭐',color:'#d98a2f'},
  {id:'trade',name:'Tausch',icon:'🔁',color:'#2f8a8a'},
  {id:'skins',name:'Outfits',icon:'🧥',color:'#3c8375'},
+ {id:'radar',name:'Radar',icon:'📡',color:'#2f6f5a'},
+ {id:'weather',name:'Wetter',icon:'⛅',color:'#3a7fc0'},
  {id:'settings',name:'Einstellungen',icon:'⚙️',color:'#5f6b78'}
 ];
 const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));return s.messages.filter(m=>!m.read||ready.has(m.id)).length;};
@@ -356,11 +358,33 @@ function adventureAction(id){
  if(id==='ghost'&&p.kind==='ghost'&&!s.done[p.id]&&A.fullMoon(Date.now())){fight(A.encounter(p,'ghost'),'ghost',Game.region());return;}
 }
 let listScroll=0,restoreScroll=null;
+const RADAR_KIND={legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c']};
+function radarApp(){
+ const scan=window.Game?.radarScan?.();if(!scan)return bar('Radar')+'<p class="app-note">Radar nicht verfügbar.</p>';
+ if(scan.cave)return bar('Radar')+'<p class="app-note">📡 Kein Signal – in Höhlen und Häusern funktioniert das Radar nicht.</p>';
+ const R=45,dots=scan.list.map(sg=>{const k=RADAR_KIND[sg.kind],x=50+sg.dx/R*46,y=50+sg.dy/R*46;return '<i class="rd-dot '+sg.kind+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;background:'+k[2]+'"></i>';}).join('');
+ const bars=d=>{const n=d<8?5:d<15?4:d<25?3:d<35?2:1;return '<span class="rd-bars">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'" style="height:'+(3+i*3)+'px"></i>').join('')+'</span>';};
+ const list=scan.list.map(sg=>{const k=RADAR_KIND[sg.kind],known=sg.species&&(sg.kind==='nest'||sg.kind==='rumor'||sg.kind==='bounty'||sg.d<10);return '<div class="place rd-item"><div><strong>'+k[0]+' '+esc(sg.label)+(known?' · '+esc(M.SPECIES[sg.species].name):'')+'</strong><small>'+(sg.dir||'ganz nah')+' · '+sg.d+' m</small></div>'+bars(sg.d)+'<button data-p="setwp" data-x="'+sg.x+'" data-y="'+sg.y+'" data-label="'+esc(k[1])+'">Ziel</button></div>';}).join('');
+ return bar('Radar','<span class="app-sub">'+scan.list.length+' Signale</span>')+'<div class="radar"><div class="rd-sweep"></div><i class="rd-ring r1"></i><i class="rd-ring r2"></i><i class="rd-ring r3"></i><i class="rd-me"></i>'+dots+'<span class="rd-n">N</span></div><p class="app-note">Reichweite 45 m. Je mehr Balken, desto näher. Arten verraten sich erst aus der Nähe (unter 10 m).</p>'+(list?'<div class="place-list">'+list+'</div>':'<p class="app-note">Gerade keine besonderen Signale. Lauf ein Stück weiter!</p>');
+}
+const WICON={'':'☀️',Regen:'🌧️',Gewitter:'⛈️',Schnee:'❄️'},WNAME={'':'Klar',Regen:'Regen',Gewitter:'Gewitter',Schnee:'Schnee'};
+function weatherApp(){
+ const f=window.Game?.forecast?.();if(!f)return bar('Wetter');
+ if(f.cave)return bar('Wetter')+'<p class="app-note">⛰️ In der Höhle gibt es kein Wetter.</p>';
+ const night=h=>h>=20||h<5,cur=f.here[0];
+ const mons=(w,h)=>{const l=[...(M.WEATHER_MONS[w]||[]),...(night(h)?M.NIGHT_MONS:[])];return [...new Set(l)].map(id=>M.SPECIES[id]?.name).filter(Boolean);};
+ const now=mons(cur.w,cur.hour);
+ return bar('Wetter')+'<div class="wx-now"><span class="wx-big">'+(night(cur.hour)&&!cur.w?'🌙':WICON[cur.w])+'</span><div><strong>'+WNAME[cur.w]+(night(cur.hour)?' · Nacht':'')+'</strong><small>'+String(cur.hour).padStart(2,'0')+':00 Uhr hier</small></div></div>'
+  +(now.length?'<p class="app-note">Jetzt häufiger unterwegs: <strong>'+now.map(esc).join(', ')+'</strong></p>':'<p class="app-note">Gerade keine besonderen Wetter-Weedmons.</p>')
+  +'<h3 class="app-h">Vorhersage hier</h3><div class="wx-row">'+f.here.map((x,i)=>'<div class="wx-slot'+(i?'':' on')+'"><small>'+(i?'in '+x.inMin+' Min':'jetzt')+'</small><span>'+(night(x.hour)&&!x.w?'🌙':WICON[x.w])+'</span><small>'+String(x.hour).padStart(2,'0')+':00</small></div>').join('')+'</div>'
+  +'<h3 class="app-h">In der Umgebung (ca. 160 m)</h3>'+(f.near.length?'<div class="place-list">'+f.near.map(n=>'<div class="place"><div><strong>'+WICON[n.w]+' '+WNAME[n.w]+' im '+esc(n.dir)+'</strong><small>'+(n.inMin?'in etwa '+n.inMin+' Min':'gerade jetzt')+(M.WEATHER_MONS[n.w]?' · '+M.WEATHER_MONS[n.w].filter((v,i,a)=>a.indexOf(v)===i).map(id=>M.SPECIES[id]?.name).join(', '):'')+'</small></div></div>').join('')+'</div>':'<p class="app-note">Ringsum bleibt es ruhig.</p>')
+  +'<p class="app-note">🌧️ Regen lockt Wasser- und Sumpf-Weedmons, ⛈️ Gewitter Elektro-Weedmons, 🌙 nachts kommen Nacht-Weedmons. Ein Zeitfenster dauert 4 Minuten (4 Spielstunden).</p>';
+}
 function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
- screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():home();
+ screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
@@ -414,6 +438,7 @@ overlay.addEventListener('click',e=>{
 toggle.addEventListener('click',()=>{if(overlay.hidden)open();else close();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 setInterval(()=>{if(!overlay.hidden)$('phoneTime').textContent=clock();},20000);
+setInterval(()=>{if(!overlay.hidden&&app==='radar'){const top=screenEl.scrollTop;render();screenEl.scrollTop=top;}},2500);
 applyTheme();
 window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();

@@ -40,9 +40,9 @@ function shinySprite(id){
 function gameHour(){return (Date.now()/60000)%24;}
 function darkness(){const h=gameHour();if(h>=21||h<4)return .55;if(h>=18)return (h-18)/3*.55;if(h<7)return (7-h)/3*.55;return 0;}
 function isNight(){const h=gameHour();return h>=20||h<5;}
-function weatherAt(x,y){
+function weatherAt(x,y,t=Date.now()){
  if(MW.isCave(x,y))return '';
- const slot=Math.floor(Date.now()/240000),h=hash(Math.floor(x/160)+slot*31,Math.floor(y/160),990),z=zone(x,y);
+ const slot=Math.floor(t/240000),h=hash(Math.floor(x/160)+slot*31,Math.floor(y/160),990),z=zone(x,y);
  if(snowy(z))return h<0.4?'Schnee':'';
  if(z==='Wüste'||z==='Vulkanland'||z==='ash')return '';
  return h<0.18?'Regen':h<0.28?'Gewitter':'';
@@ -1296,7 +1296,31 @@ function snap(){
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));
 $('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
-window.Game={debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+// Radar: seltene Signale im Umkreis (Legendäre, Elite, Shinys, Nest-Alphas, Nester, Sternschnuppen, Gerüchte, Kopfgeld)
+function radarScan(R=45){
+ if(indoor||MW.isCave(hero.tx,hero.ty))return {cave:true,list:[]};
+ const hx=hero.tx,hy=hero.ty,day=Math.floor(Date.now()/86400000),st=MonsterUI.getState(),out=[];
+ const add=(kind,label,x,y,extra)=>{const d=Math.round(Math.hypot(x-hx,y-hy));if(d<=R)out.push({kind,label,x,y,d,dx:x-hx,dy:y-hy,dir:compass(x-hx,y-hy),...extra});};
+ const list=MWMonsters.wilds(MW,hx-R,hy-R,hx+R,hy+R,{night:isNight(),weather:weatherAt(hx,hy),shinySeed:Math.floor(Date.now()/600000)%997,day});
+ for(const m of list){if(cooldowns.has(m.key))continue;const sp=MWMonsters.SPECIES[m.species];
+  if(m.shiny)add('shiny','Schillerndes Weedmon',m.x,m.y,{species:m.species});
+  else if(sp.legendary)add('legend','Legendäres Signal',m.x,m.y,{species:m.species});
+  else if(sp.elite)add('elite','Seltenes Weedmon',m.x,m.y,{species:m.species});}
+ for(const n of MWMonsters.nestsIn(MW,hx-R,hy-R,hx+R,hy+R,day))add('nest','Weedmon-Nest',n.x,n.y,{species:n.species});
+ for(const e of worldEvents)if(e.type==='meteor')add('meteor','Sternschnuppe',e.x,e.y);
+ for(const r of st.rumors||[])add('rumor','Gerücht',r.x,r.y,{species:r.species});
+ for(const b of st.bounties||[])add('bounty','Kopfgeld-Ziel',b.x,b.y,{species:b.species});
+ return {list:out.sort((a,b)=>a.d-b.d)};
+}
+// Wettervorhersage: Hier für die nächsten Zeitfenster (je 4 Min) + Gewitter/Schnee in den Nachbargebieten
+function forecast(){
+ const now=Date.now(),slot=Math.floor(now/240000),hx=hero.tx,hy=hero.ty,cave=MW.isCave(hx,hy),out={cave,here:[],near:[]};
+ for(let i=0;i<7;i++){const t=(slot+i)*240000+(i?0:now-slot*240000);out.here.push({t,inMin:i?Math.round(((slot+i)*240000-now)/60000):0,hour:Math.floor((t/60000)%24),w:cave?'':weatherAt(hx,hy,t)});}
+ if(!cave)for(const [dx,dy] of [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]){const x=hx+dx*160,y=hy+dy*160;
+  for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
+ return out;
+}
+window.Game={radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:()=>chunkCache.clear(),canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
