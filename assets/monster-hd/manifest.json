@@ -1,5 +1,5 @@
 {
-  "revision": 9,
+  "revision": 10,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -1760,58 +1760,7 @@
     "mx0470",
     "mx0471",
     "mx0472",
-    "mx0473"
-  ],
-  "batches": [
-    {
-      "startSheet": 0,
-      "offset": 0,
-      "count": 633
-    },
-    {
-      "startSheet": 26,
-      "offset": 633,
-      "count": 20
-    },
-    {
-      "startSheet": 27,
-      "offset": 653,
-      "count": 100
-    },
-    {
-      "startSheet": 31,
-      "offset": 753,
-      "count": 100
-    },
-    {
-      "startSheet": 35,
-      "offset": 853,
-      "count": 100
-    },
-    {
-      "startSheet": 39,
-      "offset": 953,
-      "count": 200
-    },
-    {
-      "startSheet": 47,
-      "offset": 1153,
-      "count": 200
-    },
-    {
-      "startSheet": 55,
-      "offset": 1353,
-      "count": 200
-    },
-    {
-      "startSheet": 63,
-      "offset": 1553,
-      "count": 200
-    }
-  ],
-  "restoredCount": 1120,
-  "newArtCount": 0,
-  "legacyPendingIds": [
+    "mx0473",
     "mx0474",
     "mx0475",
     "mx0476",
@@ -2124,7 +2073,63 @@
     "mx0885",
     "mx0886",
     "mx0887",
-    "mx0888",
+    "mx0888"
+  ],
+  "batches": [
+    {
+      "startSheet": 0,
+      "offset": 0,
+      "count": 633
+    },
+    {
+      "startSheet": 26,
+      "offset": 633,
+      "count": 20
+    },
+    {
+      "startSheet": 27,
+      "offset": 653,
+      "count": 100
+    },
+    {
+      "startSheet": 31,
+      "offset": 753,
+      "count": 100
+    },
+    {
+      "startSheet": 35,
+      "offset": 853,
+      "count": 100
+    },
+    {
+      "startSheet": 39,
+      "offset": 953,
+      "count": 200
+    },
+    {
+      "startSheet": 47,
+      "offset": 1153,
+      "count": 200
+    },
+    {
+      "startSheet": 55,
+      "offset": 1353,
+      "count": 200
+    },
+    {
+      "startSheet": 63,
+      "offset": 1553,
+      "count": 200
+    },
+    {
+      "startSheet": 71,
+      "offset": 1753,
+      "count": 313
+    }
+  ],
+  "restoredCount": 1433,
+  "newArtCount": 0,
+  "legacyPendingIds": [
     "mx0889",
     "mx0890",
     "mx0891",
