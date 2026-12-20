@@ -41,6 +41,7 @@ Aktueller Stand: **Version 1.8** mit 2.400 eigenständigen Monsterarten und 576 
   - 10 Biome: Wiese, Wald, Tannenwald, Schneefeld, Wüste, Vulkanland, Sumpf, Blütenwiese, Bergland und Seen. Im Norden wird es kälter, im Süden heißer.
   - Dörfer und Städte mit eigenen Namen, Heilhaus, Laden und prozedural gestalteten Bewohnern. Straßen verbinden sie miteinander und mit Sonnenruh. NPCs behalten ihr individuelles Aussehen.
   - Begehbare Häuser mit dauerhaft generierten Innenräumen, Beute und gelegentlichen Bewohnern oder geheimen Kellern.
+  - **HD-Häuser:** Neun originale Außenansichten, standortstabil durch Koordinaten-Hash (in gemäßigten Gebieten 50 % Fachwerk, 30 % Waldhaus, 20 % Steinhaus; in Wäldern bevorzugt Holz, passend zu Schnee/Wüste/Vulkanland eigene Varianten). Heilhaus, Händler und Arena behalten eigene Erkennungszeichen. Im Handy unter Einstellungen → Hausgrafik jederzeit zwischen HD und Klassisch wechseln; nur die Grafik wird geändert.
   - Berge mit Höhlen über 2–3 Ebenen. Auf der tiefsten Ebene bewacht ein Höhlenwächter die Schatztruhe.
   - Tag und Nacht (1 echte Minute = 1 Spielstunde): Nachts wird es dunkel, Häuser leuchten, Glühwürmchen fliegen, und Nachtmonster wie Schattling und Mondflatter tauchen auf.
   - Wetter: Regen und Gewitter (mehr Wasser- und Elektro-Monster, stärkere Attacken dieses Typs) sowie Schnee in kalten Gebieten.

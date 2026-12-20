@@ -107,6 +107,7 @@ function well(x,y){rect(ctx,x-8,y-2,16,3,'#00000033');rect(ctx,x-7,y-9,14,8,'#8a
 function flower(x,y,v){const sway=Math.round(MWLife.wind(lifeTime(),x+camera.x,y+camera.y));rect(ctx,x,y-2,1,3,'#4d8845');rect(ctx,x+sway-1,y-4,3,2,v>.5?'#f7d8aa':'#efb3bf');rect(ctx,x+sway,y-4,1,1,'#fbeb86')}
 function rock(x,y){rect(ctx,x-5,y-2,11,3,'#537948');rect(ctx,x-5,y-6,10,6,'#6d8078');rect(ctx,x-3,y-8,6,4,'#a4afa0');rect(ctx,x-5,y-5,3,3,'#89998f')}
 function house(b){
+ const hd=MWHouseArt.draw(ctx,b,camera,TILE);if(hd)return hd;
  let x=b.x*TILE-camera.x,y=b.y*TILE-camera.y,w=b.w*TILE,h=b.h*TILE,base=y+h;
  rect(ctx,x-2,base-3,w+5,6,'#527c48');rect(ctx,x, y+5,w,h-5,'#594435');rect(ctx,x+2,y+5,w-4,h-7,'#e1c59a');
  rect(ctx,x+2,base-13,w-4,11,'#c5a77e');rect(ctx,x,base-3,w,3,'#5e5147');
@@ -926,7 +927,7 @@ function draw(){
  lampsInView=[];for(const b of MW.housesIn(x0,y0,x1+1,y1+1))for(const l of lampSpots(b)){lampsInView.push(l);drawable.push({y:(l.y+.8)*TILE-camera.y,fn:()=>drawLamp(l)});}
  for(const r of rustlesIn(x0,y0,x1,y1))drawable.push({y:(r.y+.8)*TILE-camera.y,fn:()=>drawRustle(r)});
  for(const e of worldEvents)drawable.push({y:(e.y+.8)*TILE-camera.y,fn:()=>drawWorldEvent(e)});
- for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>{house(b);if(!reducedMotion)MWLife.smoke(ctx,(b.x+b.w)*TILE-camera.x-11,b.y*TILE-camera.y-18,lifeTime(),hash(b.x,b.y,314),isNight());}});
+ for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,fn:()=>{const art=house(b);if(!reducedMotion){const c=art?art.chimney:{x:(b.x+b.w)*TILE-camera.x-11,y:b.y*TILE-camera.y-18};if(c)MWLife.smoke(ctx,c.x,c.y,lifeTime(),hash(b.x,b.y,314),isNight());}}});
  for(const p of adventureSites(x0,y0,x1,y1))drawable.push({y:(p.y+.8)*TILE-camera.y,fn:()=>drawAdventure(p)});
  if(!MW.isCave(hero.tx,hero.ty))for(const a of MWLife.wildlifeIn(MW,x0,y0,x1,y1,last,isNight(),hero.x,hero.y,zone,reducedMotion))drawable.push({y:a.y-camera.y,fn:()=>MWLife.drawWildlife(ctx,a,a.x-camera.x,a.y-camera.y)});
  for(const mon of visibleWilds())drawable.push({y:wildPosition(mon).y,fn:()=>drawWild(mon)});
