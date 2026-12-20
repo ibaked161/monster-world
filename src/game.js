@@ -450,7 +450,7 @@ function wildPosition(mon){
  const m=MWLife.wildMotion(mon,lifeTime(),isNight(),reducedMotion,near);
  let dx=m.dx,dy=m.dy,face=m.face;
  // Catchable Weedmons keep their stable spawn IDs, but can walk one clear grass tile away.
- if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!mon.rumor&&!MW.isCave(mon.x,mon.y)){
+ if(m.mode==='roam'&&m.travel>0&&!mon.boss&&!mon.bounty&&!mon.rumor&&!mon.nest&&!MW.isCave(mon.x,mon.y)){
   const cycle=Math.floor((lifeTime()+MWLife.hash(mon.x,mon.y,317)*9700)/10500),route=wanderRoute(mon,cycle);
   if(route){const r=routeAt(route,m.travel);dx=r.dx*TILE;dy=r.dy*TILE;if(r.sx)face=(r.sx>0)!==m.returning?-1:1;}
  }
@@ -471,11 +471,19 @@ function visibleWilds(){
  const y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  const now=Date.now();
  for(const [key,until] of cooldowns)if(until<=now)cooldowns.delete(key);
- const list=MWMonsters.wilds(MW,x0,y0,x1,y1,{boss:MonsterUI.bossActive(),night:isNight(),weather:weatherAt(hero.tx,hero.ty),shinySeed:Math.floor(Date.now()/600000)%997});
+ const list=MWMonsters.wilds(MW,x0,y0,x1,y1,{boss:MonsterUI.bossActive(),night:isNight(),weather:weatherAt(hero.tx,hero.ty),shinySeed:Math.floor(Date.now()/600000)%997,day:MW.isCave(hero.tx,hero.ty)?undefined:Math.floor(Date.now()/86400000)});
  const g=caveGuard();if(g&&g.x>=x0&&g.x<=x1&&g.y>=y0&&g.y<=y1)list.push(g);
  if(!MW.isCave(hero.tx,hero.ty))for(const r of MonsterUI.getState().rumors||[])if(r.x>=x0&&r.x<=x1&&r.y>=y0&&r.y<=y1)list.push({key:'r'+r.key,rumorKey:r.key,rumor:true,species:r.species,level:r.level,x:r.x,y:r.y,biome:cell(r.x,r.y).biome});
  if(!MW.isCave(hero.tx,hero.ty))for(const b of MonsterUI.getState().bounties)if(b.x>=x0&&b.x<=x1&&b.y>=y0&&b.y<=y1)list.push({key:'b'+b.key,bountyKey:b.key,bounty:true,title:b.title,species:b.species,level:b.level,x:b.x,y:b.y,biome:cell(b.x,b.y).biome});
  return list.filter(mon=>!cooldowns.has(mon.key)&&!(mon.x===hero.tx&&mon.y===hero.ty&&!pendingAction));
+}
+// Nest am Boden: Ring aus Zweigen und Stroh mit ein paar Eiern
+function drawNest(n){
+ const cx=(n.x+.5)*TILE-camera.x,cy=(n.y+.75)*TILE-camera.y,rx=TILE*2.6,ry=TILE*1.5;
+ ctx.fillStyle='#8a6a3a33';ctx.beginPath();ctx.ellipse(cx,cy,rx+4,ry+3,0,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<34;i++){const a=i/34*Math.PI*2,h=hash(n.x+i,n.y,911),x=cx+Math.cos(a)*rx*(.92+h*.12),y=cy+Math.sin(a)*ry*(.92+h*.12),l=5+h*5,t=a+1.2+h;
+  ctx.strokeStyle=i%3?'#7a5530':'#b08a52';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-Math.cos(t)*l/2,y-Math.sin(t)*l/2);ctx.lineTo(x+Math.cos(t)*l/2,y+Math.sin(t)*l/2);ctx.stroke();}
+ for(let i=0;i<3;i++){const ex=cx+TILE*1.7+i*5-5,ey=cy-TILE*.5+(i%2)*4;ctx.fillStyle='#f4ead2';ctx.beginPath();ctx.ellipse(ex,ey,3,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c9b48a';ctx.fillRect(Math.round(ex-1),Math.round(ey),2,1);}
 }
 function drawWild(mon){
  const p=wildPosition(mon),img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species),sp=MWMonsters.SPECIES[mon.species],size=wildSize(mon);
@@ -503,6 +511,7 @@ function drawWild(mon){
  if(sp.legendary)bubble(p.x,p.y-size-2,'✦','#ffe58d');else if(sp.elite)bubble(p.x,p.y-size-2,'✦','#c8a9ff');
  if(mon.bounty)bubble(p.x,p.y-size-2,'$','#ff8a5c');
  if(mon.rumor)bubble(p.x,p.y-size-2,'★','#ffd36a');
+ if(mon.alpha)bubble(p.x,p.y-size-2,'♛','#e8c46a');
 }
 function sparkles(x0,y0,x1,y1){
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -867,6 +876,7 @@ function draw(){
  drawPuddles(x0,y0,x1,y1);
  sparkles(x0,y0,x1,y1);
  footprints=footprints.filter(f=>last-f.at<7500);
+ if(!indoor&&!MW.isCave(hero.tx,hero.ty))for(const n of MWMonsters.nestsIn(MW,x0,y0,x1,y1,Math.floor(Date.now()/86400000)))drawNest(n);
  for(const f of footprints)MWLife.footprint(ctx,(f.x+.5)*TILE-camera.x,(f.y+.5)*TILE-camera.y,f.dir,f.zone,last-f.at);
  for(const n of MW.npcsIn(x0,y0,x1,y1))if(n.role!=='villager')drawable.push({y:npcPosition(n).y,fn:()=>drawNpc(n)});
  for(const a of updateAgents())if(!a.inside&&a.x>=x0-1&&a.x<=x1+1&&a.y>=y0-1&&a.y<=y1+1)drawable.push({y:(a.y+.8)*TILE-camera.y,fn:()=>drawAgent(a)});

@@ -193,3 +193,11 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
  assert.ok(M.normalize({version:1,team:[{id:1,species:'hainfenn',level:999,hp:1,xp:0}]}).team[0].level===250);
  console.log('Level 250 OK');
 }
+{ // Nester
+ const assert=require('assert'),MW=require('../src/world.js'),M=require('../src/monsters.js');
+ const day=20000,ns=M.nestsIn(MW,-300,-300,700,700,day);assert.ok(ns.length>3);
+ const n=ns.find(x=>M.wilds(MW,x.x-6,x.y-6,x.x+6,x.y+6,{day}).filter(m=>m.nest===x.key).length>=3);assert.ok(n,'a nest has a group');
+ const g=M.wilds(MW,n.x-6,n.y-6,n.x+6,n.y+6,{day}).filter(m=>m.nest===n.key);assert.ok(g.some(m=>m.alpha));
+ assert.notDeepEqual(M.nestsIn(MW,-300,-300,700,700,day+1).map(x=>x.key+x.x),ns.map(x=>x.key+x.x));
+ console.log('Nests OK');
+}

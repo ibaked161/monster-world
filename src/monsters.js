@@ -919,6 +919,25 @@ const SPAWN_POOLS=Object.fromEntries(Object.entries(POOLS).map(([area,ids])=>[ar
  elite:ids.filter(id=>SPECIES[id].elite),
  legendary:ids.filter(id=>SPECIES[id].legendary)
 }]));
+/* Weedmon-Nester: jeden Tag liegen in manchen 120er-Regionen Nester mit einer Gruppe derselben Art (Shiny-Chance 4 % statt 1 %) */
+const NEST_REGION=120;
+function nestsIn(world,x0,y0,x1,y1,day){
+ const out=[];
+ for(let ry=Math.floor((y0-4)/NEST_REGION);ry<=Math.floor((y1+4)/NEST_REGION);ry++)for(let rx=Math.floor((x0-4)/NEST_REGION);rx<=Math.floor((x1+4)/NEST_REGION);rx++){
+  if(world.hash(rx+day*13,ry,901)>=0.45)continue;
+  const x=rx*NEST_REGION+12+Math.floor(world.hash(rx,ry+day*7,902)*(NEST_REGION-24)),y=ry*NEST_REGION+12+Math.floor(world.hash(rx+day*3,ry,903)*(NEST_REGION-24));
+  if(x<x0-4||x>x1+4||y<y0-4||y>y1+4)continue;
+  if(world.isCave(x,y)||world.cell(x,y).settlement||world.cell(x,y).object||!world.walk(x,y)||world.terrain(x,y)!==world.T.GRASS)continue;
+  if(Math.abs(x-world.START.x)+Math.abs(y-world.START.y)<40)continue;
+  const area=(world.isHomeLook||world.isHome)(x,y)?world.region(x,y):world.biome(x,y),pool=SPAWN_POOLS[area]||SPAWN_POOLS.default;
+  const level=clamp(2+Math.floor((Math.abs(x-world.START.x)+Math.abs(y-world.START.y))/24),2,70);
+  const normal=pool.byLevel[level]||(pool.byLevel[level]=pool.normal.filter(id=>SPECIES[id].minLevel<=level));
+  const choices=normal.length?normal:pool.old;if(!choices.length)continue;
+  out.push({key:'n'+day+':'+rx+','+ry,x,y,species:choices[Math.floor(world.hash(rx,ry,904+day)*choices.length)],level,area});
+ }
+ return out;
+}
+const NEST_SPOTS=[[0,0],[2,0],[-2,1],[1,2],[-1,-2],[2,-2],[-2,-1],[0,3],[3,1]];
 function wilds(world,x0,y0,x1,y1,options={}){
  const RAIN=['teichkroet','schleimschneck','blubbi','teichkroet','sumpflurch','flossling'],STORM=['zitterigel','funkenfalter','zitterigel','donnerigel','sturmling','sturmling'];
  const result=[], used=new Set();
@@ -930,6 +949,11 @@ function wilds(world,x0,y0,x1,y1,options={}){
  };
  if(options.boss)push(BOSS.x,BOSS.y,BOSS.species,BOSS.level,{key:BOSS.key,boss:true});
  for(const mon of fixed)push(mon.x,mon.y,mon.species,mon.level);
+ if(options.day!==undefined)for(const n of nestsIn(world,x0,y0,x1,y1,options.day)){
+  const count=5+Math.floor(world.hash(n.x,n.y,905)*4);
+  for(let i=0;i<count;i++){const [dx,dy]=NEST_SPOTS[i];const evo=SPECIES[n.species].evolve;const sp=i===0&&evo&&n.level+3>=evo.level?evo.into:n.species;
+   push(n.x+dx,n.y+dy,sp,n.level+(i===0?3:Math.floor(world.hash(n.x+i,n.y,906)*3)),{key:n.key+':'+i,nest:n.key,alpha:i===0,...(world.hash(n.x+i,n.y,907+(options.shinySeed||0))<0.04?{shiny:true}:{})});}
+ }
  const gap=8;
  for(let by=Math.floor(y0/gap);by<=Math.floor(y1/gap);by++)for(let bx=Math.floor(x0/gap);bx<=Math.floor(x1/gap);bx++){
   if(world.hash(bx,by,71)<0.20)continue;
@@ -970,7 +994,7 @@ function areaWild(world,x,y,seed,rare){
 }
 /* Level-Bereich der wilden Weedmons rund um einen Ort (gleiche Formel wie beim Spawnen, Umkreis r Felder) */
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(2+Math.floor(Math.max(0,d-r)/24),2,70),clamp(4+Math.floor((d+r)/24),2,70)];}
-const api={wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

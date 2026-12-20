@@ -155,6 +155,10 @@ In weiter entfernten Dörfern und Städten erzählen manche Leute (ca. 1 von 5, 
 
 Das Höchstlevel aller Weedmons ist **250**. In der Weedmon-Box gibt es den Reiter **✦ Shinys**, der alle schillernden Weedmons zeigt.
 
+### Weedmon-Nester
+
+Jeden Tag liegen an anderen Stellen der Welt Nester (Ring aus Zweigen mit Eiern). Dort lebt eine Gruppe von 5–8 Weedmons derselben Art, angeführt von einem stärkeren, oft entwickelten Alpha-Tier (♛). Jedes Nest-Weedmon schillert mit 4 % Wahrscheinlichkeit (sonst 1 %).
+
 ## Orden & Titel
 
 Jede Stadt hat eine eigene Arena, jede Arena gibt einen eigenen Orden, insgesamt bis zu 5.000 im Spielstand. Für Meilensteine gibt es Titel und Belohnungen:
