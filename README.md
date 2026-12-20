@@ -181,6 +181,10 @@ Kai will der beste Trainer des Landes werden und taucht zu Meilensteinen plötzl
 - **Einrichten:** 10 Dekos (Blumenbeet, Wimpel, Bank, Laterne, Pilzring, Obstbaum, Weedmon-Hütte, Brunnen, Teich, Statue) frei platzieren; Rückgabe für den halben Preis.
 - **Bewohner:** Weedmons aus der Box ziehen ein und laufen im Garten herum. Beim ersten Besuch am Tag wächst ihre Freundschaft.
 
+### Apps anordnen
+
+Lange auf ein App-Symbol drücken: Die Symbole wackeln wie beim echten Handy und lassen sich per Ziehen umsortieren. „Fertig“ (oder ein Tipp daneben) beendet den Modus, „Standard“ stellt die ursprüngliche Reihenfolge wieder her. Die Anordnung bleibt gespeichert.
+
 ### Tagesbonus & Statistik
 
 📅 **Tagesbonus:** Einmal am Tag abholen (öffnet sich beim Start automatisch). Tag 1–6: 300 Taler, 5 Fangsteine, 3 Supertränke, 800 Taler, 3 Supersteine, 2 Sternbonbons – Tag 7: 2500 Taler, 3 Sternbonbons und ein seltenes Ei (25 % Shiny). Wer einen Tag auslässt, beginnt wieder bei Tag 1.

@@ -561,3 +561,14 @@ img{-webkit-user-drag:none}
 .st-tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:9px 10px;border-radius:12px;background:#0000000a}.st-tile span{grid-row:span 2;font-size:20px}.st-tile strong{font-size:15px}.st-tile small{font-size:10.5px;opacity:.75}
 .st-mon{display:flex;align-items:center;gap:10px;margin:6px 14px;padding:8px 10px;border-radius:14px;background:#0000000a}.st-mon img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated}.st-mon strong{display:block;font-size:15px}.st-mon small{display:block;font-size:11px;opacity:.75}
 .st-bars{display:flex;flex-direction:column;gap:6px;padding:4px 14px 14px}.st-bar{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;font-size:12px}.st-bar i{display:block;height:12px;border-radius:6px}.st-bar b{text-align:right}
+.phone-home.editing .app-icon>span{animation:appWiggle .28s ease-in-out infinite alternate}
+.phone-home.editing .app-icon:nth-child(2n)>span{animation-delay:-.14s}
+@keyframes appWiggle{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.phone-home.editing .app-icon{touch-action:none}
+.app-icon{-webkit-touch-callout:none}
+.app-hole{opacity:.25}
+.app-ghost{position:fixed;z-index:99;pointer-events:none;transform:scale(1.12);opacity:.95;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;font-size:11px;font-weight:600}
+.app-ghost>span{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 24px #0006}
+.edit-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#000a;backdrop-filter:blur(6px);color:#fff;font-size:11px}
+.edit-bar button{padding:6px 12px;border-radius:999px;border:0;background:#ffffff26;color:#fff;font-weight:800;font-size:12px;min-height:0;box-shadow:none}
+.edit-bar button[data-p=editdone]{background:#3f9b5a}

@@ -30,7 +30,7 @@ const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));retur
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
 function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
-function close(){overlay.hidden=true;Game.updateLocation();}
+function close(){editMode=false;overlay.hidden=true;Game.updateLocation();}
 /* ---------- Einstellungen: Design + Cloud ---------- */
 const THEMES=[
  {id:'hell',name:'Hell',text:'Standard',sw:['#f4f1ea','#2f6b55','#1d2420']},
@@ -91,9 +91,13 @@ function settingsApp(){
 }
 function bar(title,extra=''){return '<div class="app-bar"><button class="app-back" data-p="back" aria-label="Zurück">‹</button><strong>'+title+'</strong>'+extra+'</div>';}
 /* ---------- Home ---------- */
+/* App-Anordnung: lange auf ein Symbol drücken → Bearbeiten-Modus (wackeln), dann per Ziehen umsortieren */
+const ORDER_KEY='mw-apps-v1';let editMode=false,suppressClick=false;
+function appOrder(){let ids=[];try{ids=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');}catch{}const byId=new Map(APPS.map(a=>[a.id,a]));return [...ids.filter(id=>byId.has(id)).map(id=>byId.get(id)),...APPS.filter(a=>!ids.includes(a.id))];}
+function saveOrder(ids){try{localStorage.setItem(ORDER_KEY,JSON.stringify(ids));}catch{}}
 function home(){
  const s=S(),d=new Date();
- return '<div class="phone-home"><div class="home-clock"><strong>'+clock()+'</strong><span>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</span></div><p class="home-hello">Hallo '+esc(s.hero?.name||'Abenteurer')+'!</p><div class="app-grid">'+APPS.map(a=>'<button class="app-icon" data-app="'+a.id+'"><span style="background:'+a.color+'">'+a.icon+(a.id==='msg'&&unread()?'<b class="phone-badge">'+unread()+'</b>':'')+'</span>'+a.name+'</button>').join('')+'</div><div class="home-widget"><span>📍 '+esc(Game.region())+'</span><span>🪙 '+s.gold+'</span></div></div>';
+ return (editMode?'<div class="edit-bar"><button data-p="resetapps">Standard</button><span>Ziehen zum Verschieben</span><button data-p="editdone">Fertig</button></div>':'')+'<div class="phone-home'+(editMode?' editing':'')+'"><div class="home-clock"><strong>'+clock()+'</strong><span>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</span></div><p class="home-hello">Hallo '+esc(s.hero?.name||'Abenteurer')+'!</p><div class="app-grid">'+appOrder().map(a=>'<button class="app-icon" data-app="'+a.id+'"><span style="background:'+a.color+'">'+a.icon+(a.id==='msg'&&unread()?'<b class="phone-badge">'+unread()+'</b>':'')+'</span>'+a.name+'</button>').join('')+'</div><div class="home-widget"><span>📍 '+esc(Game.region())+'</span><span>🪙 '+s.gold+'</span></div></div>';
 }
 /* ---------- Karte ---------- */
 function places(){
@@ -415,10 +419,40 @@ function render(){
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
+(function appDrag(){
+ let timer=0,drag=null,start=null;
+ const grid=()=>screenEl.querySelector('.app-grid');
+ const enter=()=>{editMode=true;suppressClick=true;navigator.vibrate?.(30);const top=screenEl.scrollTop;render();screenEl.scrollTop=top;};
+ screenEl.addEventListener('pointerdown',e=>{
+  const ic=e.target.closest('.app-icon');if(!ic||app!=='home')return;start={x:e.clientX,y:e.clientY,id:ic.dataset.app};
+  if(editMode){beginDrag(e,ic);return;}
+  clearTimeout(timer);timer=setTimeout(()=>{enter();const n=grid()?.querySelector('[data-app="'+start.id+'"]');if(n)beginDrag(e,n);},480);
+ });
+ function beginDrag(e,ic){
+  e.preventDefault();const r=ic.getBoundingClientRect(),ghost=ic.cloneNode(true);ghost.classList.add('app-ghost');
+  ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';ghost.style.width=r.width+'px';document.body.appendChild(ghost);
+  ic.classList.add('app-hole');drag={ic,ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+ }
+ window.addEventListener('pointermove',e=>{
+  if(start&&!drag&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)clearTimeout(timer);
+  if(!drag)return;e.preventDefault();drag.moved=true;
+  drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+  drag.ghost.style.display='none';const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.app-icon');drag.ghost.style.display='';
+  if(under&&under!==drag.ic&&under.parentElement===drag.ic.parentElement){const g=under.parentElement,kids=[...g.children];g.insertBefore(drag.ic,kids.indexOf(under)>kids.indexOf(drag.ic)?under.nextSibling:under);}
+ },{passive:false});
+ const end=()=>{clearTimeout(timer);start=null;if(!drag)return;drag.ghost.remove();drag.ic.classList.remove('app-hole');
+  if(drag.moved){suppressClick=true;saveOrder([...grid().querySelectorAll('.app-icon')].map(n=>n.dataset.app));}drag=null;};
+ window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+ screenEl.addEventListener('contextmenu',e=>{if(e.target.closest('.app-icon'))e.preventDefault();});
+})();
 overlay.addEventListener('click',e=>{
+ if(suppressClick){suppressClick=false;if(e.target.closest('.app-icon')){e.preventDefault();return;}}
  if(e.target===overlay){close();return;}
+ if(editMode&&app==='home'&&!e.target.closest('.edit-bar')){if(!e.target.closest('.app-icon')){editMode=false;render();}return;}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const p=b.dataset.p;
+ if(p==='editdone'){editMode=false;render();return;}
+ if(p==='resetapps'){saveOrder([]);render();return;}
  if(b.dataset.app==='home'){close();window.MWHome?.open();return;}
  if(b.dataset.app){adventureSite=null;adventureMsg='';app=b.dataset.app;detail=null;photoView=null;itemPick=null;itemMsg='';tradeMode='';tradeMsg='';cloudMsg='';render();if(app==='rank')loadRank();if(app==='trade'&&S().trades.length)tradeRun(()=>checkTrades(true));return;}
  if(b.dataset.photo){const [k,v]=b.dataset.photo.split(':'),p=loadPhotos();photoView=k==='s'?{...p.species[v],species:[v]}:p.recent[+v];render();return;}

@@ -55,6 +55,8 @@
 .phone.t-dunkel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-dunkel .mq-box,.phone.t-dunkel .mq-box .mq-prog span,.phone.t-dunkel .mq-box .mq-prog strong{color:#cdd3d1!important}
 .phone.t-dunkel .chat .bubble:not(.me) small{color:#848987!important}
+.phone.t-dunkel .app-ghost{color:#141414}
+.phone.t-dunkel .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -111,6 +113,8 @@
 .phone.t-nacht /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-nacht .mq-box,.phone.t-nacht .mq-box .mq-prog span,.phone.t-nacht .mq-box .mq-prog strong{color:#c3c9dd!important}
 .phone.t-nacht .chat .bubble:not(.me) small{color:#6574a8!important}
+.phone.t-nacht .app-ghost{color:#0f111a}
+.phone.t-nacht .app-ghost>span{box-shadow:0 10px 24px #e5e7f066}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -192,6 +196,8 @@
 .phone.t-sakura .home-res button span{color:#301d24}
 .phone.t-sakura .home-res button small{color:#885165}
 .phone.t-sakura .home-res button.on{background:#f1d6e1;border-color:#8a3a5c}
+.phone.t-sakura .app-ghost{color:#ffffff}
+.phone.t-sakura .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -273,6 +279,8 @@
 .phone.t-ozean .home-res button span{color:#1d2a30}
 .phone.t-ozean .home-res button small{color:#517788}
 .phone.t-ozean .home-res button.on{background:#d6e7f1;border-color:#3a6d8a}
+.phone.t-ozean .app-ghost{color:#ffffff}
+.phone.t-ozean .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -354,6 +362,8 @@
 .phone.t-retro .home-res button span{color:#0f380f}
 .phone.t-retro .home-res button small{color:#306230}
 .phone.t-retro .home-res button.on{background:#9bbc0f;border-color:#306230}
+.phone.t-retro .app-ghost{color:#c8da8a}
+.phone.t-retro .app-ghost>span{box-shadow:0 10px 24px #0f380f66}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -435,6 +445,8 @@
 .phone.t-lavendel .home-res button span{color:#251d30}
 .phone.t-lavendel .home-res button small{color:#695188}
 .phone.t-lavendel .home-res button.on{background:#e2d6f1;border-color:#5d3a8a}
+.phone.t-lavendel .app-ghost{color:#ffffff}
+.phone.t-lavendel .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -516,6 +528,8 @@
 .phone.t-sonne .home-res button span{color:#302a1d}
 .phone.t-sonne .home-res button small{color:#887551}
 .phone.t-sonne .home-res button.on{background:#f1e8d6;border-color:#8a6f3a}
+.phone.t-sonne .app-ghost{color:#ffffff}
+.phone.t-sonne .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -597,6 +611,8 @@
 .phone.t-minze .home-res button span{color:#1d3029}
 .phone.t-minze .home-res button small{color:#518874}
 .phone.t-minze .home-res button.on{background:#d6f1e7;border-color:#3a8a6d}
+.phone.t-minze .app-ghost{color:#ffffff}
+.phone.t-minze .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -653,6 +669,8 @@
 .phone.t-gold /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-gold .mq-box,.phone.t-gold .mq-box .mq-prog span,.phone.t-gold .mq-box .mq-prog strong{color:#d6d2cb!important}
 .phone.t-gold .chat .bubble:not(.me) small{color:#958b78!important}
+.phone.t-gold .app-ghost{color:#171512}
+.phone.t-gold .app-ghost>span{box-shadow:0 10px 24px #edebe866}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -709,6 +727,8 @@
 .phone.t-aurora /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-aurora .mq-box,.phone.t-aurora .mq-box .mq-prog span,.phone.t-aurora .mq-box .mq-prog strong{color:#c2dede!important}
 .phone.t-aurora .chat .bubble:not(.me) small{color:#63abab!important}
+.phone.t-aurora .app-ghost{color:#0e1b1b}
+.phone.t-aurora .app-ghost>span{box-shadow:0 10px 24px #e4f1f166}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -765,6 +785,8 @@
 .phone.t-cyber /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-cyber .mq-box,.phone.t-cyber .mq-box .mq-prog span,.phone.t-cyber .mq-box .mq-prog strong{color:#d6c0e1!important}
 .phone.t-cyber .chat .bubble:not(.me) small{color:#965db1!important}
+.phone.t-cyber .app-ghost{color:#170d1c}
+.phone.t-cyber .app-ghost>span{box-shadow:0 10px 24px #ede3f266}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -821,6 +843,8 @@
 .phone.t-smaragd /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-smaragd .mq-box,.phone.t-smaragd .mq-box .mq-prog span,.phone.t-smaragd .mq-box .mq-prog strong{color:#c2decd!important}
 .phone.t-smaragd .chat .bubble:not(.me) small{color:#63ab7f!important}
+.phone.t-smaragd .app-ghost{color:#0e1b13}
+.phone.t-smaragd .app-ghost>span{box-shadow:0 10px 24px #e4f1e966}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -902,6 +926,8 @@
 .phone.t-marmor .home-res button span{color:#242629}
 .phone.t-marmor .home-res button small{color:#666b73}
 .phone.t-marmor .home-res button.on{background:#bac3cf;border-color:#374150}
+.phone.t-marmor .app-ghost{color:#ffffff}
+.phone.t-marmor .app-ghost>span{box-shadow:0 10px 24px #00000066}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -958,6 +984,8 @@
 .phone.t-amethyst /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-amethyst .mq-box,.phone.t-amethyst .mq-box .mq-prog span,.phone.t-amethyst .mq-box .mq-prog strong{color:#d4c2de!important}
 .phone.t-amethyst .chat .bubble:not(.me) small{color:#8f63ab!important}
+.phone.t-amethyst .app-ghost{color:#160e1b}
+.phone.t-amethyst .app-ghost>span{box-shadow:0 10px 24px #ece4f166}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -1014,6 +1042,8 @@
 .phone.t-glut /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-glut .mq-box,.phone.t-glut .mq-box .mq-prog span,.phone.t-glut .mq-box .mq-prog strong{color:#d9cbc8!important}
 .phone.t-glut .chat .bubble:not(.me) small{color:#9c7971!important}
+.phone.t-glut .app-ghost{color:#181211}
+.phone.t-glut .app-ghost>span{box-shadow:0 10px 24px #eee8e766}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -1070,6 +1100,8 @@
 .phone.t-graphit /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
 .phone .chat .bubble:not(.me),.phone.t-graphit .mq-box,.phone.t-graphit .mq-box .mq-prog span,.phone.t-graphit .mq-box .mq-prog strong{color:#d0d0d0!important}
 .phone.t-graphit .chat .bubble:not(.me) small{color:#878787!important}
+.phone.t-graphit .app-ghost{color:#141414}
+.phone.t-graphit .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
@@ -1268,6 +1300,9 @@
 #monsterOverlay.t-dunkel .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-dunkel .st-tile{background:#0000000a}
 #monsterOverlay.t-dunkel .st-mon{background:#0000000a}
+#monsterOverlay.t-dunkel .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-dunkel .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-dunkel .edit-bar button[data-p=editdone]{background:#67736b}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1466,6 +1501,9 @@
 #monsterOverlay.t-nacht .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-nacht .st-tile{background:#0000000a}
 #monsterOverlay.t-nacht .st-mon{background:#0000000a}
+#monsterOverlay.t-nacht .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-nacht .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-nacht .edit-bar button[data-p=editdone]{background:#3f599b}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -1664,6 +1702,9 @@
 #monsterOverlay.t-sakura .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-sakura .st-tile{background:#0000000a}
 #monsterOverlay.t-sakura .st-mon{background:#0000000a}
+#monsterOverlay.t-sakura .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-sakura .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-sakura .edit-bar button[data-p=editdone]{background:#9b3f66}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -1862,6 +1903,9 @@
 #monsterOverlay.t-ozean .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-ozean .st-tile{background:#0000000a}
 #monsterOverlay.t-ozean .st-mon{background:#0000000a}
+#monsterOverlay.t-ozean .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-ozean .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-ozean .edit-bar button[data-p=editdone]{background:#3f859b}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2060,6 +2104,9 @@
 #monsterOverlay.t-retro .dl-day.big{background:linear-gradient(135deg,#9bbc0f,#6f941a)}
 #monsterOverlay.t-retro .st-tile{background:#0f380f0a}
 #monsterOverlay.t-retro .st-mon{background:#0f380f0a}
+#monsterOverlay.t-retro .edit-bar{background:#0f380faa;color:#c8da8a}
+#monsterOverlay.t-retro .edit-bar button{background:#c8da8a26;color:#c8da8a}
+#monsterOverlay.t-retro .edit-bar button[data-p=editdone]{background:#306230}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2258,6 +2305,9 @@
 #monsterOverlay.t-lavendel .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-lavendel .st-tile{background:#0000000a}
 #monsterOverlay.t-lavendel .st-mon{background:#0000000a}
+#monsterOverlay.t-lavendel .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-lavendel .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-lavendel .edit-bar button[data-p=editdone]{background:#673f9b}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2456,6 +2506,9 @@
 #monsterOverlay.t-sonne .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-sonne .st-tile{background:#0000000a}
 #monsterOverlay.t-sonne .st-mon{background:#0000000a}
+#monsterOverlay.t-sonne .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-sonne .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-sonne .edit-bar button[data-p=editdone]{background:#9b763f}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -2654,6 +2707,9 @@
 #monsterOverlay.t-minze .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-minze .st-tile{background:#0000000a}
 #monsterOverlay.t-minze .st-mon{background:#0000000a}
+#monsterOverlay.t-minze .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-minze .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-minze .edit-bar button[data-p=editdone]{background:#3f9b7f}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -2852,6 +2908,9 @@
 #monsterOverlay.t-gold .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-gold .st-tile{background:#0000000a}
 #monsterOverlay.t-gold .st-mon{background:#0000000a}
+#monsterOverlay.t-gold .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-gold .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-gold .edit-bar button[data-p=editdone]{background:#9b7c3f}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3050,6 +3109,9 @@
 #monsterOverlay.t-aurora .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-aurora .st-tile{background:#0000000a}
 #monsterOverlay.t-aurora .st-mon{background:#0000000a}
+#monsterOverlay.t-aurora .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-aurora .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-aurora .edit-bar button[data-p=editdone]{background:#3f9b90}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3248,6 +3310,9 @@
 #monsterOverlay.t-cyber .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-cyber .st-tile{background:#0000000a}
 #monsterOverlay.t-cyber .st-mon{background:#0000000a}
+#monsterOverlay.t-cyber .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-cyber .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-cyber .edit-bar button[data-p=editdone]{background:#9b3f92}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3446,6 +3511,9 @@
 #monsterOverlay.t-smaragd .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-smaragd .st-tile{background:#0000000a}
 #monsterOverlay.t-smaragd .st-mon{background:#0000000a}
+#monsterOverlay.t-smaragd .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-smaragd .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-smaragd .edit-bar button[data-p=editdone]{background:#3f9b5e}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -3644,6 +3712,9 @@
 #monsterOverlay.t-marmor .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-marmor .st-tile{background:#0000000a}
 #monsterOverlay.t-marmor .st-mon{background:#0000000a}
+#monsterOverlay.t-marmor .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-marmor .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-marmor .edit-bar button[data-p=editdone]{background:#686c72}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -3842,6 +3913,9 @@
 #monsterOverlay.t-amethyst .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-amethyst .st-tile{background:#0000000a}
 #monsterOverlay.t-amethyst .st-mon{background:#0000000a}
+#monsterOverlay.t-amethyst .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-amethyst .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-amethyst .edit-bar button[data-p=editdone]{background:#783f9b}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -4040,6 +4114,9 @@
 #monsterOverlay.t-glut .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-glut .st-tile{background:#0000000a}
 #monsterOverlay.t-glut .st-mon{background:#0000000a}
+#monsterOverlay.t-glut .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-glut .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-glut .edit-bar button[data-p=editdone]{background:#9b553f}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -4238,3 +4315,6 @@
 #monsterOverlay.t-graphit .dl-day.big{background:linear-gradient(135deg,#ffe7a8,#f6c56a)}
 #monsterOverlay.t-graphit .st-tile{background:#0000000a}
 #monsterOverlay.t-graphit .st-mon{background:#0000000a}
+#monsterOverlay.t-graphit .edit-bar{background:#000000aa;color:#ffffff}
+#monsterOverlay.t-graphit .edit-bar button{background:#ffffff26;color:#ffffff}
+#monsterOverlay.t-graphit .edit-bar button[data-p=editdone]{background:#6a6c70}
