@@ -116,17 +116,22 @@ function draw(ctx,room,opts={}){
  const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
  const w=room.w*TILE,h=room.h*TILE,stone=room.palette==='stone',wood=room.palette==='walnut'?['#79543e','#896149','#9d7355']:room.palette==='honey'?['#bd9665','#cdaa76','#d6b883']:['#a77b51','#b88e61','#c59b6c'];
  const floor=stone?['#67626a','#77717a','#827c85']:wood;
+ const art=root.MWInteriorArt,hdShell=art?.shell(ctx,room);
+ if(!hdShell){
  R(0,0,w,h,'#332c34');R(2,2,w-4,h-4,'#533d36');R(TILE,TILE,w-2*TILE,h-TILE,floor[1]);
  for(let y=1;y<room.h-1;y++)for(let x=1;x<room.w-1;x++){if(root.MWTerrainArt?.drawNamed(ctx,root.MWTerrainArt.roomMaterial(room.palette),x,y,x*TILE,y*TILE,TILE))continue;const c=floor[(x*17+y*7+(x*y)%5)%floor.length];R(x*TILE,y*TILE,TILE,TILE,c);if(stone){R(x*TILE,y*TILE,TILE,1,'#595760');R(x*TILE+(y%2?7:0),y*TILE,1,TILE,'#595760');}else{R(x*TILE,y*TILE,TILE,1,'#795941');if((x+y)%3===0)R(x*TILE+3,y*TILE+5,9,1,'#a47c56');}}
  const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':room.kind==='shop'?'#d9b786':'#cfae88';
  R(3,3,w-6,13,'#5a443b');R(5,3,w-10,9,wall);R(4,12,w-8,3,'#765848');
  for(let y=16;y<h;y+=16){R(3,y,10,16,wall);R(13,y,3,16,'#6d5044');R(w-13,y,10,16,wall);R(w-16,y,3,16,'#6d5044');}
+ }
  // Two windows, curtains, baseboard, a patterned rug and a clearly lit exit.
- if(!stone){for(const x of [25,w-39]){R(x,3,14,9,'#503a33');R(x+2,4,10,6,'#93c4d2');R(x+6,4,1,6,'#e6d9aa');R(x,3,2,9,'#8e5853');R(x+12,3,2,9,'#8e5853');}}
+ if(!art?.windows(ctx,room)&&!stone){for(const x of [25,w-39]){R(x,3,14,9,'#503a33');R(x+2,4,10,6,'#93c4d2');R(x+6,4,1,6,'#e6d9aa');R(x,3,2,9,'#8e5853');R(x+12,3,2,9,'#8e5853');}}
  const rugX=(Math.floor(room.w/2)-1)*16,rugY=room.kind==='arena'?39:48,rugH=room.kind==='arena'?32:24;
+ if(!art?.carpet(ctx,room,rugX,rugY,48,rugH)){
  R(rugX,rugY,48,rugH,'#5b3e50');R(rugX+2,rugY+2,44,rugH-4,stone?'#75658b':room.kind==='heal'?'#729e8f':room.kind==='ownhome'&&room.tier>=3?'#367a73':'#a65751');R(rugX+4,rugY+4,40,rugH-8,stone?'#9782ad':room.kind==='heal'?'#9bc7b5':room.kind==='ownhome'&&room.tier>=3?'#6da89c':'#c37c5f');
  for(let i=8;i<43;i+=8){R(rugX+i,rugY+5,2,2,'#e8c38b');R(rugX+i,rugY+rugH-7,2,2,'#e8c38b');}
- const ex=room.exit.x*16;R(16,h-16,w-32,16,'#4e3634');R(ex-2,h-16,20,16,'#2c252b');R(ex,h-16,16,16,'#e9c78e');R(ex+2,h-14,12,10,'#b38857');R(ex+5,h-5,6,2,'#f8e6ab');
+ }
+ if(!hdShell){const ex=room.exit.x*16;R(16,h-16,w-32,16,'#4e3634');R(ex-2,h-16,20,16,'#2c252b');R(ex,h-16,16,16,'#e9c78e');R(ex+2,h-14,12,10,'#b38857');R(ex+5,h-5,6,2,'#f8e6ab');}
  const drawn=[];
  for(const e of room.entities){
   if(e.type==='exit')continue;
@@ -134,7 +139,7 @@ function draw(ctx,room,opts={}){
   if(e.action==='loot'&&claimed&&e.type!=='chest')continue;
   if(e.type==='npc'||e.type==='monster'){drawn.push({y:y+13,draw:()=>opts.drawActor?.(e,x+8,y+13)});continue;}
   drawn.push({y:y+eh-2,draw:()=>{
-   switch(e.type){
+   if(!art?.entity(ctx,e,claimed))switch(e.type){
     case 'bed':case 'clinicbed':R(x+1,y+1,ew-2,eh-1,'#553c32');R(x+3,y+3,ew-6,eh-5,'#e6d9bd');R(x+4,y+4,ew-8,8,'#faf1de');R(x+3,y+13,ew-6,eh-16,e.type==='clinicbed'?'#76a99b':'#8c5160');R(x+3,y+eh-6,ew-6,2,'#edc589');break;
     case 'shelf':case 'cabinet':R(x+1,y+1,ew-2,14,'#5d4031');R(x+3,y+2,ew-6,10,'#956a45');for(let i=4;i<ew-4;i+=5){R(x+i,y+4,3,5,pick(['#e4b46a','#63918b','#ac675a'],((i+e.x)%3)/3));R(x+i,y+4,1,3,'#efe0b3');}R(x+2,y+10,ew-4,2,'#d3a76f');break;
     case 'table':R(x+2,y+3,ew-4,11,'#5a3b2c');R(x+1,y+1,ew-2,10,'#b68050');R(x+3,y+2,ew-6,1,'#e5b97d');R(x+ew/2-3,y+3,7,5,'#e8dbc4');R(x+ew/2-1,y+4,3,3,'#c87c52');break;
