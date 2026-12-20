@@ -384,7 +384,7 @@ let listScroll=0,restoreScroll=null;
 let dailyMsg='';
 function dailyApp(){
  const s=S(),st=M.dailyStatus(s),cur=st.claimed?st.index:st.index;
- const cells=M.DAILY.map((r,i)=>{const done=st.claimed?i<=st.index:i<st.index,now=!st.claimed&&i===st.index;return '<div class="dl-day'+(done?' done':'')+(now?' now':'')+(r.big?' big':'')+'"><small>Tag '+(i+1)+'</small><span>'+(done?'✅':r.big?'🎁':r.gold?'🪙':r.stones?'⚪':'🎀')+'</span><em>'+esc(r.text)+'</em></div>';}).join('');
+ const cells=M.DAILY.map((r,i)=>{const done=st.claimed?i<=st.index:i<st.index,now=!st.claimed&&i===st.index;const ink=r.big?' style="color:#3a2608 !important;opacity:1 !important"':'';return '<div class="dl-day'+(done?' done':'')+(now?' now':'')+(r.big?' big':'')+'"><small'+ink+'>Tag '+(i+1)+'</small><span>'+(done?'✅':r.big?'🎁':r.gold?'🪙':r.stones?'⚪':'🎀')+'</span><em'+ink+'>'+esc(r.text)+'</em></div>';}).join('');
  return bar('Tagesbonus','<span class="app-sub">Serie: '+(st.claimed?st.streak:st.streak)+' Tage</span>')
   +'<p class="app-note">Hol dir jeden Tag deinen Bonus ab. Am 7. Tag wartet die große Belohnung! '+(st.broken?'<strong>Du hast einen Tag verpasst – die Serie beginnt neu.</strong>':'')+'</p><div class="dl-grid">'+cells+'</div>'
   +(st.claimed?'<p class="app-note dl-ok">✅ Heute schon abgeholt. Komm morgen wieder!</p>':'<button class="mq-done dl-claim" data-p="dailyclaim">🎁 Tag '+(st.index+1)+' abholen</button>')
