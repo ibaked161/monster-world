@@ -312,7 +312,8 @@ function talk(arg){
   const hurt=[...state.team,...state.reserve].some(m=>m.hp<M.maxHP(m.species,m.level));
   const travel=[['box','📦 Weedmon-Box'],['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Weedmons sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
- }else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
+ }else if(npc.role==='collector'){renderCollector('Willkommen in meiner Sammlung! Jedes Weedmon hat eine Geschichte. Was hast du dabei?',npc);}
+ else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(npc.role==='photographer')renderPhotoJobs();
  else if(id==='tom'){
   const tips=['Wusstest du? Wasser ist stark gegen Feuer und Stein. Mein Blubbi gewinnt fast immer gegen Glutlinge!','Wenn ein wildes Weedmon nur noch wenig KP hat, kannst du es viel leichter fangen.','Hinter den Grenzen unseres Tals geht die Welt immer weiter. Die Straßen führen zu anderen Dörfern!','Luft-Weedmons haben Angst vor Stein. Mooskrabbs sind da super!','Mira verkauft Supersteine. Die fangen viel besser als normale!','Ganz im Norden liegt Schnee auf dem Frosthang. Dort leben Weedmons vom Typ Eis!','Im Süden gibt es die Glutsenke. Da ist der Boden so heiß, dass Glutferkel darin baden.','Elektro-Weedmons sind stark gegen Wasser und Luft, aber Stein hält ihre Blitze aus.'];
@@ -347,6 +348,7 @@ function openBuilding(kind,npc,settlement){
  if(kind==='arena'){openArena(settlement);return;}
  if(kind==='heal')talk(npc||'lina');
  else if(kind==='shop')renderShop('Willkommen im Laden!',npc||homeNpc('mira'),null);
+ else if(kind==='collector')renderCollector('Willkommen! Ich bin Sammler Bodo – zeig mir deine besonderen Weedmons!',npc||MW.collectorNpc());
 }
 function chestOpened(key){return state.opened.includes(key);}
 function openChest(key,level,guard){
@@ -360,13 +362,30 @@ function visit(s){const first=M.visit(state,s.key);if(first)setSave();return fir
 /* ---------- Shop ---------- */
 let shopNpc=null;
 let shopStock=null,shopTab='items';
-let sellConfirm=null,sellSort='price';
+let sellConfirm=null,sellSort='price',collectorNpc=null;
 function shopSellCards(){
  const list=[...state.reserve].sort(sellSort==='price'?(a,b)=>M.sellPrice(b)-M.sellPrice(a):(a,b)=>M.SPECIES[a.species].name.localeCompare(M.SPECIES[b.species].name,'de')||b.level-a.level);
  const rar=m=>{const s=M.SPECIES[m.species];return (m.shiny?'✦ Shiny · ':'')+(s.legendary?'Legendär':s.elite?'Selten':s.from?'Entwickelt':'Gewöhnlich');};
- return '<p class="inventory-line">🐾 Ich kaufe Weedmons aus deiner Box. Seltene, schillernde und starke zahlen sich aus! Team-Mitglieder und ★ Favoriten verkaufe ich nicht.</p>'
+ return '<p class="inventory-line">🐾 Ich kaufe Weedmons aus deiner Box. Seltene, schillernde und starke zahlen sich aus! Team-Mitglieder und ★ Favoriten kaufe ich nicht.</p>'
   +'<div class="sell-sort"><button data-action="sellsort" data-id="price" class="'+(sellSort==='price'?'on':'')+'">Wert</button><button data-action="sellsort" data-id="name" class="'+(sellSort==='name'?'on':'')+'">Name</button></div>'
   +(list.length?'<div class="item-list">'+list.map(m=>{const p=M.sellPrice(m),c=sellConfirm===m.id;return '<article class="item-card sell-card'+(m.shiny?' shiny':'')+'"><span class="sell-art">'+art(m.species,m.shiny?'shiny':'')+'</span><div><strong>'+(m.shiny?'✦ ':'')+esc(m.nick||M.SPECIES[m.species].name)+' <small>Lv '+m.level+'</small></strong><small>'+rar(m)+(state.home.residents.includes(m.id)?' · wohnt bei dir':'')+'</small></div><div class="buy">'+(m.fav?'<button disabled>★ Favorit</button>':'<button data-action="sellmon" data-id="'+m.id+'" class="'+(c?'confirm':'')+'">'+(c?'Sicher? '+p+' 🪙':p+' 🪙')+'</button>')+'</div></article>';}).join('')+'</div>':'<p class="inventory-line">Deine Box ist leer – Team-Weedmons kaufe ich nicht.</p>');
+}
+function collectorOffer(m){
+ const s=M.SPECIES[m.species];
+ if(s.legendary&&m.shiny)return 'Bei allen Sternen! Ein schillerndes legendäres Weedmon! Das ist ein echtes Sammlerstück. Bist du dir ganz sicher?';
+ if(s.legendary)return 'Unglaublich, ein legendäres Weedmon! So etwas bekomme ich nicht jeden Tag angeboten. Wirklich verkaufen?';
+ if(m.shiny)return 'Oh, diese Farben! Ein echtes Shiny! Das bekommt einen Ehrenplatz in meiner Sammlung. Wirklich verkaufen?';
+ if(s.meteorOnly)return 'Ein Weedmon aus dem Weltall! Faszinierend! Soll es bei mir einziehen?';
+ if(s.elite)return 'Ein seltenes Exemplar! Möchtest du es wirklich meiner Sammlung überlassen?';
+ return 'Das ist ein tolles Weedmon! Möchtest du es wirklich verkaufen?';
+}
+function renderCollector(greeting,npc){
+ if(npc){collectorNpc=npc;sellConfirm=null;}const who=collectorNpc||MW.collectorNpc();
+ show('collector',heading(esc(who.name),'🐾 Weedmon-Ankauf',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Zeig mir, was du mitgebracht hast!')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+shopSellCards());
+}
+function openExhibit(slot){
+ const list=(state.collectorStock||[]).slice(Math.max(0,Math.min(2,slot|0))*2,Math.max(0,Math.min(2,slot|0))*2+2);
+ show('exhibit',heading('Sammler Bodo','Vitrine',closeBtn)+(list.length?'<div class="item-list">'+list.map(m=>'<article class="item-card sell-card'+(m.shiny?' shiny':'')+'"><span class="sell-art">'+art(m.species,m.shiny?'shiny':'')+'</span><div><strong>'+esc(M.SPECIES[m.species].name)+' <small>Lv '+m.level+'</small></strong><small>'+(m.shiny?'✦ Shiny · ':'')+(M.SPECIES[m.species].legendary?'Legendär':'Teil von Bodos Sammlung')+'</small></div></article>').join('')+'</div>':'<p class="dialog-sub">Diese Vitrine hat noch Platz für neue Weedmons aus Bodos Ankauf.</p>'));
 }
 function shopPhoneCards(){
  const prev=id=>window.Phone?.cosmeticPreview?.(id)||'';
@@ -383,9 +402,9 @@ function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
  const village=shopNpc?.home&&!shopNpc.home.town;
  const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone'));
- const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button><button data-action="shoptab" data-id="sell" class="'+(shopTab==='sell'?'on':'')+'">🐾 Ankauf</button></nav>';
+ const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
- show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():!shopStock&&shopTab==='sell'?shopSellCards():items)+(who.kind==='nightshop'?eggCard():''));
+ show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
 function battleHP(mon,side){
@@ -818,10 +837,15 @@ content.addEventListener('click',event=>{
   else if(action==='goto'){const h=state.healers.find(x=>x.key===id);if(h){close();hooks.teleport?.(h.x,h.y,h.label);}}
   return;
  }
+ if(screen==='collector'){
+  if(action==='sellsort'){sellSort=id==='name'?'name':'price';sellConfirm=null;renderCollector();return;}
+  if(action==='sellmon'){const mid=+id,m=state.reserve.find(x=>x.id===mid);if(!m||m.fav){sellConfirm=null;renderCollector('Dieses Weedmon kaufe ich nicht.');return;}
+   if(sellConfirm!==mid){sellConfirm=mid;renderCollector(collectorOffer(m));return;}
+   sellConfirm=null;const got=M.sellMon(state,mid);if(got){setSave();renderCollector('Abgemacht! '+esc(M.SPECIES[m.species].name)+' bekommt einen Platz in meiner Sammlung. Hier sind '+got+' Taler.');}else renderCollector();return;
+  }return;
+ }
  if(screen==='shop'){
-  if(action==='shoptab'&&!shopStock&&['items','skins','phone','sell'].includes(id)){shopTab=id;sellConfirm=null;renderShop();return;}
-  if(action==='sellsort'){sellSort=id==='name'?'name':'price';sellConfirm=null;renderShop();return;}
-  if(action==='sellmon'){const mid=+id;if(sellConfirm!==mid){sellConfirm=mid;renderShop();return;}const m=state.reserve.find(x=>x.id===mid),nm=m&&M.SPECIES[m.species].name,p=M.sellPrice(m||{});sellConfirm=null;const got=M.sellMon(state,mid);if(got){setSave();renderShop('Abgemacht! '+esc(nm)+' kommt in gute Hände. Hier sind '+got+' Taler.');}else renderShop();return;}
+  if(action==='shoptab'&&!shopStock&&['items','skins','phone'].includes(id)){shopTab=id;renderShop();return;}
   if(action==='buycos'){const c=M.COSMETICS.find(x=>x.id===id);if(M.buyCosmetic(state,id)){setSave();renderShop('Eine ausgezeichnete Wahl! „'+esc(c.name)+'“ gehört jetzt dir. Du findest es im Handy unter Einstellungen.');}else renderShop('Das kannst du dir leider noch nicht leisten.');return;}
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
    const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':!M.skinUnlocked(state,id)?'Du brauchst mehr Orden für dieses Outfit.':'Dieses Outfit kannst du gerade nicht auswählen.');return;
@@ -857,7 +881,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein schillerndes ':'ein ')+name(mon.species)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+name(mon.species)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+name(mon.species)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 

@@ -4,8 +4,8 @@
 (function(root){
 'use strict';
 const CELL=256,COLS=3,URL='assets/houses/houses-v1.webp',KEY='mw-house-art-v1';
-const IDS=['cottage','woodland','stone','snow','desert','volcanic','heal','shop','arena'];
-const SERVICES=Object.freeze({heal:6,shop:7,arena:8});
+const IDS=['cottage','woodland','stone','snow','desert','volcanic','heal','shop','arena','collector'];
+const SERVICES=Object.freeze({heal:6,shop:7,arena:8,collector:9});
 const CHIMNEYS=Object.freeze({0:[.24,.055],1:[.24,.064],3:[.27,.065],5:[.23,.055]});
 let current='hd',image=null;
 try{if(root.localStorage?.getItem(KEY)==='classic')current='classic';}catch{}
@@ -42,7 +42,9 @@ function geometry(b,camera,tile){
  return {x:Math.round(cx-w/2),y:Math.round(base-h*252/CELL),w,h};
 }
 function draw(ctx,b,camera,tile){
- if(current!=='hd'||!ready())return null;
+ if(current!=='hd')return null;
+ if(b.kind==='collector'){const g=geometry(b,camera,tile);return root.MWCollectorArt?.house(ctx,g)?{index:9,chimney:null}:null;}
+ if(!ready())return null;
  const i=variant(b),{x,y,w,h}=geometry(b,camera,tile),s=ctx.imageSmoothingEnabled,q=ctx.imageSmoothingQuality;
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(image,(i%COLS)*CELL,Math.floor(i/COLS)*CELL,CELL,CELL,x,y,w,h);

@@ -6,7 +6,7 @@
 const SIZE=256, CHUNK=32, TILE=16, START={x:111,y:130};
 const T={GRASS:0,PATH:1,WATER:2,SAND:3,BRIDGE:4,ROCK:5,LAVA:6};
 const LIMIT=12000000;
-const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'}];
+const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'},{x:120,y:118,w:4,h:3,roof:'#39755b',kind:'collector',name:'Weedmon-Ankauf'}];
 for(const b of houses){b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};}
 const npcs=[
  {id:'ruben',name:'Ältester Ruben',x:112,y:124,dir:'down',pal:{shirt:'#7a5b9a',trim:'#c9a6e8',hair:'#e8e4dc',skin:'#e2b893',pants:'#3d3550',beard:true}},
@@ -50,10 +50,11 @@ function homeTerrainRaw(x,y){
  if(d===4)return (y>=125&&y<=129)||riverBridge(y)?T.PATH:T.SAND;
  if(d<=10&&riverBridge(y))return T.PATH;
  const horizontal=Math.abs(y-127)<=1;
+ const collectorPath=x===122&&y>=121&&y<=127;
  const vertical=Math.abs(x-111)<=1;
  const village=x>=106&&x<=115&&y>=122&&y<=136;
  const trail=Math.abs(y-(Math.round(89+7*Math.sin(x*.09))))<=1&&x>=52&&x<=111;
- return horizontal||vertical||village||trail?T.PATH:T.GRASS;
+ return horizontal||vertical||village||trail||collectorPath?T.PATH:T.GRASS;
 }
 function homeObject(x,y){
  const village=x>94&&x<125&&y>111&&y<145;
@@ -125,6 +126,8 @@ function settlement(ci,cj){
   const hs=slots.map(([dx,dy],i)=>{const b={x:x+dx,y:y+dy,w:5,h:4,roof:pick(ROOFS,hash(ci*7+i,cj,409))};
    if(i===0){b.kind='heal';b.name='Heilhaus';b.roof='#bb674d';}else if(i===1){b.kind='shop';b.name='Laden';b.roof='#748eaa';}else if(i===2&&town){b.kind='arena';b.name='Arena';b.roof='#c9952f';b.w=7;b.x-=1;}
    b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};return b;});
+  // A separate reserved plot, never repurpose an existing house or its loot key.
+  if(town){const b={x:x+5,y:y-11,w:4,h:3,roof:'#39755b',kind:'collector',name:'Weedmon-Ankauf'};b.door={x:b.x+2,y:b.y+b.h};hs.push(b);}
   s={key:'s'+key,ci,cj,x,y,r,town,name,label:(town?'Stadt ':'Dorf ')+name,houses:hs,npcs:[],roads:[]};
   const heal=hs[0],shop=hs[1];
   s.npcs.push({id:'heal@'+key,role:'healer',name:'Heiler'+(hash(ci,cj,410)<.5?'in ':' ')+pick(['Ida','Ole','Mara','Fenja','Jon','Lotte','Bruno','Wila'],hash(ci,cj,411)),x:heal.door.x+1,y:heal.door.y,dir:'down',pal:{...palette(.1,hash(ci,cj,412),hash(ci,cj,413),.3),shirt:'#e8e1d4',trim:'#d9574f'},home:s});
@@ -239,7 +242,7 @@ function proceduralCell(x,y){
   if(house)return {t:T.GRASS,object:'house',blocked:true,house,biome,settlement:own};
   const npc=own.npcs.find(n=>n.x===x&&n.y===y&&n.role!=='villager');
   if(npc)return {t:T.PATH,object:'npc',blocked:true,npc,biome,settlement:own};
-  const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
+  const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||(own.town&&dy===-8&&dx>=1&&dx<=7)||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
   if(own.town&&dx===0&&dy===0)return {t:T.PATH,object:'well',blocked:true,biome,settlement:own};
   if(plaza||onRoad(x,y,near))return {t:T.PATH,object:'',blocked:false,biome,settlement:own};
   return {t:T.GRASS,object:hash(x,y,3)>.9?'flower':'',blocked:false,biome,settlement:own};
@@ -323,6 +326,7 @@ function passable(x,y,mode='walk'){
  return false;
 }
 function biome(x,y){return isHomeLook(x,y)?null:cell(x,y).biome||null;}
+function collectorNpc(b,home=null){return {id:'bodo',role:'collector',name:'Sammler Bodo',dir:'down',x:b?.door?.x??122,y:b?.door?.y??121,home,pal:{shirt:'#b68138',trim:'#336950',hair:'#796352',skin:'#e3bc95',pants:'#483d35'}};}
 function housesIn(x0,y0,x1,y1){
  const out=houses.filter(b=>b.x<=x1&&b.x+b.w>=x0&&b.y<=y1&&b.y+b.h>=y0),seen=new Set();
  for(let cj=Math.floor(y0/CELL)-1;cj<=Math.floor(y1/CELL)+1;cj++)for(let ci=Math.floor(x0/CELL)-1;ci<=Math.floor(x1/CELL)+1;ci++){
@@ -414,6 +418,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={HOME_PLOT,setHomePlot,setClearedSecrets,secretsIn,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={HOME_PLOT,setHomePlot,setClearedSecrets,secretsIn,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,collectorNpc,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);

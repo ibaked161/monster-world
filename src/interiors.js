@@ -14,11 +14,11 @@ function hasCellar(b){return !b.kind&&rng(b,105)<.03;}
 function roomFor(b,level=0){
  level=level===1&&hasCellar(b)?1:0;
  const kind=level?'cellar':b.kind||(rng(b,101)<.13?'abandoned':'home');
- const service=['heal','shop','arena'].includes(kind);
- const w=kind==='arena'?11:9+2*Math.floor(rng(b,110+level)*2),h=7+Math.floor(rng(b,112+level)*2);
+ const service=['heal','shop','arena','collector'].includes(kind);
+ const w=kind==='collector'||kind==='arena'?11:9+2*Math.floor(rng(b,110+level)*2),h=kind==='collector'?8:7+Math.floor(rng(b,112+level)*2);
  const mid=Math.floor(w/2),spawn=point(mid,h-2),exit=point(mid,h-1);
- const palette=level||kind==='abandoned'?'stone':pick(['oak','honey','walnut'],rng(b,114));
- const room={key:key(b,level,'room'),kind,level,w,h,spawn,exit,palette,entities:[],label:({home:'Wohnhaus',abandoned:'Verlassenes Haus',heal:'Heilhaus',shop:'Laden',arena:'Arena',cellar:'Geheimer Keller'})[kind]};
+ const palette=kind==='collector'?'honey':level||kind==='abandoned'?'stone':pick(['oak','honey','walnut'],rng(b,114));
+ const room={key:key(b,level,'room'),kind,level,w,h,spawn,exit,palette,entities:[],label:({home:'Wohnhaus',abandoned:'Verlassenes Haus',heal:'Heilhaus',shop:'Laden',collector:'Weedmon-Ankauf',arena:'Arena',cellar:'Geheimer Keller'})[kind]};
  const add=(type,x,y,extra={})=>{const e={type,x,y,w:1,h:1,block:true,...extra};room.entities.push(e);return e;};
  const furniture=(type,x,y,w=1,h=1)=>add(type,x,y,{w,h});
  if(kind==='home'||kind==='abandoned'){
@@ -30,13 +30,17 @@ function roomFor(b,level=0){
   furniture('barrel',1,1);furniture('crate',2,1);furniture('shelf',w-2,1);furniture('barrel',1,h-2);furniture('crate',w-2,h-2);
  }else if(kind==='heal'){
   furniture('clinicbed',1,1,2,2);furniture('clinicbed',w-3,1,2,2);furniture('cabinet',1,4);furniture('plant',w-2,h-2);
+ }else if(kind==='collector'){
+  for(let n=0;n<3;n++)add('displaycase',1+n*3,1,{w:2,h:2,action:'exhibit',slot:n});
+  add('collector-counter',mid-1,5,{w:3,h:1,action:'service'});
+  furniture('collector-cabinet',1,5,2,2);furniture('collector-banner',w-2,1);furniture('plant',w-2,5);
  }else if(kind==='shop'){
   furniture('shelf',1,1,3,1);furniture('shelf',w-4,1,3,1);furniture('crate',1,4);furniture('cabinet',w-2,4);
  }else{
   furniture('banner',1,1);furniture('banner',w-2,1);furniture('pillar',1,3);furniture('pillar',w-2,3);
  }
  add('exit',exit.x,exit.y,{block:false,action:'exit'});
- if(service)add('npc',mid,2,{action:'service',name:room.label});
+ if(service)add('npc',mid,kind==='collector'?4:2,{action:'service',name:kind==='collector'?'Sammler Bodo':room.label});
  // Open central aisles are reserved. Each added entity must be accessible
  // from the entrance and must not cut off the other interactive objects.
  const spots=[];
@@ -120,7 +124,7 @@ function draw(ctx,room,opts={}){
  if(!hdShell){
  R(0,0,w,h,'#332c34');R(2,2,w-4,h-4,'#533d36');R(TILE,TILE,w-2*TILE,h-TILE,floor[1]);
  for(let y=1;y<room.h-1;y++)for(let x=1;x<room.w-1;x++){if(root.MWTerrainArt?.drawNamed(ctx,root.MWTerrainArt.roomMaterial(room.palette),x,y,x*TILE,y*TILE,TILE))continue;const c=floor[(x*17+y*7+(x*y)%5)%floor.length];R(x*TILE,y*TILE,TILE,TILE,c);if(stone){R(x*TILE,y*TILE,TILE,1,'#595760');R(x*TILE+(y%2?7:0),y*TILE,1,TILE,'#595760');}else{R(x*TILE,y*TILE,TILE,1,'#795941');if((x+y)%3===0)R(x*TILE+3,y*TILE+5,9,1,'#a47c56');}}
- const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':room.kind==='shop'?'#d9b786':'#cfae88';
+ const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':['shop','collector'].includes(room.kind)?'#d9b786':'#cfae88';
  R(3,3,w-6,13,'#5a443b');R(5,3,w-10,9,wall);R(4,12,w-8,3,'#765848');
  for(let y=16;y<h;y+=16){R(3,y,10,16,wall);R(13,y,3,16,'#6d5044');R(w-13,y,10,16,wall);R(w-16,y,3,16,'#6d5044');}
  }
@@ -139,10 +143,16 @@ function draw(ctx,room,opts={}){
   if(e.action==='loot'&&claimed&&e.type!=='chest')continue;
   if(e.type==='npc'||e.type==='monster'){drawn.push({y:y+13,draw:()=>opts.drawActor?.(e,x+8,y+13)});continue;}
   drawn.push({y:y+eh-2,draw:()=>{
+   if(e.type==='displaycase'){
+    if(!root.MWCollectorArt?.fixture(ctx,'case',x+1,y+1,ew-2,eh-2)){R(x+1,y+1,ew-2,eh-1,'#62472f');R(x+3,y+3,ew-6,eh-10,'#295755');R(x+4,y+4,ew-8,eh-13,'#416f6c');R(x+4,y+eh-9,ew-8,3,'#c89e55');R(x+ew/2,y+3,1,eh-12,'#afccbe');}
+    opts.drawExhibit?.(e,x,y,ew,eh);R(x+4,y+4,1,eh-14,'#dcfff44d');R(x+4,y+4,ew-9,1,'#dcfff44d');return;
+   }
+   const collectorFixture={'collector-counter':'counter','collector-cabinet':'cabinet','collector-banner':'banner'}[e.type];
+   if(collectorFixture&&root.MWCollectorArt?.fixture(ctx,collectorFixture,x+1,y+(e.type==='collector-counter'?-5:1),ew-2,eh-2+(e.type==='collector-counter'?6:0)))return;
    if(!art?.entity(ctx,e,claimed))switch(e.type){
     case 'bed':case 'clinicbed':R(x+1,y+1,ew-2,eh-1,'#553c32');R(x+3,y+3,ew-6,eh-5,'#e6d9bd');R(x+4,y+4,ew-8,8,'#faf1de');R(x+3,y+13,ew-6,eh-16,e.type==='clinicbed'?'#76a99b':'#8c5160');R(x+3,y+eh-6,ew-6,2,'#edc589');break;
-    case 'shelf':case 'cabinet':R(x+1,y+1,ew-2,14,'#5d4031');R(x+3,y+2,ew-6,10,'#956a45');for(let i=4;i<ew-4;i+=5){R(x+i,y+4,3,5,pick(['#e4b46a','#63918b','#ac675a'],((i+e.x)%3)/3));R(x+i,y+4,1,3,'#efe0b3');}R(x+2,y+10,ew-4,2,'#d3a76f');break;
-    case 'table':R(x+2,y+3,ew-4,11,'#5a3b2c');R(x+1,y+1,ew-2,10,'#b68050');R(x+3,y+2,ew-6,1,'#e5b97d');R(x+ew/2-3,y+3,7,5,'#e8dbc4');R(x+ew/2-1,y+4,3,3,'#c87c52');break;
+    case 'collector-cabinet':case 'shelf':case 'cabinet':R(x+1,y+1,ew-2,14,'#5d4031');R(x+3,y+2,ew-6,10,'#956a45');for(let i=4;i<ew-4;i+=5){R(x+i,y+4,3,5,pick(['#e4b46a','#63918b','#ac675a'],((i+e.x)%3)/3));R(x+i,y+4,1,3,'#efe0b3');}R(x+2,y+10,ew-4,2,'#d3a76f');break;
+    case 'collector-counter':case 'table':R(x+2,y+3,ew-4,11,'#5a3b2c');R(x+1,y+1,ew-2,10,'#b68050');R(x+3,y+2,ew-6,1,'#e5b97d');R(x+ew/2-3,y+3,7,5,'#e8dbc4');R(x+ew/2-1,y+4,3,3,'#c87c52');break;
     case 'desk':R(x+1,y+2,14,13,'#52382c');R(x+2,y+2,12,9,'#b48455');R(x+3,y+3,10,1,'#e5bf84');R(x+4,y+4,8,6,'#e7d8b6');R(x+8,y+5,1,4,'#a89170');R(x+5,y+6,2,1,'#a89170');R(x+10,y+6,1,1,'#a89170');R(x+3,y+12,3,3,'#765139');R(x+10,y+12,3,3,'#765139');break;
     case 'sofa':R(x+1,y+2,ew-2,13,'#423238');R(x+2,y+2,ew-4,9,'#437e70');R(x+4,y+4,ew-8,6,'#75a995');R(x+2,y+9,ew-4,5,'#36655d');for(let i=8;i<ew-4;i+=16){R(x+i,y+4,1,8,'#315a52');R(x+i-5,y+5,5,4,'#d7b681');}R(x+1,y+6,4,7,'#599081');R(x+ew-5,y+6,4,7,'#599081');break;
     case 'aquarium':R(x+1,y+1,ew-2,14,'#483b3b');R(x+3,y+2,ew-6,9,'#325965');R(x+4,y+3,ew-8,7,'#65b4bb');R(x+5,y+9,ew-10,1,'#d6b67d');R(x+6,y+5,7,3,'#f1bb71');R(x+12,y+4,2,5,'#d58b54');R(x+ew-12,y+6,4,3,'#e0848e');R(x+ew-8,y+4,1,1,'#f1f3db');R(x+4,y+12,ew-8,2,'#9b7955');break;
@@ -151,7 +161,7 @@ function draw(ctx,room,opts={}){
     case 'plant':R(x+5,y+9,7,6,'#a96b4a');R(x+7,y+3,3,8,'#477d51');R(x+3,y+3,5,4,'#75a663');R(x+9,y+1,5,5,'#8ebc72');break;
     case 'crate':R(x+1,y+3,14,12,'#694631');R(x+3,y+4,10,9,'#aa7b50');R(x+4,y+5,2,7,'#d1a26d');R(x+10,y+5,2,7,'#785338');break;
     case 'barrel':R(x+3,y+2,10,13,'#513830');R(x+4,y+3,8,11,'#96683d');R(x+3,y+6,10,2,'#b8a47f');R(x+3,y+10,10,2,'#b8a47f');break;
-    case 'banner':R(x+5,y+1,6,14,'#675047');R(x+2,y+1,12,11,'#ab6852');R(x+6,y+4,4,4,'#e3bf72');break;
+    case 'collector-banner':case 'banner':R(x+5,y+1,6,14,'#675047');R(x+2,y+1,12,11,'#ab6852');R(x+6,y+4,4,4,'#e3bf72');break;
     case 'pillar':R(x+3,y+1,10,14,'#554652');R(x+5,y+2,6,11,'#b8a3a0');R(x+2,y+1,12,3,'#d5c1b1');break;
     case 'stairs':R(x+1,y+1,14,14,'#211d26');for(let i=0;i<4;i++)R(x+3,y+3+i*3,10,2,'#827081');R(x+7,y+1,2,2,'#ecd18d');break;
     case 'chest':R(x+1,y+5,14,10,'#583b29');R(x+2,y+4,12,5,claimed?'#6c5846':'#b77a3c');R(x+2,y+10,12,4,'#9b6036');R(x+6,y+8,4,4,claimed?'#6e5e54':'#f3c771');break;

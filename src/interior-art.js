@@ -29,6 +29,7 @@ function sprite(ctx,id,cx,baseline,w,h){
 }
 function floor(room){
  if(room.kind==='heal')return 'floor-heal';
+ if(room.kind==='collector')return 'floor-honey';
  if(room.kind==='shop')return 'floor-shop';
  if(room.kind==='arena')return 'floor-arena';
  if(room.kind==='cellar')return 'floor-cellar';
@@ -36,18 +37,18 @@ function floor(room){
 }
 function wall(room){
  if(room.kind==='heal')return 'wall-heal';
- if(room.kind==='shop')return 'wall-shop';
+ if(room.kind==='collector'||room.kind==='shop')return 'wall-shop';
  if(room.kind==='arena')return 'wall-arena';
  if(room.kind==='cellar')return 'wall-cellar';
  if(room.kind==='abandoned')return 'wall-old';
  return room.palette==='walnut'?'wall-sandstone':'wall-cream';
 }
-function rug(room){return room.kind==='heal'?'rug-heal':room.kind==='cellar'||room.kind==='abandoned'?'rug-stone':room.kind==='arena'?'rug-red':room.palette==='walnut'?'rug-teal':'rug-red';}
+function rug(room){return room.kind==='collector'?'rug-teal':room.kind==='heal'?'rug-heal':room.kind==='cellar'||room.kind==='abandoned'?'rug-stone':room.kind==='arena'?'rug-red':room.palette==='walnut'?'rug-teal':'rug-red';}
 function windowId(room){
  if(room.kind==='cellar')return null;
  if(room.kind==='heal')return 'window-clinic';
  if(room.kind==='abandoned')return 'window-old';
- return room.palette==='walnut'||room.kind==='arena'?'window-teal':'window-rustic';
+ return room.palette==='walnut'||room.kind==='arena'||room.kind==='collector'?'window-teal':'window-rustic';
 }
 function mod(n,m){return ((n%m)+m)%m;}
 function sample(id,x,y,front=false){

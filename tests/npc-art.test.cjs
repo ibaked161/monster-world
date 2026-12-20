@@ -29,4 +29,4 @@ for(let ch=0;ch<16;ch++){
  assert.deepEqual(N.profile({id:'trainer',key:tr.key,kind:tr.kind,name:tr.leader,pal:tr.pal}),kai);
 }
 assert.notEqual(N.profile({id:'not-rival',name:'Kai',kind:'road'}).template,'rival-kai');
-console.log('NPC appearance stable after world regeneration:',found.size,'NPCs,',styles.size,'distinct visual combinations; 16 sprite templates, unique Kai for every chapter verified.');
+console.log('NPC appearance stable after world regeneration:',found.size,'NPCs,',styles.size,'distinct visual combinations; 17 sprite templates, unique Kai and Bodo verified.');

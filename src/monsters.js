@@ -336,7 +336,7 @@ function befriend(mon,amount){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
+function fresh(){return {version:1,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -370,6 +370,8 @@ function normalize(raw){
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
  if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,MAX_LEVEL),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
+ // Up to six display records, not recruitable creatures or duplicate inventory IDs.
+ result.collectorStock=Array.isArray(raw.collectorStock)?raw.collectorStock.filter(m=>m&&isSpecies(m.species)).slice(0,6).map(m=>({species:m.species,level:clamp(Number.isInteger(m.level)?m.level:1,1,MAX_LEVEL),shiny:m.shiny===true})):[];
  result.visited=keys(raw.visited);result.opened=keys(raw.opened);result.houseLoot=Array.isArray(raw.houseLoot)?[...new Set(raw.houseLoot.filter(k=>typeof k==='string'&&/^h:-?\d{1,8},-?\d{1,8}:[01]:(gold|item|chest|rare)$/.test(k)))]:[];result.flags=keys(raw.flags);
  result.ownedSkins=[...new Set(['neon',...(Array.isArray(raw.ownedSkins)?raw.ownedSkins.filter(isHeroSkin):[])])];
  if(result.ownedSkins.includes(raw.heroSkin))result.heroSkin=raw.heroSkin;
@@ -528,7 +530,7 @@ function boxSwap(state,a,b){
 function boxDeposit(state,id){const f=findMon(state,id);if(!f||f.where!=='team'||state.team.length<=1)return false;state.team.splice(f.i,1);state.reserve.unshift(f.mon);fixActive(state);return true;}
 function boxWithdraw(state,id){const f=findMon(state,id);if(!f||f.where!=='reserve'||state.team.length>=MAX_TEAM)return false;state.reserve.splice(f.i,1);state.team.push(f.mon);fixActive(state);return true;}
 function boxMove(state,id,dir){const f=findMon(state,id);if(!f||f.where!=='team')return false;const j=f.i+dir;if(j<0||j>=state.team.length)return false;[state.team[f.i],state.team[j]]=[state.team[j],state.team[f.i]];fixActive(state);return true;}
-/* Ankauf: Händler kaufen Weedmons aus der Box – Preis steigt mit Seltenheit, Entwicklungsstufe und Level */
+/* Ankauf: Sammler Bodo kauft Weedmons aus der Box – Preis steigt mit Seltenheit, Entwicklungsstufe und Level */
 function evoStage(id){let n=0,s=SPECIES[id];while(s&&s.from&&n<6){n++;s=SPECIES[s.from];}return n;}
 function sellPrice(mon){
  const s=SPECIES[mon.species];if(!s)return 0;
@@ -538,7 +540,8 @@ function sellPrice(mon){
 }
 function sellMon(state,id){
  const i=state.reserve.findIndex(m=>m.id===id);if(i<0)return 0;const mon=state.reserve[i];if(mon.fav)return 0;
- const price=sellPrice(mon);state.reserve.splice(i,1);state.gold+=price;
+ const price=sellPrice(mon);if(price<=0)return 0;state.reserve.splice(i,1);state.gold+=price;
+ state.collectorStock=[{species:mon.species,level:mon.level,shiny:mon.shiny===true},...(state.collectorStock||[])].slice(0,6);
  state.home.residents=state.home.residents.filter(x=>x!==id);state.stats.sold++;return price;
 }
 function boxRelease(state,id){const f=findMon(state,id);if(!f||(f.where==='team'&&state.team.length<=1))return false;(f.where==='team'?state.team:state.reserve).splice(f.i,1);fixActive(state);return true;}

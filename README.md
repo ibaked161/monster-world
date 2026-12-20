@@ -211,7 +211,7 @@ Die Truhen enthalten deutlich mehr als normale Truhen (Taler, Fangsteine und 2 s
 
 ### Weedmon-Ankauf
 
-In jedem Laden (Reiter „🐾 Ankauf“) kann man Weedmons aus der Box verkaufen. Der Preis steigt mit Seltenheit und Level: gewöhnlich ab ca. 30 Taler, entwickelte Formen mehr, seltene (Elite) ab 250, legendäre ab 1.500 Taler – jeweils ×(1 + Level/10). Weltraum-Weedmons zählen ×1,5, Shinys ×8. Team-Weedmons und ★ Favoriten werden nicht angekauft; jeder Verkauf muss einmal bestätigt werden.
+Bei **Sammler Bodo** im eigenen, begehbaren Weedmon-Ankauf in Sonnenruh und jeder größeren Stadt kann man Weedmons aus der Box verkaufen. Sein Haus, die Vitrinen und sein eigener Charakter sind neu gestaltet. Drei Vitrinen zeigen die sechs zuletzt angekauften Weedmons (mit Shiny-Kennzeichnung und antippbaren Informationen); ältere oder noch nie angekaufte Arten werden nicht erfunden. Die Sammlung wird im normalen Spielstand gespeichert. Der Ankauf-Reiter ist aus normalen Läden, Karren und anderen Händlern entfernt. Der Preis steigt mit Seltenheit und Level: gewöhnlich ab ca. 30 Taler, entwickelte Formen mehr, seltene (Elite) ab 250, legendäre ab 1.500 Taler – jeweils ×(1 + Level/10). Weltraum-Weedmons zählen ×1,5, Shinys ×8. Team-Weedmons und ★ Favoriten werden nicht angekauft; jeder Verkauf muss einmal bestätigt werden.
 
 ## Orden & Titel
 

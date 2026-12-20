@@ -11,7 +11,7 @@ for(let x=-30;x<30;x++)for(let y=-30;y<30;y++){
  total++;
 }
 for(const [k,p] of Object.entries({npc:.4,gold:.35,item:.3,chest:.15,rare:.05,cellar:.03}))assert.ok(Math.abs(counts[k]/total-p)<.035,k+' spawn rate '+counts[k]/total);
-for(const kind of ['heal','shop','arena']){const r=I.roomFor({x:1,y:2,kind});assert.equal(r.kind,kind);assert.ok(r.entities.some(e=>e.action==='service'));assert.ok(!r.entities.some(e=>e.action==='loot'));}
+for(const kind of ['heal','shop','arena','collector']){const r=I.roomFor({x:1,y:2,kind});assert.equal(r.kind,kind);assert.ok(r.entities.some(e=>e.action==='service'));assert.ok(!r.entities.some(e=>e.action==='loot'));}
 const s=M.fresh(),entry={id:'h:12,-14:0:chest',reward:{gold:20,items:{stone:2,potion:1}}},before=s.gold;
 assert.deepEqual(M.claimHouseLoot(s,entry),entry.reward);assert.equal(s.gold,before+20);assert.equal(s.stones,12);assert.equal(s.opened.length,0);
 assert.equal(M.claimHouseLoot(s,entry),null,'no repeated rewards');
