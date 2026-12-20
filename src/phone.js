@@ -311,7 +311,7 @@ async function checkTrades(silent){
 let cloudMsg='';
 function cloudApp(){
  const s=S(),C=MWOnline.Cloud;
- return bar('Cloud')+(cloudMsg?'<p class="app-note'+(/nicht|Fehler|keine/i.test(cloudMsg)?' warn':'')+'">'+cloudMsg+'</p>':'')+
+ return bar('Cloud')+(C.conflict?'<p class="app-note warn">☁️ Auf einem anderen Gerät wurde mit deinem Code weitergespielt. Dieses Gerät sichert erst wieder, wenn du entschieden hast.</p><button class="wide-app" data-p="cloudconflict">Jetzt entscheiden</button>':'')+(cloudMsg?'<p class="app-note'+(/nicht|Fehler|keine/i.test(cloudMsg)?' warn':'')+'">'+cloudMsg+'</p>':'')+
  (s.cloudCode?'<div class="cloud-card"><small>Dein Cloud-Code</small><strong class="code big">'+s.cloudCode+'</strong><button data-p="cloudcopy">Code kopieren</button></div><p class="app-note">Dein Spielstand wird automatisch alle paar Minuten gesichert.'+(s.cloudSavedAt?' Zuletzt: '+fmtTime(s.cloudSavedAt)+'.':'')+' Mit diesem Code kannst du auf einem anderen Gerät weiterspielen: Beim Start auf „Ich habe schon einen Spielstand“ tippen.</p><button class="wide-app" data-p="cloudsave">Jetzt sichern</button><p class="app-note warn">Gib den Code niemandem! Wer ihn hat, kann deinen Spielstand laden.</p>':'<p class="app-note">Sichere deinen Spielstand online. Du bekommst einen Code, mit dem du auf jedem Gerät weiterspielen kannst.</p><button class="wide-app" data-p="cloudon">Cloud-Speicher einschalten</button>')+
  '<h3 class="app-h">Anderen Spielstand laden</h3><div class="code-row"><input id="cloudLoadCode" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button data-p="cloudload">Laden</button></div><p class="app-note">Achtung: Der Spielstand auf diesem Gerät wird dabei ersetzt.</p>';
 }
@@ -556,6 +556,7 @@ overlay.addEventListener('click',e=>{
  if(p==='tradecheck'){tradeRun(()=>checkTrades(false));return;}
  if(p==='tradecopy'){copy(fmtCode(b.dataset.code)).then(ok=>{tradeMsg=ok?'Code kopiert!':'Code: '+b.dataset.code;render();});return;}
  if(p==='cloudon'||p==='cloudsave'){cloudMsg='Sichere …';render();(p==='cloudon'?MWOnline.Cloud.enable():MWOnline.Cloud.save(true)).then(ok=>{cloudMsg=ok?'Gesichert!':'Sichern hat nicht geklappt: '+(MWOnline.Cloud.error||'keine Verbindung');MonsterUI.save();if(app==='cloud')render();});return;}
+ if(p==='cloudconflict'){MWOnline.showConflict?.();return;}
  if(p==='cloudcopy'){copy(S().cloudCode).then(ok=>{cloudMsg=ok?'Code kopiert!':'Bitte notiere den Code von Hand.';render();});return;}
  if(p==='cloudload'){const code=$('cloudLoadCode').value;cloudMsg='Lade …';render();MWOnline.Cloud.load(code).then(()=>{cloudMsg='Geladen! Das Spiel startet neu …';render();setTimeout(()=>location.reload(),700);}).catch(e=>{const m=String(e.message||e);cloudMsg=/fetch|Network|Load failed/i.test(m)?'Keine Verbindung zum Server.':esc(m);render();});return;}
  if(p==='zoomin'){zoom=Math.max(0.5,zoom/2);render();return;}

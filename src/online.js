@@ -80,30 +80,69 @@ if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCloudCode(){const b=crypto.getRandomValues(new Uint8Array(16));let c='';for(let i=0;i<16;i++){c+=ALPH[b[i]%32];if(i%4===3&&i<15)c+='-';}return c;}
 const normCloud=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/[01IO]/g,'').slice(0,16).replace(/(.{4})(?=.)/g,'$1-');
+/* Geräte-Kennung: damit erkennt der Server, ob ein anderes Gerät mit demselben Cloud-Code weitergespielt hat. */
+function deviceId(){try{let d=localStorage.getItem('mw-device-v1');if(!d){const b=crypto.getRandomValues(new Uint8Array(9));d=Array.from(b,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16);localStorage.setItem('mw-device-v1',d);}return d;}catch{return 'x';}}
 const Cloud={
- lastSig:'',lastSave:0,error:'',busy:false,
- payload(){const UI=root.MonsterUI,s=UI.getState();let pos=null;try{pos=JSON.parse(localStorage.getItem('mw-v1'));}catch{}return {v:1,state:s,pos,saved:Date.now()};},
- async save(force=false){
+ lastSig:'',lastSave:0,error:'',busy:false,conflict:null,
+ payload(){const UI=root.MonsterUI,s=UI.getState();let pos=null;try{pos=JSON.parse(localStorage.getItem('mw-v1'));}catch{}return {v:1,dev:deviceId(),state:s,pos,saved:Date.now()};},
+ async save(force=false,overwrite=false){
   const UI=root.MonsterUI;if(!UI)return false;const s=UI.getState();
   if(!s.cloudCode||!s.hero||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
+  if(this.conflict&&!overwrite){this.error='Anderes Gerät ist weiter – bitte entscheiden.';return false;}
   const data=this.payload(),sig=JSON.stringify(data.state);
   if(!force&&(sig===this.lastSig||Date.now()-this.lastSave<120000))return false;
   this.busy=true;
-  try{await rpc('mw_cloud_save',{p_code:s.cloudCode,p_data:data});this.lastSig=sig;this.lastSave=Date.now();this.error='';s.cloudSavedAt=Date.now();return true;}
+  try{
+   const r=await rpc('mw_cloud_save2',{p_code:s.cloudCode,p_data:data,p_base:Number(s.cloudRev)||0,p_force:!!overwrite});
+   if(r?.conflict){this.conflict=r;showConflict();this.error='Anderes Gerät ist weiter.';return false;}
+   if(r&&Number.isFinite(Number(r.rev)))s.cloudRev=Number(r.rev);
+   this.conflict=null;this.lastSig=sig;this.lastSave=Date.now();this.error='';s.cloudSavedAt=Date.now();UI.save?.();return true;
+  }
   catch(e){this.error=String(e.message||e).slice(0,80);return false;}
   finally{this.busy=false;}
+ },
+ // Prüft beim Start/Zurückkehren, ob ein anderes Gerät inzwischen neuer gesichert hat.
+ async check(){
+  const s=root.MonsterUI?.getState?.();if(!s?.cloudCode||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
+  try{const r=await rpc('mw_cloud_rev',{p_code:s.cloudCode});const rev=Number(r?.rev)||0;
+   if(r&&r.dev&&r.dev!==deviceId()&&rev>(Number(s.cloudRev)||0)){this.conflict={rev,saved:r.saved,updated:r.updated};showConflict();return true;}}catch{}
+  return false;
  },
  async enable(){const s=root.MonsterUI.getState();if(!s.cloudCode){s.cloudCode=newCloudCode();root.MonsterUI.save();}return this.save(true);},
  async load(code){
   const c=normCloud(code);if(!/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(c))throw new Error('Der Code hat das Format XXXX-XXXX-XXXX-XXXX.');
   const r=await rpc('mw_cloud_load',{p_code:c});
   if(!r||!r.data||typeof r.data!=='object'||!r.data.state)throw new Error('Zu diesem Code gibt es keinen Spielstand.');
-  const st=r.data.state;st.cloudCode=c;if(typeof window!=='undefined')window.__mwLoading=true;
+  const st=r.data.state;st.cloudCode=c;st.cloudRev=Number(r.data.rev)||0;if(typeof window!=='undefined')window.__mwLoading=true;
   localStorage.setItem('mw-monsters-v1',JSON.stringify(st));
   if(r.data.pos&&Number.isInteger(r.data.pos.x)&&Number.isInteger(r.data.pos.y))localStorage.setItem('mw-v1',JSON.stringify({x:r.data.pos.x,y:r.data.pos.y,interior:r.data.pos.interior}));
   return true;
  }
 };
+function showConflict(){
+ if(typeof document==='undefined'||document.getElementById('cloudConflict'))return;
+ const c=Cloud.conflict||{},t=Number(c.saved)||Date.parse(c.updated)||0;
+ const when=t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+ const d=document.createElement('div');d.id='cloudConflict';
+ d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#000a;font-family:inherit';
+ const btn='display:block;width:100%;margin-top:8px;box-shadow:none;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;';
+ d.innerHTML='<div style="max-width:340px;width:100%;background:#fffdf6;color:#1d2420;border-radius:18px;padding:18px;box-shadow:0 10px 40px #0008">'
+  +'<div style="font-size:30px;text-align:center">☁️</div><h3 style="margin:6px 0 8px;font-size:18px;text-align:center;color:#1d2420">Neuerer Spielstand gefunden</h3>'
+  +'<p style="margin:0 0 6px;font-size:14px;line-height:1.4;color:#1d2420">Mit deinem Cloud-Code wurde auf einem anderen Gerät weitergespielt'+(when?' (zuletzt gesichert am '+when+')':'')+'. Der Spielstand auf diesem Gerät ist älter.</p>'
+  +'<p style="margin:0 0 4px;font-size:12px;line-height:1.4;color:#6b7068">Bis du dich entscheidest, sichert dieses Gerät nichts in die Cloud – dein neuerer Fortschritt bleibt also sicher.</p>'
+  +'<button data-c="load" style="'+btn+'background:#3f8f6a;color:#fff">⬇️ Neueren Spielstand laden</button>'
+  +'<button data-c="keep" style="'+btn+'background:#ece7dd;color:#1d2420">Diesen hier behalten</button>'
+  +'<button data-c="later" style="'+btn+'background:transparent;color:#6b7068;font-weight:600">Später entscheiden</button><p data-c="msg" style="margin:8px 0 0;font-size:12px;color:#b3412f;text-align:center"></p></div>';
+ document.body.appendChild(d);
+ const msg=d.querySelector('[data-c=msg]');let keepAsk=false;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const k=b.dataset.c;
+  if(k==='later'){d.remove();return;}
+  if(k==='load'){b.disabled=true;msg.style.color='#2f6b55';msg.textContent='Lade Spielstand …';
+   Cloud.load(root.MonsterUI.getState().cloudCode).then(()=>{msg.textContent='Geladen! Das Spiel startet neu …';setTimeout(()=>location.reload(),600);}).catch(err=>{b.disabled=false;msg.style.color='#b3412f';msg.textContent=String(err.message||err).slice(0,80);});return;}
+  if(k==='keep'){if(!keepAsk){keepAsk=true;b.textContent='Sicher? Fortschritt vom anderen Gerät geht verloren';b.style.background='#c4513f';b.style.color='#fff';return;}
+   b.disabled=true;msg.textContent='Sichere …';Cloud.save(true,true).then(ok=>{if(ok)d.remove();else{b.disabled=false;msg.textContent='Sichern hat nicht geklappt: '+Cloud.error;}});}
+ });
+}
 /* ---------- Tauschen ---------- */
 async function ensureJoined(){
  const s=root.MonsterUI.getState();
@@ -121,9 +160,10 @@ const Trade={
 };
 if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
  setInterval(()=>Cloud.save(),30000);
- if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.save(true);});
+ setTimeout(()=>Cloud.check(),2500);
+ if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.save(true);else Cloud.check();});
 }
-root.MWOnline={Online,Cloud,Trade,normCloud,nameProblem,checkName,nameError,simplify};
+root.MWOnline={showConflict,deviceId,Online,Cloud,Trade,normCloud,nameProblem,checkName,nameError,simplify};
 if(typeof module!=='undefined')module.exports=root.MWOnline;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

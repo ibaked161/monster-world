@@ -369,6 +369,7 @@ function normalize(raw){
  result.photoDone=Array.isArray(raw.photoDone)?raw.photoDone.filter(k=>typeof k==='string').map(k=>k.slice(0,40)).slice(-60):[];
  result.bountyDone=Array.isArray(raw.bountyDone)?raw.bountyDone.filter(k=>typeof k==='string').map(k=>k.slice(0,60)).slice(-300):[];
  result.cloudSavedAt=Number.isFinite(raw.cloudSavedAt)?raw.cloudSavedAt:0;
+ result.cloudRev=Number.isInteger(raw.cloudRev)&&raw.cloudRev>=0?raw.cloudRev:0;
  if(typeof raw.cloudCode==='string'&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(raw.cloudCode))result.cloudCode=raw.cloudCode;
  if(Array.isArray(raw.trades))result.trades=raw.trades.filter(t=>t&&typeof t.code==='string'&&/^[A-Z2-9]{6,8}$/.test(t.code)&&t.mon&&isSpecies(t.mon.species)).slice(0,10).map(t=>({code:t.code,mon:{species:t.mon.species,level:clamp(Number.isInteger(t.mon.level)?t.mon.level:1,1,MAX_LEVEL),shiny:!!t.mon.shiny},t:Number.isFinite(t.t)?t.t:0}));result.caveBosses=keys(raw.caveBosses);
  // Up to six display records, not recruitable creatures or duplicate inventory IDs.
