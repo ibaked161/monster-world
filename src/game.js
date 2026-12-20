@@ -750,14 +750,14 @@ function runEvent(e){
  if(Math.abs(e.x-hero.tx)+Math.abs(e.y-hero.ty)>2){const spot=adjacentTo(e.x,e.y);if(spot)move(spot.x,spot.y,{type:'event',ev:e});return;}
  if(e.type==='treasure'){worldEvents=worldEvents.filter(x=>x!==e);const st=MonsterUI.getState(),r=Math.random();
   if(r<.45){const g=20+levelHere(e.x,e.y)*4;st.gold+=g;say('✨ Ein verwehter Beutel mit '+g+' Talern!');}
-  else if(r<.7){st.stones=Math.min(99,st.stones+3);say('✨ Du findest 3 Fangsteine!');}
-  else{const it=['hyperpotion','superstone','revive','antidote','freundkeks'][Math.floor(Math.random()*5)];st.items[it]=Math.min(99,(st.items[it]||0)+1);say('✨ Du findest 1× '+MWMonsters.ITEMS[it].name+'!');}
+  else if(r<.7){st.stones=Math.min(MWMonsters.ITEM_MAX,st.stones+3);say('✨ Du findest 3 Fangsteine!');}
+  else{const it=['hyperpotion','superstone','revive','antidote','freundkeks'][Math.floor(Math.random()*5)];st.items[it]=Math.min(MWMonsters.ITEM_MAX,(st.items[it]||0)+1);say('✨ Du findest 1× '+MWMonsters.ITEMS[it].name+'!');}
   MonsterUI.save();return;}
  if(e.type==='meteor'){worldEvents=worldEvents.filter(x=>x!==e);const st=MonsterUI.getState();face(e.x,e.y);
   if(st.waypoint&&st.waypoint.x===e.x&&st.waypoint.y===e.y)st.waypoint=null;
   if(Math.random()<.55){const lvl=levelHere(e.x,e.y)+6,sp=MWMonsters.spaceWild(lvl);say('☄️ Aus dem Krater steigt ein Weedmon von den Sternen!');
    MonsterUI.startEncounter({key:'met'+e.id,species:sp,level:lvl,x:e.x,y:e.y,biome:cell(e.x,e.y).biome||null,shiny:Math.random()<.05,meteor:true},region(e.x,e.y));}
-  else{const n=1+Math.floor(Math.random()*3);st.items.sternsplitter=Math.min(99,(st.items.sternsplitter||0)+n);say('✧ Im Krater liegen '+n+'× Sternensplitter! Wanderer Nox tauscht sie gegen Sternen-Eier.');MonsterUI.save();}
+  else{const n=1+Math.floor(Math.random()*3);st.items.sternsplitter=Math.min(MWMonsters.ITEM_MAX,(st.items.sternsplitter||0)+n);say('✧ Im Krater liegen '+n+'× Sternensplitter! Wanderer Nox tauscht sie gegen Sternen-Eier.');MonsterUI.save();}
   return;}
  if(e.type==='hurt'){face(e.x,e.y);MonsterUI.helpHurt(e,()=>{worldEvents=worldEvents.filter(x=>x!==e);});return;}
  if(e.type==='thief'){worldEvents=worldEvents.filter(x=>x!==e);face(e.x,e.y);MonsterUI.startEncounter({key:'ev'+e.id,species:e.species,level:e.level+2,x:e.x,y:e.y,biome:cell(e.x,e.y).biome||null,thief:true},region(e.x,e.y));}

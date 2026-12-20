@@ -72,7 +72,7 @@ function sitesIn(x0,y0,x1,y1,s,now=Date.now()){
 const canPay=(s,c)=>Object.entries(c).every(([k,v])=>s.materials[k]>=v);
 function pay(s,c){if(!canPay(s,c))return false;for(const [k,v] of Object.entries(c))s.materials[k]-=v;return true;}
 function collect(s,p,now=Date.now()){if(p.kind!=='material'||now-(s.picked[p.id]||0)<180000||s.materials[p.material]>=999)return false;s.picked[p.id]=now;s.materials[p.material]++;return true;}
-function craft(S,id){const s=S.adventure,r=RECIPES[id];if(!r)return false;const count=id==='stone'?S.stones:id==='bait'?s.bait:(S.items[id]||0);if(count>=99||!pay(s,r.cost))return false;if(id==='stone')S.stones++;else if(id==='bait')s.bait++;else S.items[id]=count+1;return true;}
+function craft(S,id){const s=S.adventure,r=RECIPES[id];if(!r)return false;const count=id==='stone'?S.stones:id==='bait'?s.bait:(S.items[id]||0);if(count>=(id==='bait'?99:420)||!pay(s,r.cost))return false;if(id==='stone')S.stones++;else if(id==='bait')s.bait++;else S.items[id]=count+1;return true;}
 function repair(S,p){const s=S.adventure,c=COSTS[p.kind];if(!c||s.done[p.id]||!pay(s,c))return false;s.done[p.id]=true;if(p.kind==='bridge'){s.bridges[p.id]=p.tiles;syncBridges(s);}else S.gold=Math.min(999999,S.gold+75);return true;}
 function syncBridges(s){W.setAdventureBridges(Object.values(s.bridges).flat());}
 const encounterCache=new Map();
@@ -89,6 +89,6 @@ function labLayout(p){
  const v=variants[Math.floor(H(p.x,p.y,984)*variants.length)],flipX=H(p.x,p.y,985)<.5,flipY=H(p.x,p.y,986)<.5;
  return v.map(([x,y],i)=>({x:flipX?4-x:x,y:flipY?4-y:y,kind:i===0?'entry':i===2?'key':i===5?'trap':i===8?'boss':'floor'}));
 }
-function win(S,mon,outcome){if(!mon.adventure||!['win','capture'].includes(outcome))return false;const s=S.adventure;if(s.done[mon.adventure])return false;s.done[mon.adventure]=true;if(mon.adventureRole==='boss'){S.gold=Math.min(999999,S.gold+100);S.items.superstone=Math.min(99,S.items.superstone+2);}else if(mon.adventureRole==='duel'){S.gold=Math.min(999999,S.gold+25);}return true;}
+function win(S,mon,outcome){if(!mon.adventure||!['win','capture'].includes(outcome))return false;const s=S.adventure;if(s.done[mon.adventure])return false;s.done[mon.adventure]=true;if(mon.adventureRole==='boss'){S.gold=Math.min(999999,S.gold+100);S.items.superstone=Math.min(420,S.items.superstone+2);}else if(mon.adventureRole==='duel'){S.gold=Math.min(999999,S.gold+25);}return true;}
 root.MWAdventure={fresh,normalize,MATERIALS,RECIPES,COSTS,LABEL,labLayout,sitesIn,collect,craft,repair,canPay,syncBridges,encounter,win,moon,fullMoon,state};
 })(globalThis);

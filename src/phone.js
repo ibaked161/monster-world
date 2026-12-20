@@ -334,7 +334,7 @@ function adventureApp(){
  let html=bar(p?A.LABEL[p.kind]:'Handwerk')+note;
  if(!p){
   html+='<h3 class="app-h">Rohstoffe</h3><div class="item-grid">'+Object.entries(A.MATERIALS).map(([k,v])=>'<div class="item-tile"><strong>'+v+'</strong><em>×'+s.materials[k]+'</em></div>').join('')+'</div><h3 class="app-h">Herstellen</h3>';
-  for(const [id,v] of Object.entries(A.RECIPES))html+=btn('craft:'+id,v.label+' · '+cost(v.cost),!A.canPay(s,v.cost)||(id==='stone'?S0.stones:id==='bait'?s.bait:(S0.items[id]||0))>=99);
+  for(const [id,v] of Object.entries(A.RECIPES))html+=btn('craft:'+id,v.label+' · '+cost(v.cost),!A.canPay(s,v.cost)||(id==='stone'?S0.stones:id==='bait'?s.bait:(S0.items[id]||0))>=(id==='bait'?99:420));
   html+='<h3 class="app-h">Köder ('+s.bait+')</h3>'+btn('bait','Köder einsetzen',!s.bait||!Game.canBait()||!MonsterUI.hasTeam())+'<p class="app-note">Lockt draußen ein wildes Weedmon an. Sammelstellen wachsen alle drei Minuten nach.</p><h3 class="app-h">Mondphase</h3><p class="app-note">'+(A.fullMoon(Date.now())?'🌕 Vollmond – Geisterdörfer sind sichtbar.':A.moon(Date.now())?'🌕 Heute Nacht ist Vollmond.':'🌘 Kein Vollmond. Jede fünfte Spielnacht erscheint das Geisterdorf.')+'</p>';
   if(Game.canBait()){
    const h=Game.hero(),near=A.sitesIn(h.x-48,h.y-48,h.x+48,h.y+48,s).filter(q=>q.kind!=='material'&&!s.done[q.id]).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,6);

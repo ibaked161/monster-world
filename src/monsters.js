@@ -1,6 +1,7 @@
 /* Original creatures, battle rules, economy, quests, persistent roster and deterministic wild encounters. */
 (function(root){
 'use strict';
+const ITEM_MAX=420; // Höchstanzahl je Gegenstand/Fangstein
 const SPECIES = {
  leafenn:{name:'Laubfenn',type:'Natur',hp:6,attack:5,defense:3,starter:true,move:'Blatthieb',power:13,evolve:{into:'hainfenn',level:9},dex:'Versteckt sich gern in hohem Laub und wedelt mit seinem Blätterschweif.'},
  glutling:{name:'Glutling',type:'Feuer',hp:3,attack:7,defense:2,starter:true,move:'Funkenstoß',power:14,evolve:{into:'glutdrak',level:9},dex:'Die Flamme an seiner Schwanzspitze verrät, wie es sich gerade fühlt.'},
@@ -273,7 +274,7 @@ function photoFits(job,photo){
 function completePhotoJob(state,job){
  if(state.photoDone.includes(job.key))return false;
  state.photoDone.push(job.key);state.photoDone=state.photoDone.slice(-60);
- state.gold+=job.reward;state.items[job.item]=Math.min(99,(state.items[job.item]||0)+1);state.stats.photojobs=(state.stats.photojobs||0)+1;return true;
+ state.gold+=job.reward;state.items[job.item]=Math.min(ITEM_MAX,(state.items[job.item]||0)+1);state.stats.photojobs=(state.stats.photojobs||0)+1;return true;
 }
 /* Cosmetic hero outfits. Prices are one-time, in ordinary earned Taler only. */
 const HERO_SKINS=Object.freeze({
@@ -351,10 +352,10 @@ function normalize(raw){
  result.reserve=[...team.slice(MAX_TEAM),...read(raw.reserve)];
  result.activeId=result.team.some(m=>m.id===raw.activeId)?raw.activeId:result.team[0]?.id??null;
  result.nextId=Math.max(Number.isSafeInteger(raw.nextId)?raw.nextId:1,1,...[...seen].map(id=>id+1));
- result.stones=clamp(Number.isInteger(raw.stones)?raw.stones:REFILL,0,99);
+ result.stones=clamp(Number.isInteger(raw.stones)?raw.stones:REFILL,0,ITEM_MAX);
  result.wins=Math.max(0,Number.isInteger(raw.wins)?raw.wins:0);
  result.gold=clamp(Number.isInteger(raw.gold)?raw.gold:result.gold,0,999999);
- if(raw.items&&typeof raw.items==='object')for(const key of Object.keys(result.items))result.items[key]=clamp(Number.isInteger(raw.items[key])?raw.items[key]:result.items[key],0,99);
+ if(raw.items&&typeof raw.items==='object')for(const key of Object.keys(result.items))result.items[key]=clamp(Number.isInteger(raw.items[key])?raw.items[key]:result.items[key],0,ITEM_MAX);
  const owned=[...result.team,...result.reserve].map(m=>m.species);
  const list=(value,extra)=>[...new Set([...(Array.isArray(value)?value:[]),...extra])].filter(isSpecies);
  result.caught=list(raw.caught,owned);
@@ -434,8 +435,8 @@ function mqEnsure(state){
 function mqProgress(state){const q=state.mquest;if(!q)return null;const cur=Math.max(0,Math.min(q.goal,MQ_KINDS[q.kind].v(state,q.type)-q.base));return {cur,goal:q.goal,done:cur>=q.goal};}
 function mqClaim(state){
  const q=state.mquest,p=mqProgress(state);if(!q||!p.done)return null;
- const r=mqReward(q.n);state.gold+=r.gold;if(r.item==='stone')state.stones=Math.min(99,state.stones+r.count);else state.items[r.item]=Math.min(99,(state.items[r.item]||0)+r.count);
- let egg=false;if(r.egg){if(state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(Math.random()*pool.length)],steps:EGG_STEPS,shiny:Math.random()<0.15});egg=true;}else state.items.sternbonbon=Math.min(99,(state.items.sternbonbon||0)+3);}
+ const r=mqReward(q.n);state.gold+=r.gold;if(r.item==='stone')state.stones=Math.min(ITEM_MAX,state.stones+r.count);else state.items[r.item]=Math.min(ITEM_MAX,(state.items[r.item]||0)+r.count);
+ let egg=false;if(r.egg){if(state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(Math.random()*pool.length)],steps:EGG_STEPS,shiny:Math.random()<0.15});egg=true;}else state.items.sternbonbon=Math.min(ITEM_MAX,(state.items.sternbonbon||0)+3);}
  const txt='Danke dir! Hier ist deine Belohnung: '+r.gold+' Taler und '+r.count+'× '+ITEMS[r.item].name+(r.egg?(egg?' – und ein seltenes Weedmon-Ei! 🥚':' – und 3 Sternbonbons, weil dein Eierkorb voll ist.'):'.')+' Ich melde mich bald wieder!';
  const m=state.messages.find(x=>x.id===q.id);if(m){m.done=txt;m.read=true;}
  state.stats.mquests=(state.stats.mquests||0)+1;
@@ -467,7 +468,7 @@ function questClaim(state,id){
  if(id===storyId(state))return storyClaim(state,id);
  if(state.mquest&&state.mquest.id===id)return mqClaim(state);
  const q=(state.sideQuests||[]).find(x=>x.id===id),p=questProgress(state,id);if(!q||!p.done)return null;
- state.gold+=q.gold;if(q.item==='stone')state.stones=Math.min(99,state.stones+q.count);else state.items[q.item]=Math.min(99,(state.items[q.item]||0)+q.count);
+ state.gold+=q.gold;if(q.item==='stone')state.stones=Math.min(ITEM_MAX,state.stones+q.count);else state.items[q.item]=Math.min(ITEM_MAX,(state.items[q.item]||0)+q.count);
  const txt='Wow, vielen Dank! Wie versprochen: '+q.gold+' Taler und '+q.count+'× '+ITEMS[q.item].name+'. Du bist echt ein Schatz!';
  const m=state.messages.find(x=>x.id===id);if(m){m.done=txt;m.read=true;}
  state.sideQuests=state.sideQuests.filter(x=>x!==q);state.stats.sidequests=(state.stats.sidequests||0)+1;
@@ -731,7 +732,7 @@ function rivalTrainer(state,due){
 function rivalBeaten(state,tr){
  if(tr.ch!==state.rival.ch)return null;
  state.rival.ch++;state.rival.next=Date.now()+10*60000;state.rival.wins++;
- let egg=false;if(tr.ch===RIVAL_CH.length-1){state.items.sternbonbon=Math.min(99,(state.items.sternbonbon||0)+10);if(state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(Math.random()*pool.length)],steps:EGG_STEPS,shiny:Math.random()<0.25});egg=true;}}
+ let egg=false;if(tr.ch===RIVAL_CH.length-1){state.items.sternbonbon=Math.min(ITEM_MAX,(state.items.sternbonbon||0)+10);if(state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(Math.random()*pool.length)],steps:EGG_STEPS,shiny:Math.random()<0.25});egg=true;}}
  message(state,'rival'+tr.ch,'Rivale '+RIVAL_NAME,tr.title,tr.msg);
  return {final:tr.ch===RIVAL_CH.length-1,egg};
 }
@@ -760,7 +761,7 @@ function homePlant(state,i,seed){const b=state.home.beds[i],S=SEEDS[seed];if(!b|
 function homeHarvest(state,i,random=Math.random){
  const b=state.home.beds[i];if(!b||!bedReady(b))return null;const S=SEEDS[b.seed],got=[];
  if(S.gold){const g=S.gold[0]+Math.floor(random()*(S.gold[1]-S.gold[0]+1));state.gold+=g;got.push(g+' Taler');}
- for(const [id,c0] of Object.entries(S.yield||{})){const c=c0+(S.bonus===id&&random()<.2?1:0);state.items[id]=Math.min(99,(state.items[id]||0)+c);got.push(c+'× '+ITEMS[id].name);}
+ for(const [id,c0] of Object.entries(S.yield||{})){const c=c0+(S.bonus===id&&random()<.2?1:0);state.items[id]=Math.min(ITEM_MAX,(state.items[id]||0)+c);got.push(c+'× '+ITEMS[id].name);}
  b.seed='';b.t=0;state.stats.harvests=(state.stats.harvests||0)+1;return got;
 }
 function homeFree(state,x,y){
@@ -795,10 +796,10 @@ function dailyStatus(state,day=today()){
 }
 function dailyClaim(state,day=today(),random=Math.random){
  const st=dailyStatus(state,day);if(st.claimed)return null;const r=DAILY[st.index];
- if(r.gold)state.gold+=r.gold;if(r.stones)state.stones=Math.min(99,state.stones+r.stones);
- for(const [id,c] of Object.entries(r.items||{}))state.items[id]=Math.min(99,(state.items[id]||0)+c);
+ if(r.gold)state.gold+=r.gold;if(r.stones)state.stones=Math.min(ITEM_MAX,state.stones+r.stones);
+ for(const [id,c] of Object.entries(r.items||{}))state.items[id]=Math.min(ITEM_MAX,(state.items[id]||0)+c);
  let egg=false;if(r.egg&&state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(random()*pool.length)],steps:EGG_STEPS,shiny:random()<0.25});egg=true;}
- else if(r.egg)state.items.sternbonbon=Math.min(99,(state.items.sternbonbon||0)+3);
+ else if(r.egg)state.items.sternbonbon=Math.min(ITEM_MAX,(state.items.sternbonbon||0)+3);
  state.daily={day,streak:st.streak+1,best:Math.max(state.daily.best||0,st.streak+1)};state.stats.dailies++;
  return {...r,index:st.index,egg};
 }
@@ -858,7 +859,7 @@ function badgeTitle(state){const n=badgeCount(state);let t='';for(const m of BAD
 function badgeMilestone(state){
  const n=badgeCount(state),m=BADGE_MILESTONES.find(x=>x.n===n);if(!m)return null;
  state.stats.badgeMilestone=state.stats.badgeMilestone||0;if(state.stats.badgeMilestone>=m.n)return null;state.stats.badgeMilestone=m.n;
- state.gold+=m.gold;for(const [id,c] of Object.entries(m.items))state.items[id]=Math.min(99,(state.items[id]||0)+c);
+ state.gold+=m.gold;for(const [id,c] of Object.entries(m.items))state.items[id]=Math.min(ITEM_MAX,(state.items[id]||0)+c);
  let egg=false;if(m.egg&&state.eggs.length<EGG_MAX){const pool=eggPool();state.eggs.push({id:Date.now()%1e9,species:pool[Math.floor(Math.random()*pool.length)],steps:EGG_STEPS,shiny:Math.random()<0.25});egg=true;}
  return {...m,egg};
 }
@@ -927,7 +928,7 @@ function chestLoot(key,level){
 function openChest(state,key,level){
  if(state.opened.includes(key))return null;
  const loot=chestLoot(key,level);state.opened.push(key);state.gold+=loot.gold;
- for(const [k,v] of Object.entries(loot.items)){if(k==='stone')state.stones=Math.min(99,state.stones+v);else state.items[k]=Math.min(99,state.items[k]+v);}
+ for(const [k,v] of Object.entries(loot.items)){if(k==='stone')state.stones=Math.min(ITEM_MAX,state.stones+v);else state.items[k]=Math.min(ITEM_MAX,state.items[k]+v);}
  return loot;
 }
 // House finds are independent of cave chests and are consumed once per save.
@@ -937,7 +938,7 @@ function claimHouseLoot(state,entry){
  const gold=Math.min(Math.max(0,999999-state.gold),Math.max(0,Math.floor(entry.reward.gold||0))),items={};
  for(const [id,n] of Object.entries(entry.reward.items||{})){
   if(!Object.prototype.hasOwnProperty.call(ITEMS,id)||!Number.isInteger(n)||n<=0)continue;
-  const before=id==='stone'?state.stones:(state.items[id]||0),gain=Math.min(n,Math.max(0,99-before));
+  const before=id==='stone'?state.stones:(state.items[id]||0),gain=Math.min(n,Math.max(0,ITEM_MAX-before));
   if(gain){items[id]=gain;if(id==='stone')state.stones+=gain;else state.items[id]=before+gain;}
  }
  if(!gold&&!Object.keys(items).length)return null;
@@ -949,8 +950,8 @@ function buy(state,item,count=1){
  if(!data||!Number.isInteger(count)||count<1)return false;
  const cost=data.price*count;
  if(state.gold<cost)return false;
- if(item==='stone'){if(state.stones+count>99)return false;state.stones+=count;}
- else{if(state.items[item]+count>99)return false;state.items[item]+=count;}
+ if(item==='stone'){if(state.stones+count>ITEM_MAX)return false;state.stones+=count;}
+ else{if(state.items[item]+count>ITEM_MAX)return false;state.items[item]+=count;}
  state.gold-=cost;return true;
 }
 function useItem(state,item,mon){
@@ -1000,7 +1001,7 @@ function acceptQuest(state){
 function completeQuest(state){
  const info=questInfo(state);if(!info.complete)return null;
  const r=info.quest.reward;state.gold+=r.gold||0;
- for(const [item,count] of Object.entries(r.items||{}))state.items[item]=Math.min(99,state.items[item]+count);
+ for(const [item,count] of Object.entries(r.items||{}))state.items[item]=Math.min(ITEM_MAX,state.items[item]+count);
  state.quest={index:state.quest.index+1,accepted:false,base:0};
  return r;
 }
@@ -1153,7 +1154,7 @@ function areaWild(world,x,y,seed,rare){
 }
 /* Level-Bereich der wilden Weedmons rund um einen Ort (gleiche Formel wie beim Spawnen, Umkreis r Felder) */
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(2+Math.floor(Math.max(0,d-r)/24),2,70),clamp(4+Math.floor((d+r)/24),2,70)];}
-const api={sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={ITEM_MAX,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

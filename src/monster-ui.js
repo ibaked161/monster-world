@@ -403,7 +403,7 @@ function renderShop(greeting,npc,stock){
  const village=shopNpc?.home&&!shopNpc.home.town;
  const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone'));
  const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
- const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy"><button data-action="buy" data-id="'+id+'" data-count="1" '+(state.gold<it.price?'disabled':'')+'>'+it.price+' 🪙</button>'+(id==='stone'||id==='potion'||M.ITEMS[id].kind==='status'?'<button data-action="buy" data-id="'+id+'" data-count="5" '+(state.gold<it.price*5?'disabled':'')+'>5× '+it.price*5+'</button>':'')+'</div></article>').join('')+'</div>';
+ const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
  show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
@@ -538,7 +538,7 @@ function finish(outcome,message){
  if(outcome==='defeat'&&battle.trainer?.kind==='rival'){M.rivalLost(state);rivalSpot=null;message+='<span class="reward">'+esc(battle.trainer.leader)+': „'+esc(battle.trainer.lose)+'“</span>';}
  if(battle.wild?.rumorKey&&(outcome==='win'||outcome==='capture')){M.rumorDone(state,battle.wild.rumorKey);if(state.waypoint&&state.waypoint.x===battle.wild.x&&state.waypoint.y===battle.wild.y)state.waypoint=null;}
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
- if(battle.wild?.thief&&(outcome==='win'||outcome==='capture')){const g=30+battle.enemy.level*8,it=['hyperpotion','superstone','revive','superpotion'][Math.floor(Math.random()*4)];state.gold+=g;state.items[it]=Math.min(99,(state.items[it]||0)+1);message+='<span class="reward">💰 Die Diebesbeute gehört dir: +'+g+' Taler und 1× '+M.ITEMS[it].name+'!</span>';}
+ if(battle.wild?.thief&&(outcome==='win'||outcome==='capture')){const g=30+battle.enemy.level*8,it=['hyperpotion','superstone','revive','superpotion'][Math.floor(Math.random()*4)];state.gold+=g;state.items[it]=Math.min(M.ITEM_MAX,(state.items[it]||0)+1);message+='<span class="reward">💰 Die Diebesbeute gehört dir: +'+g+' Taler und 1× '+M.ITEMS[it].name+'!</span>';}
  battle.finishing=true;battle.outcome=outcome;battle.log=message;battle.locked=false;M.fixActive(state);
  setSave();hooks.onEncounterEnd?.(battle.wild,outcome);renderBattle();
 }
@@ -854,7 +854,7 @@ content.addEventListener('click',event=>{
   }
   if(action==='stareegg'){renderShop(M.starEgg(state)?'Oh … es leuchtet von innen. Dieses Ei kommt von ganz weit oben.':'Dafür brauchst du '+M.STAR_EGG_COST+' Sternensplitter – und Platz für ein Ei.');setSave();return;}
   if(action==='buyegg'){renderShop(M.buyEgg(state)?'Gute Wahl … Trag es immer bei dir. Wenn du genug läufst, schlüpft es.':'Das geht gerade nicht.');setSave();return;}
-  if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':'Das kannst du dir leider nicht leisten.');setSave();}
+  if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':((id==='stone'?state.stones:(state.items[id]||0))+count>M.ITEM_MAX?'Mehr als '+M.ITEM_MAX+' passen nicht in deine Tasche.':'Das kannst du dir leider nicht leisten.'));setSave();}
   return;
  }
  if(screen==='evolve'){if(action==='evolvedone')nextEvolution();return;}
