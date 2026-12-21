@@ -554,10 +554,10 @@ function earn(mon,amount){
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
  return ' '+nm(mon)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
 }
-/* EP-Teiler: das kämpfende Weedmon bekommt alles, alle anderen fitten Team-Mitglieder die Hälfte */
+/* EP-Teiler: das kämpfende Weedmon bekommt alles, alle anderen fitten Team-Mitglieder drei Viertel */
 function earnTeam(ours,amount){
  let text=earn(ours,amount);
- const others=state.team.filter(m=>m!==ours&&m.hp>0),share=Math.max(1,Math.round(amount*0.5));
+ const others=state.team.filter(m=>m!==ours&&m.hp>0),share=Math.max(1,Math.round(amount*0.75));
  if(!others.length)return text;
  text+=' Das restliche Team erhält je '+share+' EP.';
  for(const m of others){const old=m.level,levels=M.gainXP(m,share);if(!levels)continue;
