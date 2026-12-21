@@ -52,6 +52,7 @@ def conv(fn,c):
     h,l,s=colorsys.rgb_to_hls(r,g,b);h,l,s=fn(h,l,s);r,g,b=colorsys.hls_to_rgb(h,max(0,min(1,l)),max(0,min(1,s)));return out(r,g,b,a)
 COLOR_PROPS=('background','color','border','box-shadow','outline','fill','stroke','text-shadow')
 # einfache Regel-Zerlegung (überspringt @keyframes/@media)
+css=re.sub(r'/\*.*?\*/','',css,flags=re.S)  # Kommentare entfernen, sonst landen sie in Selektoren
 rules=[];i=0;depth=0
 for m in re.finditer(r'([^{}]+)\{([^{}]*)\}',css):
     rules.append((m.group(1).strip(),m.group(2)))
@@ -60,6 +61,7 @@ for name,fn in THEMES.items():
     for sel,body in rules:
         if sel.startswith('@') or sel.startswith('from') or sel.startswith('to') or re.match(r'^\d+%',sel):continue
         if not any(t in sel for t in TOK):continue
+        if '.bubble' in sel or 'mq-box' in sel:continue  # immer heller Hintergrund mit dunkler Schrift
         if any(k in sel for k in ('phone-bar','phone-status')):continue
         if name in('dunkel','nacht','gold','aurora','cyber','smaragd','amethyst','glut','graphit') and any(k in sel for k in ('app-home','phone-bar','phone-status','home-','app-icon','phone-overlay')) or re.match(r'^\.phone\s*$',sel):continue
         decls=[]
@@ -76,7 +78,7 @@ for name,fn in THEMES.items():
             sels.append('.phone.t-'+name+s[len('.phone'):] if re.match(r'^\.phone(?![\w-])',s) else '.phone.t-'+name+' '+s)
         res.append(','.join(sels)+'{'+';'.join(decls)+'}')
 # ---------- Spiel-Menüs (Team, Tasche, Läden, Dialoge, Box …) im dunklen Overlay ----------
-MENU_SKIP=('phone','app-','beast','evo-','.msg','rank-','home-','wp-','legend','battle','move','.type','hp','xp-','rarity','status','shiny','hearts','mark','lvl-up','reward','egg','wall-','theme-','caught',':root','html','body','#game','.hud','toast','fish','mount','auto-btn','cam')
+MENU_SKIP=('phone','app-','beast','evo-','.msg','rank-','home-','wp-','legend','battle-dialog .arena','battle-dialog .attack','battle-dialog .dmg','catch-button','attack-button','move','.type','hp','xp-','rarity','status','shiny','hearts','mark','lvl-up','reward','egg','wall-','theme-','caught',':root','html','body','#game','.hud','toast','fish','mount','auto-btn','cam')
 def is_theme_hue(h,l,s):return s<0.35 or 0.18<h<0.5
 def m_dark(h,l,s):return (h,l,s*0.12) if is_theme_hue(h,l,s) else (h,l,s)
 def m_night(h,l,s):return (0.62,l,max(0.22,min(0.45,s))) if is_theme_hue(h,l,s) else (h,l,s)

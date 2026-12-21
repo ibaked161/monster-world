@@ -52,9 +52,6 @@
 .phone.t-dunkel .phone-screen .theme-card.on{border-color:#48a47a!important;box-shadow:0 0 0 2px #48a47a44!important}
 .phone.t-dunkel .msg-del{border:1px solid #5a3d38;background:#2a110b;color:#b95042}
 .phone.t-dunkel .msg-count{background:#5084c2;color:#141414}
-.phone.t-dunkel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-dunkel .mq-box,.phone.t-dunkel .mq-box .mq-prog span,.phone.t-dunkel .mq-box .mq-prog strong{color:#cdd3d1!important}
-.phone.t-dunkel .chat .bubble:not(.me) small{color:#848987!important}
 .phone.t-dunkel .app-ghost{color:#141414}
 .phone.t-dunkel .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 .phone.t-dunkel .phone-screen button.folder-name{color:#141414}
@@ -132,9 +129,6 @@
 .phone.t-nacht .phone-screen .theme-card.on{border-color:#486da4!important;box-shadow:0 0 0 2px #486da444!important}
 .phone.t-nacht .msg-del{border:1px solid #343d5d;background:#131622;color:#4271b9}
 .phone.t-nacht .msg-count{background:#507ec2;color:#0f111a}
-.phone.t-nacht /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-nacht .mq-box,.phone.t-nacht .mq-box .mq-prog span,.phone.t-nacht .mq-box .mq-prog strong{color:#c3c9dd!important}
-.phone.t-nacht .chat .bubble:not(.me) small{color:#6574a8!important}
 .phone.t-nacht .app-ghost{color:#0f111a}
 .phone.t-nacht .app-ghost>span{box-shadow:0 10px 24px #e5e7f066}
 .phone.t-nacht .phone-screen button.folder-name{color:#0f111a}
@@ -218,9 +212,6 @@
 .phone.t-sakura .phone-screen .theme-card.on{border-color:#8f3f61!important;box-shadow:0 0 0 2px #8f3f6144!important}
 .phone.t-sakura .msg-del{border:1px solid #d9a8bd;background:#fff1f7;color:#a23a66}
 .phone.t-sakura .msg-count{background:#b53f71;color:#ffffff}
-.phone.t-sakura /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-sakura .mq-box,.phone.t-sakura .mq-box .mq-prog span,.phone.t-sakura .mq-box .mq-prog strong{color:#27181d!important}
-.phone.t-sakura .chat .bubble:not(.me) small{color:#95596f!important}
 .phone.t-sakura .home-overlay{background:#140b0fcc}
 .phone.t-sakura .home-card{background:#f4e2ea;box-shadow:0 20px 60px #00000088;color:#301d24}
 .phone.t-sakura .home-top .eyebrow{color:#7a3a55}
@@ -323,9 +314,6 @@
 .phone.t-ozean .phone-screen .theme-card.on{border-color:#3f728f!important;box-shadow:0 0 0 2px #3f728f44!important}
 .phone.t-ozean .msg-del{border:1px solid #a8c7d9;background:#f1faff;color:#3a7da2}
 .phone.t-ozean .msg-count{background:#3f8bb5;color:#ffffff}
-.phone.t-ozean /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-ozean .mq-box,.phone.t-ozean .mq-box .mq-prog span,.phone.t-ozean .mq-box .mq-prog strong{color:#182327!important}
-.phone.t-ozean .chat .bubble:not(.me) small{color:#598395!important}
 .phone.t-ozean .home-overlay{background:#0b1114cc}
 .phone.t-ozean .home-card{background:#e2eef4;box-shadow:0 20px 60px #00000088;color:#1d2a30}
 .phone.t-ozean .home-top .eyebrow{color:#3a637a}
@@ -428,9 +416,6 @@
 .phone.t-retro .phone-screen .theme-card.on{border-color:#306230!important;box-shadow:0 0 0 2px #30623044!important}
 .phone.t-retro .msg-del{border:1px solid #306230;background:#9bbc0f;color:#306230}
 .phone.t-retro .msg-count{background:#306230;color:#c8da8a}
-.phone.t-retro /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-retro .mq-box,.phone.t-retro .mq-box .mq-prog span,.phone.t-retro .mq-box .mq-prog strong{color:#0f380f!important}
-.phone.t-retro .chat .bubble:not(.me) small{color:#306230!important}
 .phone.t-retro .home-overlay{background:#0f380fcc}
 .phone.t-retro .home-card{background:#9bbc0f;box-shadow:0 20px 60px #0f380f88;color:#0f380f}
 .phone.t-retro .home-top .eyebrow{color:#306230}
@@ -533,9 +518,6 @@
 .phone.t-lavendel .phone-screen .theme-card.on{border-color:#623f8f!important;box-shadow:0 0 0 2px #623f8f44!important}
 .phone.t-lavendel .msg-del{border:1px solid #bea8d9;background:#f7f1ff;color:#683aa2}
 .phone.t-lavendel .msg-count{background:#733fb5;color:#ffffff}
-.phone.t-lavendel /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-lavendel .mq-box,.phone.t-lavendel .mq-box .mq-prog span,.phone.t-lavendel .mq-box .mq-prog strong{color:#1f1827!important}
-.phone.t-lavendel .chat .bubble:not(.me) small{color:#735995!important}
 .phone.t-lavendel .home-overlay{background:#0f0b14cc}
 .phone.t-lavendel .home-card{background:#eae2f4;box-shadow:0 20px 60px #00000088;color:#251d30}
 .phone.t-lavendel .home-top .eyebrow{color:#563a7a}
@@ -638,9 +620,6 @@
 .phone.t-sonne .phone-screen .theme-card.on{border-color:#8f743f!important;box-shadow:0 0 0 2px #8f743f44!important}
 .phone.t-sonne .msg-del{border:1px solid #d9c8a8;background:#fffaf1;color:#a27f3a}
 .phone.t-sonne .msg-count{background:#b58d3f;color:#ffffff}
-.phone.t-sonne /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-sonne .mq-box,.phone.t-sonne .mq-box .mq-prog span,.phone.t-sonne .mq-box .mq-prog strong{color:#272218!important}
-.phone.t-sonne .chat .bubble:not(.me) small{color:#958159!important}
 .phone.t-sonne .home-overlay{background:#14110bcc}
 .phone.t-sonne .home-card{background:#f4eee2;box-shadow:0 20px 60px #00000088;color:#302a1d}
 .phone.t-sonne .home-top .eyebrow{color:#7a643a}
@@ -743,9 +722,6 @@
 .phone.t-minze .phone-screen .theme-card.on{border-color:#3f8f72!important;box-shadow:0 0 0 2px #3f8f7244!important}
 .phone.t-minze .msg-del{border:1px solid #a8d9c7;background:#f1fffa;color:#3aa27d}
 .phone.t-minze .msg-count{background:#3fb58b;color:#ffffff}
-.phone.t-minze /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-minze .mq-box,.phone.t-minze .mq-box .mq-prog span,.phone.t-minze .mq-box .mq-prog strong{color:#182722!important}
-.phone.t-minze .chat .bubble:not(.me) small{color:#59957f!important}
 .phone.t-minze .home-overlay{background:#0b1411cc}
 .phone.t-minze .home-card{background:#e2f4ee;box-shadow:0 20px 60px #00000088;color:#1d3029}
 .phone.t-minze .home-top .eyebrow{color:#3a7a63}
@@ -842,9 +818,6 @@
 .phone.t-gold .phone-screen .theme-card.on{border-color:#cf9d1e!important;box-shadow:0 0 0 2px #cf9d1e44!important}
 .phone.t-gold .msg-del{border:1px solid #524c40;background:#1d1b17;color:#dba71f}
 .phone.t-gold .msg-count{background:#e2b031;color:#171512}
-.phone.t-gold /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-gold .mq-box,.phone.t-gold .mq-box .mq-prog span,.phone.t-gold .mq-box .mq-prog strong{color:#d6d2cb!important}
-.phone.t-gold .chat .bubble:not(.me) small{color:#958b78!important}
 .phone.t-gold .app-ghost{color:#171512}
 .phone.t-gold .app-ghost>span{box-shadow:0 10px 24px #edebe866}
 .phone.t-gold .phone-screen button.folder-name{color:#171512}
@@ -922,9 +895,6 @@
 .phone.t-aurora .phone-screen .theme-card.on{border-color:#2fbd79!important;box-shadow:0 0 0 2px #2fbd7944!important}
 .phone.t-aurora .msg-del{border:1px solid #335f5f;background:#122222;color:#32c880}
 .phone.t-aurora .msg-count{background:#43d08c;color:#0e1b1b}
-.phone.t-aurora /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-aurora .mq-box,.phone.t-aurora .mq-box .mq-prog span,.phone.t-aurora .mq-box .mq-prog strong{color:#c2dede!important}
-.phone.t-aurora .chat .bubble:not(.me) small{color:#63abab!important}
 .phone.t-aurora .app-ghost{color:#0e1b1b}
 .phone.t-aurora .app-ghost>span{box-shadow:0 10px 24px #e4f1f166}
 .phone.t-aurora .phone-screen button.folder-name{color:#0e1b1b}
@@ -1002,9 +972,6 @@
 .phone.t-cyber .phone-screen .theme-card.on{border-color:#db12a3!important;box-shadow:0 0 0 2px #db12a344!important}
 .phone.t-cyber .msg-del{border:1px solid #522f62;background:#1e1123;color:#e813ac}
 .phone.t-cyber .msg-count{background:#ed25b5;color:#170d1c}
-.phone.t-cyber /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-cyber .mq-box,.phone.t-cyber .mq-box .mq-prog span,.phone.t-cyber .mq-box .mq-prog strong{color:#d6c0e1!important}
-.phone.t-cyber .chat .bubble:not(.me) small{color:#965db1!important}
 .phone.t-cyber .app-ghost{color:#170d1c}
 .phone.t-cyber .app-ghost>span{box-shadow:0 10px 24px #ede3f266}
 .phone.t-cyber .phone-screen button.folder-name{color:#170d1c}
@@ -1082,9 +1049,6 @@
 .phone.t-smaragd .phone-screen .theme-card.on{border-color:#2fbd68!important;box-shadow:0 0 0 2px #2fbd6844!important}
 .phone.t-smaragd .msg-del{border:1px solid #335f45;background:#122219;color:#32c86e}
 .phone.t-smaragd .msg-count{background:#43d07b;color:#0e1b13}
-.phone.t-smaragd /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-smaragd .mq-box,.phone.t-smaragd .mq-box .mq-prog span,.phone.t-smaragd .mq-box .mq-prog strong{color:#c2decd!important}
-.phone.t-smaragd .chat .bubble:not(.me) small{color:#63ab7f!important}
 .phone.t-smaragd .app-ghost{color:#0e1b13}
 .phone.t-smaragd .app-ghost>span{box-shadow:0 10px 24px #e4f1e966}
 .phone.t-smaragd .phone-screen button.folder-name{color:#0e1b13}
@@ -1168,9 +1132,6 @@
 .phone.t-marmor .phone-screen .theme-card.on{border-color:#3b4655!important;box-shadow:0 0 0 2px #3b465544!important}
 .phone.t-marmor .msg-del{border:1px solid #919fb3;background:#d3d8e0;color:#414d5e}
 .phone.t-marmor .msg-count{background:#4b586c;color:#ffffff}
-.phone.t-marmor /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-marmor .mq-box,.phone.t-marmor .mq-box .mq-prog span,.phone.t-marmor .mq-box .mq-prog strong{color:#1e1f21!important}
-.phone.t-marmor .chat .bubble:not(.me) small{color:#70767e!important}
 .phone.t-marmor .home-overlay{background:#262c36cc}
 .phone.t-marmor .home-card{background:#c3cbd6;box-shadow:0 20px 60px #00000088;color:#242629}
 .phone.t-marmor .home-top .eyebrow{color:#313946}
@@ -1267,9 +1228,6 @@
 .phone.t-amethyst .phone-screen .theme-card.on{border-color:#9635b7!important;box-shadow:0 0 0 2px #9635b744!important}
 .phone.t-amethyst .msg-del{border:1px solid #4e335f;background:#1c1222;color:#9e38c2}
 .phone.t-amethyst .msg-count{background:#a849ca;color:#160e1b}
-.phone.t-amethyst /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-amethyst .mq-box,.phone.t-amethyst .mq-box .mq-prog span,.phone.t-amethyst .mq-box .mq-prog strong{color:#d4c2de!important}
-.phone.t-amethyst .chat .bubble:not(.me) small{color:#8f63ab!important}
 .phone.t-amethyst .app-ghost{color:#160e1b}
 .phone.t-amethyst .app-ghost>span{box-shadow:0 10px 24px #ece4f166}
 .phone.t-amethyst .phone-screen button.folder-name{color:#160e1b}
@@ -1347,9 +1305,6 @@
 .phone.t-glut .phone-screen .theme-card.on{border-color:#cf5d1e!important;box-shadow:0 0 0 2px #cf5d1e44!important}
 .phone.t-glut .msg-del{border:1px solid #56413c;background:#1f1716;color:#db631f}
 .phone.t-glut .msg-count{background:#e27131;color:#181211}
-.phone.t-glut /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-glut .mq-box,.phone.t-glut .mq-box .mq-prog span,.phone.t-glut .mq-box .mq-prog strong{color:#d9cbc8!important}
-.phone.t-glut .chat .bubble:not(.me) small{color:#9c7971!important}
 .phone.t-glut .app-ghost{color:#181211}
 .phone.t-glut .app-ghost>span{box-shadow:0 10px 24px #eee8e766}
 .phone.t-glut .phone-screen button.folder-name{color:#181211}
@@ -1427,9 +1382,6 @@
 .phone.t-graphit .phone-screen .theme-card.on{border-color:#417fac!important;box-shadow:0 0 0 2px #417fac44!important}
 .phone.t-graphit .msg-del{border:1px solid #494949;background:#1a1a1a;color:#4287b9}
 .phone.t-graphit .msg-count{background:#5092c2;color:#141414}
-.phone.t-graphit /* Nachrichten-Blasen und Auftragsbox sind immer hell → Text immer dunkel (in jedem Design gut lesbar) */
-.phone .chat .bubble:not(.me),.phone.t-graphit .mq-box,.phone.t-graphit .mq-box .mq-prog span,.phone.t-graphit .mq-box .mq-prog strong{color:#d0d0d0!important}
-.phone.t-graphit .chat .bubble:not(.me) small{color:#878787!important}
 .phone.t-graphit .app-ghost{color:#141414}
 .phone.t-graphit .app-ghost>span{box-shadow:0 10px 24px #ebebeb66}
 .phone.t-graphit .phone-screen button.folder-name{color:#141414}
@@ -1480,7 +1432,12 @@
 #monsterOverlay.t-dunkel .team-info small{color:#c1c4c0}
 #monsterOverlay.t-dunkel .active-tag{color:#bfc4bb}
 #monsterOverlay.t-dunkel .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-dunkel .battle-region{color:#c1c4c0}
 #monsterOverlay.t-dunkel .arena{border:1px solid #7e817c;background:radial-gradient(ellipse at 75% 23%,#a7aba2 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#848a81 0 18%,transparent 19%),linear-gradient(180deg,#666b67,#424644)}
+#monsterOverlay.t-dunkel .battle-stat{background:#1e2221e8;border:1px solid #969a94}
+#monsterOverlay.t-dunkel .battle-name span{color:#c6c8c5}
+#monsterOverlay.t-dunkel .battle-log{background:#1a1d1c;border:1px solid #616461;color:#f4e8c9}
+#monsterOverlay.t-dunkel .battle-actions button{background:#383c3a}
 #monsterOverlay.t-dunkel .primary-action{background:#525854;border-color:#939890}
 #monsterOverlay.t-dunkel .switch-row select{background:#303332;color:#f5f2d9;border:1px solid #787b76}
 #monsterOverlay.t-dunkel .capture-hint{color:#b3b6b3}
@@ -1521,6 +1478,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#454948,#2f3230)}
 #monsterOverlay.t-dunkel .evolve-btn{background:#6f6b73!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-dunkel .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#b6bcbb 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9aa2a1 0 18%,transparent 19%),linear-gradient(180deg,#656b6c,#2c5560)}
 #monsterOverlay.t-dunkel .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#878c84 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6c726a 0 18%,transparent 19%),linear-gradient(180deg,#424744,#2a2d2b)}
 #monsterOverlay.t-dunkel .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#797e77,#585e59)}
 #monsterOverlay.t-dunkel .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#444247 0 18%,transparent 19%),linear-gradient(180deg,#2e2c30,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -1531,8 +1489,7 @@
 #monsterOverlay.t-dunkel .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-dunkel .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-dunkel .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-dunkel /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#575b5f,#142231);border:1px solid #979a95}
+#monsterOverlay.t-dunkel .evolve-stage{background:radial-gradient(circle at 50% 50%,#575b5f,#142231);border:1px solid #979a95}
 #monsterOverlay.t-dunkel .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-dunkel .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#b3b6b8,#85888b)}
 #monsterOverlay.t-dunkel .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -1540,8 +1497,7 @@
 #monsterOverlay.t-dunkel .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-dunkel .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#7a7e76 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#61655f 0 18%,transparent 19%),linear-gradient(180deg,#4c4f4b,#2e302e)}
 #monsterOverlay.t-dunkel .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#5d5c5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4c4b4e 0 18%,transparent 19%),linear-gradient(180deg,#2b2b2c,#141415);border-color:#8a8a8e}
-#monsterOverlay.t-dunkel /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#bfc4bb}
+#monsterOverlay.t-dunkel .hero-label{color:#bfc4bb}
 #monsterOverlay.t-dunkel .hero-input{border:1px solid #787b76;background:#1a1d1c;color:#f5f2d9}
 #monsterOverlay.t-dunkel .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-dunkel .gender-card{background:#2c2f2e}
@@ -1576,8 +1532,7 @@
 #monsterOverlay.t-dunkel .medal span{background:#cdcccb}
 #monsterOverlay.t-dunkel .medal.got{background:#ffffff;color:#202120}
 #monsterOverlay.t-dunkel .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-dunkel /* ---- 0.8: Kamera,#monsterOverlay.t-dunkel Erfolge,#monsterOverlay.t-dunkel Tausch,#monsterOverlay.t-dunkel Cloud ---- */
-.link-button{color:#bfc4bb}
+#monsterOverlay.t-dunkel .link-button{color:#bfc4bb}
 #monsterOverlay.t-dunkel .code.big{color:#202120}
 #monsterOverlay.t-dunkel .photo-full p{color:#4c4c4c}
 #monsterOverlay.t-dunkel .ach{background:#e3e3e2}
@@ -1616,8 +1571,7 @@
 #monsterOverlay.t-dunkel .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-dunkel .skin-card small{color:#c1c4c1}
 #monsterOverlay.t-dunkel .skin-card .skin-owned{color:#c1c8c1}
-#monsterOverlay.t-dunkel /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#2b2e2d;border:2px solid #979a95}
+#monsterOverlay.t-dunkel .npc-art-face{background:#2b2e2d;border:2px solid #979a95}
 #monsterOverlay.t-dunkel .box-tile{background:#2b2e2d;border:1px solid #5b5f5c}
 #monsterOverlay.t-dunkel .box-tile.sel{border:2px solid #ffd36a;background:#3a3c38;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-dunkel .box-tile.target{border-color:#8fd0ff}
@@ -1629,6 +1583,9 @@
 #monsterOverlay.t-dunkel .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-dunkel .box-sorts button.on{background:#ffd36a;color:#21201f;border-color:#ffd36a}
 #monsterOverlay.t-dunkel .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-dunkel .battle-xp{background:#262927;border:1px solid #5b5f5c}
+#monsterOverlay.t-dunkel .battle-dialog .battle-sound{background:#2a2d2c;border-color:#7d807c}
+#monsterOverlay.t-dunkel .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#191c1be8);border:1px solid #9a9f9e94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-dunkel .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-dunkel .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-dunkel .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -1666,6 +1623,14 @@
 #monsterOverlay.t-dunkel .fps-toggle{background:#0000000f}
 #monsterOverlay.t-dunkel .fps-toggle button.on{background:#67736b;color:#ffffff}
 #monsterOverlay.t-dunkel .nick-edit input{border:2px solid #abb3ab;background:#fffdf6;color:#202120}
+#monsterOverlay.t-dunkel .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-dunkel .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-dunkel .frontier-hero>small{color:#e0e2e3}
+#monsterOverlay.t-dunkel .frontier-meter i{background:#9da0a34d}
+#monsterOverlay.t-dunkel .frontier-meter i.lit{background:#8e9b98}
+#monsterOverlay.t-dunkel .frontier-card{border:1px solid #94969749;background:#90929312}
+#monsterOverlay.t-dunkel .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-dunkel .frontier-cost span{border:1px solid #94969749}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1692,7 +1657,12 @@
 #monsterOverlay.t-nacht .team-info small{color:#b3bbd1}
 #monsterOverlay.t-nacht .active-tag{color:#a3b3dc}
 #monsterOverlay.t-nacht .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-nacht .battle-region{color:#b3bbd1}
 #monsterOverlay.t-nacht .arena{border:1px solid #63729a;background:radial-gradient(ellipse at 75% 23%,#8397ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6276a9 0 18%,transparent 19%),linear-gradient(180deg,#525e7f,#313c57)}
+#monsterOverlay.t-nacht .battle-stat{background:#131a2de8;border:1px solid #808dae}
+#monsterOverlay.t-nacht .battle-name span{color:#b7c0d6}
+#monsterOverlay.t-nacht .battle-log{background:#0f1628;border:1px solid #4d5978;color:#f4e8c9}
+#monsterOverlay.t-nacht .battle-actions button{background:#29334b}
 #monsterOverlay.t-nacht .primary-action{background:#3a4970;border-color:#7486b4}
 #monsterOverlay.t-nacht .switch-row select{background:#242c3f;color:#f5f2d9;border:1px solid #5e6d93}
 #monsterOverlay.t-nacht .capture-hint{color:#a4adc5}
@@ -1733,6 +1703,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#333e5b,#212a40)}
 #monsterOverlay.t-nacht .evolve-btn{background:#4f618f!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-nacht .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9faed3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7c8fc0 0 18%,transparent 19%),linear-gradient(180deg,#4b5c86,#2c5560)}
 #monsterOverlay.t-nacht .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#6a7ba6 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#50618c 0 18%,transparent 19%),linear-gradient(180deg,#2f3b5a,#1d253a)}
 #monsterOverlay.t-nacht .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#606f95,#465270)}
 #monsterOverlay.t-nacht .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f3b5a 0 18%,transparent 19%),linear-gradient(180deg,#1f273d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -1743,8 +1714,7 @@
 #monsterOverlay.t-nacht .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-nacht .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-nacht .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-nacht /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c4d7a,#142231);border:1px solid #818dae}
+#monsterOverlay.t-nacht .evolve-stage{background:radial-gradient(circle at 50% 50%,#3c4d7a,#142231);border:1px solid #818dae}
 #monsterOverlay.t-nacht .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-nacht .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9faccc,#6d7ca3)}
 #monsterOverlay.t-nacht .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -1752,8 +1722,7 @@
 #monsterOverlay.t-nacht .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-nacht .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#5a6c9a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a577a 0 18%,transparent 19%),linear-gradient(180deg,#3a4560,#242a3a)}
 #monsterOverlay.t-nacht .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#495471 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#3c455d 0 18%,transparent 19%),linear-gradient(180deg,#222735,#101319);border-color:#7381a5}
-#monsterOverlay.t-nacht /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#a3b3dc}
+#monsterOverlay.t-nacht .hero-label{color:#a3b3dc}
 #monsterOverlay.t-nacht .hero-input{border:1px solid #5e6d93;background:#0f1628;color:#f5f2d9}
 #monsterOverlay.t-nacht .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-nacht .gender-card{background:#20283b}
@@ -1788,8 +1757,7 @@
 #monsterOverlay.t-nacht .medal span{background:#c1c7d7}
 #monsterOverlay.t-nacht .medal.got{background:#ffffff;color:#191d28}
 #monsterOverlay.t-nacht .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-nacht /* ---- 0.8: Kamera,#monsterOverlay.t-nacht Erfolge,#monsterOverlay.t-nacht Tausch,#monsterOverlay.t-nacht Cloud ---- */
-.link-button{color:#a3b3dc}
+#monsterOverlay.t-nacht .link-button{color:#a3b3dc}
 #monsterOverlay.t-nacht .code.big{color:#191d28}
 #monsterOverlay.t-nacht .photo-full p{color:#3b455d}
 #monsterOverlay.t-nacht .ach{background:#dce0e9}
@@ -1828,8 +1796,7 @@
 #monsterOverlay.t-nacht .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-nacht .skin-card small{color:#b5bdd0}
 #monsterOverlay.t-nacht .skin-card .skin-owned{color:#aab9df}
-#monsterOverlay.t-nacht /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#212738;border:2px solid #818dae}
+#monsterOverlay.t-nacht .npc-art-face{background:#212738;border:2px solid #818dae}
 #monsterOverlay.t-nacht .box-tile{background:#1f273a;border:1px solid #495471}
 #monsterOverlay.t-nacht .box-tile.sel{border:2px solid #ffd36a;background:#2a334a;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-nacht .box-tile.target{border-color:#8fd0ff}
@@ -1841,6 +1808,9 @@
 #monsterOverlay.t-nacht .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-nacht .box-sorts button.on{background:#ffd36a;color:#161c2a;border-color:#ffd36a}
 #monsterOverlay.t-nacht .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-nacht .battle-xp{background:#1c2233;border:1px solid #495471}
+#monsterOverlay.t-nacht .battle-dialog .battle-sound{background:#1e2639;border-color:#62729a}
+#monsterOverlay.t-nacht .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#101625e8);border:1px solid #8793b294;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-nacht .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-nacht .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-nacht .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -1878,6 +1848,14 @@
 #monsterOverlay.t-nacht .fps-toggle{background:#0000000f}
 #monsterOverlay.t-nacht .fps-toggle button.on{background:#3f599b;color:#ffffff}
 #monsterOverlay.t-nacht .nick-edit input{border:2px solid #8fa1cf;background:#fffdf6;color:#191d28}
+#monsterOverlay.t-nacht .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-nacht .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-nacht .frontier-hero>small{color:#d9deea}
+#monsterOverlay.t-nacht .frontier-meter i{background:#8b97b54d}
+#monsterOverlay.t-nacht .frontier-meter i.lit{background:#657fc4}
+#monsterOverlay.t-nacht .frontier-card{border:1px solid #7e8bad49;background:#7987aa12}
+#monsterOverlay.t-nacht .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-nacht .frontier-cost span{border:1px solid #7e8bad49}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -1904,7 +1882,12 @@
 #monsterOverlay.t-sakura .team-info small{color:#d1b3c0}
 #monsterOverlay.t-sakura .active-tag{color:#dfa0ba}
 #monsterOverlay.t-sakura .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-sakura .battle-region{color:#d1b3c0}
 #monsterOverlay.t-sakura .arena{border:1px solid #9e5f79;background:radial-gradient(ellipse at 75% 23%,#ca83a1 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#a96280 0 18%,transparent 19%),linear-gradient(180deg,#834e64,#573141)}
+#monsterOverlay.t-sakura .battle-stat{background:#2d131ee8;border:1px solid #b17d93}
+#monsterOverlay.t-sakura .battle-name span{color:#d6b7c4}
+#monsterOverlay.t-sakura .battle-log{background:#280f19;border:1px solid #7b4a5f;color:#f4e8c9}
+#monsterOverlay.t-sakura .battle-actions button{background:#4b2937}
 #monsterOverlay.t-sakura .primary-action{background:#703a51;border-color:#b4748f}
 #monsterOverlay.t-sakura .switch-row select{background:#3f242f;color:#f5f2d9;border:1px solid #975a74}
 #monsterOverlay.t-sakura .capture-hint{color:#c7a2b2}
@@ -1945,6 +1928,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#5b3344,#40212e)}
 #monsterOverlay.t-sakura .evolve-btn{background:#8f4f6a!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-sakura .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#d39fb5 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c07c99 0 18%,transparent 19%),linear-gradient(180deg,#864b64,#2c5560)}
 #monsterOverlay.t-sakura .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#a66a83 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#8c5069 0 18%,transparent 19%),linear-gradient(180deg,#5a2f41,#3a1d29)}
 #monsterOverlay.t-sakura .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#995c76,#724457)}
 #monsterOverlay.t-sakura .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#5a2f41 0 18%,transparent 19%),linear-gradient(180deg,#3d1f2c,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -1955,8 +1939,7 @@
 #monsterOverlay.t-sakura .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-sakura .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-sakura .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-sakura /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#7a3c56,#142231);border:1px solid #b17e93}
+#monsterOverlay.t-sakura .evolve-stage{background:radial-gradient(circle at 50% 50%,#7a3c56,#142231);border:1px solid #b17e93}
 #monsterOverlay.t-sakura .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-sakura .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#cc9fb2,#a66a83)}
 #monsterOverlay.t-sakura .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -1964,8 +1947,7 @@
 #monsterOverlay.t-sakura .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-sakura .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#9a5a75 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7a4a5e 0 18%,transparent 19%),linear-gradient(180deg,#603a4a,#3b232d)}
 #monsterOverlay.t-sakura .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#744659 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#603949 0 18%,transparent 19%),linear-gradient(180deg,#36212a,#1a0f14);border-color:#a96f87}
-#monsterOverlay.t-sakura /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#dfa0ba}
+#monsterOverlay.t-sakura .hero-label{color:#dfa0ba}
 #monsterOverlay.t-sakura .hero-input{border:1px solid #975a74;background:#280f19;color:#f5f2d9}
 #monsterOverlay.t-sakura .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-sakura .gender-card{background:#3b202b}
@@ -2000,8 +1982,7 @@
 #monsterOverlay.t-sakura .medal span{background:#d9bfca}
 #monsterOverlay.t-sakura .medal.got{background:#ffffff;color:#29181f}
 #monsterOverlay.t-sakura .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-sakura /* ---- 0.8: Kamera,#monsterOverlay.t-sakura Erfolge,#monsterOverlay.t-sakura Tausch,#monsterOverlay.t-sakura Cloud ---- */
-.link-button{color:#dfa0ba}
+#monsterOverlay.t-sakura .link-button{color:#dfa0ba}
 #monsterOverlay.t-sakura .code.big{color:#29181f}
 #monsterOverlay.t-sakura .photo-full p{color:#5f3949}
 #monsterOverlay.t-sakura .ach{background:#eadbe1}
@@ -2040,8 +2021,7 @@
 #monsterOverlay.t-sakura .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-sakura .skin-card small{color:#d2b3c0}
 #monsterOverlay.t-sakura .skin-card .skin-owned{color:#e2a7c0}
-#monsterOverlay.t-sakura /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#38212b;border:2px solid #b17e93}
+#monsterOverlay.t-sakura .npc-art-face{background:#38212b;border:2px solid #b17e93}
 #monsterOverlay.t-sakura .box-tile{background:#3a1f2a;border:1px solid #744659}
 #monsterOverlay.t-sakura .box-tile.sel{border:2px solid #ffd36a;background:#4a2a37;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-sakura .box-tile.target{border-color:#8fd0ff}
@@ -2053,6 +2033,9 @@
 #monsterOverlay.t-sakura .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-sakura .box-sorts button.on{background:#ffd36a;color:#2a161e;border-color:#ffd36a}
 #monsterOverlay.t-sakura .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-sakura .battle-xp{background:#331c26;border:1px solid #744659}
+#monsterOverlay.t-sakura .battle-dialog .battle-sound{background:#391e29;border-color:#9e5e79}
+#monsterOverlay.t-sakura .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#251019e8);border:1px solid #b5849994;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-sakura .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-sakura .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-sakura .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -2090,6 +2073,14 @@
 #monsterOverlay.t-sakura .fps-toggle{background:#0000000f}
 #monsterOverlay.t-sakura .fps-toggle button.on{background:#9b3f66;color:#ffffff}
 #monsterOverlay.t-sakura .nick-edit input{border:2px solid #cf8faa;background:#fffdf6;color:#29181f}
+#monsterOverlay.t-sakura .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-sakura .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-sakura .frontier-hero>small{color:#ead9e0}
+#monsterOverlay.t-sakura .frontier-meter i{background:#b8889c4d}
+#monsterOverlay.t-sakura .frontier-meter i.lit{background:#ca5f8c}
+#monsterOverlay.t-sakura .frontier-card{border:1px solid #b07b9149;background:#ad768d12}
+#monsterOverlay.t-sakura .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-sakura .frontier-cost span{border:1px solid #b07b9149}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -2116,7 +2107,12 @@
 #monsterOverlay.t-ozean .team-info small{color:#b3cad1}
 #monsterOverlay.t-ozean .active-tag{color:#9dd2e2}
 #monsterOverlay.t-ozean .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-ozean .battle-region{color:#b3cad1}
 #monsterOverlay.t-ozean .arena{border:1px solid #5f8f9e;background:radial-gradient(ellipse at 75% 23%,#83b9ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6298a9 0 18%,transparent 19%),linear-gradient(180deg,#4e7683,#314e57)}
+#monsterOverlay.t-ozean .battle-stat{background:#13272de8;border:1px solid #7da5b1}
+#monsterOverlay.t-ozean .battle-name span{color:#b7cfd6}
+#monsterOverlay.t-ozean .battle-log{background:#0f2228;border:1px solid #4a6f7b;color:#f4e8c9}
+#monsterOverlay.t-ozean .battle-actions button{background:#29434b}
 #monsterOverlay.t-ozean .primary-action{background:#3a6370;border-color:#74a5b4}
 #monsterOverlay.t-ozean .switch-row select{background:#24393f;color:#f5f2d9;border:1px solid #5a8897}
 #monsterOverlay.t-ozean .capture-hint{color:#a2bec7}
@@ -2157,6 +2153,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#33515b,#213940)}
 #monsterOverlay.t-ozean .evolve-btn{background:#4f808f!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-ozean .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9fc7d3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7cb0c0 0 18%,transparent 19%),linear-gradient(180deg,#4b7886,#2c5560)}
 #monsterOverlay.t-ozean .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#6a98a6 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#507e8c 0 18%,transparent 19%),linear-gradient(180deg,#2f505a,#1d333a)}
 #monsterOverlay.t-ozean .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#5c8a99,#446772)}
 #monsterOverlay.t-ozean .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f505a 0 18%,transparent 19%),linear-gradient(180deg,#1f363d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -2167,8 +2164,7 @@
 #monsterOverlay.t-ozean .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-ozean .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-ozean .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-ozean /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c6b7a,#142231);border:1px solid #7ea5b1}
+#monsterOverlay.t-ozean .evolve-stage{background:radial-gradient(circle at 50% 50%,#3c6b7a,#142231);border:1px solid #7ea5b1}
 #monsterOverlay.t-ozean .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-ozean .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fc1cc,#6a97a6)}
 #monsterOverlay.t-ozean .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -2176,8 +2172,7 @@
 #monsterOverlay.t-ozean .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-ozean .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#5a8b9a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a6f7a 0 18%,transparent 19%),linear-gradient(180deg,#3a5760,#23353b)}
 #monsterOverlay.t-ozean .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#466974 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#395660 0 18%,transparent 19%),linear-gradient(180deg,#213136,#0f171a);border-color:#6f9ba9}
-#monsterOverlay.t-ozean /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#9dd2e2}
+#monsterOverlay.t-ozean .hero-label{color:#9dd2e2}
 #monsterOverlay.t-ozean .hero-input{border:1px solid #5a8897;background:#0f2228;color:#f5f2d9}
 #monsterOverlay.t-ozean .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-ozean .gender-card{background:#20353b}
@@ -2212,8 +2207,7 @@
 #monsterOverlay.t-ozean .medal span{background:#bfd3d9}
 #monsterOverlay.t-ozean .medal.got{background:#ffffff;color:#182529}
 #monsterOverlay.t-ozean .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-ozean /* ---- 0.8: Kamera,#monsterOverlay.t-ozean Erfolge,#monsterOverlay.t-ozean Tausch,#monsterOverlay.t-ozean Cloud ---- */
-.link-button{color:#9dd2e2}
+#monsterOverlay.t-ozean .link-button{color:#9dd2e2}
 #monsterOverlay.t-ozean .code.big{color:#182529}
 #monsterOverlay.t-ozean .photo-full p{color:#39565f}
 #monsterOverlay.t-ozean .ach{background:#dbe6ea}
@@ -2252,8 +2246,7 @@
 #monsterOverlay.t-ozean .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-ozean .skin-card small{color:#b3cad2}
 #monsterOverlay.t-ozean .skin-card .skin-owned{color:#a6d4e3}
-#monsterOverlay.t-ozean /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#213238;border:2px solid #7ea5b1}
+#monsterOverlay.t-ozean .npc-art-face{background:#213238;border:2px solid #7ea5b1}
 #monsterOverlay.t-ozean .box-tile{background:#1f343a;border:1px solid #466974}
 #monsterOverlay.t-ozean .box-tile.sel{border:2px solid #ffd36a;background:#2a424a;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-ozean .box-tile.target{border-color:#8fd0ff}
@@ -2265,6 +2258,9 @@
 #monsterOverlay.t-ozean .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-ozean .box-sorts button.on{background:#ffd36a;color:#16252a;border-color:#ffd36a}
 #monsterOverlay.t-ozean .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-ozean .battle-xp{background:#1c2d33;border:1px solid #466974}
+#monsterOverlay.t-ozean .battle-dialog .battle-sound{background:#1e3339;border-color:#5e8e9e}
+#monsterOverlay.t-ozean .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#102025e8);border:1px solid #84a9b594;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-ozean .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-ozean .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-ozean .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -2302,6 +2298,14 @@
 #monsterOverlay.t-ozean .fps-toggle{background:#0000000f}
 #monsterOverlay.t-ozean .fps-toggle button.on{background:#3f859b;color:#ffffff}
 #monsterOverlay.t-ozean .nick-edit input{border:2px solid #8fc0cf;background:#fffdf6;color:#182529}
+#monsterOverlay.t-ozean .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-ozean .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-ozean .frontier-hero>small{color:#d9e6ea}
+#monsterOverlay.t-ozean .frontier-meter i{background:#88acb84d}
+#monsterOverlay.t-ozean .frontier-meter i.lit{background:#5fb0ca}
+#monsterOverlay.t-ozean .frontier-card{border:1px solid #7ba3b049;background:#76a0ad12}
+#monsterOverlay.t-ozean .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-ozean .frontier-cost span{border:1px solid #7ba3b049}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2328,7 +2332,12 @@
 #monsterOverlay.t-retro .team-info small{color:#6f941a}
 #monsterOverlay.t-retro .active-tag{color:#6f941a}
 #monsterOverlay.t-retro .active-tag.faint{color:#306230}
+#monsterOverlay.t-retro .battle-region{color:#6f941a}
 #monsterOverlay.t-retro .arena{border:1px solid #306230;background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
+#monsterOverlay.t-retro .battle-stat{background:#0f380fe8;border:1px solid #306230}
+#monsterOverlay.t-retro .battle-name span{color:#6f941a}
+#monsterOverlay.t-retro .battle-log{background:#0f380f;border:1px solid #306230;color:#9bbc0f}
+#monsterOverlay.t-retro .battle-actions button{background:#0f380f}
 #monsterOverlay.t-retro .primary-action{background:#306230;border-color:#306230}
 #monsterOverlay.t-retro .switch-row select{background:#0f380f;color:#9bbc0f;border:1px solid #306230}
 #monsterOverlay.t-retro .capture-hint{color:#306230}
@@ -2369,6 +2378,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#306230,#0f380f)}
 #monsterOverlay.t-retro .evolve-btn{background:#306230!important;border-color:#306230!important}
+#monsterOverlay.t-retro .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#6f941a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
 #monsterOverlay.t-retro .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
 #monsterOverlay.t-retro .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#6f941a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
 #monsterOverlay.t-retro .arena.boss{background:radial-gradient(ellipse at 75% 23%,#306230 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#0f380f 0 18%,transparent 19%),linear-gradient(180deg,#0f380f,#0f380f);border-color:#306230;box-shadow:inset 0 0 30px #30623066}
@@ -2379,8 +2389,7 @@
 #monsterOverlay.t-retro .burst{background:radial-gradient(circle,#c8da8a 0 15%,var(--fx,#c8da8a) 16% 38%,transparent 60%)}
 #monsterOverlay.t-retro .throw-stone{background:linear-gradient(135deg,#9bbc0f,#306230);box-shadow:0 0 10px #6f941a}
 #monsterOverlay.t-retro .throw-stone.superstone{background:linear-gradient(135deg,#9bbc0f,#306230);box-shadow:0 0 12px #306230}
-#monsterOverlay.t-retro /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#306230,#0f380f);border:1px solid #306230}
+#monsterOverlay.t-retro .evolve-stage{background:radial-gradient(circle at 50% 50%,#306230,#0f380f);border:1px solid #306230}
 #monsterOverlay.t-retro .evolve-glow{background:radial-gradient(circle,#c8da8a 0 20%,#6f941a55 45%,transparent 70%)}
 #monsterOverlay.t-retro .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#c8da8a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9bbc0f 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
 #monsterOverlay.t-retro .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
@@ -2388,8 +2397,7 @@
 #monsterOverlay.t-retro .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#6f941a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6f941a 0 18%,transparent 19%),linear-gradient(180deg,#306230,#306230)}
 #monsterOverlay.t-retro .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#306230,#0f380f)}
 #monsterOverlay.t-retro .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#306230 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#306230 0 18%,transparent 19%),linear-gradient(180deg,#0f380f,#0f380f);border-color:#306230}
-#monsterOverlay.t-retro /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#6f941a}
+#monsterOverlay.t-retro .hero-label{color:#6f941a}
 #monsterOverlay.t-retro .hero-input{border:1px solid #306230;background:#0f380f;color:#9bbc0f}
 #monsterOverlay.t-retro .hero-input:focus{outline:2px solid #6f941a}
 #monsterOverlay.t-retro .gender-card{background:#0f380f}
@@ -2424,8 +2432,7 @@
 #monsterOverlay.t-retro .medal span{background:#6f941a}
 #monsterOverlay.t-retro .medal.got{background:#c8da8a;color:#0f380f}
 #monsterOverlay.t-retro .medal.got span{box-shadow:0 0 0 3px #6f941a}
-#monsterOverlay.t-retro /* ---- 0.8: Kamera,#monsterOverlay.t-retro Erfolge,#monsterOverlay.t-retro Tausch,#monsterOverlay.t-retro Cloud ---- */
-.link-button{color:#6f941a}
+#monsterOverlay.t-retro .link-button{color:#6f941a}
 #monsterOverlay.t-retro .code.big{color:#0f380f}
 #monsterOverlay.t-retro .photo-full p{color:#306230}
 #monsterOverlay.t-retro .ach{background:#6f941a}
@@ -2464,8 +2471,7 @@
 #monsterOverlay.t-retro .skin-card strong{color:#9bbc0f}
 #monsterOverlay.t-retro .skin-card small{color:#6f941a}
 #monsterOverlay.t-retro .skin-card .skin-owned{color:#6f941a}
-#monsterOverlay.t-retro /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#0f380f;border:2px solid #306230}
+#monsterOverlay.t-retro .npc-art-face{background:#0f380f;border:2px solid #306230}
 #monsterOverlay.t-retro .box-tile{background:#0f380f;border:1px solid #306230}
 #monsterOverlay.t-retro .box-tile.sel{border:2px solid #6f941a;background:#306230;box-shadow:0 0 0 2px #6f941a55}
 #monsterOverlay.t-retro .box-tile.target{border-color:#6f941a}
@@ -2477,6 +2483,9 @@
 #monsterOverlay.t-retro .box-swaphint{color:#6f941a}
 #monsterOverlay.t-retro .box-sorts button.on{background:#6f941a;color:#0f380f;border-color:#6f941a}
 #monsterOverlay.t-retro .fav-btn.on{background:#306230;border-color:#6f941a;color:#6f941a}
+#monsterOverlay.t-retro .battle-xp{background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .battle-dialog .battle-sound{background:#0f380f;border-color:#306230}
+#monsterOverlay.t-retro .battle-dialog .battle-stat{background:linear-gradient(135deg,#0f380fee,#0f380fe8);border:1px solid #30623094;box-shadow:0 4px 12px #0f380f55}
 #monsterOverlay.t-retro .milestone-card{background:linear-gradient(135deg,#9bbc0f,#9bbc0f);border:1px solid #6f941a;color:#0f380f}
 #monsterOverlay.t-retro .bubble.me{background:#306230;color:#c8da8a}
 #monsterOverlay.t-retro .mq-box{background:#c8da8a;box-shadow:0 1px 2px #0f380f11}
@@ -2514,6 +2523,14 @@
 #monsterOverlay.t-retro .fps-toggle{background:#0f380f0f}
 #monsterOverlay.t-retro .fps-toggle button.on{background:#306230;color:#c8da8a}
 #monsterOverlay.t-retro .nick-edit input{border:2px solid #306230;background:#c8da8a;color:#0f380f}
+#monsterOverlay.t-retro .frontier-hero{background:linear-gradient(135deg,#0f380f,#306230);color:#9bbc0f;box-shadow:0 6px 15px #0f380f24}
+#monsterOverlay.t-retro .frontier-hero>span{color:#6f941a}
+#monsterOverlay.t-retro .frontier-hero>small{color:#6f941a}
+#monsterOverlay.t-retro .frontier-meter i{background:#3062304d}
+#monsterOverlay.t-retro .frontier-meter i.lit{background:#306230}
+#monsterOverlay.t-retro .frontier-card{border:1px solid #30623049;background:#30623012}
+#monsterOverlay.t-retro .frontier-card.rift-active{border-color:#306230;box-shadow:inset 0 0 14px #30623022}
+#monsterOverlay.t-retro .frontier-cost span{border:1px solid #30623049}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2540,7 +2557,12 @@
 #monsterOverlay.t-lavendel .team-info small{color:#c0b3d1}
 #monsterOverlay.t-lavendel .active-tag{color:#bca0df}
 #monsterOverlay.t-lavendel .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-lavendel .battle-region{color:#c0b3d1}
 #monsterOverlay.t-lavendel .arena{border:1px solid #7b5f9e;background:radial-gradient(ellipse at 75% 23%,#a283ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#8162a9 0 18%,transparent 19%),linear-gradient(180deg,#654e83,#423157)}
+#monsterOverlay.t-lavendel .battle-stat{background:#1e132de8;border:1px solid #947db1}
+#monsterOverlay.t-lavendel .battle-name span{color:#c5b7d6}
+#monsterOverlay.t-lavendel .battle-log{background:#1a0f28;border:1px solid #604a7b;color:#f4e8c9}
+#monsterOverlay.t-lavendel .battle-actions button{background:#38294b}
 #monsterOverlay.t-lavendel .primary-action{background:#523a70;border-color:#9074b4}
 #monsterOverlay.t-lavendel .switch-row select{background:#30243f;color:#f5f2d9;border:1px solid #755a97}
 #monsterOverlay.t-lavendel .capture-hint{color:#b2a2c7}
@@ -2581,6 +2603,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#45335b,#2f2140)}
 #monsterOverlay.t-lavendel .evolve-btn{background:#6b4f8f!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-lavendel .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#b69fd3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9a7cc0 0 18%,transparent 19%),linear-gradient(180deg,#654b86,#2c5560)}
 #monsterOverlay.t-lavendel .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#846aa6 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6a508c 0 18%,transparent 19%),linear-gradient(180deg,#422f5a,#2a1d3a)}
 #monsterOverlay.t-lavendel .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#775c99,#584472)}
 #monsterOverlay.t-lavendel .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#422f5a 0 18%,transparent 19%),linear-gradient(180deg,#2c1f3d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -2591,8 +2614,7 @@
 #monsterOverlay.t-lavendel .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-lavendel .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-lavendel .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-lavendel /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#573c7a,#142231);border:1px solid #947eb1}
+#monsterOverlay.t-lavendel .evolve-stage{background:radial-gradient(circle at 50% 50%,#573c7a,#142231);border:1px solid #947eb1}
 #monsterOverlay.t-lavendel .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-lavendel .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#b39fcc,#846aa6)}
 #monsterOverlay.t-lavendel .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -2600,8 +2622,7 @@
 #monsterOverlay.t-lavendel .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-lavendel .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#765a9a 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#5f4a7a 0 18%,transparent 19%),linear-gradient(180deg,#4b3a60,#2e233b)}
 #monsterOverlay.t-lavendel .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#5a4674 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a3960 0 18%,transparent 19%),linear-gradient(180deg,#2a2136,#140f1a);border-color:#896fa9}
-#monsterOverlay.t-lavendel /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#bca0df}
+#monsterOverlay.t-lavendel .hero-label{color:#bca0df}
 #monsterOverlay.t-lavendel .hero-input{border:1px solid #755a97;background:#1a0f28;color:#f5f2d9}
 #monsterOverlay.t-lavendel .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-lavendel .gender-card{background:#2c203b}
@@ -2636,8 +2657,7 @@
 #monsterOverlay.t-lavendel .medal span{background:#cabfd9}
 #monsterOverlay.t-lavendel .medal.got{background:#ffffff;color:#201829}
 #monsterOverlay.t-lavendel .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-lavendel /* ---- 0.8: Kamera,#monsterOverlay.t-lavendel Erfolge,#monsterOverlay.t-lavendel Tausch,#monsterOverlay.t-lavendel Cloud ---- */
-.link-button{color:#bca0df}
+#monsterOverlay.t-lavendel .link-button{color:#bca0df}
 #monsterOverlay.t-lavendel .code.big{color:#201829}
 #monsterOverlay.t-lavendel .photo-full p{color:#4a395f}
 #monsterOverlay.t-lavendel .ach{background:#e2dbea}
@@ -2676,8 +2696,7 @@
 #monsterOverlay.t-lavendel .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-lavendel .skin-card small{color:#c1b3d2}
 #monsterOverlay.t-lavendel .skin-card .skin-owned{color:#c1a7e2}
-#monsterOverlay.t-lavendel /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#2b2138;border:2px solid #947eb1}
+#monsterOverlay.t-lavendel .npc-art-face{background:#2b2138;border:2px solid #947eb1}
 #monsterOverlay.t-lavendel .box-tile{background:#2b1f3a;border:1px solid #5a4674}
 #monsterOverlay.t-lavendel .box-tile.sel{border:2px solid #ffd36a;background:#382a4a;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-lavendel .box-tile.target{border-color:#8fd0ff}
@@ -2689,6 +2708,9 @@
 #monsterOverlay.t-lavendel .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-lavendel .box-sorts button.on{background:#ffd36a;color:#1f162a;border-color:#ffd36a}
 #monsterOverlay.t-lavendel .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-lavendel .battle-xp{background:#261c33;border:1px solid #5a4674}
+#monsterOverlay.t-lavendel .battle-dialog .battle-sound{background:#2a1e39;border-color:#7a5e9e}
+#monsterOverlay.t-lavendel .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#191025e8);border:1px solid #9a84b594;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-lavendel .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-lavendel .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-lavendel .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -2726,6 +2748,14 @@
 #monsterOverlay.t-lavendel .fps-toggle{background:#0000000f}
 #monsterOverlay.t-lavendel .fps-toggle button.on{background:#673f9b;color:#ffffff}
 #monsterOverlay.t-lavendel .nick-edit input{border:2px solid #ab8fcf;background:#fffdf6;color:#201829}
+#monsterOverlay.t-lavendel .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-lavendel .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-lavendel .frontier-hero>small{color:#e0d9ea}
+#monsterOverlay.t-lavendel .frontier-meter i{background:#9d88b84d}
+#monsterOverlay.t-lavendel .frontier-meter i.lit{background:#8e5fca}
+#monsterOverlay.t-lavendel .frontier-card{border:1px solid #927bb049;background:#8e76ad12}
+#monsterOverlay.t-lavendel .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-lavendel .frontier-cost span{border:1px solid #927bb049}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2752,7 +2782,12 @@
 #monsterOverlay.t-sonne .team-info small{color:#d4c6b0}
 #monsterOverlay.t-sonne .active-tag{color:#e2c69d}
 #monsterOverlay.t-sonne .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-sonne .battle-region{color:#d4c6b0}
 #monsterOverlay.t-sonne .arena{border:1px solid #a48659;background:radial-gradient(ellipse at 75% 23%,#caae83 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#aa8d61 0 18%,transparent 19%),linear-gradient(180deg,#886f49,#584830)}
+#monsterOverlay.t-sonne .battle-stat{background:#2d2313e8;border:1px solid #b69d78}
+#monsterOverlay.t-sonne .battle-name span{color:#d7cab6}
+#monsterOverlay.t-sonne .battle-log{background:#281e0f;border:1px solid #806845;color:#f4e8c9}
+#monsterOverlay.t-sonne .battle-actions button{background:#4b3d29}
 #monsterOverlay.t-sonne .primary-action{background:#705a3a;border-color:#b49a74}
 #monsterOverlay.t-sonne .switch-row select{background:#403423;color:#f5f2d9;border:1px solid #9d8054}
 #monsterOverlay.t-sonne .capture-hint{color:#cbb99e}
@@ -2793,6 +2828,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#5c4b32,#403421)}
 #monsterOverlay.t-sonne .evolve-btn{background:#90764e!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-sonne .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#d3be9f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c0a57c 0 18%,transparent 19%),linear-gradient(180deg,#886f49,#2c5560)}
 #monsterOverlay.t-sonne .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#ac8f64 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#8f754d 0 18%,transparent 19%),linear-gradient(180deg,#5a492f,#3a2e1d)}
 #monsterOverlay.t-sonne .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#9f8256,#766040)}
 #monsterOverlay.t-sonne .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#5a492f 0 18%,transparent 19%),linear-gradient(180deg,#3d311f,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -2803,8 +2839,7 @@
 #monsterOverlay.t-sonne .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-sonne .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-sonne .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-sonne /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#7a613c,#142231);border:1px solid #b79e78}
+#monsterOverlay.t-sonne .evolve-stage{background:radial-gradient(circle at 50% 50%,#7a613c,#142231);border:1px solid #b79e78}
 #monsterOverlay.t-sonne .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-sonne .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#ccba9f,#ac8f64)}
 #monsterOverlay.t-sonne .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -2812,8 +2847,7 @@
 #monsterOverlay.t-sonne .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-sonne .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#9f8155 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7f6845 0 18%,transparent 19%),linear-gradient(180deg,#645236,#3d3221)}
 #monsterOverlay.t-sonne .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#796341 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#635136 0 18%,transparent 19%),linear-gradient(180deg,#392e1e,#1b160e);border-color:#af936a}
-#monsterOverlay.t-sonne /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#e2c69d}
+#monsterOverlay.t-sonne .hero-label{color:#e2c69d}
 #monsterOverlay.t-sonne .hero-input{border:1px solid #9d8054;background:#281e0f;color:#f5f2d9}
 #monsterOverlay.t-sonne .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-sonne .gender-card{background:#3b3020}
@@ -2848,8 +2882,7 @@
 #monsterOverlay.t-sonne .medal span{background:#dbcfbd}
 #monsterOverlay.t-sonne .medal.got{background:#ffffff;color:#2a2217}
 #monsterOverlay.t-sonne .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-sonne /* ---- 0.8: Kamera,#monsterOverlay.t-sonne Erfolge,#monsterOverlay.t-sonne Tausch,#monsterOverlay.t-sonne Cloud ---- */
-.link-button{color:#e2c69d}
+#monsterOverlay.t-sonne .link-button{color:#e2c69d}
 #monsterOverlay.t-sonne .code.big{color:#2a2217}
 #monsterOverlay.t-sonne .photo-full p{color:#635135}
 #monsterOverlay.t-sonne .ach{background:#ebe4da}
@@ -2888,8 +2921,7 @@
 #monsterOverlay.t-sonne .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-sonne .skin-card small{color:#d5c6b0}
 #monsterOverlay.t-sonne .skin-card .skin-owned{color:#e3cba6}
-#monsterOverlay.t-sonne /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#3a2f1f;border:2px solid #b79e78}
+#monsterOverlay.t-sonne .npc-art-face{background:#3a2f1f;border:2px solid #b79e78}
 #monsterOverlay.t-sonne .box-tile{background:#3a2f1f;border:1px solid #796341}
 #monsterOverlay.t-sonne .box-tile.sel{border:2px solid #ffd36a;background:#4b3d29;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-sonne .box-tile.target{border-color:#8fd0ff}
@@ -2901,6 +2933,9 @@
 #monsterOverlay.t-sonne .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-sonne .box-sorts button.on{background:#ffd36a;color:#2a2216;border-color:#ffd36a}
 #monsterOverlay.t-sonne .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-sonne .battle-xp{background:#332a1c;border:1px solid #796341}
+#monsterOverlay.t-sonne .battle-dialog .battle-sound{background:#392e1e;border-color:#a48658}
+#monsterOverlay.t-sonne .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#251d10e8);border:1px solid #baa27f94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-sonne .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-sonne .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-sonne .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -2938,6 +2973,14 @@
 #monsterOverlay.t-sonne .fps-toggle{background:#0000000f}
 #monsterOverlay.t-sonne .fps-toggle button.on{background:#9b763f;color:#ffffff}
 #monsterOverlay.t-sonne .nick-edit input{border:2px solid #cfb58f;background:#fffdf6;color:#2a2217}
+#monsterOverlay.t-sonne .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-sonne .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-sonne .frontier-hero>small{color:#eae3d9}
+#monsterOverlay.t-sonne .frontier-meter i{background:#bca6844d}
+#monsterOverlay.t-sonne .frontier-meter i.lit{background:#ca9f5f}
+#monsterOverlay.t-sonne .frontier-card{border:1px solid #b59c7649;background:#b2987112}
+#monsterOverlay.t-sonne .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-sonne .frontier-cost span{border:1px solid #b59c7649}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -2964,7 +3007,12 @@
 #monsterOverlay.t-minze .team-info small{color:#b3d1c8}
 #monsterOverlay.t-minze .active-tag{color:#a0dfcc}
 #monsterOverlay.t-minze .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-minze .battle-region{color:#b3d1c8}
 #monsterOverlay.t-minze .arena{border:1px solid #5f9e8b;background:radial-gradient(ellipse at 75% 23%,#83cab5 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#62a994 0 18%,transparent 19%),linear-gradient(180deg,#4e8373,#31574c)}
+#monsterOverlay.t-minze .battle-stat{background:#132d25e8;border:1px solid #7db1a1}
+#monsterOverlay.t-minze .battle-name span{color:#b7d6cd}
+#monsterOverlay.t-minze .battle-log{background:#0f2821;border:1px solid #4a7b6c;color:#f4e8c9}
+#monsterOverlay.t-minze .battle-actions button{background:#294b41}
 #monsterOverlay.t-minze .primary-action{background:#3a7060;border-color:#74b4a1}
 #monsterOverlay.t-minze .switch-row select{background:#243f37;color:#f5f2d9;border:1px solid #5a9785}
 #monsterOverlay.t-minze .capture-hint{color:#a2c7bc}
@@ -3005,6 +3053,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#335b4f,#214037)}
 #monsterOverlay.t-minze .evolve-btn{background:#4f8f7c!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-minze .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9fd3c3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7cc0ac 0 18%,transparent 19%),linear-gradient(180deg,#4b8674,#2c5560)}
 #monsterOverlay.t-minze .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#6aa694 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#508c7a 0 18%,transparent 19%),linear-gradient(180deg,#2f5a4d,#1d3a31)}
 #monsterOverlay.t-minze .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#5c9987,#447264)}
 #monsterOverlay.t-minze .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f5a4d 0 18%,transparent 19%),linear-gradient(180deg,#1f3d34,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -3015,8 +3064,7 @@
 #monsterOverlay.t-minze .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-minze .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-minze .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-minze /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a67,#142231);border:1px solid #7eb1a2}
+#monsterOverlay.t-minze .evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a67,#142231);border:1px solid #7eb1a2}
 #monsterOverlay.t-minze .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-minze .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fccbf,#6aa694)}
 #monsterOverlay.t-minze .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -3024,8 +3072,7 @@
 #monsterOverlay.t-minze .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-minze .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#5a9a87 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a7a6c 0 18%,transparent 19%),linear-gradient(180deg,#3a6055,#233b34)}
 #monsterOverlay.t-minze .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#467466 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#396054 0 18%,transparent 19%),linear-gradient(180deg,#213630,#0f1a17);border-color:#6fa998}
-#monsterOverlay.t-minze /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#a0dfcc}
+#monsterOverlay.t-minze .hero-label{color:#a0dfcc}
 #monsterOverlay.t-minze .hero-input{border:1px solid #5a9785;background:#0f2821;color:#f5f2d9}
 #monsterOverlay.t-minze .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-minze .gender-card{background:#203b33}
@@ -3060,8 +3107,7 @@
 #monsterOverlay.t-minze .medal span{background:#bfd9d1}
 #monsterOverlay.t-minze .medal.got{background:#ffffff;color:#182924}
 #monsterOverlay.t-minze .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-minze /* ---- 0.8: Kamera,#monsterOverlay.t-minze Erfolge,#monsterOverlay.t-minze Tausch,#monsterOverlay.t-minze Cloud ---- */
-.link-button{color:#a0dfcc}
+#monsterOverlay.t-minze .link-button{color:#a0dfcc}
 #monsterOverlay.t-minze .code.big{color:#182924}
 #monsterOverlay.t-minze .photo-full p{color:#395f54}
 #monsterOverlay.t-minze .ach{background:#dbeae5}
@@ -3100,8 +3146,7 @@
 #monsterOverlay.t-minze .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-minze .skin-card small{color:#b3d2c9}
 #monsterOverlay.t-minze .skin-card .skin-owned{color:#a7e2d0}
-#monsterOverlay.t-minze /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#213831;border:2px solid #7eb1a2}
+#monsterOverlay.t-minze .npc-art-face{background:#213831;border:2px solid #7eb1a2}
 #monsterOverlay.t-minze .box-tile{background:#1f3a32;border:1px solid #467466}
 #monsterOverlay.t-minze .box-tile.sel{border:2px solid #ffd36a;background:#2a4a40;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-minze .box-tile.target{border-color:#8fd0ff}
@@ -3113,6 +3158,9 @@
 #monsterOverlay.t-minze .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-minze .box-sorts button.on{background:#ffd36a;color:#162a24;border-color:#ffd36a}
 #monsterOverlay.t-minze .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-minze .battle-xp{background:#1c332c;border:1px solid #467466}
+#monsterOverlay.t-minze .battle-dialog .battle-sound{background:#1e3931;border-color:#5e9e8b}
+#monsterOverlay.t-minze .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#10251fe8);border:1px solid #84b5a694;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-minze .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-minze .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-minze .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -3150,6 +3198,14 @@
 #monsterOverlay.t-minze .fps-toggle{background:#0000000f}
 #monsterOverlay.t-minze .fps-toggle button.on{background:#3f9b7f;color:#ffffff}
 #monsterOverlay.t-minze .nick-edit input{border:2px solid #8fcfbc;background:#fffdf6;color:#182924}
+#monsterOverlay.t-minze .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-minze .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-minze .frontier-hero>small{color:#d9eae5}
+#monsterOverlay.t-minze .frontier-meter i{background:#88b8aa4d}
+#monsterOverlay.t-minze .frontier-meter i.lit{background:#5fcaaa}
+#monsterOverlay.t-minze .frontier-card{border:1px solid #7bb0a049;background:#76ad9c12}
+#monsterOverlay.t-minze .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-minze .frontier-cost span{border:1px solid #7bb0a049}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -3176,7 +3232,12 @@
 #monsterOverlay.t-gold .team-info small{color:#d7c9ad}
 #monsterOverlay.t-gold .active-tag{color:#e6cc99}
 #monsterOverlay.t-gold .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-gold .battle-region{color:#d7c9ad}
 #monsterOverlay.t-gold .arena{border:1px solid #ab8d52;background:radial-gradient(ellipse at 75% 23%,#cab283 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0935b 0 18%,transparent 19%),linear-gradient(180deg,#8d7444,#5c4c2c)}
+#monsterOverlay.t-gold .battle-stat{background:#2d2413e8;border:1px solid #bba373}
+#monsterOverlay.t-gold .battle-name span{color:#dacdb3}
+#monsterOverlay.t-gold .battle-log{background:#28200f;border:1px solid #856e40;color:#f4e8c9}
+#monsterOverlay.t-gold .battle-actions button{background:#4e4026}
 #monsterOverlay.t-gold .primary-action{background:#735f37;border-color:#b9a06f}
 #monsterOverlay.t-gold .switch-row select{background:#433720;color:#f5f2d9;border:1px solid #a3864e}
 #monsterOverlay.t-gold .capture-hint{color:#cfbd9a}
@@ -3217,6 +3278,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#604f2e,#413620)}
 #monsterOverlay.t-gold .evolve-btn{background:#967b48!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-gold .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#d3c19f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c0a97c 0 18%,transparent 19%),linear-gradient(180deg,#8d7444,#2c5560)}
 #monsterOverlay.t-gold .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#b2955e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#947a48 0 18%,transparent 19%),linear-gradient(180deg,#5c4c2d,#3b301c)}
 #monsterOverlay.t-gold .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#a58850,#7b653b)}
 #monsterOverlay.t-gold .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#5c4c2d 0 18%,transparent 19%),linear-gradient(180deg,#3e331e,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -3227,8 +3289,7 @@
 #monsterOverlay.t-gold .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-gold .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-gold .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-gold /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#7b653b,#142231);border:1px solid #bca373}
+#monsterOverlay.t-gold .evolve-stage{background:radial-gradient(circle at 50% 50%,#7b653b,#142231);border:1px solid #bca373}
 #monsterOverlay.t-gold .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-gold .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#cfbe9c,#b2955e)}
 #monsterOverlay.t-gold .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -3236,8 +3297,7 @@
 #monsterOverlay.t-gold .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-gold .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#a5884f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#846d40 0 18%,transparent 19%),linear-gradient(180deg,#685632,#3f341f)}
 #monsterOverlay.t-gold .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#7e673c 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#675532 0 18%,transparent 19%),linear-gradient(180deg,#3b301c,#1c170d);border-color:#b49964}
-#monsterOverlay.t-gold /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#e6cc99}
+#monsterOverlay.t-gold .hero-label{color:#e6cc99}
 #monsterOverlay.t-gold .hero-input{border:1px solid #a3864e;background:#28200f;color:#f5f2d9}
 #monsterOverlay.t-gold .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-gold .gender-card{background:#3d331e}
@@ -3272,8 +3332,7 @@
 #monsterOverlay.t-gold .medal span{background:#ded2ba}
 #monsterOverlay.t-gold .medal.got{background:#ffffff;color:#2c2415}
 #monsterOverlay.t-gold .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-gold /* ---- 0.8: Kamera,#monsterOverlay.t-gold Erfolge,#monsterOverlay.t-gold Tausch,#monsterOverlay.t-gold Cloud ---- */
-.link-button{color:#e6cc99}
+#monsterOverlay.t-gold .link-button{color:#e6cc99}
 #monsterOverlay.t-gold .code.big{color:#2c2415}
 #monsterOverlay.t-gold .photo-full p{color:#675531}
 #monsterOverlay.t-gold .ach{background:#ece6d9}
@@ -3312,8 +3371,7 @@
 #monsterOverlay.t-gold .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-gold .skin-card small{color:#d8c9ad}
 #monsterOverlay.t-gold .skin-card .skin-owned{color:#e3cea6}
-#monsterOverlay.t-gold /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#3c311d;border:2px solid #bca373}
+#monsterOverlay.t-gold .npc-art-face{background:#3c311d;border:2px solid #bca373}
 #monsterOverlay.t-gold .box-tile{background:#3c311d;border:1px solid #7e673c}
 #monsterOverlay.t-gold .box-tile.sel{border:2px solid #ffd36a;background:#4e4026;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-gold .box-tile.target{border-color:#8fd0ff}
@@ -3325,6 +3383,9 @@
 #monsterOverlay.t-gold .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-gold .box-sorts button.on{background:#ffd36a;color:#2b2415;border-color:#ffd36a}
 #monsterOverlay.t-gold .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-gold .battle-xp{background:#352c1a;border:1px solid #7e673c}
+#monsterOverlay.t-gold .battle-dialog .battle-sound{background:#3b301c;border-color:#aa8c52}
+#monsterOverlay.t-gold .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#251e10e8);border:1px solid #bfa87a94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-gold .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-gold .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-gold .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -3362,6 +3423,14 @@
 #monsterOverlay.t-gold .fps-toggle{background:#0000000f}
 #monsterOverlay.t-gold .fps-toggle button.on{background:#9b7c3f;color:#ffffff}
 #monsterOverlay.t-gold .nick-edit input{border:2px solid #cfb98f;background:#fffdf6;color:#2c2415}
+#monsterOverlay.t-gold .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-gold .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-gold .frontier-hero>small{color:#ece5d7}
+#monsterOverlay.t-gold .frontier-meter i{background:#c1ab7f4d}
+#monsterOverlay.t-gold .frontier-meter i.lit{background:#caa65f}
+#monsterOverlay.t-gold .frontier-card{border:1px solid #baa17149;background:#b89e6b12}
+#monsterOverlay.t-gold .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-gold .frontier-cost span{border:1px solid #baa17149}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3388,7 +3457,12 @@
 #monsterOverlay.t-aurora .team-info small{color:#b0d4d0}
 #monsterOverlay.t-aurora .active-tag{color:#9de2da}
 #monsterOverlay.t-aurora .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-aurora .battle-region{color:#b0d4d0}
 #monsterOverlay.t-aurora .arena{border:1px solid #59a49b;background:radial-gradient(ellipse at 75% 23%,#83cac1 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#61aaa1 0 18%,transparent 19%),linear-gradient(180deg,#498880,#305854)}
+#monsterOverlay.t-aurora .battle-stat{background:#132d2ae8;border:1px solid #78b6af}
+#monsterOverlay.t-aurora .battle-name span{color:#b6d7d3}
+#monsterOverlay.t-aurora .battle-log{background:#0f2825;border:1px solid #458079;color:#f4e8c9}
+#monsterOverlay.t-aurora .battle-actions button{background:#294b47}
 #monsterOverlay.t-aurora .primary-action{background:#3a706a;border-color:#74b4ac}
 #monsterOverlay.t-aurora .switch-row select{background:#23403d;color:#f5f2d9;border:1px solid #549d94}
 #monsterOverlay.t-aurora .capture-hint{color:#9ecbc5}
@@ -3429,6 +3503,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#325c57,#21403c)}
 #monsterOverlay.t-aurora .evolve-btn{background:#4e9088!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-aurora .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9fd3cd 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7cc0b8 0 18%,transparent 19%),linear-gradient(180deg,#498880,#2c5560)}
 #monsterOverlay.t-aurora .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#64aca3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4d8f87 0 18%,transparent 19%),linear-gradient(180deg,#2f5a55,#1d3a37)}
 #monsterOverlay.t-aurora .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#569f96,#407670)}
 #monsterOverlay.t-aurora .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f5a55 0 18%,transparent 19%),linear-gradient(180deg,#1f3d39,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -3439,8 +3514,7 @@
 #monsterOverlay.t-aurora .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-aurora .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-aurora .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-aurora /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a73,#142231);border:1px solid #78b7af}
+#monsterOverlay.t-aurora .evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a73,#142231);border:1px solid #78b7af}
 #monsterOverlay.t-aurora .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-aurora .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fccc7,#64aca3)}
 #monsterOverlay.t-aurora .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -3448,8 +3522,7 @@
 #monsterOverlay.t-aurora .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-aurora .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#559f96 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#457f78 0 18%,transparent 19%),linear-gradient(180deg,#36645f,#213d3a)}
 #monsterOverlay.t-aurora .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#417972 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#36635e 0 18%,transparent 19%),linear-gradient(180deg,#1e3935,#0e1b19);border-color:#6aafa6}
-#monsterOverlay.t-aurora /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#9de2da}
+#monsterOverlay.t-aurora .hero-label{color:#9de2da}
 #monsterOverlay.t-aurora .hero-input{border:1px solid #549d94;background:#0f2825;color:#f5f2d9}
 #monsterOverlay.t-aurora .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-aurora .gender-card{background:#203b38}
@@ -3484,8 +3557,7 @@
 #monsterOverlay.t-aurora .medal span{background:#bddbd8}
 #monsterOverlay.t-aurora .medal.got{background:#ffffff;color:#172a28}
 #monsterOverlay.t-aurora .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-aurora /* ---- 0.8: Kamera,#monsterOverlay.t-aurora Erfolge,#monsterOverlay.t-aurora Tausch,#monsterOverlay.t-aurora Cloud ---- */
-.link-button{color:#9de2da}
+#monsterOverlay.t-aurora .link-button{color:#9de2da}
 #monsterOverlay.t-aurora .code.big{color:#172a28}
 #monsterOverlay.t-aurora .photo-full p{color:#35635d}
 #monsterOverlay.t-aurora .ach{background:#daebe9}
@@ -3524,8 +3596,7 @@
 #monsterOverlay.t-aurora .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-aurora .skin-card small{color:#b0d5d0}
 #monsterOverlay.t-aurora .skin-card .skin-owned{color:#a6e3dc}
-#monsterOverlay.t-aurora /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#1f3a37;border:2px solid #78b7af}
+#monsterOverlay.t-aurora .npc-art-face{background:#1f3a37;border:2px solid #78b7af}
 #monsterOverlay.t-aurora .box-tile{background:#1f3a37;border:1px solid #417972}
 #monsterOverlay.t-aurora .box-tile.sel{border:2px solid #ffd36a;background:#294b47;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-aurora .box-tile.target{border-color:#8fd0ff}
@@ -3537,6 +3608,9 @@
 #monsterOverlay.t-aurora .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-aurora .box-sorts button.on{background:#ffd36a;color:#162a28;border-color:#ffd36a}
 #monsterOverlay.t-aurora .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-aurora .battle-xp{background:#1c3331;border:1px solid #417972}
+#monsterOverlay.t-aurora .battle-dialog .battle-sound{background:#1e3936;border-color:#58a49b}
+#monsterOverlay.t-aurora .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#102522e8);border:1px solid #7fbab394;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-aurora .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-aurora .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-aurora .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -3574,6 +3648,14 @@
 #monsterOverlay.t-aurora .fps-toggle{background:#0000000f}
 #monsterOverlay.t-aurora .fps-toggle button.on{background:#3f9b90;color:#ffffff}
 #monsterOverlay.t-aurora .nick-edit input{border:2px solid #8fcfc7;background:#fffdf6;color:#172a28}
+#monsterOverlay.t-aurora .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-aurora .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-aurora .frontier-hero>small{color:#d9eae8}
+#monsterOverlay.t-aurora .frontier-meter i{background:#84bcb64d}
+#monsterOverlay.t-aurora .frontier-meter i.lit{background:#5fcabd}
+#monsterOverlay.t-aurora .frontier-card{border:1px solid #76b5ae49;background:#71b2aa12}
+#monsterOverlay.t-aurora .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-aurora .frontier-cost span{border:1px solid #76b5ae49}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3600,7 +3682,12 @@
 #monsterOverlay.t-cyber .team-info small{color:#daaad6}
 #monsterOverlay.t-cyber .active-tag{color:#e699de}
 #monsterOverlay.t-cyber .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-cyber .battle-region{color:#daaad6}
 #monsterOverlay.t-cyber .arena{border:1px solid #b14ca7;background:radial-gradient(ellipse at 75% 23%,#ca83c3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b655ac 0 18%,transparent 19%),linear-gradient(180deg,#923f8a,#5f295a)}
+#monsterOverlay.t-cyber .battle-stat{background:#2d132ae8;border:1px solid #c16db8}
+#monsterOverlay.t-cyber .battle-name span{color:#ddb0d9}
+#monsterOverlay.t-cyber .battle-log{background:#280f26;border:1px solid #8a3b82;color:#f4e8c9}
+#monsterOverlay.t-cyber .battle-actions button{background:#51234d}
 #monsterOverlay.t-cyber .primary-action{background:#773370;border-color:#bf69b6}
 #monsterOverlay.t-cyber .switch-row select{background:#451e41;color:#f5f2d9;border:1px solid #a9489f}
 #monsterOverlay.t-cyber .capture-hint{color:#d297cc}
@@ -3641,6 +3728,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#632b5e,#441d40)}
 #monsterOverlay.t-cyber .evolve-btn{background:#9b4393!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-cyber .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#d59dcf 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c577bd 0 18%,transparent 19%),linear-gradient(180deg,#923f8a,#2c5560)}
 #monsterOverlay.t-cyber .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#b858ae 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9a4291 0 18%,transparent 19%),linear-gradient(180deg,#60295a,#3d1a39)}
 #monsterOverlay.t-cyber .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#ab4aa2,#7f3778)}
 #monsterOverlay.t-cyber .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#60295a 0 18%,transparent 19%),linear-gradient(180deg,#401c3d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -3651,8 +3739,7 @@
 #monsterOverlay.t-cyber .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-cyber .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-cyber .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-cyber /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#7f3778,#142231);border:1px solid #c16eb9}
+#monsterOverlay.t-cyber .evolve-stage{background:radial-gradient(circle at 50% 50%,#7f3778,#142231);border:1px solid #c16eb9}
 #monsterOverlay.t-cyber .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-cyber .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#d398cd,#b858ae)}
 #monsterOverlay.t-cyber .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -3660,8 +3747,7 @@
 #monsterOverlay.t-cyber .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-cyber .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#ab49a1 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#893b81 0 18%,transparent 19%),linear-gradient(180deg,#6c2e66,#421c3e)}
 #monsterOverlay.t-cyber .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#82387b 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6b2e65 0 18%,transparent 19%),linear-gradient(180deg,#3d1a39,#1d0c1b);border-color:#ba5eb1}
-#monsterOverlay.t-cyber /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#e699de}
+#monsterOverlay.t-cyber .hero-label{color:#e699de}
 #monsterOverlay.t-cyber .hero-input{border:1px solid #a9489f;background:#280f26;color:#f5f2d9}
 #monsterOverlay.t-cyber .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-cyber .gender-card{background:#401b3c}
@@ -3696,8 +3782,7 @@
 #monsterOverlay.t-cyber .medal span{background:#e0b8dc}
 #monsterOverlay.t-cyber .medal.got{background:#ffffff;color:#2d142b}
 #monsterOverlay.t-cyber .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-cyber /* ---- 0.8: Kamera,#monsterOverlay.t-cyber Erfolge,#monsterOverlay.t-cyber Tausch,#monsterOverlay.t-cyber Cloud ---- */
-.link-button{color:#e699de}
+#monsterOverlay.t-cyber .link-button{color:#e699de}
 #monsterOverlay.t-cyber .code.big{color:#2d142b}
 #monsterOverlay.t-cyber .photo-full p{color:#6a2e64}
 #monsterOverlay.t-cyber .ach{background:#eed7ec}
@@ -3736,8 +3821,7 @@
 #monsterOverlay.t-cyber .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-cyber .skin-card small{color:#dbaad6}
 #monsterOverlay.t-cyber .skin-card .skin-owned{color:#e3a6dd}
-#monsterOverlay.t-cyber /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#3e1b3b;border:2px solid #c16eb9}
+#monsterOverlay.t-cyber .npc-art-face{background:#3e1b3b;border:2px solid #c16eb9}
 #monsterOverlay.t-cyber .box-tile{background:#3e1b3b;border:1px solid #82387b}
 #monsterOverlay.t-cyber .box-tile.sel{border:2px solid #ffd36a;background:#51234d;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-cyber .box-tile.target{border-color:#8fd0ff}
@@ -3749,6 +3833,9 @@
 #monsterOverlay.t-cyber .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-cyber .box-sorts button.on{background:#ffd36a;color:#2d132a;border-color:#ffd36a}
 #monsterOverlay.t-cyber .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-cyber .battle-xp{background:#371834;border:1px solid #82387b}
+#monsterOverlay.t-cyber .battle-dialog .battle-sound{background:#3d1a39;border-color:#b04ca6}
+#monsterOverlay.t-cyber .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#251023e8);border:1px solid #c475bc94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-cyber .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-cyber .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-cyber .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -3786,6 +3873,14 @@
 #monsterOverlay.t-cyber .fps-toggle{background:#0000000f}
 #monsterOverlay.t-cyber .fps-toggle button.on{background:#9b3f92;color:#ffffff}
 #monsterOverlay.t-cyber .nick-edit input{border:2px solid #cf8fc9;background:#fffdf6;color:#2d142b}
+#monsterOverlay.t-cyber .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-cyber .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-cyber .frontier-hero>small{color:#edd6eb}
+#monsterOverlay.t-cyber .frontier-meter i{background:#c67abe4d}
+#monsterOverlay.t-cyber .frontier-meter i.lit{background:#ca5fbf}
+#monsterOverlay.t-cyber .frontier-card{border:1px solid #c06bb749;background:#bd66b512}
+#monsterOverlay.t-cyber .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-cyber .frontier-cost span{border:1px solid #c06bb749}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3812,7 +3907,12 @@
 #monsterOverlay.t-smaragd .team-info small{color:#b0d4bc}
 #monsterOverlay.t-smaragd .active-tag{color:#99e6b3}
 #monsterOverlay.t-smaragd .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-smaragd .battle-region{color:#b0d4bc}
 #monsterOverlay.t-smaragd .arena{border:1px solid #59a472;background:radial-gradient(ellipse at 75% 23%,#83ca9b 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#61aa7a 0 18%,transparent 19%),linear-gradient(180deg,#49885e,#30583d)}
+#monsterOverlay.t-smaragd .battle-stat{background:#132d1ce8;border:1px solid #78b68d}
+#monsterOverlay.t-smaragd .battle-name span{color:#b6d7c1}
+#monsterOverlay.t-smaragd .battle-log{background:#0f2818;border:1px solid #458059;color:#f4e8c9}
+#monsterOverlay.t-smaragd .battle-actions button{background:#294b34}
 #monsterOverlay.t-smaragd .primary-action{background:#3a704c;border-color:#74b48a}
 #monsterOverlay.t-smaragd .switch-row select{background:#23402d;color:#f5f2d9;border:1px solid #549d6d}
 #monsterOverlay.t-smaragd .capture-hint{color:#9ecbad}
@@ -3853,6 +3953,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#325c40,#21402c)}
 #monsterOverlay.t-smaragd .evolve-btn{background:#4e9064!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-smaragd .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#9fd3b1 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7cc093 0 18%,transparent 19%),linear-gradient(180deg,#49885e,#2c5560)}
 #monsterOverlay.t-smaragd .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#64ac7d 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4d8f63 0 18%,transparent 19%),linear-gradient(180deg,#2f5a3e,#1d3a27)}
 #monsterOverlay.t-smaragd .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#569f6f,#407652)}
 #monsterOverlay.t-smaragd .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#2f5a3e 0 18%,transparent 19%),linear-gradient(180deg,#1f3d29,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -3863,8 +3964,7 @@
 #monsterOverlay.t-smaragd .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-smaragd .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-smaragd .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-smaragd /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a51,#142231);border:1px solid #78b78e}
+#monsterOverlay.t-smaragd .evolve-stage{background:radial-gradient(circle at 50% 50%,#3c7a51,#142231);border:1px solid #78b78e}
 #monsterOverlay.t-smaragd .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-smaragd .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#9fccae,#64ac7d)}
 #monsterOverlay.t-smaragd .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -3872,8 +3972,7 @@
 #monsterOverlay.t-smaragd .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-smaragd .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#559f6e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#457f59 0 18%,transparent 19%),linear-gradient(180deg,#366446,#213d2a)}
 #monsterOverlay.t-smaragd .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#417954 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#366345 0 18%,transparent 19%),linear-gradient(180deg,#1e3927,#0e1b13);border-color:#6aaf81}
-#monsterOverlay.t-smaragd /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#99e6b3}
+#monsterOverlay.t-smaragd .hero-label{color:#99e6b3}
 #monsterOverlay.t-smaragd .hero-input{border:1px solid #549d6d;background:#0f2818;color:#f5f2d9}
 #monsterOverlay.t-smaragd .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-smaragd .gender-card{background:#203b29}
@@ -3908,8 +4007,7 @@
 #monsterOverlay.t-smaragd .medal span{background:#bddbc7}
 #monsterOverlay.t-smaragd .medal.got{background:#ffffff;color:#172a1d}
 #monsterOverlay.t-smaragd .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-smaragd /* ---- 0.8: Kamera,#monsterOverlay.t-smaragd Erfolge,#monsterOverlay.t-smaragd Tausch,#monsterOverlay.t-smaragd Cloud ---- */
-.link-button{color:#99e6b3}
+#monsterOverlay.t-smaragd .link-button{color:#99e6b3}
 #monsterOverlay.t-smaragd .code.big{color:#172a1d}
 #monsterOverlay.t-smaragd .photo-full p{color:#356345}
 #monsterOverlay.t-smaragd .ach{background:#daebe0}
@@ -3948,8 +4046,7 @@
 #monsterOverlay.t-smaragd .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-smaragd .skin-card small{color:#b0d5bd}
 #monsterOverlay.t-smaragd .skin-card .skin-owned{color:#a6e3bb}
-#monsterOverlay.t-smaragd /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#1f3a28;border:2px solid #78b78e}
+#monsterOverlay.t-smaragd .npc-art-face{background:#1f3a28;border:2px solid #78b78e}
 #monsterOverlay.t-smaragd .box-tile{background:#1f3a28;border:1px solid #417954}
 #monsterOverlay.t-smaragd .box-tile.sel{border:2px solid #ffd36a;background:#294b34;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-smaragd .box-tile.target{border-color:#8fd0ff}
@@ -3961,6 +4058,9 @@
 #monsterOverlay.t-smaragd .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-smaragd .box-sorts button.on{background:#ffd36a;color:#162a1d;border-color:#ffd36a}
 #monsterOverlay.t-smaragd .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-smaragd .battle-xp{background:#1c3324;border:1px solid #417954}
+#monsterOverlay.t-smaragd .battle-dialog .battle-sound{background:#1e3927;border-color:#58a472}
+#monsterOverlay.t-smaragd .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#102517e8);border:1px solid #7fba9394;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-smaragd .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-smaragd .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-smaragd .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -3998,6 +4098,14 @@
 #monsterOverlay.t-smaragd .fps-toggle{background:#0000000f}
 #monsterOverlay.t-smaragd .fps-toggle button.on{background:#3f9b5e;color:#ffffff}
 #monsterOverlay.t-smaragd .nick-edit input{border:2px solid #8fcfa5;background:#fffdf6;color:#172a1d}
+#monsterOverlay.t-smaragd .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-smaragd .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-smaragd .frontier-hero>small{color:#d9eadf}
+#monsterOverlay.t-smaragd .frontier-meter i{background:#84bc974d}
+#monsterOverlay.t-smaragd .frontier-meter i.lit{background:#5fca83}
+#monsterOverlay.t-smaragd .frontier-card{border:1px solid #76b58b49;background:#71b28712}
+#monsterOverlay.t-smaragd .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-smaragd .frontier-cost span{border:1px solid #76b58b49}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -4024,7 +4132,12 @@
 #monsterOverlay.t-marmor .team-info small{color:#bfc1c5}
 #monsterOverlay.t-marmor .active-tag{color:#bcbfc3}
 #monsterOverlay.t-marmor .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-marmor .battle-region{color:#bfc1c5}
 #monsterOverlay.t-marmor .arena{border:1px solid #787d85;background:radial-gradient(ellipse at 75% 23%,#a2a6ab 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#7f848c 0 18%,transparent 19%),linear-gradient(180deg,#63676e,#414347)}
+#monsterOverlay.t-marmor .battle-stat{background:#1e2022e8;border:1px solid #92969c}
+#monsterOverlay.t-marmor .battle-name span{color:#c4c6c9}
+#monsterOverlay.t-marmor .battle-log{background:#1a1b1d;border:1px solid #5e6267;color:#f4e8c9}
+#monsterOverlay.t-marmor .battle-actions button{background:#37393d}
 #monsterOverlay.t-marmor .primary-action{background:#515459;border-color:#8f9399}
 #monsterOverlay.t-marmor .switch-row select{background:#2f3134;color:#f5f2d9;border:1px solid #72777f}
 #monsterOverlay.t-marmor .capture-hint{color:#b1b4b8}
@@ -4065,6 +4178,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#43464b,#2e3033)}
 #monsterOverlay.t-marmor .evolve-btn{background:#696e75!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-marmor .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#b5b8bc 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#999da3 0 18%,transparent 19%),linear-gradient(180deg,#63676e,#2c5560)}
 #monsterOverlay.t-marmor .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#82878e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#686d74 0 18%,transparent 19%),linear-gradient(180deg,#414448,#292b2e)}
 #monsterOverlay.t-marmor .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#747981,#565a60)}
 #monsterOverlay.t-marmor .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#414448 0 18%,transparent 19%),linear-gradient(180deg,#2c2e30,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -4075,8 +4189,7 @@
 #monsterOverlay.t-marmor .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-marmor .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-marmor .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-marmor /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#565a60,#142231);border:1px solid #92969d}
+#monsterOverlay.t-marmor .evolve-stage{background:radial-gradient(circle at 50% 50%,#565a60,#142231);border:1px solid #92969d}
 #monsterOverlay.t-marmor .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-marmor .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#b2b5b9,#82878e)}
 #monsterOverlay.t-marmor .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -4084,8 +4197,7 @@
 #monsterOverlay.t-marmor .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-marmor .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#747980 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#5d6167 0 18%,transparent 19%),linear-gradient(180deg,#494c51,#2d2f31)}
 #monsterOverlay.t-marmor .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#585c62 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#494c50 0 18%,transparent 19%),linear-gradient(180deg,#292b2e,#131416);border-color:#868b92}
-#monsterOverlay.t-marmor /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#bcbfc3}
+#monsterOverlay.t-marmor .hero-label{color:#bcbfc3}
 #monsterOverlay.t-marmor .hero-input{border:1px solid #72777f;background:#1a1b1d;color:#f5f2d9}
 #monsterOverlay.t-marmor .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-marmor .gender-card{background:#2b2d30}
@@ -4120,8 +4232,7 @@
 #monsterOverlay.t-marmor .medal span{background:#c9cbcf}
 #monsterOverlay.t-marmor .medal.got{background:#ffffff;color:#1f2022}
 #monsterOverlay.t-marmor .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-marmor /* ---- 0.8: Kamera,#monsterOverlay.t-marmor Erfolge,#monsterOverlay.t-marmor Tausch,#monsterOverlay.t-marmor Cloud ---- */
-.link-button{color:#bcbfc3}
+#monsterOverlay.t-marmor .link-button{color:#bcbfc3}
 #monsterOverlay.t-marmor .code.big{color:#1f2022}
 #monsterOverlay.t-marmor .photo-full p{color:#484b50}
 #monsterOverlay.t-marmor .ach{background:#e1e2e4}
@@ -4160,8 +4271,7 @@
 #monsterOverlay.t-marmor .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-marmor .skin-card small{color:#bfc2c6}
 #monsterOverlay.t-marmor .skin-card .skin-owned{color:#c2c4c7}
-#monsterOverlay.t-marmor /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#2a2c2f;border:2px solid #92969d}
+#monsterOverlay.t-marmor .npc-art-face{background:#2a2c2f;border:2px solid #92969d}
 #monsterOverlay.t-marmor .box-tile{background:#2a2c2f;border:1px solid #585c62}
 #monsterOverlay.t-marmor .box-tile.sel{border:2px solid #ffd36a;background:#37393d;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-marmor .box-tile.target{border-color:#8fd0ff}
@@ -4173,6 +4283,9 @@
 #monsterOverlay.t-marmor .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-marmor .box-sorts button.on{background:#ffd36a;color:#1e2022;border-color:#ffd36a}
 #monsterOverlay.t-marmor .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-marmor .battle-xp{background:#262729;border:1px solid #585c62}
+#monsterOverlay.t-marmor .battle-dialog .battle-sound{background:#292b2e;border-color:#787d84}
+#monsterOverlay.t-marmor .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#191a1ce8);border:1px solid #989ca194;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-marmor .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-marmor .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-marmor .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -4210,6 +4323,14 @@
 #monsterOverlay.t-marmor .fps-toggle{background:#0000000f}
 #monsterOverlay.t-marmor .fps-toggle button.on{background:#686c72;color:#ffffff}
 #monsterOverlay.t-marmor .nick-edit input{border:2px solid #abaeb3;background:#fffdf6;color:#1f2022}
+#monsterOverlay.t-marmor .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-marmor .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-marmor .frontier-hero>small{color:#e0e1e3}
+#monsterOverlay.t-marmor .frontier-meter i{background:#9b9fa54d}
+#monsterOverlay.t-marmor .frontier-meter i.lit{background:#8f939a}
+#monsterOverlay.t-marmor .frontier-card{border:1px solid #90949b49;background:#8c909712}
+#monsterOverlay.t-marmor .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-marmor .frontier-cost span{border:1px solid #90949b49}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -4236,7 +4357,12 @@
 #monsterOverlay.t-amethyst .team-info small{color:#c6b0d4}
 #monsterOverlay.t-amethyst .active-tag{color:#c89de2}
 #monsterOverlay.t-amethyst .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-amethyst .battle-region{color:#c6b0d4}
 #monsterOverlay.t-amethyst .arena{border:1px solid #8859a4;background:radial-gradient(ellipse at 75% 23%,#af83ca 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#8e61aa 0 18%,transparent 19%),linear-gradient(180deg,#704988,#493058)}
+#monsterOverlay.t-amethyst .battle-stat{background:#23132de8;border:1px solid #9e78b6}
+#monsterOverlay.t-amethyst .battle-name span{color:#cbb6d7}
+#monsterOverlay.t-amethyst .battle-log{background:#1e0f28;border:1px solid #6a4580;color:#f4e8c9}
+#monsterOverlay.t-amethyst .battle-actions button{background:#3e294b}
 #monsterOverlay.t-amethyst .primary-action{background:#5b3a70;border-color:#9c74b4}
 #monsterOverlay.t-amethyst .switch-row select{background:#352340;color:#f5f2d9;border:1px solid #81549d}
 #monsterOverlay.t-amethyst .capture-hint{color:#ba9ecb}
@@ -4277,6 +4403,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#4c325c,#342140)}
 #monsterOverlay.t-amethyst .evolve-btn{background:#774e90!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-amethyst .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#bf9fd3 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#a67cc0 0 18%,transparent 19%),linear-gradient(180deg,#704988,#2c5560)}
 #monsterOverlay.t-amethyst .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#9164ac 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#764d8f 0 18%,transparent 19%),linear-gradient(180deg,#4a2f5a,#2f1d3a)}
 #monsterOverlay.t-amethyst .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#83569f,#624076)}
 #monsterOverlay.t-amethyst .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#4a2f5a 0 18%,transparent 19%),linear-gradient(180deg,#321f3d,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -4287,8 +4414,7 @@
 #monsterOverlay.t-amethyst .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-amethyst .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-amethyst .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-amethyst /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#623c7a,#142231);border:1px solid #9f78b7}
+#monsterOverlay.t-amethyst .evolve-stage{background:radial-gradient(circle at 50% 50%,#623c7a,#142231);border:1px solid #9f78b7}
 #monsterOverlay.t-amethyst .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-amethyst .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#bb9fcc,#9164ac)}
 #monsterOverlay.t-amethyst .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -4296,8 +4422,7 @@
 #monsterOverlay.t-amethyst .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-amethyst .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#83559f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#69457f 0 18%,transparent 19%),linear-gradient(180deg,#533664,#32213d)}
 #monsterOverlay.t-amethyst .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#644179 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#523663 0 18%,transparent 19%),linear-gradient(180deg,#2f1e39,#160e1b);border-color:#946aaf}
-#monsterOverlay.t-amethyst /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#c89de2}
+#monsterOverlay.t-amethyst .hero-label{color:#c89de2}
 #monsterOverlay.t-amethyst .hero-input{border:1px solid #81549d;background:#1e0f28;color:#f5f2d9}
 #monsterOverlay.t-amethyst .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-amethyst .gender-card{background:#31203b}
@@ -4332,8 +4457,7 @@
 #monsterOverlay.t-amethyst .medal span{background:#d0bddb}
 #monsterOverlay.t-amethyst .medal.got{background:#ffffff;color:#23172a}
 #monsterOverlay.t-amethyst .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-amethyst /* ---- 0.8: Kamera,#monsterOverlay.t-amethyst Erfolge,#monsterOverlay.t-amethyst Tausch,#monsterOverlay.t-amethyst Cloud ---- */
-.link-button{color:#c89de2}
+#monsterOverlay.t-amethyst .link-button{color:#c89de2}
 #monsterOverlay.t-amethyst .code.big{color:#23172a}
 #monsterOverlay.t-amethyst .photo-full p{color:#513563}
 #monsterOverlay.t-amethyst .ach{background:#e5daeb}
@@ -4372,8 +4496,7 @@
 #monsterOverlay.t-amethyst .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-amethyst .skin-card small{color:#c7b0d5}
 #monsterOverlay.t-amethyst .skin-card .skin-owned{color:#cca6e3}
-#monsterOverlay.t-amethyst /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#301f3a;border:2px solid #9f78b7}
+#monsterOverlay.t-amethyst .npc-art-face{background:#301f3a;border:2px solid #9f78b7}
 #monsterOverlay.t-amethyst .box-tile{background:#301f3a;border:1px solid #644179}
 #monsterOverlay.t-amethyst .box-tile.sel{border:2px solid #ffd36a;background:#3e294b;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-amethyst .box-tile.target{border-color:#8fd0ff}
@@ -4385,6 +4508,9 @@
 #monsterOverlay.t-amethyst .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-amethyst .box-sorts button.on{background:#ffd36a;color:#22162a;border-color:#ffd36a}
 #monsterOverlay.t-amethyst .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-amethyst .battle-xp{background:#2a1c33;border:1px solid #644179}
+#monsterOverlay.t-amethyst .battle-dialog .battle-sound{background:#2f1e39;border-color:#8758a4}
+#monsterOverlay.t-amethyst .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#1d1025e8);border:1px solid #a47fba94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-amethyst .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-amethyst .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-amethyst .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -4422,6 +4548,14 @@
 #monsterOverlay.t-amethyst .fps-toggle{background:#0000000f}
 #monsterOverlay.t-amethyst .fps-toggle button.on{background:#783f9b;color:#ffffff}
 #monsterOverlay.t-amethyst .nick-edit input{border:2px solid #b78fcf;background:#fffdf6;color:#23172a}
+#monsterOverlay.t-amethyst .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-amethyst .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-amethyst .frontier-hero>small{color:#e4d9ea}
+#monsterOverlay.t-amethyst .frontier-meter i{background:#a784bc4d}
+#monsterOverlay.t-amethyst .frontier-meter i.lit{background:#a15fca}
+#monsterOverlay.t-amethyst .frontier-card{border:1px solid #9d76b549;background:#9971b212}
+#monsterOverlay.t-amethyst .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-amethyst .frontier-cost span{border:1px solid #9d76b549}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -4448,7 +4582,12 @@
 #monsterOverlay.t-glut .team-info small{color:#d7b7ad}
 #monsterOverlay.t-glut .active-tag{color:#e6ab99}
 #monsterOverlay.t-glut .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-glut .battle-region{color:#d7b7ad}
 #monsterOverlay.t-glut .arena{border:1px solid #ab6752;background:radial-gradient(ellipse at 75% 23%,#ca9483 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b06f5b 0 18%,transparent 19%),linear-gradient(180deg,#8d5544,#5c382c)}
+#monsterOverlay.t-glut .battle-stat{background:#2d1913e8;border:1px solid #bb8473}
+#monsterOverlay.t-glut .battle-name span{color:#dabcb3}
+#monsterOverlay.t-glut .battle-log{background:#28150f;border:1px solid #855140;color:#f4e8c9}
+#monsterOverlay.t-glut .battle-actions button{background:#4e2f26}
 #monsterOverlay.t-glut .primary-action{background:#734637;border-color:#b9816f}
 #monsterOverlay.t-glut .switch-row select{background:#432820;color:#f5f2d9;border:1px solid #a3634e}
 #monsterOverlay.t-glut .capture-hint{color:#cfa79a}
@@ -4489,6 +4628,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#603a2e,#412820)}
 #monsterOverlay.t-glut .evolve-btn{background:#965b48!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-glut .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#d3ab9f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c08c7c 0 18%,transparent 19%),linear-gradient(180deg,#8d5544,#2c5560)}
 #monsterOverlay.t-glut .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#b2725e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#945a48 0 18%,transparent 19%),linear-gradient(180deg,#5c382d,#3b241c)}
 #monsterOverlay.t-glut .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#a56450,#7b4a3b)}
 #monsterOverlay.t-glut .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#5c382d 0 18%,transparent 19%),linear-gradient(180deg,#3e261e,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -4499,8 +4639,7 @@
 #monsterOverlay.t-glut .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-glut .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-glut .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-glut /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#7b4a3b,#142231);border:1px solid #bc8573}
+#monsterOverlay.t-glut .evolve-stage{background:radial-gradient(circle at 50% 50%,#7b4a3b,#142231);border:1px solid #bc8573}
 #monsterOverlay.t-glut .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-glut .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#cfa89c,#b2725e)}
 #monsterOverlay.t-glut .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -4508,8 +4647,7 @@
 #monsterOverlay.t-glut .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-glut .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#a5644f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#845040 0 18%,transparent 19%),linear-gradient(180deg,#683f32,#3f261f)}
 #monsterOverlay.t-glut .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#7e4c3c 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#673f32 0 18%,transparent 19%),linear-gradient(180deg,#3b241c,#1c110d);border-color:#b47764}
-#monsterOverlay.t-glut /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#e6ab99}
+#monsterOverlay.t-glut .hero-label{color:#e6ab99}
 #monsterOverlay.t-glut .hero-input{border:1px solid #a3634e;background:#28150f;color:#f5f2d9}
 #monsterOverlay.t-glut .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-glut .gender-card{background:#3d251e}
@@ -4544,8 +4682,7 @@
 #monsterOverlay.t-glut .medal span{background:#dec3ba}
 #monsterOverlay.t-glut .medal.got{background:#ffffff;color:#2c1b15}
 #monsterOverlay.t-glut .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-glut /* ---- 0.8: Kamera,#monsterOverlay.t-glut Erfolge,#monsterOverlay.t-glut Tausch,#monsterOverlay.t-glut Cloud ---- */
-.link-button{color:#e6ab99}
+#monsterOverlay.t-glut .link-button{color:#e6ab99}
 #monsterOverlay.t-glut .code.big{color:#2c1b15}
 #monsterOverlay.t-glut .photo-full p{color:#673e31}
 #monsterOverlay.t-glut .ach{background:#ecddd9}
@@ -4584,8 +4721,7 @@
 #monsterOverlay.t-glut .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-glut .skin-card small{color:#d8b7ad}
 #monsterOverlay.t-glut .skin-card .skin-owned{color:#e3b5a6}
-#monsterOverlay.t-glut /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#3c241d;border:2px solid #bc8573}
+#monsterOverlay.t-glut .npc-art-face{background:#3c241d;border:2px solid #bc8573}
 #monsterOverlay.t-glut .box-tile{background:#3c241d;border:1px solid #7e4c3c}
 #monsterOverlay.t-glut .box-tile.sel{border:2px solid #ffd36a;background:#4e2f26;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-glut .box-tile.target{border-color:#8fd0ff}
@@ -4597,6 +4733,9 @@
 #monsterOverlay.t-glut .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-glut .box-sorts button.on{background:#ffd36a;color:#2b1a15;border-color:#ffd36a}
 #monsterOverlay.t-glut .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-glut .battle-xp{background:#35201a;border:1px solid #7e4c3c}
+#monsterOverlay.t-glut .battle-dialog .battle-sound{background:#3b241c;border-color:#aa6752}
+#monsterOverlay.t-glut .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#251510e8);border:1px solid #bf8b7a94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-glut .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-glut .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-glut .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -4634,6 +4773,14 @@
 #monsterOverlay.t-glut .fps-toggle{background:#0000000f}
 #monsterOverlay.t-glut .fps-toggle button.on{background:#9b553f;color:#ffffff}
 #monsterOverlay.t-glut .nick-edit input{border:2px solid #cf9e8f;background:#fffdf6;color:#2c1b15}
+#monsterOverlay.t-glut .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-glut .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-glut .frontier-hero>small{color:#ecdcd7}
+#monsterOverlay.t-glut .frontier-meter i{background:#c18f7f4d}
+#monsterOverlay.t-glut .frontier-meter i.lit{background:#ca795f}
+#monsterOverlay.t-glut .frontier-card{border:1px solid #ba827149;background:#b87e6b12}
+#monsterOverlay.t-glut .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-glut .frontier-cost span{border:1px solid #ba827149}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -4660,7 +4807,12 @@
 #monsterOverlay.t-graphit .team-info small{color:#c0c2c4}
 #monsterOverlay.t-graphit .active-tag{color:#bebfc1}
 #monsterOverlay.t-graphit .active-tag.faint{color:#f2a99d}
+#monsterOverlay.t-graphit .battle-region{color:#c0c2c4}
 #monsterOverlay.t-graphit .arena{border:1px solid #7b7e82;background:radial-gradient(ellipse at 75% 23%,#a4a6a9 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#828589 0 18%,transparent 19%),linear-gradient(180deg,#65686c,#424446)}
+#monsterOverlay.t-graphit .battle-stat{background:#1f2021e8;border:1px solid #94969a}
+#monsterOverlay.t-graphit .battle-name span{color:#c5c6c8}
+#monsterOverlay.t-graphit .battle-log{background:#1b1b1c;border:1px solid #606265;color:#f4e8c9}
+#monsterOverlay.t-graphit .battle-actions button{background:#383a3c}
 #monsterOverlay.t-graphit .primary-action{background:#525458;border-color:#919397}
 #monsterOverlay.t-graphit .switch-row select{background:#303133;color:#f5f2d9;border:1px solid #75787c}
 #monsterOverlay.t-graphit .capture-hint{color:#b2b4b7}
@@ -4701,6 +4853,7 @@
  radial-gradient(ellipse at 50% 55%,var(--skin) 0 34%,transparent 35%),
  radial-gradient(ellipse at 50% 120%,var(--shirt) 0 45%,transparent 46%),linear-gradient(#454749,#2f3032)}
 #monsterOverlay.t-graphit .evolve-btn{background:#6c6e72!important;border-color:#c9a6e8!important}
+#monsterOverlay.t-graphit .arena.area-river{background:radial-gradient(ellipse at 75% 23%,#b7b9bb 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#9b9da1 0 18%,transparent 19%),linear-gradient(180deg,#65686c,#2c5560)}
 #monsterOverlay.t-graphit .arena.area-forest{background:radial-gradient(ellipse at 75% 23%,#84878c 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#6b6d71 0 18%,transparent 19%),linear-gradient(180deg,#424447,#2a2b2d)}
 #monsterOverlay.t-graphit .arena.area-village{background:radial-gradient(ellipse at 75% 23%,#d9c48f 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#c8ad78 0 18%,transparent 19%),linear-gradient(180deg,#777a7e,#585a5e)}
 #monsterOverlay.t-graphit .arena.boss{background:radial-gradient(ellipse at 75% 23%,#5d3f86 0 15%,transparent 16%),radial-gradient(ellipse at 25% 80%,#424447 0 18%,transparent 19%),linear-gradient(180deg,#2d2e2f,#120d1d);border-color:#a682d8;box-shadow:inset 0 0 30px #7a4fc066}
@@ -4711,8 +4864,7 @@
 #monsterOverlay.t-graphit .burst{background:radial-gradient(circle,#ffffff 0 15%,var(--fx,#ffffff) 16% 38%,transparent 60%)}
 #monsterOverlay.t-graphit .throw-stone{background:linear-gradient(135deg,#d8f6ff,#5fb6e6);box-shadow:0 0 10px #9fe0ff}
 #monsterOverlay.t-graphit .throw-stone.superstone{background:linear-gradient(135deg,#f1dcff,#9a5fe6);box-shadow:0 0 12px #d4a6ff}
-#monsterOverlay.t-graphit /* evolution */
-.evolve-stage{background:radial-gradient(circle at 50% 50%,#585a5e,#142231);border:1px solid #94979b}
+#monsterOverlay.t-graphit .evolve-stage{background:radial-gradient(circle at 50% 50%,#585a5e,#142231);border:1px solid #94979b}
 #monsterOverlay.t-graphit .evolve-glow{background:radial-gradient(circle,#fffbe0 0 20%,#ffe58a55 45%,transparent 70%)}
 #monsterOverlay.t-graphit .arena.area-snow{background:radial-gradient(ellipse at 75% 23%,#ffffff 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e3eef5 0 18%,transparent 19%),linear-gradient(180deg,#b3b5b8,#84878c)}
 #monsterOverlay.t-graphit .arena.area-ash{background:radial-gradient(ellipse at 75% 23%,#c99a5e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#b0824e 0 18%,transparent 19%),linear-gradient(180deg,#7a4a32,#4a2a1e)}
@@ -4720,8 +4872,7 @@
 #monsterOverlay.t-graphit .arena.area-sand{background:radial-gradient(ellipse at 75% 23%,#f3dca4 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#e6c98a 0 18%,transparent 19%),linear-gradient(180deg,#d9b46e,#a8803f)}
 #monsterOverlay.t-graphit .arena.area-swamp{background:radial-gradient(ellipse at 75% 23%,#76797e 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#5f6165 0 18%,transparent 19%),linear-gradient(180deg,#4b4d4f,#2e2f30)}
 #monsterOverlay.t-graphit .arena.area-cave{background:radial-gradient(ellipse at 75% 23%,#5a5c60 0 14%,transparent 15%),radial-gradient(ellipse at 25% 80%,#4a4c4f 0 18%,transparent 19%),linear-gradient(180deg,#2a2b2d,#141415);border-color:#898b8f}
-#monsterOverlay.t-graphit /* ---- 0.6: Heldenerstellung und Handy ---- */
-.hero-label{color:#bebfc1}
+#monsterOverlay.t-graphit .hero-label{color:#bebfc1}
 #monsterOverlay.t-graphit .hero-input{border:1px solid #75787c;background:#1b1b1c;color:#f5f2d9}
 #monsterOverlay.t-graphit .hero-input:focus{outline:2px solid #f8d37a}
 #monsterOverlay.t-graphit .gender-card{background:#2c2d2f}
@@ -4756,8 +4907,7 @@
 #monsterOverlay.t-graphit .medal span{background:#caccce}
 #monsterOverlay.t-graphit .medal.got{background:#ffffff;color:#202021}
 #monsterOverlay.t-graphit .medal.got span{box-shadow:0 0 0 3px #f0c45c}
-#monsterOverlay.t-graphit /* ---- 0.8: Kamera,#monsterOverlay.t-graphit Erfolge,#monsterOverlay.t-graphit Tausch,#monsterOverlay.t-graphit Cloud ---- */
-.link-button{color:#bebfc1}
+#monsterOverlay.t-graphit .link-button{color:#bebfc1}
 #monsterOverlay.t-graphit .code.big{color:#202021}
 #monsterOverlay.t-graphit .photo-full p{color:#4a4c4e}
 #monsterOverlay.t-graphit .ach{background:#e2e2e3}
@@ -4796,8 +4946,7 @@
 #monsterOverlay.t-graphit .skin-card strong{color:#f7f2dc}
 #monsterOverlay.t-graphit .skin-card small{color:#c1c2c4}
 #monsterOverlay.t-graphit .skin-card .skin-owned{color:#c3c4c6}
-#monsterOverlay.t-graphit /* The portrait uses exactly the same generated sprite and palette as the map. */
-.npc-art-face{background:#2b2c2e;border:2px solid #94979b}
+#monsterOverlay.t-graphit .npc-art-face{background:#2b2c2e;border:2px solid #94979b}
 #monsterOverlay.t-graphit .box-tile{background:#2b2c2e;border:1px solid #5a5c60}
 #monsterOverlay.t-graphit .box-tile.sel{border:2px solid #ffd36a;background:#383a3c;box-shadow:0 0 0 2px #ffd36a55}
 #monsterOverlay.t-graphit .box-tile.target{border-color:#8fd0ff}
@@ -4809,6 +4958,9 @@
 #monsterOverlay.t-graphit .box-swaphint{color:#8fd0ff}
 #monsterOverlay.t-graphit .box-sorts button.on{background:#ffd36a;color:#1f2021;border-color:#ffd36a}
 #monsterOverlay.t-graphit .fav-btn.on{background:#5a4a1a;border-color:#ffd36a;color:#ffd36a}
+#monsterOverlay.t-graphit .battle-xp{background:#262729;border:1px solid #5a5c60}
+#monsterOverlay.t-graphit .battle-dialog .battle-sound{background:#2a2b2d;border-color:#7a7d82}
+#monsterOverlay.t-graphit .battle-dialog .battle-stat{background:linear-gradient(135deg,#102a2aee,#1a1a1be8);border:1px solid #9a9c9f94;box-shadow:0 4px 12px #00000055}
 #monsterOverlay.t-graphit .milestone-card{background:linear-gradient(135deg,#fff6d8,#ffe7a8);border:1px solid #e2c060;color:#3a2a10}
 #monsterOverlay.t-graphit .bubble.me{background:#3f74b5;color:#ffffff}
 #monsterOverlay.t-graphit .mq-box{background:#ffffff;box-shadow:0 1px 2px #00000011}
@@ -4846,3 +4998,11 @@
 #monsterOverlay.t-graphit .fps-toggle{background:#0000000f}
 #monsterOverlay.t-graphit .fps-toggle button.on{background:#6a6c70;color:#ffffff}
 #monsterOverlay.t-graphit .nick-edit input{border:2px solid #adafb1;background:#fffdf6;color:#202021}
+#monsterOverlay.t-graphit .frontier-hero{background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;box-shadow:0 6px 15px #101c3424}
+#monsterOverlay.t-graphit .frontier-hero>span{color:#add9e8}
+#monsterOverlay.t-graphit .frontier-hero>small{color:#e1e1e2}
+#monsterOverlay.t-graphit .frontier-meter i{background:#9d9fa34d}
+#monsterOverlay.t-graphit .frontier-meter i.lit{background:#919498}
+#monsterOverlay.t-graphit .frontier-card{border:1px solid #92959949;background:#8e919512}
+#monsterOverlay.t-graphit .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+#monsterOverlay.t-graphit .frontier-cost span{border:1px solid #92959949}
