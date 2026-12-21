@@ -7,3 +7,8 @@
 - Store detail art in 960×960 lossless WebP sheets (5×5 cells of 192×192). Register every new species in both `assets/monster-hd/manifest.json` and `src/monster-art.js`, update the manifest's `newArtCount`, and bump the monster-art script's cache version in `index.html`. Use a new sheet number instead of overwriting already published sheets.
 - The manifest's `legacyPendingIds` is the frozen list of older species still awaiting HD restoration. Never add a newly created species to it. When restoring older art, remove its ID from that list and increment `restoredCount`. Preserve species IDs, types, evolution links, statistics and existing save compatibility.
 - Run `node tests/monster-hd.test.cjs` and `node tests/game.test.cjs` and visually check the actual packed art before publishing. The HD test requires every species to have HD art unless it is on the legacy pending list. Do not bypass this check.
+
+## Begriffe im Spiel
+
+- Seltene Farbvarianten heißen im Spiel **Holo / Holos** (nicht Shiny oder schillernd). Im Code bleibt das Feld `shiny`.
+- Monster heißen im Spiel **Weedmons** (kurz Mons).
