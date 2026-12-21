@@ -23,6 +23,7 @@ Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 723 
   - **Tausch**: Ein Monster anbieten und dafür einen 8-stelligen Code bekommen. Ein Freund gibt den Code ein und gibt eines seiner Monster dafür. Angebote lassen sich zurückziehen und laufen nach 7 Tagen ab.
   - **Cloud**: Spielstand online sichern (automatisch alle paar Minuten). Mit dem Cloud-Code geht es auf einem anderen Gerät weiter, auch direkt beim Start über „Ich habe schon einen Spielstand“.
   - **Online-Rangliste** mit allen Spielerinnen und Spielern: gefangene Monster, Kämpfe und Arten, dein eigener Platz und deine Statistik.
+  - **Expedition**: Ruf, Dimensionstore, Jägergilde und den Ausbau besuchter Dörfer verwalten. Aktive Tore können direkt als Wegpunkt gesetzt werden.
 - **Attacken und Statuseffekte:** Monster lernen mit steigendem Level neue Attacken (bis zu 4 gleichzeitig). Manche Attacken verbrennen, vergiften, frieren ein oder lähmen. Ein Gegenmittel aus dem Laden hilft.
 - **Arenen:** In jeder Stadt steht eine Arena. Der Arenaleiter kämpft mit drei Monstern eines Typs. Wer gewinnt, bekommt einen Orden. Gesammelt wird in der Orden-App.
 - **Schillernde Monster:** Mit 1 % Chance erscheint ein Monster in anderer Farbe und funkelt. Gefangene Schillernde sind im Bestiarium markiert.
@@ -53,6 +54,13 @@ Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 723 
   - Tag und Nacht (1 echte Minute = 1 Spielstunde): Nachts wird es dunkel, Häuser leuchten, Glühwürmchen fliegen, und Nachtmonster wie Schattling und Mondflatter tauchen auf.
   - Wetter: Regen und Gewitter (mehr Wasser- und Elektro-Monster, stärkere Attacken dieses Typs) sowie Schnee in kalten Gebieten.
   - Wilde Monster werden mit der Entfernung zu Sonnenruh stärker (bis Level 70) und sind dann öfter schon entwickelt.
+
+## Dimensionen, Jägergilde & wachsende Dörfer
+
+- **Dimensionstore:** Ab Team-Level 5 öffnen sich zufällig Tore in der Wildnis, die acht Minuten lang betreten werden können. Das Radar meldet sie. Drei begehbare Parallelwelten besitzen eigene HD-Objekte und Regeln: die Ätherinseln (60 % schnelleres Gehen), der Spiegelbruch (durch Wächter gesicherte Kristallbarrieren) und der Zeitgarten (25 % langsameres Gehen und zwei einmalig nutzbare Heilungszeitkristalle). Besiege oder fange beide Dimensionswächter und sichere den Kern für Taler und seltene Items. Der Ausgang bleibt erreichbar.
+- **Jägergilde:** Ab 20 Ruf und Team-Level 12 können NPC-Kopfgeldjäger den Helden auf der Weltkarte tatsächlich verfolgen. Siege, Orden und weitere Erfolge steigern den Ruf und schalten stärkere Jägerränge frei. Ihre Teams passen sich der Stärke des eigenen Teams an. Dörfer, Städte und Innenräume sind sichere Zufluchtsorte; nach einer Begegnung gibt es eine Verfolgungspause.
+- **Dorfentwicklung:** Unterstütze ein prozedurales Dorf vor Ort über die Expedition-App. Die erste Stufe kostet 250 Taler, 4 Holz und 3 Erz und ergänzt Wohnhäuser und Einwohner. Für weitere 900 Taler, 8 Holz, 6 Erz und 4 Muscheln wächst es zur Stadt mit eigener Arena, Weedmon-Ankauf und erweitertem Heilhaus-Sortiment. Bestehende Gebäude und Weltkoordinaten bleiben erhalten.
+- Der Ausbau, Dimensionsfortschritt und die Jägerstatistik bleiben im lokalen und Cloud-Spielstand erhalten. Die laufende Verfolgung eines Jägers endet beim Neuladen; die Jagdpause bleibt gespeichert.
 
 ## Monster
 

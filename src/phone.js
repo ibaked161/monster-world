@@ -9,6 +9,7 @@ const S=()=>MonsterUI.getState();
 let adventureSite=null,adventureMsg='',labPos=0;
 const APPS=[
  {id:'adventure',name:'Handwerk',icon:'🛠️',color:'#647f4e'},
+ {id:'frontiers',name:'Expedition',icon:'🌀',color:'#6650a3'},
  {id:'map',name:'Karte',icon:'🗺️',color:'#3f8f6a'},
  {id:'dex',name:'Bestiarium',icon:'📖',color:'#a0522d'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
@@ -326,6 +327,28 @@ function skinsApp(){
  }).join('')+'</div><p class="app-note">Kaufe neue Outfits beim Händler. Gekaufte Outfits bleiben dir dauerhaft erhalten; der Wechsel ist kostenlos.</p>';
 }
 /* ---------- Rendering and input ---------- */
+function frontiersApp(){
+ const F=MWFrontiers,s=S(),f=F.state(s),rank=F.fame(s),sig=Game.frontierSignals(),h=Game.hero(),v=Game.localVillage(),info=F.villageInfo(s,v);
+ const distance=p=>Math.round(Math.hypot(p.x-h.x,p.y-h.y));
+ const dest=p=>'<button class="wide-app" data-p="setwp" data-x="'+p.x+'" data-y="'+p.y+'" data-label="Dimensionstor">🧭 Tor als Ziel setzen</button>';
+ let html=bar('Expedition')+'<section class="frontier-hero"><span>Ruf · '+rank.score+'</span><strong>'+esc(rank.label)+'</strong><div class="frontier-meter">'+[1,2,3].map(n=>'<i class="'+(n<=rank.rank?'lit':'')+'"></i>').join('')+'</div><small>'+f.rifts+' Dimensionen · '+f.huntersWon+' Jäger besiegt · '+F.villageCount(s)+' Städte aufgebaut</small></section>';
+ html+='<h3 class="app-h">🌀 Dimensionstore</h3>';
+ if(sig.realm){const p=sig.realm;html+='<section class="frontier-card"><strong>'+esc(F.REALMS[p.kind].name)+'</strong><p>'+esc(F.REALMS[p.kind].law)+'</p><small>Wächter '+p.cleared.length+'/2 · '+(p.claimed?'Kern gesichert':'Kern wartet')+'</small></section>';}
+ else if(sig.portal){const p=sig.portal;html+='<section class="frontier-card rift-active"><strong>'+esc(F.REALMS[p.kind].name)+'</strong><p>'+distance(p)+' m entfernt · noch '+Math.max(1,Math.ceil((p.expires-Date.now())/60000))+' Min.</p><small>'+esc(F.REALMS[p.kind].law)+'</small></section>'+dest(p);}
+ else html+='<p class="app-note">In der Wildnis können sich ab Team-Level 5 zufällig Dimensionstore öffnen. Das Radar meldet sie. Besiege oder fange beide Wächter, um den Dimensionskern zu erhalten.</p>';
+ html+='<h3 class="app-h">⚔️ Jägergilde</h3><section class="frontier-card"><strong>'+(!rank.rank?'Noch nicht gesucht':rank.rank===1?'Bronze-Jäger':rank.rank===2?'Silber-Jäger':'Gold-Jäger')+'</strong><p>'+ (sig.hunter?'⚠️ '+esc(sig.hunter.leader)+' verfolgt dich – '+distance(sig.hunter)+' m entfernt!':!rank.rank?'Erreiche mindestens 20 Ruf und Team-Level 12.':'Jäger passen ihre Teams an deine Stärke an. Dörfer und Städte sind sichere Zufluchtsorte.')+'</p><small>'+f.huntersWon+' Siege · '+f.huntersLost+' Niederlagen · '+f.huntersEscaped+' entkommen'+(f.hunterNext>Date.now()?' · Pause '+Math.ceil((f.hunterNext-Date.now())/60000)+' Min.':'')+'</small></section>';
+ html+='<h3 class="app-h">🏘️ Siedlungen aufbauen</h3>';
+ if(!info)html+='<p class="app-note">Besuche ein kleines Dorf und öffne diese App vor Ort. Mit Talern und gesammelten Rohstoffen finanzierst du das Wachstum.</p>';
+ else {
+  html+='<section class="frontier-card"><strong>'+esc(v.name)+'</strong><div class="frontier-meter">'+[0,1,2].map(n=>'<i class="'+(n<=info.level?'lit':'')+'"></i>').join('')+'</div><small>'+esc(info.current.name)+'</small>';
+  if(info.next){html+='<p>'+esc(info.next.desc)+'</p><div class="frontier-cost"><span>🪙 '+s.gold+'/'+info.next.gold+'</span>'+Object.entries(info.next.materials).map(([k,n])=>'<span>'+esc(MWAdventure.MATERIALS[k])+' '+(s.adventure.materials[k]||0)+'/'+n+'</span>').join('')+'</div><button class="wide-app" data-p="villagegrow" data-key="'+esc(v.key)+'" '+(info.can?'':'disabled')+'>Ausbauen: '+esc(info.next.name)+'</button>';}
+  else html+='<p>✓ Voll ausgebaut. Arena und Weedmon-Ankauf sind geöffnet.</p>';
+  html+='</section>';
+ }
+ const grown=Object.entries(f.villages).slice(-8).reverse();
+ if(grown.length)html+='<h3 class="app-h">Deine Siedlungen</h3><div class="place-list">'+grown.map(([key,n])=>{const [ci,cj]=key.slice(1).split(',').map(Number),town=MW.settlement(ci,cj);if(!town)return '';return '<div class="place"><div><strong>'+esc(town.name)+'</strong><small>'+esc(F.VILLAGE_STAGES[n].name)+'</small></div><button data-p="setwp" data-x="'+town.x+'" data-y="'+town.y+'" data-label="'+esc(town.label)+'">Ziel</button></div>';}).join('')+'</div>';
+ return html;
+}
 function adventureApp(){
  const A=MWAdventure,S0=S(),s=S0.adventure,p=adventureSite;
  const cost=c=>Object.entries(c).map(([k,v])=>v+'× '+A.MATERIALS[k]).join(' · ');
@@ -423,7 +446,7 @@ function statsApp(){
   +'<h3 class="app-h">Lieblinge</h3>'+monCard(fav,'💚 Lieblings-Weedmon','Freundschaft '+'♥'.repeat(M.friendTier?M.friendTier(fav):0)+' · Lv '+(fav?.level||0))+monCard(top,'💪 Stärkstes Weedmon','Level '+(top?.level||0))
   +'<h3 class="app-h">Fänge nach Typ</h3>'+(types.length?'<div class="st-bars">'+types.map(([t,n])=>'<div class="st-bar"><span>'+esc(t)+'</span><i style="width:'+Math.max(4,Math.round(n/max*100))+'%;background:'+(TYPE_COLORS[t]||'#888')+'"></i><b>'+n+'</b></div>').join('')+'</div>':'<p class="app-note">Noch keine Fänge.</p>');
 }
-const RADAR_KIND={legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c'],secret:['🗝️','Versteckte Truhe','#8fe0c0']};
+const RADAR_KIND={rift:['🌀','Dimensionstor','#9df4ff'],hunter:['⚠','Kopfgeldjäger','#ed5964'],legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c'],secret:['🗝️','Versteckte Truhe','#8fe0c0']};
 function radarApp(){
  const scan=window.Game?.radarScan?.();if(!scan)return bar('Radar')+'<p class="app-note">Radar nicht verfügbar.</p>';
  if(scan.cave)return bar('Radar')+'<p class="app-note">📡 Kein Signal – in Höhlen und Häusern funktioniert das Radar nicht.</p>';
@@ -449,7 +472,7 @@ function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
- screenEl.innerHTML=app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='daily'?dailyApp():app==='stats'?statsApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
+ screenEl.innerHTML=app==='frontiers'?frontiersApp():app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='daily'?dailyApp():app==='stats'?statsApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
@@ -522,6 +545,7 @@ overlay.addEventListener('click',e=>{
  if(b.dataset.beast){listScroll=screenEl.scrollTop;detail=b.dataset.beast;render();return;}
  if(b.dataset.chat){listScroll=screenEl.scrollTop;detail='chat:'+b.dataset.chat;render();screenEl.scrollTop=screenEl.scrollHeight;return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
+ if(p==='villagegrow'&&app==='frontiers'){Game.growVillage(b.dataset.key);render();return;}
  if(p==='adv'&&app==='adventure'){adventureAction(b.dataset.id);return;}
  if(p==='rankrefresh'){loadRank(true);return;}
  if(p==='close'){close();return;}

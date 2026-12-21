@@ -534,10 +534,12 @@ function challenge(tr){
  if(tr.kind==='cart'){talking=tr;renderShop('Willkommen an meinem Karren! Ich ziehe von Dorf zu Dorf – heute unterwegs von '+esc(tr.route.from)+' nach '+esc(tr.route.to)+'.',tr,null);return;}
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
  const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
+ if(tr.kind==='hunter'){dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team.at(-1).level:'')+'</span>',[['trainerfight','⚔ Herausforderung annehmen',true],['hunterescape','Entkommen']]);return;}
  if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
+ if(battle.trainer?.kind==='hunter'&&outcome==='defeat'){MWFrontiers.hunterResult(state,'loss');message+='<span class="reward">Der Kopfgeldjäger zieht sich zurück. Die Gilde lässt dich vorerst in Ruhe.</span>';}
  if(outcome==='defeat'&&battle.trainer?.kind==='rival'){M.rivalLost(state);rivalSpot=null;message+='<span class="reward">'+esc(battle.trainer.leader)+': „'+esc(battle.trainer.lose)+'“</span>';}
  if(battle.wild?.rumorKey&&(outcome==='win'||outcome==='capture')){M.rumorDone(state,battle.wild.rumorKey);if(state.waypoint&&state.waypoint.x===battle.wild.x&&state.waypoint.y===battle.wild.y)state.waypoint=null;}
  if(battle.wild?.bounty&&(outcome==='win'||outcome==='capture')){const b=M.completeBounty(state,battle.wild.bountyKey);if(b){message+='<span class="reward">📋 Kopfgeld für '+esc(b.title)+' kassiert: +'+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+'!</span>';M.message(state,'bounty'+b.key,'Kopfgeld-Brett','Kopfgeld kassiert','Du hast '+b.title+', das '+M.SPECIES[b.species].name+', gestellt. '+b.reward+' Taler und 1× '+M.ITEMS[b.item].name+' gehören dir. Neue Aushänge gibt es jeden Tag an jedem Heilhaus.');hooks.say?.('Kopfgeld kassiert!');}}
@@ -581,6 +583,9 @@ function enemyDown(log){
  if(tr&&tr.idx<tr.team.length-1){
   later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},1080);
   return;
+ }
+ if(tr?.kind==='hunter'){
+  state.gold+=tr.reward;MWFrontiers.hunterResult(state,'win');text+='<span class="reward">🏅 Kopfgeldjäger besiegt! +'+tr.reward+' Taler · Dein Ruf steigt.</span>';later(()=>battle&&finish('trainer',text),1050);return;
  }
  if(tr&&tr.kind!=='arena'){
   state.gold+=tr.reward;if(!state.beaten.includes(tr.key))state.beaten.push(tr.key);
@@ -831,6 +836,7 @@ content.addEventListener('click',event=>{
  }
  if(screen==='talk'){
   if(action==='trainerfight'){if(pendingTrainer)startTrainer(pendingTrainer);return;}
+  if(action==='hunterescape'){if(pendingTrainer?.kind==='hunter'){MWFrontiers.hunterResult(state,'escape');setSave();hooks.say?.('Du entkommst. Der Jäger zieht weiter.');}pendingTrainer=null;close();return;}
   if(action==='getrod'){if(!state.keyItems.includes('rod')){state.keyItems.push('rod');M.message(state,'rod','Fischer Jost','Deine Angel','Stell dich ans Ufer eines Sees oder Flusses. Dann erscheint unten der Knopf „🎣 Angeln“. Wenn der Schwimmer zuckt und „!“ erscheint, schnell ziehen! Ganz tief unten soll der seltene Laternfisch leben.');setSave();}dialog(talking,'Viel Spaß beim Angeln! Wenn der Schwimmer zuckt, musst du schnell sein.',[['close','Danke, Jost!',true]]);return;}
   if(action==='arenafight'){if(currentArena)startArena(currentArena);return;}
   if(action==='rumoryes'){const r=pendingRumor;pendingRumor=null;if(r&&M.rumorAccept(state,r)){state.waypoint={x:r.x,y:r.y,label:'Gerücht: '+M.SPECIES[r.species].name};setSave();hooks.say?.('⭐ Fundort von '+M.SPECIES[r.species].name+' ist jetzt dein Ziel auf der Karte.');}close();return;}

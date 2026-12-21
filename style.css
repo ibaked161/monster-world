@@ -650,3 +650,20 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 .battle-stat .rarity{font-size:9px;line-height:1;padding:2px 6px}
 .beast-hero .rarity{font-size:11px;padding:3px 8px;border-radius:8px}
 .rarity.uncommon{background:#2f3a24;color:#dfe9b0;border:1px solid #93a55c}
+
+/* Expedition journal, readable in every phone theme. */
+.frontier-hero{margin:12px 14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#25204a,#304f68);color:#eafaff;display:flex;flex-direction:column;gap:7px;box-shadow:0 6px 15px #101c3424}
+.frontier-hero>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#add9e8}
+.frontier-hero>strong{font-size:23px;line-height:1.15}
+.frontier-hero>small{font-size:11px;line-height:1.4;color:#d9e3ea}
+.frontier-meter{display:flex;gap:5px;margin:6px 0}
+.frontier-meter i{height:5px;flex:1;background:#8b9db54d;border-radius:4px}
+.frontier-meter i.lit{background:#5fcab1}
+.frontier-card{margin:8px 14px;padding:14px;border:1px solid #8797a449;border-radius:13px;background:#8197a212;line-height:1.4}
+.frontier-card>strong{font-size:15px}
+.frontier-card p{font-size:12px;margin:7px 0}
+.frontier-card small{display:block;font-size:11px;opacity:.8}
+.frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
+.frontier-card .wide-app{width:100%;margin:12px 0 0}
+.frontier-cost{display:flex;flex-wrap:wrap;gap:5px}
+.frontier-cost span{font-size:11px;border:1px solid #8797a449;border-radius:7px;padding:4px 6px}

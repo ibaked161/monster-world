@@ -108,6 +108,15 @@ const homeCell=(ci,cj)=>ci>=0&&ci<=3&&cj>=0&&cj<=3;
 const FORCED={'-1,1':1,'1,-1':1,'4,1':1,'1,4':1};
 const EXITS={'-1,1':{x:-2,y:127},'1,-1':{x:111,y:-2},'4,1':{x:257,y:127},'1,4':{x:111,y:257}};
 const settlementCache=new Map();
+// Only supported villages have an overlay. Original settlement coordinates,
+// buildings, loot identities and roads stay untouched at every tier.
+let villageStages={};
+function setVillageStages(stages){
+ const next={};for(const [key,n] of Object.entries(stages||{}))if(/^s-?\d{1,7},-?\d{1,7}$/.test(key)&&[1,2].includes(n))next[key]=n;
+ const keys=Object.keys(next);if(keys.length===Object.keys(villageStages).length&&keys.every(k=>next[k]===villageStages[k]))return false;
+ villageStages=next;settlementCache.clear();cache.clear();return true;
+}
+
 const pick=(list,h)=>list[Math.floor(h*list.length)%list.length];
 function palette(h1,h2,h3,h4){return {shirt:pick(SHIRTS,h1),trim:'#e9e0b8',hair:pick(HAIRS,h2),skin:pick(SKINS,h3),pants:pick(['#3d3550','#2f3a4a','#4a4136','#3f5f8a','#5a4a3a'],h4)};}
 const SLOTS=[[-8,-6],[3,-6],[-8,3],[3,3],[-14,-5],[9,-5],[-14,4],[9,4],[-3,-12],[-3,8]];
@@ -135,6 +144,19 @@ function settlement(ci,cj){
   const spots=[[2,2],[-3,-3],[6,2],[-11,1],[2,-6]].slice(0,town?4:2);
   spots.forEach(([dx,dy],i)=>s.npcs.push({id:'v'+i+'@'+key,role:'villager',name:pick(['Bauer','Wanderin','Jägerin','Schmied','Gelehrte','Kind','Fischerin','Hirte'],hash(ci+i,cj,418)),x:x+dx,y:y+dy,dir:pick(['down','left','right'],hash(ci,cj+i,419)),small:hash(ci+i,cj,420)<.2,pal:palette(hash(ci+i,cj,421),hash(ci+i,cj,422),hash(ci+i,cj,423),hash(ci+i,cj,424)),seed:Math.floor(hash(ci+i,cj,425)*1000),home:s}));
   if(town)s.npcs.push({id:'elder@'+key,role:'elder',name:(hash(ci,cj,426)<.5?'Bürgermeisterin ':'Bürgermeister ')+pick(['Hilde','Gustav','Frieda','Konrad','Ottilie','Arno','Greta','Walter'],hash(ci,cj,430)),x:x-2,y:y-2,dir:'down',pal:{...palette(hash(ci,cj,427),.9,hash(ci,cj,428),.1),shirt:'#8a3a4a',trim:'#f0c45c',beard:hash(ci,cj,429)<.5},home:s});
+  const growth=!town?(villageStages[s.key]||0):0;
+  if(growth){
+   const addGrowth=(dx,dy,w,h,kind,name,roof)=>{const b={x:x+dx,y:y+dy,w,h,roof,...(kind?{kind,name}:{})};b.door={x:b.x+Math.floor(w/2),y:b.y+h};hs.push(b);};
+   addGrowth(-3,8,5,3,null,null,'#8e7358');addGrowth(3,8,5,3,null,null,'#698b7b');
+   const newResident=(id,dx,dy,name)=>s.npcs.push({id:'grow'+id+'@'+key,role:'villager',name,x:x+dx,y:y+dy,dir:'down',pal:palette(.25,.55,.3,.85),seed:Math.floor(hash(ci+id,cj,444)*1000),home:s});
+   newResident(0,0,6,'Handwerkerin');newResident(1,5,6,'Siedler');
+   s.grown=growth;s.label=(growth===2?'Stadt ':'Aufblühendes Dorf ')+name;
+   if(growth===2){
+    addGrowth(8,3,4,4,'arena','Arena','#c9952f');addGrowth(8,-6,4,3,'collector','Weedmon-Ankauf','#39755b');
+    s.town=true;newResident(2,7,1,'Stadtwache');newResident(3,-2,5,'Gärtnerin');
+   }
+  }
+
  }
  settlementCache.set(key,s);
  if(s){
@@ -242,8 +264,8 @@ function proceduralCell(x,y){
   if(house)return {t:T.GRASS,object:'house',blocked:true,house,biome,settlement:own};
   const npc=own.npcs.find(n=>n.x===x&&n.y===y&&n.role!=='villager');
   if(npc)return {t:T.PATH,object:'npc',blocked:true,npc,biome,settlement:own};
-  const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||(own.town&&dy===-8&&dx>=1&&dx<=7)||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
-  if(own.town&&dx===0&&dy===0)return {t:T.PATH,object:'well',blocked:true,biome,settlement:own};
+  const dx=x-own.x,dy=y-own.y,plaza=Math.abs(dy)<=1||Math.abs(dx)<=1||(own.town&&!own.grown&&dy===-8&&dx>=1&&dx<=7)||own.houses.some(b=>x===b.door.x&&y>=b.door.y&&y<=b.door.y+1);
+  if(own.town&&!own.grown&&dx===0&&dy===0)return {t:T.PATH,object:'well',blocked:true,biome,settlement:own};
   if(plaza||onRoad(x,y,near))return {t:T.PATH,object:'',blocked:false,biome,settlement:own};
   return {t:T.GRASS,object:hash(x,y,3)>.9?'flower':'',blocked:false,biome,settlement:own};
  }
@@ -418,6 +440,6 @@ function routesIn(x0,y0,x1,y1){
  }
  return out;
 }
-root.MW={HOME_PLOT,setHomePlot,setClearedSecrets,secretsIn,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,collectorNpc,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
+root.MW={setVillageStages,HOME_PLOT,setHomePlot,setClearedSecrets,secretsIn,isHomeLook,baseCell,setAdventureBridges,routesIn,passable,trainersIn,nearWater,SIZE,CHUNK,TILE,START,T,BIOMES,houses,npcs,npcAt,hash,river,terrain,cell,walk,path,region,biome,isHome,isCave,collectorNpc,housesIn,npcsIn,nearestHeal,settlement,settlementAt,caveEntrance,caveInfo,caveFromPoint,homeDistance,CELL};
 if(typeof module!=='undefined')module.exports=root.MW;
 })(typeof globalThis!=='undefined'?globalThis:window);
