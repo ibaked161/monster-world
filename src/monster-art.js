@@ -1,7 +1,7 @@
 /* Lightweight world sprites and lazily loaded 192px detail art. */
 (function(root){
  const sheets=new Map(),canvases=new Map(),urls=new Map();
- const hdSheets=new Map(),hdUrls=new Map(),hdFailed=new Set();
+ const hdSheets=new Map(),hdUrls=new Map(),hdFailed=new Set(),mountCanvases=new Map();
  const hdIds=[...Array.from({length:500},(_,i)=>'mx'+String(1827+i).padStart(4,'0')),...Array.from({length:100},(_,i)=>'mx'+String(701+i).padStart(4,'0')),...["mx1704","mx1705","mx1706","mx1734","mx1735","mx1736","mx1674","mx1675","mx1676","mx0975","mx1054","mx1108","mx1116","mx1134","mx1148","mx1165","mx1184","mx1190","mx1019","mx1057","mx1064","mx1068","mx0903","mx0910","mx0943"],...["leafenn","hainfenn","glutling","glutdrak","blubbi","blubbon","mw280","mw290"]];
  const slots=new Map(hdIds.map((id,i)=>[id,Object.freeze({sheet:Math.floor(i/25),tile:i%25})]));
  const restored26=["mooskrabb","zitterigel","wellenhai","kaiserpingeis","raureiffuchs","donnerrabe","kristallgreif","hornkaefer","mw232","mw316","mx0001","mx0101","mx0201","mx0301","mx0401","mx0602","mx0801","mx1402","mx1701","mx2327"];
@@ -77,9 +77,24 @@
   if(hdUrls.has(id))return remember(hdUrls,id,hdUrls.get(id),48);
   const slot=hdSlot(id);if(!slot)return null;const img=hdSheet(slot.sheet);return img?cropHD(id,img):null;
  }
+ // Only the active mount requests a detail sheet in HD world mode. Downsample
+ // once to the lightweight world resolution, preserving its original framing.
+ // Wild monsters, companions and lists continue using their classic assets.
+ function mountCanvas(id){
+  if(mountCanvases.has(id))return remember(mountCanvases,id,mountCanvases.get(id),8);
+  const slot=hdSlot(id);if(!slot)return null;
+  const img=hdSheet(slot.sheet);
+  if(!img||!img.complete||img.naturalWidth!==960||img.naturalHeight!==960)return null;
+  try{
+   const c=document.createElement('canvas');c.width=c.height=96;
+   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(img,slot.tile%5*192,Math.floor(slot.tile/5)*192,192,192,0,0,96,96);
+   return remember(mountCanvases,id,c,8);
+  }catch{return null;}
+ }
  function attrs(id,detail=false){
   const useHD=detail&&!!hdSlot(id),high=useHD?hdUrl(id):null;
   return 'src="'+(high||url(id))+'"'+(spec(id)?.atlas!==undefined||useHD?' data-monster-art="'+id+'"':'')+(useHD?' data-monster-art-hd="1"':'')+(high?' data-monster-art-hd-ready="1"':'');
  }
- root.MWMonsterArt={canvas,url,attrs,hdSlot};
+ root.MWMonsterArt={canvas,url,attrs,hdSlot,mountCanvas};
 })(typeof globalThis!=='undefined'?globalThis:this);

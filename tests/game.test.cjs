@@ -6,7 +6,7 @@ const ctx={setTransform:(...a)=>transforms.push(a),quadraticCurveTo:noop,scale:(
 const nodes={};
 function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,height:0,handlers:{},getContext:()=>ctx,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),addEventListener(n,f){this.handlers[n]=f},setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop}}}
 let raf,stored,storedMonster,storedHouseArt;
-const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:k=>k==='mw-house-art-v1'?storedHouseArt||null:null,setItem:(k,v)=>{if(k==='mw-house-art-v1')storedHouseArt=v;if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/terrain/terrain-v1.webp'))this.naturalWidth=1280;if(v.includes('/terrain-detail/'))this.naturalWidth=v.includes('materials-v1.webp')?1152:768;if(v.includes('/world-hd/'))this.naturalWidth=768;if(v.includes('/interior-hd/'))this.naturalWidth=v.includes('materials-v1.webp')?1024:v.includes('collector-v1.webp')?512:768;if(v.includes('/houses/collector-v1.webp'))this.naturalWidth=256;if(v.includes('/trees/trees-v1.webp'))this.naturalWidth=768;if(v.includes('/houses/houses-v1.webp'))this.naturalWidth=768;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
+const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:k=>k==='mw-house-art-v1'?storedHouseArt||null:null,setItem:(k,v)=>{if(k==='mw-house-art-v1')storedHouseArt=v;if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/terrain/terrain-v1.webp'))this.naturalWidth=1280;if(v.includes('/terrain-detail/'))this.naturalWidth=v.includes('materials-v1.webp')?1152:768;if(v.includes('/world-hd/'))this.naturalWidth=768;if(v.includes('/interior-hd/'))this.naturalWidth=v.includes('materials-v1.webp')?1024:v.includes('collector-v1.webp')?512:768;if(v.includes('/houses/collector-v1.webp'))this.naturalWidth=256;if(v.includes('/trees/trees-v1.webp'))this.naturalWidth=768;if(v.includes('/houses/houses-v1.webp'))this.naturalWidth=768;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/monster-hd/')){this.complete=false;this.naturalWidth=this.naturalHeight=0;}if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/interior-art.js','src/terrain-detail.js','src/collector-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
@@ -191,6 +191,37 @@ for(let y=0;y<256&&!water;y++)for(let x=0;x<256;x++){const c=W.cell(x,y);if(c.t=
 assert.ok(water);riding.position(water.x,water.y);riding.mode(null);st.team=[M.creature('wellenhai',40,999)];st.activeId=999;
 spriteDraws.length=0;assert.equal(riding.draw(),true);
 assert.equal(spriteDraws.filter(a=>a[0]?.src==='assets/monsters/wellenhai.png').length,1);
+// HD world mode upgrades just the active mount, without changing its draw size,
+// saddle or rider. A pending sheet continues drawing the original world art.
+const mountArt=sandbox.MWMonsterArt;
+for(const [mode,species] of [['ride','glutdrak'],['fly','sturmfalke'],[null,'wellenhai']]){
+ riding.position(mode?oldPos.x:water.x,mode?oldPos.y:water.y);
+ riding.mode(mode);st.team=[M.creature(species,40,999)];st.activeId=999;
+ const slot=mountArt.hdSlot(species),sheet='assets/monster-hd/hd-'+String(slot.sheet).padStart(2,'0')+'.webp?v=1';
+ assert.equal(mountArt.mountCanvas(species),null,'pending sheet falls back to original');
+ spriteDraws.length=0;assert.equal(riding.draw(),true);
+ const original=spriteDraws.find(a=>a[0]?.src==='assets/monsters/'+species+'.png');
+ assert.ok(original);
+ const img=loadedImages.find(i=>i.src===sheet);assert.ok(img);
+ img.complete=true;img.naturalWidth=img.naturalHeight=960;img.onload?.();
+ const high=mountArt.mountCanvas(species);assert.ok(high);assert.equal(high.width,96);
+ assert.equal(mountArt.mountCanvas(species),high,'cached crop');
+ spriteDraws.length=0;assert.equal(riding.draw(),true);
+ const detail=spriteDraws.filter(a=>a[0]===high);assert.equal(detail.length,1);
+ assert.deepEqual(detail[0].slice(1),original.slice(1),'unchanged mount placement');
+ assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/heroes/explorer-w.png'));
+ st.team[0].shiny=true;const classicShiny=sandbox.Game.shinySprite(species);
+ spriteDraws.length=0;assert.equal(riding.draw(),true);
+ const highShiny=spriteDraws.find(a=>a.length===5&&a[1]===original[1]&&a[2]===original[2]&&a[0]?.getContext)?.[0];
+ assert.ok(highShiny&&highShiny!==high&&highShiny!==classicShiny,'shiny has its own HD tint');
+ spriteDraws.length=0;assert.equal(riding.draw(),true);
+ assert.ok(spriteDraws.some(a=>a[0]===highShiny),'HD shiny crop reused');
+ ha.setMode('classic');spriteDraws.length=0;assert.equal(riding.draw(),true);
+ assert.ok(spriteDraws.some(a=>a[0]===classicShiny),'classic mode restores world shiny');
+ st.team[0].shiny=false;spriteDraws.length=0;assert.equal(riding.draw(),true);
+ assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/monsters/'+species+'.png'));
+ ha.setMode('hd');
+}
 riding.position(oldPos.x,oldPos.y);riding.mode(null);st.team=oldTeam;st.activeId=oldActive;M.equipSkin(st,'neon');
 console.log('Mounted rider: species seats, skin, directions, land/fly/swim render tested');
 

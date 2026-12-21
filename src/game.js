@@ -21,7 +21,7 @@ const treeChunks=new Map();let treeChunkSig='';
 const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
 function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';window.MWRetryImg?.(img);wildSprites.set(id,img);}return wildSprites.get(id);}
-const shinySprites=new Map();
+const shinySprites=new Map(),mountShinySprites=new Map();
 // Filter only the monster artwork when reducing its original 64/96px texture.
  // Terrain, text and UI retain their crisp original pixel grid.
 function drawWeedmonSprite(img,x,y,size){
@@ -34,10 +34,14 @@ function wildSize(mon){const sp=MWMonsters.SPECIES[mon.species];return mon.boss?
 function companionSize(mon){const sp=MWMonsters.SPECIES[mon.species];return sp.legendary?34:sp.elite?26:21;}
 function shinySprite(id){
  if(shinySprites.has(id))return shinySprites.get(id);
- const img=wildSprite(id);if(!img||(!img.getContext&&(!img.complete||!img.naturalWidth)))return null;
+ return tintShinySprite(id,wildSprite(id),shinySprites,256);
+}
+function tintShinySprite(id,img,cache,limit){
+ if(cache.has(id))return cache.get(id);
+ if(!img||(!img.getContext&&(!img.complete||!img.naturalWidth)))return null;
  const n=Math.min(96,img.naturalWidth||img.width||64),c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(img,0,0,n,n);
  try{const d=g.getImageData(0,0,n,n),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2];p[i]=Math.min(255,b*0.9+gg*0.25);p[i+1]=Math.min(255,r*0.75+40);p[i+2]=Math.min(255,gg*0.9+r*0.2)}g.putImageData(d,0,0);}catch{}
- shinySprites.set(id,c);if(shinySprites.size>256)shinySprites.delete(shinySprites.keys().next().value);return c;
+ cache.set(id,c);if(cache.size>limit)cache.delete(cache.keys().next().value);return c;
 }
 /* Spielzeit: 1 echte Minute = 1 Spielstunde */
 function gameHour(){return (Date.now()/60000)%24;}
@@ -315,7 +319,9 @@ function drawSeatedRider(x,y,lean,swim){
 }
 function drawMounted(){
  const mon=riddenMon();if(!mon)return false;
- const img=(mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species);
+ const high=MWHouseArt.mode()==='hd'?MWMonsterArt.mountCanvas?.(mon.species):null;
+ const img=high?(mon.shiny?tintShinySprite(mon.species,high,mountShinySprites,8)||high:high):
+  (mon.shiny&&shinySprite(mon.species))||wildSprite(mon.species);
  if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return false;
  const x=hero.x-camera.x,y=hero.y-camera.y,moving=!!next,fly=mount==='fly',swim=!fly&&onWater(hero.tx,hero.ty);
  const t=last*.001,step=hero.walkTime*10,phase=moving?step:t*2;

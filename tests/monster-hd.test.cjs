@@ -35,5 +35,17 @@ images[0].onload();assert.ok(battle.src.includes('192-'));
 // Individual starter artwork also has an HD variant, while a failed high-res download retains the original.
 const starter=makeNode(parseAttrs(Art.attrs('glutdrak',true)));nodes.push(starter);const starterImg=images.at(-1);assert.ok(starterImg.src.includes('hd-25.webp'));assert.equal(starter.src,'assets/monsters/glutdrak.png');starterImg.onerror();assert.equal(parseAttrs(Art.attrs('glutdrak',true)).src,'assets/monsters/glutdrak.png');assert.equal(images.at(-1),starterImg,'failed HD should not retry each render');const legacyIndividual=[...pending].find(id=>M.SPECIES[id].atlas===undefined);if(legacyIndividual)assert.equal(parseAttrs(Art.attrs(legacyIndividual,true)).src,'assets/monsters/'+legacyIndividual+'.png');
 const restored=makeNode(parseAttrs(Art.attrs('mooskrabb',true)));nodes.push(restored);const restoredImg=images.at(-1);assert.ok(restoredImg.src.includes('hd-26.webp'));assert.equal(restored.src,'assets/monsters/mooskrabb.png');finish(restoredImg);assert.ok(restored.src.includes('192-'));assert.equal(restored.getAttribute('data-monster-art-hd-ready'),'1');
+// Mount art is lazy, lightweight, independently cached, and never requires
+// the HD sheet to render non-ridden monsters or a legacy mount.
+const mountId='sturmfalke',nImages=images.length,slot=Art.hdSlot(mountId);
+assert.equal(Art.mountCanvas(mountId),null);
+assert.equal(images.length,nImages+1);
+const mountImg=images.at(-1);assert.ok(mountImg.src.includes('hd-27.webp'));
+finish(mountImg);const mount=Art.mountCanvas(mountId);
+assert.equal(mount.width,96);assert.equal(mount.height,96);
+assert.deepEqual(crops.at(-1).slice(1),[slot.tile%5*192,Math.floor(slot.tile/5)*192,192,192,0,0,96,96]);
+const cropCount=crops.length;assert.equal(Art.mountCanvas(mountId),mount);assert.equal(crops.length,cropCount);
+assert.equal(Art.mountCanvas('glutdrak'),null,'failed HD mount still uses classic');
+const beforeLegacy=images.length;assert.equal(Art.mountCanvas([...pending][0]),null);assert.equal(images.length,beforeLegacy);
 assert.ok(fs.readFileSync('src/monster-ui.js','utf8').includes("art(enemy.species,spriteClass('enemy',enemy),true)"));assert.ok(fs.readFileSync('src/monster-ui.js','utf8').includes("art(ours.species,spriteClass('player',ours),true)"));assert.ok(fs.readFileSync('src/phone.js','utf8').includes('MWMonsterArt.attrs(id,true)'));
 console.log(manifest.ids.length+' 192px detail sprites, '+pages.length+' lossless sheets, lazy battle/detail loading, 96px world sprites and safe fallback verified.');
