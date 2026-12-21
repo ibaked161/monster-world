@@ -8,7 +8,7 @@ const BOUNDS=/*PACKED_BOUNDS*/{"case":[16,10,225,242],"counter":[7,73,242,179],"
 const images={};
 function ready(id){
  if(root.MWHouseArt?.mode?.()==='classic'||!Object.hasOwn(URLS,id))return false;
- if(!images[id]&&typeof root.Image==='function'){const img=new root.Image();img.src=URLS[id];images[id]=img;}
+ if(!images[id]&&typeof root.Image==='function'){const img=new root.Image();img.src=URLS[id];root.MWRetryImg?.(img);images[id]=img;}
  const a=images[id];return !!(a&&a.complete&&a.naturalWidth===(id==='house'?CELL:CELL*2));
 }
 function smooth(ctx,draw){const s=ctx.imageSmoothingEnabled,q=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';draw();ctx.imageSmoothingEnabled=s;ctx.imageSmoothingQuality=q||'low';}

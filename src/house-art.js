@@ -31,7 +31,7 @@ function variant(b,W=root.MW){
  indexCache.set(b,i);return i;
 }
 function atlas(){
- if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;}
+ if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;root.MWRetryImg?.(image);}
  return image;
 }
 function ready(){const a=atlas();return !!(a&&a.complete&&a.naturalWidth===CELL*COLS);}

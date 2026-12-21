@@ -33,7 +33,7 @@ function choose(kind,zone,r){
 function variant(kind,zone,wx,wy,W=root.MW){return choose(kind,zone,W.hash(wx,wy,851));}
 function ready(){
  if(root.MWHouseArt?.mode?.()==='classic')return false;
- if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;}
+ if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;root.MWRetryImg?.(image);}
  return !!(image&&image.complete&&image.naturalWidth===CELL*COLS);
 }
 function geometry(i,wx,wy,W=root.MW){

@@ -20,7 +20,7 @@ const TREE_SWAY_KEY='mw-treesway-v1';let treeSway=(()=>{try{return localStorage.
 const treeChunks=new Map();let treeChunkSig='';
 const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
 const wildSprites=new Map(),cooldowns=new Map();let pendingAction=null;
-function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';wildSprites.set(id,img);}return wildSprites.get(id);}
+function wildSprite(id){if(MWMonsters.SPECIES[id]?.atlas!==undefined)return MWMonsterArt.canvas(id);if(!wildSprites.has(id)){const img=new Image();img.src='assets/monsters/'+id+'.png';window.MWRetryImg?.(img);wildSprites.set(id,img);}return wildSprites.get(id);}
 const shinySprites=new Map();
 // Filter only the monster artwork when reducing its original 64/96px texture.
  // Terrain, text and UI retain their crisp original pixel grid.
@@ -205,7 +205,7 @@ const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',
 const heroSprites=new Map(),HERO_FRAME_W=40,HERO_FRAME_H=56;
 function drawHeroSprite(x,y,dir,moving,walkTime){
  const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
- if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);heroSprites.set(key,img);}
+ if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);window.MWRetryImg?.(img);heroSprites.set(key,img);}
  const img=heroSprites.get(key);
  if(!img.complete||img.naturalWidth!==HERO_FRAME_W*3){drawPerson(x,y,dir,moving,walkTime,gender==='w'?HEROINE_PAL:HERO_PAL);return;}
  const row=dir==='up'?1:dir==='left'||dir==='right'?2:0,
@@ -288,7 +288,7 @@ const RIDER_PALS={
 let mountFace=1;
 function drawSeatedRider(x,y,lean,swim){
  const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
- if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);heroSprites.set(key,img);}
+ if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);window.MWRetryImg?.(img);heroSprites.set(key,img);}
  const img=heroSprites.get(key),pal=RIDER_PALS[id]||MWMonsters.HERO_SKINS[id]?.rider||RIDER_PALS.neon;
  const [outline,pants,light,boot,trim]=pal;
  ctx.save();ctx.translate(x,y);

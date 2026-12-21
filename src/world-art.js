@@ -17,7 +17,7 @@ const BOUNDS=/*PACKED_BOUNDS*/{"cave-moss":[6,20,180,168],"cave-snow":[6,21,180,
 const images={};
 const url=sheet=>'assets/world-hd/'+sheet+'-v1.webp';
 function enabled(){return root.MWHouseArt?.mode?.()!=='classic';}
-function atlas(sheet){if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);images[sheet]=img;}return images[sheet];}
+function atlas(sheet){if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);root.MWRetryImg?.(img);images[sheet]=img;}return images[sheet];}
 function ready(id){if(!enabled()||!Object.hasOwn(lookup,id))return false;const a=atlas(lookup[id].sheet);return !!(a&&a.complete&&a.naturalWidth===CELL*COLS);}
 function pick(r,items){return items.find(([,p])=>r<p)?.[0]??items[items.length-1][0];}
 function choose(kind,z,r){

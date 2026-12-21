@@ -9,7 +9,7 @@ const lookup=Object.freeze(Object.fromEntries(IDS.map((id,i)=>[id,i])));
 const grass=Object.freeze({'':'grass',Wiese:'grass',Wald:'forest',Tannenwald:'fir',Blütenwiese:'meadow',Sumpf:'swamp',snow:'snow',Schneefeld:'snow',Wüste:'desert',ash:'ash',Vulkanland:'volcanic',Bergland:'mountain',Höhle:'cave',See:'grass'});
 let img=null;
 function enabled(){return root.MWHouseArt?.mode?.()!=='classic';}
-function atlas(){if(!img&&typeof root.Image==='function'){img=new root.Image();img.src=URL;}return img;}
+function atlas(){if(!img&&typeof root.Image==='function'){img=new root.Image();img.src=URL;root.MWRetryImg?.(img);}return img;}
 function ready(){if(!enabled())return false;const a=atlas();return !!(a&&a.complete&&a.naturalWidth===CELL*COLS);}
 function material(t,zone,T=root.MW.T){
  switch(t){

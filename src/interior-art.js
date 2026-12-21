@@ -15,7 +15,7 @@ const url=sheet=>'assets/interior-hd/'+sheet+'-v1.webp';
 function enabled(){return root.MWHouseArt?.mode?.()!=='classic';}
 function ready(sheet){
  if(!enabled()||!Object.hasOwn(SHEETS,sheet))return false;
- if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);images[sheet]=img;}
+ if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);root.MWRetryImg?.(img);images[sheet]=img;}
  const a=images[sheet];return !!(a&&a.complete&&a.naturalWidth===(sheet==='materials'?MAT_CELL:CELL)*COLS);
 }
 function sprite(ctx,id,cx,baseline,w,h){

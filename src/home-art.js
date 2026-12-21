@@ -14,7 +14,7 @@ const entries=[
 const SPRITES=Object.freeze(Object.fromEntries(entries.map(([id,size],i)=>[id,Object.freeze({index:i,x:(i%COLS)*CELL,y:Math.floor(i/COLS)*CELL,size})])));
 let image=null;
 function atlas(){
- if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;}
+ if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;root.MWRetryImg?.(image);}
  return image;
 }
 function ready(){const a=atlas();return !!(a&&a.complete&&a.naturalWidth===CELL*COLS);}
