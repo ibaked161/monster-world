@@ -26,7 +26,7 @@ function updateHUD(){
  else{title.textContent=q.quest.title;hint.textContent=q.quest.goal+': '+q.progress+'/'+q.quest.need;}
 }
 const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
-const rarity=(id,quiet)=>{const d=M.SPECIES[id];if(!d)return '';const [c,l]=d.legendary?['legendary','✦ Legendär']:d.elite?['elite','◆ Elite']:d.meteorOnly?['cosmic','☄ Kosmisch']:d.rare?['rare','★ Selten']:(d.starter||M.SPECIES[d.from]?.starter||M.SPECIES[M.SPECIES[d.from]?.from]?.starter)?['starter','🌱 Starter']:['common','● Häufig'];if(quiet&&c==='common')return '';return '<span class="rarity '+c+'">'+l+'</span>';};
+const rarity=(id,quiet)=>{const d=M.SPECIES[id];if(!d)return '';const [c,l]=d.legendary?['legendary','✦ Legendär']:d.elite?['elite','◆ Elite']:d.meteorOnly?['cosmic','☄ Kosmisch']:d.rare?['rare','★ Selten']:(d.starter||M.SPECIES[d.from]?.starter||M.SPECIES[M.SPECIES[d.from]?.from]?.starter)?['starter','🌱 Starter']:M.evoStage(id)>=2?['rare','★ Selten']:M.evoStage(id)===1?['uncommon','◈ Ungewöhnlich']:['common','● Häufig'];if(quiet&&c==='common')return '';return '<span class="rarity '+c+'">'+l+'</span>';};
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
 function art(id,cls='',detail=false){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id,detail)+' alt="'+name(id)+'">';}
 function xpBar(mon){
