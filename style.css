@@ -668,3 +668,6 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 .frontier-cost{display:flex;flex-wrap:wrap;gap:5px}
 .frontier-cost span{font-size:11px;border:1px solid #8797a449;border-radius:7px;padding:4px 6px}
 .rarity.holo{background:linear-gradient(110deg,#ffd6f2,#c9f3ff 35%,#fff6b8 65%,#d9ccff);color:#3a2a4a;border:1px solid #f3e3ff;text-shadow:0 1px 0 #fff8}
+/* Homescreen-Vollbild (siehe src/fit.js) */
+html.tall,html.tall body{height:var(--fullH)}
+html.tall #game{height:var(--fullH)}
