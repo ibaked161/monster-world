@@ -115,7 +115,7 @@ function settingsApp(){
   '</div>'+
   '<h3 class="set-h">⚙️ Weiteres</h3><div class="set-group">'+
    '<button class="set-link" data-p="opencloud"><span>☁️ Cloud-Speicher</span><small>Sichern & laden ›</small></button>'+
-   '<div class="set-row"><div class="set-lbl"><b>ℹ️ Version</b></div><small class="set-val">Weedmon · '+ver+'</small></div>'+
+   '<div class="set-row"><div class="set-lbl"><b>ℹ️ Version</b></div><small class="set-val">Weedmon · '+ver+'</small></div>'+'<div class="set-row"><div class="set-lbl"><b>📐 Anzeige</b><small>'+(()=>{try{return screen.width+'×'+screen.height+' · Fenster '+innerHeight+' · '+(document.documentElement.classList.contains('tall')?'Vollbild an':'Vollbild aus')+(navigator.standalone?' · Homescreen':'');}catch{return '–';}})()+'</small></div></div>'+
   '</div></div>';
 }
 function bar(title,extra=''){return '<div class="app-bar"><button class="app-back" data-p="back" aria-label="Zurück">‹</button><strong>'+title+'</strong>'+extra+'</div>';}

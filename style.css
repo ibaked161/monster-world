@@ -669,8 +669,8 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 .frontier-cost span{font-size:11px;border:1px solid #8797a449;border-radius:7px;padding:4px 6px}
 .rarity.holo{background:linear-gradient(110deg,#ffd6f2,#c9f3ff 35%,#fff6b8 65%,#d9ccff);color:#3a2a4a;border:1px solid #f3e3ff;text-shadow:0 1px 0 #fff8}
 /* Homescreen-Vollbild (siehe src/fit.js) */
-html.tall,html.tall body{height:var(--fullH)}
-html.tall #game{height:var(--fullH)}
+html.tall,html.tall body{height:auto;min-height:var(--fullH);overflow:visible}
+html.tall #game{height:var(--fullH);min-height:var(--fullH)}
 /* Kästchen im Spiel im Handy-Design (siehe hudTheme in phone.js) */
 html.hud-themed :is(.brand,.header-actions>button,.location,footer,#toast,#mapPanel){background:var(--hud-bg);border-color:var(--hud-line);color:var(--hud-text);box-shadow:0 3px 0 var(--hud-shadow)}
 html.hud-themed .header-actions>button:active{background:var(--hud-press)}
@@ -680,3 +680,6 @@ html.hud-themed .dot{background:var(--hud-acc)}
 html.hud-themed footer button{background:var(--hud-btn);color:var(--hud-btn-text);border-color:var(--hud-line)}
 html.hud-themed .purse{color:var(--hud-text)}
 html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
+
+/* Ortsanzeige darf nicht unter den Karten-Knopf laufen */
+.location{max-width:calc(100% - 24px - 54px);overflow:hidden;white-space:nowrap}.location small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
