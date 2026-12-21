@@ -4,7 +4,7 @@
 const M=MWMonsters,$=id=>document.getElementById(id);
 const overlay=$('phoneOverlay'),screenEl=$('phoneScreen'),toggle=$('phoneToggle');
 const esc=v=>MonsterUI.esc(v),badge=t=>MonsterUI.badge(t);
-let app='home',detail=null,zoom=1,rankTab='caught';
+let app='home',detail=null,zoom=1,rankTab='fights';
 const S=()=>MonsterUI.getState();
 let adventureSite=null,adventureMsg='',labPos=0;
 const APPS=[
@@ -209,7 +209,7 @@ function msgApp(){
  return bar('Nachrichten',unread()?'<span class="app-sub">'+unread()+' neu</span>':'')+(list.length?'<div class="msg-list">'+list.map(t=>'<button class="msg'+(t.unread||t.ready?' new':'')+'" data-chat="'+esc(t.from)+'"><span class="avatar">'+initials(t.from)+'</span><div><strong>'+esc(t.from)+'</strong><span>'+(t.ready?'✅ Bereit zum Abgeben · ':'')+esc(t.last.title)+'</span></div><small>'+fmtTime(t.last.t)+(t.unread?'<b class="msg-count">'+t.unread+'</b>':'')+'</small></button>').join('')+'</div>':'<p class="app-note">Noch keine Nachrichten.</p>')+(delRead?'<button class="msg-del" data-p="msgdelread">🗑️ Alle gelesenen löschen ('+delRead+')</button><p class="app-note">Offene Aufträge werden nicht gelöscht.</p>':'');
 }
 /* ---------- Rangliste (online) ---------- */
-const RANK_LABELS={caught:'Gefangen',fights:'Kämpfe',species:'Arten'};
+const RANK_LABELS={fights:'Kämpfe',caught:'Gefangen',species:'Arten'};
 function rankApp(){
  const s=S(),O=MWOnline.Online,mine=O.stats(s),rows=O.top[rankTab],rank=O.rank[rankTab],myName=(s.hero?.name||'').toLowerCase();
  const status=O.loading&&!rows?'<p class="app-note">Lade Rangliste …</p>':O.error?'<p class="app-note warn">'+esc(O.error)+'</p>':'';
