@@ -26,7 +26,7 @@ function updateHUD(){
  else{title.textContent=q.quest.title;hint.textContent=q.quest.goal+': '+q.progress+'/'+q.quest.need;}
 }
 const typeClass=type=>({Natur:'nature',Feuer:'fire',Wasser:'water',Insekt:'bug',Stein:'rock',Luft:'air',Elektro:'electric',Eis:'ice',Neutral:'neutral'}[type]||'neutral');
-const rarity=id=>M.SPECIES[id].legendary?'<span class="rarity legendary">✦ Legendär</span>':M.SPECIES[id].elite?'<span class="rarity elite">◆ Elite</span>':'';
+const rarity=(id,quiet)=>{const d=M.SPECIES[id];if(!d)return '';const [c,l]=d.legendary?['legendary','✦ Legendär']:d.elite?['elite','◆ Elite']:d.meteorOnly?['cosmic','☄ Kosmisch']:d.rare?['rare','★ Selten']:(d.starter||M.SPECIES[d.from]?.starter||M.SPECIES[M.SPECIES[d.from]?.from]?.starter)?['starter','🌱 Starter']:['common','● Häufig'];if(quiet&&c==='common')return '';return '<span class="rarity '+c+'">'+l+'</span>';};
 const badge=type=>'<span class="type '+typeClass(type)+'">'+type+'</span>';
 function art(id,cls='',detail=false){return '<img class="monster-art '+cls+'" '+MWMonsterArt.attrs(id,detail)+' alt="'+name(id)+'">';}
 function xpBar(mon){
@@ -426,7 +426,7 @@ function caughtMark(mon){
 }
 function statCard(mon,side){
  const st=mon.status?M.STATUS[mon.status]:null;
- return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+nm(mon)+(side==='enemy'?caughtMark(mon):'')+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
+ return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Schillernd">✦</span> ':'')+nm(mon)+(side==='enemy'?caughtMark(mon):'')+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species,true)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
 }
 function fxMarkup(side){
  const fx=battle.playFx;let html='';
