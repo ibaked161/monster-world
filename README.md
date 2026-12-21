@@ -239,7 +239,7 @@ Voll entwickelte Monster im Team können dich tragen:
 - **Schwimmen (🌊):** Mit Blubbon, Wellenhai, Gletscherrobbe, Kaiserpingeis, Flutkoala, Perlwyrm, Riffpanzer oder Schollenwyrm im Team läufst du einfach ins Wasser und schwimmst los.
 - **Fliegen (🪽):** z. B. Sturmfalke, Glutdrak, Fahnenwyrm, Prismagreif, Sonnenphönix, Felswyvern, Polarwyrm, Donnerrabe und Kosmowacht (11 Arten) fliegen mit dir über Wälder, Berge und Seen. Das geht erst ab 4 Orden und nicht in Höhlen. Gelandet wird mit „🛬 Landen“ über Land oder Wasser (zum Landen auf Wasser brauchst du ein Schwimm-Monster). In der Luft greifen dich keine Trainer an.
 
-Neben den 32 handverlesenen Reittieren werden alle anderen voll entwickelten Weedmons automatisch nach Typ und Name eingeordnet (z. B. -hirsch, -luchs, -koloss zum Reiten; -hai, -rochen, -flosse zum Schwimmen; -falke, -greif, -schwinge, -kauz zum Fliegen). Insgesamt sind es über 800 Reittiere.
+Neben den 32 handverlesenen Reittieren werden alle anderen voll entwickelten Weedmons automatisch nach Typ und Name eingeordnet (z. B. -hirsch, -luchs, -koloss zum Reiten; -hai, -rochen, -flosse zum Schwimmen; -falke, -greif, -schwinge, -kauz zum Fliegen). Insgesamt sind es über 800 Reittiere. Alle besitzen eine detailreiche 192×192-Vorlage. Im HD-Texturmodus erhält nur das tatsächlich gerittene, schwimmende oder fliegende Weedmon eine daraus erzeugte, leichtgewichtige 96×96-Weltgrafik. Sitzpositionen, Animationen, Shiny-Farben und der klassische Grafikmodus bleiben erhalten.
 
 Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster, ob es ein Reittier ist.
 
@@ -256,7 +256,7 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.466 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 2672 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 1989 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons) werden erst für Kämpfe, Entwicklungsanimationen und Bestiarium-Details als verlustfreie WebP-Bögen geladen. Die Weltkarte bleibt bei der bisherigen Auflösung; bei Ladefehlern greift automatisch die Standardgrafik.
+- `assets/monster-hd/`: 2704 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
 - **Sprite-Standard für neue Weedmons:** Jede neue Art und Entwicklungsform erhält von Anfang an eine echte, detailreiche 192×192-Grafik mit sauberer Transparenz und klarer, typgerechter Silhouette. Die Weltgrafik bleibt mobilfreundlich; der HD-Test lässt nur explizit gelistete Altgrafiken ohne HD zu. Siehe `AGENTS.md`.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.

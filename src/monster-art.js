@@ -30,6 +30,8 @@
  restored104.forEach((id,i)=>slots.set(id,Object.freeze({sheet:104+Math.floor(i/25),tile:i%25})));
  const cosmic107=["mx2417","mx2418","mx2419","mx2420","mx2421","mx2422","mx2423","mx2424","mx2425","mx2426","mx2427","mx2428","mx2429","mx2430","mx2431","mx2432","mx2433","mx2434","mx2435","mx2436","mx2437","mx2438","mx2439","mx2440","mx2441","mx2442","mx2443","mx2444","mx2445","mx2446","mx2447","mx2448","mx2449","mx2450","mx2451","mx2452","mx2453","mx2454","mx2455","mx2456","mx2457","mx2458","mx2459","mx2460","mx2461","mx2462","mx2463","mx2464","mx2465","mx2466"];
  cosmic107.forEach((id,i)=>slots.set(id,Object.freeze({sheet:107+Math.floor(i/25),tile:i%25})));
+ const restoredMounts109=["mx1478","mx2332","mx2338","mx2341","mx2351","mx2354","mx2360","mx2361","mx2368","mx2379","mx2381","mx2382","mx2383","mx2387","mx2388","mx2389","mx2394","mx2395","mx2401","mx2407","mx2410","mx2411","mx2412","mx2413","mx1442","mx1445","mx1451","mx1481","mx1709","mx1712","mx1718","mx1721"];
+ restoredMounts109.forEach((id,i)=>slots.set(id,Object.freeze({sheet:109+Math.floor(i/25),tile:i%25})));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;

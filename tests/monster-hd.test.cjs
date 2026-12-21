@@ -9,6 +9,8 @@ assert.equal(pending.size,manifest.legacyPendingIds.length);
 for(const id of pending){assert.ok(M.SPECIES[id],'Unknown legacy species: '+id);assert.ok(!hd.has(id),'Remove restored HD species from legacy pending list: '+id);}
 for(const id of Object.keys(M.SPECIES))assert.ok(hd.has(id)||pending.has(id),'New Weedmon must ship with a 192px detail sprite: '+id);
 assert.equal(hd.size+pending.size,Object.keys(M.SPECIES).length);
+// Every registered mount now has original or faithfully restored HD art.
+for(const id of new Set(Object.values(M.MOUNTS).flat()))assert.ok(hd.has(id),'Mount missing HD art: '+id);
 // Decode the dimensions and alpha bit directly from the lossless WebP header.
 const pages=manifest.batches.flatMap(b=>Array.from({length:Math.ceil(b.count/25)},(_,i)=>b.startSheet+i));
 assert.deepEqual(pages,Array.from({length:pages.length},(_,i)=>i));
