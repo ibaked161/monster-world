@@ -66,7 +66,8 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   const m=Mx.mountsOf(st);
   if(!m.land||m.swim||!m.fly||m.flyUnlocked)throw new Error('mountsOf falsch');
   st.badges.push(4);if(!Mx.mountsOf(st).flyUnlocked)throw new Error('Fliegen ab 4 Orden');
-  for(const k in Mx.MOUNTS)for(const id of Mx.MOUNTS[k])if(!Mx.SPECIES[id]||Mx.SPECIES[id].evolve)throw new Error('Reittier nicht final: '+id);
+  const legacyMounts=new Set(['rindenbaer','felsbock','raureiffuchs','kieselkatz','sturmfalke','mondflatter']);
+  for(const k in Mx.MOUNTS)for(const id of Mx.MOUNTS[k])if(!Mx.SPECIES[id]||(Mx.SPECIES[id].evolve&&!legacyMounts.has(id)))throw new Error('Reittier nicht final: '+id);
   console.log('Reittiere ok');
 }
 

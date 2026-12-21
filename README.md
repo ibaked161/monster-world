@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.8** mit 2.400 eigenständigen Monsterarten und 576 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 623 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -56,7 +56,7 @@ Aktueller Stand: **Version 1.8** mit 2.400 eigenständigen Monsterarten und 576 
 
 ## Monster
 
-3.116 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten).
+3.143 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 27 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen (Level 16–30). Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
 
 ### Frontier-Erweiterung
 
@@ -239,7 +239,7 @@ Voll entwickelte Monster im Team können dich tragen:
 - **Schwimmen (🌊):** Mit Blubbon, Wellenhai, Gletscherrobbe, Kaiserpingeis, Flutkoala, Perlwyrm, Riffpanzer oder Schollenwyrm im Team läufst du einfach ins Wasser und schwimmst los.
 - **Fliegen (🪽):** z. B. Sturmfalke, Glutdrak, Fahnenwyrm, Prismagreif, Sonnenphönix, Felswyvern, Polarwyrm, Donnerrabe und Kosmowacht (11 Arten) fliegen mit dir über Wälder, Berge und Seen. Das geht erst ab 4 Orden und nicht in Höhlen. Gelandet wird mit „🛬 Landen“ über Land oder Wasser (zum Landen auf Wasser brauchst du ein Schwimm-Monster). In der Luft greifen dich keine Trainer an.
 
-Neben den 32 handverlesenen Reittieren werden alle anderen voll entwickelten Weedmons automatisch nach Typ und Name eingeordnet (z. B. -hirsch, -luchs, -koloss zum Reiten; -hai, -rochen, -flosse zum Schwimmen; -falke, -greif, -schwinge, -kauz zum Fliegen). Insgesamt sind es über 800 Reittiere. Alle besitzen eine detailreiche 192×192-Vorlage. Im HD-Texturmodus erhält nur das tatsächlich gerittene, schwimmende oder fliegende Weedmon eine daraus erzeugte, leichtgewichtige 96×96-Weltgrafik. Sitzpositionen, Animationen, Shiny-Farben und der klassische Grafikmodus bleiben erhalten.
+Neben den handverlesenen Reittieren werden weitere voll entwickelte Weedmons automatisch nach Typ und Name eingeordnet (z. B. -hirsch, -luchs, -koloss zum Reiten; -hai, -rochen, -flosse zum Schwimmen; -falke, -greif, -schwinge, -kauz zum Fliegen). Insgesamt sind es über 800 Reittiere. Alle besitzen eine detailreiche 192×192-Vorlage. Im HD-Texturmodus erhält nur das tatsächlich gerittene, schwimmende oder fliegende Weedmon eine daraus erzeugte, leichtgewichtige 96×96-Weltgrafik. Sitzpositionen, Animationen, Shiny-Farben und der klassische Grafikmodus bleiben erhalten.
 
 Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster, ob es ein Reittier ist.
 
@@ -252,11 +252,11 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/npc-art.js`: deterministische NPC-Sprites und passende Gesprächsporträts.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
-- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 3.116 Arten in `supabase/monster-expansion-space.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
+- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 3.143 Arten in `supabase/monster-expansion-classic.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.466 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 2704 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
+- `assets/monster-hd/`: 2731 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons, 27 neue klassische Entwicklungsformen) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
 - **Sprite-Standard für neue Weedmons:** Jede neue Art und Entwicklungsform erhält von Anfang an eine echte, detailreiche 192×192-Grafik mit sauberer Transparenz und klarer, typgerechter Silhouette. Die Weltgrafik bleibt mobilfreundlich; der HD-Test lässt nur explizit gelistete Altgrafiken ohne HD zu. Siehe `AGENTS.md`.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.

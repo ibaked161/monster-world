@@ -32,6 +32,8 @@
  cosmic107.forEach((id,i)=>slots.set(id,Object.freeze({sheet:107+Math.floor(i/25),tile:i%25})));
  const restoredMounts109=["mx1478","mx2332","mx2338","mx2341","mx2351","mx2354","mx2360","mx2361","mx2368","mx2379","mx2381","mx2382","mx2383","mx2387","mx2388","mx2389","mx2394","mx2395","mx2401","mx2407","mx2410","mx2411","mx2412","mx2413","mx1442","mx1445","mx1451","mx1481","mx1709","mx1712","mx1718","mx1721"];
  restoredMounts109.forEach((id,i)=>slots.set(id,Object.freeze({sheet:109+Math.floor(i/25),tile:i%25})));
+ const classic111=["moospanzer","daemmerkrone","minzspringer","sturmwidder","sumpftitan","kristallschneck","rankenkaiser","saphirhorn","granitpanther","felsgigant","sturmkaiserfalke","frostjaeger","schattenfuerst","eklipsenflatter","korallenaxol","eisprismatitan","dornenkoloss","eichelwacht","waldurbaer","bluetenkaiserin","goldskorpion","gipfelbock","minenmaul","lavadrakon","seelenbrand","gewittergroll","abgrundlaterne"];
+ classic111.forEach((id,i)=>slots.set(id,Object.freeze({sheet:111+Math.floor(i/25),tile:i%25})));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;

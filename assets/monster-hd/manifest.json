@@ -1,5 +1,5 @@
 {
-  "revision": 15,
+  "revision": 16,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -2711,7 +2711,34 @@
     "mx1709",
     "mx1712",
     "mx1718",
-    "mx1721"
+    "mx1721",
+    "moospanzer",
+    "daemmerkrone",
+    "minzspringer",
+    "sturmwidder",
+    "sumpftitan",
+    "kristallschneck",
+    "rankenkaiser",
+    "saphirhorn",
+    "granitpanther",
+    "felsgigant",
+    "sturmkaiserfalke",
+    "frostjaeger",
+    "schattenfuerst",
+    "eklipsenflatter",
+    "korallenaxol",
+    "eisprismatitan",
+    "dornenkoloss",
+    "eichelwacht",
+    "waldurbaer",
+    "bluetenkaiserin",
+    "goldskorpion",
+    "gipfelbock",
+    "minenmaul",
+    "lavadrakon",
+    "seelenbrand",
+    "gewittergroll",
+    "abgrundlaterne"
   ],
   "batches": [
     {
@@ -2788,10 +2815,15 @@
       "startSheet": 109,
       "offset": 2672,
       "count": 32
+    },
+    {
+      "startSheet": 111,
+      "offset": 2704,
+      "count": 27
     }
   ],
   "restoredCount": 2021,
-  "newArtCount": 50,
+  "newArtCount": 77,
   "legacyPendingIds": [
     "mx1406",
     "mx1410",

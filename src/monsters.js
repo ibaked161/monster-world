@@ -160,14 +160,57 @@ const REEF=typeof module!=='undefined'&&module.exports?require('./expansion-reef
 const SPACE=typeof module!=='undefined'&&module.exports?require('./expansion-space.js'):(root.MWSpaceSpecies||{});
 const MEGA={...(typeof module!=='undefined'&&module.exports?require('./mega-species.js'):root.MWMegaSpecies),...(typeof module!=='undefined'&&module.exports?require('./expansion-2000.js'):root.MWExpansion2000),...(typeof module!=='undefined'&&module.exports?require('./expansion-frontier.js'):root.MWFrontierSpecies),...REEF,...SPACE};
 for(const [id,sp] of Object.entries(MEGA)) { SPECIES[id]=sp; ORDER.push(id); }
+// Original Weedmons: 27 new second stages. Append to ORDER so every historical
+// bestiary index, species ID and saved creature remains stable.
+const CLASSIC_EVOLUTIONS=[
+ ["mooskrabb","moospanzer","Moospanzer",18,11,7,10,"Moosramme",18,"Sein gewaltiger Steinschild trägt einen lebenden Miniaturwald.","land"],
+ ["daemmerflaum","daemmerkrone","Dämmerkrone",20,7,10,5,"Dämmerorkan",19,"Seine sternverzierten Schwingen leuchten über nächtlichen Wäldern.","fly"],
+ ["minzhopp","minzspringer","Minzspringer",16,7,9,5,"Minzwirbel",17,"Mit seinen langen Blattohren spürt es jede Bewegung im Dickicht.","land"],
+ ["wolkenschaf","sturmwidder","Sturmwidder",24,11,7,8,"Wolkenramme",19,"Zwischen seinen gewaltigen Wolkenhörnern knistert die Luft.","land"],
+ ["teichkroet","sumpftitan","Sumpftitan",20,11,8,7,"Lotuswelle",18,"Seine riesige Lotuskrone spendet kleineren Weedmons Schutz.","swim"],
+ ["schleimschneck","kristallschneck","Kristallschneck",22,13,6,10,"Prismenflut",18,"Sein Kristallgehäuse bündelt das Licht zu schillernden Wellen.",""],
+ ["rankennatter","rankenkaiser","Rankenkaiser",24,8,11,6,"Dornenstrudel",20,"Unter seiner Blattkrone wachsen immer neue schützende Ranken.",""],
+ ["hornkaefer","saphirhorn","Saphirhorn",24,9,10,10,"Saphirramme",20,"Das goldene Horn und der blaue Chitinpanzer sind fast unzerbrechlich.",""],
+ ["kieselkatz","granitpanther","Granitpanther",22,9,10,8,"Granitkralle",19,"Schleicht mit federnden Steinpfoten lautlos durch felsiges Gelände.","land"],
+ ["felsbrock","felsgigant","Felsgigant",26,15,9,12,"Bebenfaust",21,"Seine Fäuste formen Schluchten; in den Fugen seines Panzers wachsen Pflanzen.",""],
+ ["sturmfalke","sturmkaiserfalke","Sturmkaiserfalke",26,8,12,6,"Himmelssturz",21,"Schneidet mit riesigen Schwingen selbst durch die heftigsten Stürme.","fly"],
+ ["raureiffuchs","frostjaeger","Frostjäger",26,8,11,6,"Frostkralle",21,"Seine eisige Krone funkelt, wenn es durch Schneestürme jagt.","land"],
+ ["schattling","schattenfuerst","Schattenfürst",24,10,10,7,"Nachtwirbel",20,"Tanzt im Licht seiner violetten Nebelkugeln durch die Nacht.",""],
+ ["mondflatter","eklipsenflatter","Eklipsenflatter",26,8,11,6,"Eklipsenstoß",21,"Über seinen Schwingen schwebt ein goldener Ring wie bei einer Finsternis.","fly"],
+ ["sumpflurch","korallenaxol","Korallenaxol",20,12,8,7,"Korallenbrandung",18,"Die prächtigen verzweigten Kiemen lesen jede Strömung des Wassers.","swim"],
+ ["kristallis","eisprismatitan","Eisprismatitan",28,13,9,12,"Prismenfaust",21,"In seiner Brust pulsiert ein Kristall, der niemals schmilzt.",""],
+ ["kaktling","dornenkoloss","Dornenkoloss",22,11,9,10,"Dornenorkan",19,"Sein massiver Kaktuskörper trägt einen Kranz aus Wüstenblüten.",""],
+ ["eichhorni","eichelwacht","Eichelwacht",18,8,10,6,"Eichelhagel",18,"Trägt seinen Schatz aus Eicheln als stolze Rüstung durch den Wald.",""],
+ ["rindenbaer","waldurbaer","Waldurbär",30,15,12,10,"Urwaldpranke",23,"Auf seinem Rücken wächst ein ganzer Hain aus uralten Bäumen und Pilzen.","land"],
+ ["florelle","bluetenkaiserin","Blütenkaiserin",22,9,9,7,"Blütenregen",19,"Wo ihre majestätischen Blütenflügel vorbeiziehen, sprießen Blumen.",""],
+ ["sandskorp","goldskorpion","Goldskorpion",26,9,11,9,"Sonnenstachel",21,"Wüstensand poliert seinen goldfarbenen Chitinpanzer bis er glänzt.",""],
+ ["felsbock","gipfelbock","Gipfelbock",26,11,11,10,"Gipfelramme",21,"Seine monumentalen Hörner tragen die Spuren vieler Bergstürme.","land"],
+ ["maulwurz","minenmaul","Minenmaul",22,11,10,9,"Tiefenbohrer",19,"Durchbohrt mit riesigen Klauen sogar die härtesten Erzadern.",""],
+ ["magmolch","lavadrakon","Lavadrakon",28,11,11,9,"Magmabiss",22,"Aus den glühenden Rissen seines Schuppenpanzers fließt flüssiges Gestein.","land"],
+ ["irrlicht","seelenbrand","Seelenbrand",24,8,11,6,"Geisterinferno",21,"Seine leuchtend blauen Flammen tanzen lautlos im Dunkeln.",""],
+ ["sturmling","gewittergroll","Gewittergroll",26,9,12,8,"Donnerfront",21,"In seinem dunklen Wolkenleib sammeln sich gewaltige elektrische Ladungen.",""],
+ ["laternfisch","abgrundlaterne","Abgrundlaterne",28,13,11,9,"Tiefenblitz",22,"Seine goldene Laterne leuchtet selbst in der schwarzen Tiefe der Seen.",""],
+];
+const classicEvolutionIds=new Set(CLASSIC_EVOLUTIONS.map(row=>row[1]));
+for(const [from,id,name,level,hp,attack,defense,move,power,dex] of CLASSIC_EVOLUTIONS){
+ const base=SPECIES[from];
+ base.evolve={into:id,level};
+ SPECIES[id]={name,type:base.type,hp,attack,defense,move,power,from,minLevel:level,dex,
+  ...(base.night?{night:true}:{}),...(base.fishOnly?{fishOnly:true}:{})};
+ ORDER.push(id);
+}
+
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
-/* Reittiere: nur voll entwickelte Weedmons (ohne weitere Entwicklung) */
+/* Reittiere: finale Formen. Bisherige Reittiere behalten ihre Fähigkeit auch nach dem Entwicklungs-Update. */
 const MOUNTS={
  land:['hainfenn','glutdrak','glutkeiler','rindenbaer','felsbock','raureiffuchs','kieselkatz','tannengroll','brandmarder','quarzgeweih','gletscherluchs','hagelhirsch','blitzlaeufer','nachtgalopp','granitkoloss'],
  swim:['blubbon','wellenhai','gletscherrobbe','kaiserpingeis','flutkoala','perlwyrm','riffpanzer','schollenwyrm'],
- fly:['sturmfalke','funkenfalter','glutdrak','fahnenwyrm','prismagreif','sonnenphoenix','felswyvern','polarwyrm','donnerrabe','kosmowacht','nachtgalopp']
+ fly:['sturmfalke','mondflatter','funkenfalter','glutdrak','fahnenwyrm','prismagreif','sonnenphoenix','felswyvern','polarwyrm','donnerrabe','kosmowacht','nachtgalopp']
 };
+// New mounts are selected anatomically, not by a name heuristic (e.g. the
+// wingless Lavadrakon stays on land; the Abgrundlaterne is a fish).
+for(const [,id,,,,,,,,,mount] of CLASSIC_EVOLUTIONS)if(mount)MOUNTS[mount].push(id);
 /* Automatische Reittiere für alle weiteren voll entwickelten Weedmons (nach Name & Typ) */
 (function autoMounts(){
  const evolving=new Set();for(const id of ORDER){const s=SPECIES[id];if(s.from)evolving.add(s.from);if(s.evolve)evolving.add(id);}
@@ -177,7 +220,7 @@ const MOUNTS={
  const add=(k,id)=>{if(!MOUNTS[k].includes(id))MOUNTS[k].push(id);};
  add('land','mx1454'); // Sonnenaraar: fliegen und reiten
  for(const id of ORDER){
-  const s=SPECIES[id];if(!s||s.boss||evolving.has(id))continue;const n=s.name,t=s.type;
+  const s=SPECIES[id];if(!s||s.boss||evolving.has(id)||classicEvolutionIds.has(id))continue;const n=s.name,t=s.type;
   if(!s.fishOnly&&t!=='Wasser'&&t!=='Insekt'&&LAND.test(n)&&!/(wyrm|naga|schwinge|segler|flosse)/i.test(n))add('land',id);
   if((t==='Wasser'||(t==='Eis'&&/(robbe|pingu|wal|hai|flosse|rochen)/i.test(n)))&&SWIM.test(n))add('swim',id);
   if(!s.fishOnly&&(t==='Luft'||t==='Feuer'||t==='Elektro'||t==='Eis'||t==='Natur'||t==='Stein')&&FLY.test(n)&&!(t!=='Luft'&&/wyrm/i.test(n)&&t!=='Feuer'&&t!=='Eis'))add('fly',id);
@@ -640,7 +683,7 @@ function evolve(state,mon){
  if(!canEvolve(mon))return null;
  const from=mon.species,into=SPECIES[from].evolve.into,ratio=mon.hp/maxHP(from,mon.level);
  mon.species=into;mon.hp=Math.max(1,Math.round(ratio*maxHP(into,mon.level)));
- own(state,into);state.stats.evolutions++;
+ own(state,into);if(mon.shiny&&!state.shinies.includes(into))state.shinies.push(into);state.stats.evolutions++;
  return {from,into};
 }
 function reward(level){return 6+level*3;}

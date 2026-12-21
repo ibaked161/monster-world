@@ -280,7 +280,11 @@ const MOUNT_SEATS={
  flutkoala:[.56,.46],perlwyrm:[.56,.48],riffpanzer:[.58,.37],schollenwyrm:[.56,.48],
  sturmfalke:[.53,.50],funkenfalter:[.50,.49],fahnenwyrm:[.56,.50],
  prismagreif:[.55,.50],sonnenphoenix:[.56,.51],felswyvern:[.56,.50],
- polarwyrm:[.57,.54],donnerrabe:[.53,.49],kosmowacht:[.57,.47]
+ polarwyrm:[.57,.54],donnerrabe:[.53,.49],kosmowacht:[.57,.47],
+ moospanzer:[.59,.48],daemmerkrone:[.53,.49],minzspringer:[.59,.46],
+ sturmwidder:[.58,.46],sumpftitan:[.58,.47],granitpanther:[.59,.51],
+ sturmkaiserfalke:[.54,.48],frostjaeger:[.57,.48],eklipsenflatter:[.52,.46],
+ korallenaxol:[.59,.48],waldurbaer:[.60,.43],gipfelbock:[.57,.48],lavadrakon:[.57,.49]
 };
 // All other mounts get a standard saddle by movement kind (swimmers sit lower in the water).
 for(const [k,list] of Object.entries(MWMonsters.MOUNTS))for(const id of list)if(!MOUNT_SEATS[id])MOUNT_SEATS[id]=k==='swim'?[.56,.45]:k==='fly'?[.55,.50]:[.57,.48];

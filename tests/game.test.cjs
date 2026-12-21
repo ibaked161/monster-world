@@ -176,7 +176,7 @@ const riding=sandbox.testMount,oldTeam=st.team,oldActive=st.activeId,oldPos=sand
 for(const species of new Set(Object.values(M.MOUNTS).flat())){
  const seat=riding.seats[species];assert.ok(seat&&seat.every(v=>v>0&&v<1),'saddle fitted for '+species);
 }
-for(const [mode,species] of [['ride','glutdrak'],['ride','gletscherluchs'],['fly','sturmfalke']]){
+for(const [mode,species] of [['ride','glutdrak'],['ride','gletscherluchs'],['fly','sturmfalke'],['ride','moospanzer'],['fly','eklipsenflatter']]){
  st.team=[M.creature(species,40,999)];st.activeId=999;riding.mode(mode);
  for(const dir of ['left','right','up','down']){
   riding.direction(dir);spriteDraws.length=0;assert.equal(riding.draw(),true);
@@ -194,7 +194,7 @@ assert.equal(spriteDraws.filter(a=>a[0]?.src==='assets/monsters/wellenhai.png').
 // HD world mode upgrades just the active mount, without changing its draw size,
 // saddle or rider. A pending sheet continues drawing the original world art.
 const mountArt=sandbox.MWMonsterArt;
-for(const [mode,species] of [['ride','glutdrak'],['fly','sturmfalke'],[null,'wellenhai']]){
+for(const [mode,species] of [['ride','glutdrak'],['fly','sturmfalke'],[null,'wellenhai'],[null,'sumpftitan']]){
  riding.position(mode?oldPos.x:water.x,mode?oldPos.y:water.y);
  riding.mode(mode);st.team=[M.creature(species,40,999)];st.activeId=999;
  const slot=mountArt.hdSlot(species),sheet='assets/monster-hd/hd-'+String(slot.sheet).padStart(2,'0')+'.webp?v=1';

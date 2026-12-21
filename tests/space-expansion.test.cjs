@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../src/monsters'),S=require('../src/expansion-space');
 const ids=Object.keys(S),set=new Set(ids),manifest=require('../assets/monster-hd/manifest.json');
-assert.equal(ids.length,50);assert.deepEqual(M.ORDER.slice(3066),ids);
+assert.equal(ids.length,50);assert.deepEqual(M.ORDER.slice(3066,3116),ids);
 assert.equal(ids.filter(id=>S[id].legendary).length,4);assert.equal(ids.filter(id=>S[id].elite).length,6);
 assert.equal(ids.filter(id=>S[id].evolve&&!S[id].from).length,10);
 assert.equal(ids.filter(id=>S[id].from).length,20);
