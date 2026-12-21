@@ -191,12 +191,116 @@ const CLASSIC_EVOLUTIONS=[
  ["sturmling","gewittergroll","Gewittergroll",26,9,12,8,"Donnerfront",21,"In seinem dunklen Wolkenleib sammeln sich gewaltige elektrische Ladungen.",""],
  ["laternfisch","abgrundlaterne","Abgrundlaterne",28,13,11,9,"Tiefenblitz",22,"Seine goldene Laterne leuchtet selbst in der schwarzen Tiefe der Seen.",""],
 ];
-const classicEvolutionIds=new Set(CLASSIC_EVOLUTIONS.map(row=>row[1]));
-for(const [from,id,name,level,hp,attack,defense,move,power,dex] of CLASSIC_EVOLUTIONS){
+// 100 additional individually designed evolutions of previously single-stage Weedmons.
+const CLASSIC_EVOLUTIONS_2=[
+ ["orchidechse","orchidrache","Orchidrache",20,7,8,6,"Orchideenorkan",17,"Seine Blütenkrone lockt seltene Bestäuber an; im Kampf wirbelt er scharfkantige Blütenblätter auf.",[],[]],
+ ["birkengeist","birkenkoenig","Birkenkönig",22,8,8,8,"Wurzelkrone",17,"In seinem verzweigten Geweih wachsen im Frühjahr ganze Birkenzweige.",["land"],[]],
+ ["beerenmops","beerenwacht","Beerenwacht",22,10,7,5,"Beerenhagel",19,"Seine Beeren speichern Sonnenlicht. Er beschützt kleinere Waldbewohner.",["land"],[]],
+ ["farnwiesel","farnjaeger","Farnjäger",19,7,9,6,"Farnklingen",16,"Die lang gezogenen Farnwedel auf seinem Rücken rascheln erst, wenn es bereits angesprungen ist.",[],[]],
+ ["sonnenskink","solarvaran","Solarvaran",20,6,9,6,"Sonnenrad",17,"Seine goldenen Rückenschuppen speichern die Hitze der Mittagssonne.",["land"],[]],
+ ["glutgeier","aschenkaiser","Aschenkaiser",22,8,10,6,"Glutsturz",17,"Sein gewaltiges Gefieder glüht am Rand wie der Krater eines Vulkans.",["fly"],["fly"]],
+ ["ofenmaus","schmelzhamster","Schmelzhamster",22,8,10,4,"Ofenexplosion",19,"Der Ofenkern im Bauch lässt seine riesigen Ohren rot aufleuchten.",[],[]],
+ ["fackelfant","magmamammut","Magmamammut",19,6,10,6,"Lavastampfer",16,"Durch seinen Rüssel presst er einen Strom heißer Funken.",["land"],["land"]],
+ ["quellpanda","lotuswaechter","Lotuswächter",20,9,6,7,"Quellenwoge",17,"Die prächtige Lotuskrone spendet selbst in trockenen Tälern frisches Wasser.",[],[]],
+ ["schaumrochen","brandungsmanta","Brandungsmanta",23,9,8,8,"Schaumorkan",17,"Über seinen Flossen ziehen weiße Wellenmuster wie auf offenem Meer.",["swim"],["swim"]],
+ ["seifenqualle","perlenschimmer","Perlenschimmer",23,10,6,7,"Prismenflut",19,"In ihrem durchscheinenden Schirm spiegeln sich sämtliche Farben des Mondlichts.",[],[]],
+ ["schilfente","schilfprinz","Schilfprinz",20,9,7,7,"Schilfsturm",16,"Die langen Schilffedern seiner Krone kündigen das Wetter am Ufer an.",[],[]],
+ ["glanzlibelle","prismenlibelle","Prismenlibelle",19,5,9,5,"Kristallflügelschlag",17,"Vier schimmernde Flügel zerlegen Sonnenlicht in helle Spektralfarben.",[],[]],
+ ["tropfenspinne","orbtarantel","Orbtarantel",21,6,9,7,"Tropfennetz",17,"Im großen Wasserkugelpanzer sammelt sie schwebende Nebeltropfen.",[],[]],
+ ["bernsteinlaus","bernsteinkoenig","Bernsteinkönig",21,8,8,4,"Harzbrecher",19,"Sein polierter Bernsteinpanzer schützt Erinnerungen an uralte Wälder.",[],[]],
+ ["moosmantis","moosklinge","Moosklinge",18,5,10,5,"Moossichel",16,"Seine blattartigen Sensen sind so geschickt, dass er zwischen Gräsern kaum zu sehen ist.",[],[]],
+ ["sandgolem","duenenkoloss","Dünenkoloss",22,9,7,10,"Sandbeben",17,"Wind und Sand haben die Runen in seine riesigen Schultern gemeißelt.",[],[]],
+ ["obsidianeule","obsidiankauz","Obsidiankauz",25,11,8,10,"Splitterschwinge",17,"Schwarze Kristallfedern bedecken seine Flügel wie eine Rüstung.",["fly"],["fly"]],
+ ["marmormaul","marmorburg","Marmorburg",25,11,8,8,"Marmorwalze",19,"Sein kunstvoll gefügter Steinpanzer schließt sich zu einer rollenden Festung.",["land"],[]],
+ ["dornfossil","spiralfossar","Spiralfossar",22,9,8,10,"Fossilramme",16,"Auf seinem Rücken wächst das gedrehte Gehäuse eines uralten Fossils.",[],[]],
+ ["mondkauz","mondorakel","Mondorakel",19,6,8,5,"Mondsichelflug",17,"Die leuchtende Sichel auf der Brust dient nachts als verlässlicher Wegweiser.",["fly"],["fly"]],
+ ["segelmaki","segelstreifer","Segelstreifer",21,6,10,6,"Segelwirbel",17,"Mit seiner riesigen Gleitmembran überquert er mühelos tiefe Schluchten.",[],[]],
+ ["nimbusgeist","nimbusvulpin","Nimbusvulpin",21,7,8,5,"Wolkenpranke",19,"Seine Schweife lösen sich im Wind in winzige flauschige Wolken auf.",["land"],[]],
+ ["luftkrake","wirbelpolyp","Wirbelpolyp",18,6,9,5,"Himmelsstrudel",16,"Acht schweifende Arme formen schwebende Wirbel um seine Krone.",[],[]],
+ ["lampenfrosch","donnerkroete","Donnerkröte",19,6,9,5,"Laternenblitz",17,"In den großen goldenen Lichtblasen sammelt sie elektrische Ladung.",[],[]],
+ ["funkenkoi","blitzkarpfen","Blitzkarpfen",22,7,9,7,"Koi-Gewitter",17,"Seine langen blauen Flossen blitzen bei jedem kräftigen Flossenschlag auf.",[],[]],
+ ["akkuwicht","reaktorkaefer","Reaktorkäfer",22,9,8,4,"Reaktorpuls",19,"Ein leuchtender grüner Energiekern versorgt die beweglichen Panzerplatten.",[],[]],
+ ["magnetkrabb","polkrabbe","Polkrabbe",19,6,10,5,"Magnetsturm",16,"Ihre magnetischen Scheren ziehen metallische Splitter aus dem Sand.",[],[]],
+ ["hagelhirsch","eisgeweih","Eisgeweih",21,8,7,8,"Hagelkrone",17,"Sein vielverzweigtes Eisgeweih wächst in jeder Winternacht weiter.",["land"],["land"]],
+ ["polarmotte","auroramotte","Auroramotte",23,10,8,8,"Schneefaltersturm",17,"Ihre Flügel zeichnen Schneekristalle in die eiskalte Nachtluft.",[],[]],
+ ["reifpanda","reifschweif","Reifschweif",23,10,8,6,"Frostrolle",19,"Sein dichter Ringelschweif schützt ihn vor dem beißendsten Schneesturm.",["land"],["land"]],
+ ["eiskiesel","gletscherkern","Gletscherkern",20,8,8,8,"Kristallbeben",16,"In seinem Steinkörper wächst ein mächtiger blauer Gletscherkristall.",[],[]],
+ ["algenhund","tangwaechter","Tangwächter",20,8,7,6,"Algenwoge",17,"Seine langen Tangsträhnen flattern, obwohl er sich an Land bewegt.",["land"],["land"]],
+ ["nebelpilz","nebelmyzel","Nebelmyzel",22,8,9,7,"Sporennebel",17,"Der türkise Pilzhut leuchtet über dem Boden wie eine geheimnisvolle Laterne.",[],[]],
+ ["wuestenrose","wuestenrosenpanzer","Wüstenrosenpanzer",22,9,7,6,"Dornrosenwall",19,"Die gewaltige Wüstenrose im Panzer bleibt selbst in größter Hitze frisch.",[],[]],
+ ["glowfarn","leuchtfarnwyrm","Leuchtfarnwyrm",19,8,8,6,"Farnfunken",16,"Die leuchtenden Blattfächer am Schwanz markieren geheime Waldpfade.",[],[]],
+ ["sonnenphoenix","heliophoenix","Heliophönix",21,7,11,5,"Sonneninferno",19,"Seine Flammenfedern erscheinen am Horizont wie eine zweite aufgehende Sonne.",["fly"],["fly"]],
+ ["felswyvern","bergdrakon","Bergdrakon",26,11,9,11,"Gipfelschlag",19,"Zwischen den steinernen Hornvorsprüngen wachsen goldene Mineraladern.",["fly"],["fly"]],
+ ["polarwyrm","kristallwyvern","Kristallwyvern",24,12,8,6,"Gletscherflug",21,"Seine gläsernen Flügel brechen das Licht in eisblaue und violette Farben.",["fly"],["fly"]],
+ ["donnerrabe","gewitterkralle","Gewitterkralle",20,7,11,5,"Donnersturz",18,"Seine dunklen Federn laden sich vor jedem Gewitter elektrisch auf.",["fly"],["fly"]],
+ ["mw151","rankenflitzer","Rankenflitzer",22,11,7,7,"Rankensprung",19,"Mit seinen langen Hinterbeinen und grünen Ohren springt er weit über Baumstämme.",["land"],[]],
+ ["mw152","dornbollwerk","Dornbollwerk",23,11,7,7,"Blattstachelwalze",18,"Seine dichten Blattstacheln bilden eine kugelrunde Schutzrüstung.",[],[]],
+ ["mw153","keimfalter","Keimfalter",24,9,8,8,"Keimflügel",18,"Aus den winzigen Keimblättern sind prächtig gemusterte Schmetterlingsflügel geworden.",[],[]],
+ ["mw154","laubsaenger","Laubsänger",18,8,7,5,"Blättergesang",17,"Er pfeift melodische Signale durch die Blätter seiner Flügel.",[],[]],
+ ["mw155","honigregent","Honigregent",19,8,6,5,"Honigwelle",17,"Das füllige goldene Fell um seinen Hals duftet nach wildem Honig.",[],[]],
+ ["mw156","punktgigant","Punktgigant",20,6,7,6,"Punktpanzerstoß",16,"Seine roten Panzerplatten reflektieren Licht wie lackierter Stein.",[],[]],
+ ["mw157","gruenspiral","Grünspiral",24,11,6,8,"Spiralhieb",16,"Der große spiralige Blattschwanz hebt sich bei Gefahr aus dem Dickicht.",[],[]],
+ ["mw158","keimkoloss","Keimkoloss",21,11,6,8,"Wurzelquell",15,"In seinem durchsichtigen Körper schwimmen unzählige lebendige Samen.",[],[]],
+ ["mw159","pilzfuerst","Pilzfürst",23,9,10,8,"Sporenkrone",19,"Unter seinem roten Schirm finden winzige Weedmons Schutz vor Regen.",[],[]],
+ ["mw160","glockenbluete","Glockenblüte",21,8,9,5,"Blütenglocken",18,"Bei Bewegung erklingt ihre riesige Blütenkrone ganz leise.",[],[]],
+ ["mw161","nusshueter","Nusshüter",22,7,9,5,"Eichelwirbel",19,"Seine enorme Farnrute dient ihm als Schutz beim Sammeln von Nüssen.",[],[]],
+ ["mw162","farnphantom","Farnphantom",22,11,10,6,"Farnschweif",17,"Seine üppigen Blattschweife lassen die Gestalt im Unterholz verschwinden.",["land"],[]],
+ ["mw163","hornbaron","Hornbaron",23,10,9,8,"Geweihzange",18,"Seine bronzenen Hornzangen können dicke Baumrinde mühelos spalten.",[],[]],
+ ["mw164","klingensichel","Klingensichel",23,10,8,8,"Doppelsichel",16,"Die eleganten grünen Fangarme tragen leuchtend rote Schneiden.",[],[]],
+ ["mw165","seidenorakel","Seidenorakel",22,8,9,4,"Seidensturm",17,"Die Augenflecken auf ihren seidigen Flügeln schrecken große Gegner ab.",[],[]],
+ ["mw166","dornarachne","Dornarachne",19,7,8,6,"Rankennetz",15,"Ihr Dornenkamm schützt das Netz, das sie zwischen Bäumen spannt.",[],[]],
+ ["mw167","laubadler","Laubadler",20,7,8,6,"Laubschwingen",16,"Seine federartigen Blätter rauschen wie ein ganzer Wald im Wind.",["fly"],[]],
+ ["mw168","teichkoenig","Teichkönig",23,11,8,6,"Seerosenstampfer",18,"Seine enorme Blattkrone bietet kleinen Teichbewohnern Schatten.",[],[]],
+ ["mw169","bluetenwandler","Blütenwandler",24,10,7,8,"Blütentarnung",19,"An seinen Schuppen blühen rosa Blüten, die sich mit seiner Stimmung verändern.",[],[]],
+ ["mw170","sakurahirsch","Sakurahirsch",21,10,7,8,"Blütengeweih",17,"Sein prächtiges Geweih ist selbst im Winter mit zarten Kirschblüten bedeckt.",["land"],["land"]],
+ ["mw251","flammensalam","Flammensalam",19,6,9,4,"Schweifbrand",16,"Sein massiver Flammenschwanz brennt auch in strömendem Regen.",[],[]],
+ ["mw252","basaltkroete","Basaltkröte",22,11,7,5,"Lavapanzerstoß",18,"Unter den schwarzen Panzerplatten fließt glühendes Gestein.",[],[]],
+ ["mw253","granithase","Granithase",23,11,7,5,"Glutsteinsprung",19,"Die langen steinernen Ohren knistern durch ihre heißen Mineraladern.",[],[]],
+ ["mw254","glutwirbel","Glutwirbel",20,9,8,6,"Feuerstrudel",17,"Sein Körper nimmt die Form eines mächtigen, in sich wirbelnden Feuers an.",[],[]],
+ ["mw255","flammengreif","Flammengreif",21,8,7,8,"Feuergefieder",18,"Die Federn an seinen Schwingen glühen wie frisch geschmiedetes Metall.",["fly"],[]],
+ ["mw256","basaltnashorn","Basaltnashorn",21,8,6,8,"Vulkanramme",16,"Sein goldenes Horn ist durch den Druck des Gesteins ungewöhnlich hart geworden.",["land"],[]],
+ ["mw257","kohleschere","Kohleschere",20,6,7,4,"Magmazange",17,"Die Spitzen seiner Zangen und seines Stachels glühen selbst nachts.",[],[]],
+ ["mw258","rubinbollwerk","Rubinbollwerk",20,11,6,6,"Rubinramme",15,"Riesige Rubinkristalle beschützen seinen gedrungenen Steinkörper.",[],[]],
+ ["mw259","runentitan","Runentitan",21,11,6,6,"Runenbeben",16,"Ein glühendes Zeichen auf seiner Brust hält die Steinsegmente zusammen.",[],[]],
+ ["mw260","ignidrache","Ignidrache",23,9,10,6,"Drachenflamme",18,"Sein goldener Brustpanzer leuchtet vor jedem kräftigen Flammenstoß.",["land","fly"],["land","fly"]],
+ ["mw261","fenninferno","Fenninferno",23,7,9,8,"Flammenschweifsturm",19,"Drei lodernde Schweife ziehen glühende Spuren durch die Dunkelheit.",["land"],["land"]],
+ ["mw262","schieferfestung","Schieferfestung",20,7,9,8,"Schieferwalze",18,"Schwere geschichtete Schieferplatten bilden seinen widerstandsfähigen Panzer.",[],[]],
+ ["mw263","lavakronbock","Lavakronbock",22,11,10,4,"Lavahornstoß",18,"Die gewaltigen Hörner speichern Hitze wie glühende Steinschmelze.",["land"],[]],
+ ["mw264","vulkanwacht","Vulkanwacht",23,10,9,6,"Kratereruption",17,"Aus den Felsspalten seines Körpers steigen kleine Rauchwolken auf.",[],[]],
+ ["mw265","glutsperberfuerst","Glutsperberfürst",23,10,8,6,"Vulkansturz",17,"Sein gewaltiges goldenes Gefieder wirkt im Sturzflug wie eine Feuerspur.",["fly"],["fly"]],
+ ["mw266","rubinkrater","Rubinkrater",20,8,9,7,"Kristallstampfer",16,"In seinem massiven schwarzen Panzer funkeln rote Kristalle.",[],[]],
+ ["mw267","bohrpanzer","Bohrpanzer",21,7,8,9,"Plattendurchbruch",16,"Die geriffelte Steinschnauze ist ein natürlicher Bohrer.",[],[]],
+ ["mw268","rubinstegor","Rubinstegor",20,7,8,4,"Rubinsplitter",15,"Rote Kristalltürme wachsen auf dem massiven Rücken dieses Steinwesens.",[],[]],
+ ["mw269","glutrunengolem","Glutrunengolem",23,11,8,4,"Runenentladung",19,"Der kreisrunde Kern glüht stärker, je mehr Steinplatten er sammelt.",[],[]],
+ ["mw270","vulkanschwinge","Vulkanschwinge",20,10,7,6,"Vulkanflügel",18,"Seine ausladenden Flügel lassen heiße Luft über zerklüftete Felsen strömen.",["land","fly"],[]],
+ ["mw276","felszangenlord","Felszangenlord",21,11,7,6,"Steinzangenstoß",17,"Seine riesigen Zangen schützen einen dichten Panzer aus spitzem Gestein.",[],[]],
+ ["mw286","lavastachler","Lavastachler",23,11,10,5,"Kristallwall",16,"Die orangefarbenen Kristallplatten auf seinem Rücken leuchten im Dunkeln.",["land"],["land"]],
+ ["mw293","magmabueffel","Magmabüffel",24,10,8,8,"Magmaansturm",19,"Unter seiner dunklen steinernen Haut ziehen glühende Risse entlang.",["land"],["land"]],
+ ["mw303","granitrammer","Granitrammer",22,12,10,6,"Granitlanze",17,"Seine massiven Hornspitzen bilden einen natürlichen mineralischen Rammbock.",["land"],[]],
+ ["mw313","klippenzerber","Klippenzerber",23,13,10,5,"Klippenramme",19,"Der kupferfarbene Nackenschild schützt seinen gewaltigen Kopf.",[],[]],
+ ["mw323","infernostier","Infernostier",27,14,10,9,"Infernoansturm",21,"Mit seinen glühenden Hörnern zieht er über die erstarrten Lavafelder.",["land"],["land"]],
+ ["mw351","wellenfuerst","Wellenfürst",22,8,8,6,"Brandungsrolle",16,"Seine üppige blaue Mähne ist stets so kühl wie das offene Meer.",["swim"],[]],
+ ["mw352","frostimperator","Frostimperator",19,6,9,7,"Eisflügelschlag",15,"Der goldene Kronenkamm hebt sich klar von seinem schneeweißen Gefieder ab.",[],[]],
+ ["mw353","perlenregent","Perlenregent",22,11,7,8,"Perlenflut",19,"Die riesige schimmernde Perle in seinen Pfoten wurde jahrelang poliert.",["swim"],["swim"]],
+ ["mw354","azurmeduse","Azurmeduse",23,11,7,8,"Quallenströmung",18,"Ihre gewellten azurfarbenen Tentakel folgen den Tiefenströmungen.",[],[]],
+ ["mw355","riffkroner","Riffkroner",22,9,8,4,"Korallenwoge",18,"Die prächtigen goldenen Kiemen erinnern an ein lebendiges Korallenriff.",[],[]],
+ ["mw356","korallentitan","Korallentitan",19,8,7,6,"Korallenwall",17,"Auf seinem gewaltigen Panzer wachsen ganze kleine Korallenwälder.",["swim"],["swim"]],
+ ["mw357","frostaxolwyrm","Frostaxolwyrm",19,8,6,6,"Eiskiemensturm",17,"Seine äußeren Kiemen sind zu glitzernden blauen Kristallfächern geworden.",["swim"],[]],
+ ["mw358","goldfinn","Goldfinn",20,6,7,7,"Segelflossenstoß",16,"Mit seinen riesigen goldblauen Segelflossen gleitet er durch tiefe Gewässer.",["swim"],["swim"]],
+ ["mw359","stachelkugel","Stachelkugel",24,11,6,9,"Stachelflut",16,"Seine eisblauen Stacheln bilden einen eindrucksvollen radialen Schutz.",[],[]],
+ ["mw360","reifkaiser","Reifkaiser",19,11,6,4,"Gletscherwelle",15,"Seine langen eisigen Kopffedern zeigen die Richtung kalter Meereströmungen an.",["swim"],["swim"]],
+ ["mw361","riffhairoyal","Riffhairoyal",19,8,7,5,"Haifangwoge",16,"Die hellen Streifen auf seinem Rücken brechen die Sonnenstrahlen unter Wasser.",["swim"],["swim"]],
+ ["mw362","narwalkoenig","Narwalkönig",21,7,9,6,"Spiraltuskschlag",18,"Der prächtige spiralförmige Stoßzahn wächst über viele Winter hinweg.",["swim"],["swim"]],
+ ["mw363","sternenmantarochen","Sternenmantarochen",22,7,9,6,"Sternenströmung",19,"Die leuchtenden Sternbilder auf seinen Flügeln wandern mit den Jahreszeiten.",["swim"],["swim"]],
+ ["mw364","azurkalmar","Azurkalmar",22,11,10,7,"Tiefenstrudel",17,"Sein blauer Mantel schimmert wie Mondlicht, während seine Arme das Wasser durchkämmen.",["swim"],[]],
+];
+const ALL_CLASSIC_EVOLUTIONS=[...CLASSIC_EVOLUTIONS,...CLASSIC_EVOLUTIONS_2];
+const classicEvolutionIds=new Set(ALL_CLASSIC_EVOLUTIONS.map(row=>row[1]));
+for(const [from,id,name,level,hp,attack,defense,move,power,dex] of ALL_CLASSIC_EVOLUTIONS){
  const base=SPECIES[from];
  base.evolve={into:id,level};
  SPECIES[id]={name,type:base.type,hp,attack,defense,move,power,from,minLevel:level,dex,
-  ...(base.night?{night:true}:{}),...(base.fishOnly?{fishOnly:true}:{})};
+  ...(base.night?{night:true}:{}),...(base.fishOnly?{fishOnly:true}:{}),...(base.rare?{rare:true}:{})};
  ORDER.push(id);
 }
 
@@ -210,7 +314,11 @@ const MOUNTS={
 };
 // New mounts are selected anatomically, not by a name heuristic (e.g. the
 // wingless Lavadrakon stays on land; the Abgrundlaterne is a fish).
-for(const [,id,,,,,,,,,mount] of CLASSIC_EVOLUTIONS)if(mount)MOUNTS[mount].push(id);
+for(const [from,id,,,,,,,,,mount,oldMounts] of ALL_CLASSIC_EVOLUTIONS){
+ for(const kind of (Array.isArray(mount)?mount:mount?[mount]:[]))if(!MOUNTS[kind].includes(id))MOUNTS[kind].push(id);
+ // Compatibility: a player must not lose the ability to ride a previously obtained base.
+ for(const kind of oldMounts||[])if(!MOUNTS[kind].includes(from))MOUNTS[kind].push(from);
+}
 /* Automatische Reittiere für alle weiteren voll entwickelten Weedmons (nach Name & Typ) */
 (function autoMounts(){
  const evolving=new Set();for(const id of ORDER){const s=SPECIES[id];if(s.from)evolving.add(s.from);if(s.evolve)evolving.add(id);}
