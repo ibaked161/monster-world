@@ -671,3 +671,12 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 /* Homescreen-Vollbild (siehe src/fit.js) */
 html.tall,html.tall body{height:var(--fullH)}
 html.tall #game{height:var(--fullH)}
+/* Kästchen im Spiel im Handy-Design (siehe hudTheme in phone.js) */
+html.hud-themed :is(.brand,.header-actions>button,.location,footer,#toast,#mapPanel){background:var(--hud-bg);border-color:var(--hud-line);color:var(--hud-text);box-shadow:0 3px 0 var(--hud-shadow)}
+html.hud-themed .header-actions>button:active{background:var(--hud-press)}
+html.hud-themed :is(.brand small,.location small,footer small){color:var(--hud-sub)}
+html.hud-themed :is(.emblem,footer strong){color:var(--hud-acc);text-shadow:none}
+html.hud-themed .dot{background:var(--hud-acc)}
+html.hud-themed footer button{background:var(--hud-btn);color:var(--hud-btn-text);border-color:var(--hud-line)}
+html.hud-themed .purse{color:var(--hud-text)}
+html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}

@@ -81,7 +81,17 @@ const price=id=>M.COSMETICS.find(c=>c.id===id)?.price;
 function wall(){try{const w=localStorage.getItem(WALL_KEY),x=WALLS.find(v=>v.id===w);return x&&owns(x.id)?x:WALLS[0];}catch{return WALLS[0];}}
 function theme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.some(x=>x.id===t)&&owns(t)?t:'hell';}catch{return 'hell';}}
 function cosmeticPreview(id){const t=THEMES.find(x=>x.id===id);if(t)return '<span class="theme-sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';const w=WALLS.find(x=>x.id===id);return w?'<span class="wall-prev" style="background:'+w.bg+'"></span>':'';}
-function applyTheme(){const mo=document.getElementById?.('monsterOverlay');if(mo?.classList)for(const t of THEMES)mo.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
+/* Die Kästchen im Spiel (Logo, Team, Handy, Karte, Ort, Aufgabe unten) übernehmen das Handy-Design */
+function hudTheme(){
+ const root=document.documentElement;if(!root?.style)return;const t=THEMES.find(x=>x.id===theme());
+ const on=t&&t.id!=='hell';root.classList?.toggle('hud-themed',!!on);if(!on)return;
+ const [bg,acc,txt]=t.sw,lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/255000;};
+ const dark=lum(bg)<.5,set=(k,v)=>root.style.setProperty(k,v);
+ set('--hud-bg',bg+(dark?'ee':'f2'));set('--hud-text',txt);set('--hud-acc',acc);set('--hud-line',acc+(dark?'aa':'99'));
+ set('--hud-sub',txt+'b3');set('--hud-shadow',dark?'#0000008c':acc+'55');
+ set('--hud-btn',acc);set('--hud-btn-text',lum(acc)>.62?'#14110a':'#ffffff');set('--hud-press',acc+'55');
+}
+function applyTheme(){hudTheme();const mo=document.getElementById?.('monsterOverlay');if(mo?.classList)for(const t of THEMES)mo.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');const ph=overlay.querySelector?.('.phone');if(!ph)return;for(const t of THEMES)ph.classList.toggle('t-'+t.id,t.id===theme()&&t.id!=='hell');}
 let fromSettings=false;
 function settingsApp(){
  const cur=theme(),houseMode=MWHouseArt.mode(),sway=!!window.Game?.treeSway?.(),fps=window.Game?.perfMode?.()||'30';
