@@ -1,7 +1,7 @@
 /* Zuhause: eigenes Grundstück mit Haus, Beeten, Deko und Weedmon-Bewohnern */
 (function(){
 const M=window.MWMonsters,A=window.MWHomeArt;
-let el=null,cv=null,ctx=null,tab='garden',placing=null,msg='',raf=0,tile=32,walkers=[],tapInfo=null,lastT=0;
+let el=null,cv=null,ctx=null,tab='garden',placing=null,msg='',raf=0,tile=32,walkers=[],tapInfo=null,lastT=0,pixelRatio=1,backdrop=null,backdropKey='';
 const S=()=>MonsterUI.getState();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>MonsterUI.save();
@@ -17,7 +17,7 @@ function open(){ensure();const st=S();const n=st.home.level?M.homeVisit(st):0;if
 function close(){if(!el)return;el.hidden=true;cancelAnimationFrame(raf);raf=0;window.Game?.refreshHome?.();}
 function layout(){
  const L=M.homeInfo(S());if(!L)return;const card=el.querySelector('.home-card'),inner=card?card.clientWidth-28:window.innerWidth-48,maxW=Math.max(200,Math.min(inner,520));
- tile=Math.max(8,Math.floor(maxW/L.w));const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=L.w*tile;cv.height=L.h*tile;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
+ tile=Math.max(8,Math.floor(maxW/L.w));pixelRatio=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(L.w*tile*pixelRatio);cv.height=Math.round(L.h*tile*pixelRatio);cv.style.width=L.w*tile+'px';cv.style.height=L.h*tile+'px';ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);backdropKey='';
  const res=S().home.residents.map(id=>S().reserve.find(m=>m.id===id)).filter(Boolean);
  walkers=res.map((m,i)=>{const old=walkers.find(w=>w.mon.id===m.id);if(old){old.mon=m;return old;}const p=freeSpot(i*7+3);return {mon:m,x:p[0]+.5,y:p[1]+.5,tx:p[0]+.5,ty:p[1]+.5,wait:Math.random()*2,face:1};});
 }
@@ -26,14 +26,7 @@ function freeSpot(seed){const st=S(),L=M.homeInfo(st);for(let k=0;k<80;k++){cons
 function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
 function draw(){
  const st=S(),L=M.homeInfo(st);if(!L)return;const T=tile,now=Date.now();
- for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){if(window.MWTerrainArt?.drawNamed(ctx,'grass',x,y,x*T,y*T,T))continue;const h=((x*73856093)^(y*19349663))>>>0;px(x*T,y*T,T,T,h%3===0?'#7cb35e':h%3===1?'#74ab57':'#80b862');if(h%7===0)px(x*T+T*.3,y*T+T*.5,2,3,'#5e9446');}
- // Weg vom Tor zur Tür
- const door=1+Math.floor(L.house[0]/2);for(let y=1+L.house[1];y<L.h;y++){if(window.MWTerrainArt?.drawNamed(ctx,'path',door,y,door*T,y*T,T))continue;px(door*T+T*.15,y*T,T*.7,T,'#d8c08a');px(door*T+T*.2,y*T+T*.4,3,2,'#c4a86e');}
- // Zaun
- for(let x=0;x<L.w;x++){if(x===door)continue;fence(x*T,0);fence(x*T,(L.h-1)*T);}
- for(let y=1;y<L.h-1;y++){fenceV(0,y*T);fenceV((L.w-1)*T,y*T);}
- // Haus
- house(T,T,L.house[0]*T,L.house[1]*T,st.home.level);
+ drawBackdrop(st,L);
  // Beete
  M.homeBedSpots(L).forEach(([bx,by],i)=>bed(bx*T,by*T,st.home.beds[i],now,placing==null));
  // Deko und Bewohner nach Bodenkontakt sortiert.
@@ -46,13 +39,40 @@ function draw(){
   if(w.heart&&now<w.heart){ctx.font=Math.round(T*.4)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('💚',bx,by-s-2-(1-(w.heart-now)/1500)*8);}}
  // Platzier-Vorschau
  if(placing){for(let y=1;y<L.h-1;y++)for(let x=1;x<L.w-1;x++)if(M.homeFree(st,x,y)){ctx.strokeStyle='#ffffffaa';ctx.setLineDash([3,3]);ctx.strokeRect(x*T+2,y*T+2,T-4,T-4);ctx.setLineDash([]);}}
- if(tapInfo&&now<tapInfo.until){const t=tapInfo;ctx.font='bold '+Math.max(11,Math.round(T*.34))+'px sans-serif';const tw=ctx.measureText?ctx.measureText(t.text).width:80;const x=Math.min(Math.max(t.x*T-tw/2-6,2),cv.width-tw-14),y=Math.max(t.y*T-T*1.3,2);
+ if(tapInfo&&now<tapInfo.until){const t=tapInfo;ctx.font='bold '+Math.max(11,Math.round(T*.34))+'px sans-serif';const tw=ctx.measureText?ctx.measureText(t.text).width:80;const x=Math.min(Math.max(t.x*T-tw/2-6,2),L.w*T-tw-14),y=Math.max(t.y*T-T*1.3,2);
   px(x,y,tw+12,T*.5,'#fffaf0ee');ctx.fillStyle='#2b2a22';ctx.textAlign='left';ctx.fillText(t.text,x+6,y+T*.37);}
 }
-function fence(x,y){const T=tile;px(x,y+T*.55,T,T*.12,'#8a6238');px(x,y+T*.3,T,T*.1,'#a5763f');px(x+T*.1,y+T*.15,T*.14,T*.75,'#9a6c3a');px(x+T*.6,y+T*.15,T*.14,T*.75,'#9a6c3a');}
-function fenceV(x,y){const T=tile;px(x+T*.42,y,T*.16,T,'#9a6c3a');px(x+T*.3,y+T*.3,T*.4,T*.12,'#a5763f');}
+// Share the exact overworld facade and fence atlas. Cache only the static
+// plot; residents, plants, interactions and decoration remain live.
+function drawBackdrop(st,L){
+ const T=tile,W=window.MWWorldArt,G=window.MWTerrainArt,lv=st.home.level;
+ const key=[lv,T,cv.width,cv.height,window.MWHouseArt?.mode?.(),G?.ready?.(),W?.ready?.('home-'+lv),W?.ready?.('fence-h'),W?.ready?.('fence-v')].join('|');
+ if(!backdrop||key!==backdropKey){
+  if(!backdrop)backdrop=document.createElement('canvas');
+  backdrop.width=cv.width;backdrop.height=cv.height;
+  const live=ctx;ctx=backdrop.getContext('2d');ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  try{drawPlot(st,L);}finally{ctx=live;}
+  backdropKey=key;
+ }
+ ctx.drawImage(backdrop,0,0,L.w*T,L.h*T);
+}
+function drawPlot(st,L){
+ const T=tile;
+ for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){if(window.MWTerrainArt?.drawNamed(ctx,'grass',x,y,x*T,y*T,T))continue;const h=((x*73856093)^(y*19349663))>>>0;px(x*T,y*T,T,T,h%3===0?'#7cb35e':h%3===1?'#74ab57':'#80b862');if(h%7===0)px(x*T+T*.3,y*T+T*.5,2,3,'#5e9446');}
+ // Weg vom Tor zur Tür
+ const door=1+Math.floor(L.house[0]/2);for(let y=1+L.house[1];y<L.h;y++){if(window.MWTerrainArt?.drawNamed(ctx,'path',door,y,door*T,y*T,T))continue;px(door*T+T*.15,y*T,T*.7,T,'#d8c08a');px(door*T+T*.2,y*T+T*.4,3,2,'#c4a86e');}
+ // Zaun
+ for(let x=0;x<L.w;x++){if(x===door)continue;fence(x*T,0);fence(x*T,(L.h-1)*T);}
+ for(let y=1;y<L.h-1;y++){fenceV(0,y*T);fenceV((L.w-1)*T,y*T);}
+ // Haus
+ house(T,T,L.house[0]*T,L.house[1]*T,st.home.level);
+}
+function fence(x,y){const T=tile;if(window.MWWorldArt?.draw(ctx,'fence-h',x+T/2,y+T*.90,T,{width:T,height:T*.68}))return;px(x,y+T*.55,T,T*.12,'#8a6238');px(x,y+T*.3,T,T*.1,'#a5763f');px(x+T*.1,y+T*.15,T*.14,T*.75,'#9a6c3a');px(x+T*.6,y+T*.15,T*.14,T*.75,'#9a6c3a');}
+function fenceV(x,y){const T=tile;if(window.MWWorldArt?.draw(ctx,'fence-v',x+T/2,y+T,T,{width:T*.43,height:T}))return;px(x+T*.42,y,T*.16,T,'#9a6c3a');px(x+T*.3,y+T*.3,T*.4,T*.12,'#a5763f');}
 function house(x,y,w,h,lv){
- const T=tile,roof=lv>=3?'#4a6aa8':lv>=2?'#b0503a':'#a86a3a',wall=lv>=4?'#f1e6d2':'#e8d7b6';
+ const T=tile,doorX=x+(Math.floor(w/T/2)+.5)*T;
+ if(window.MWWorldArt?.draw(ctx,'home-'+lv,doorX,y+h,w,{width:w,height:h+T*.32}))return;
+ const roof=lv>=3?'#4a6aa8':lv>=2?'#b0503a':'#a86a3a',wall=lv>=4?'#f1e6d2':'#e8d7b6';
  px(x+4,y+h*.42,w-8,h*.58,wall);px(x+4,y+h-4,w-8,4,'#b9a17a');
  ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-2,y+h*.46);ctx.lineTo(x+w/2,y-T*.2);ctx.lineTo(x+w+2,y+h*.46);ctx.closePath();ctx.fill();
  px(x-2,y+h*.42,w+4,T*.12,'#00000033');
@@ -63,7 +83,7 @@ function house(x,y,w,h,lv){
 }
 function bed(x,y,b,now){
  const T=tile;
- if(A.bedBase(ctx,x+T/2,y+T*.875,T)){
+ if(window.MWWorldArt?.enabled?.()!==false&&A.bedBase(ctx,x+T/2,y+T*.875,T)){
   if(!b||!b.seed){ctx.font=Math.round(T*.26)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffffaa';ctx.fillText('+',x+T/2,y+T*.65);return;}
   const S=M.SEEDS[b.seed],p=Math.max(0,Math.min(1,(now-b.t)/(S.min*60000)));
   A.plant(ctx,b.seed,x+T/2,y+T*.875,T,p);
@@ -81,7 +101,7 @@ function bed(x,y,b,now){
 function deco(d){
  const T=tile,x=d.x*T,y=d.y*T,D=M.DECOS[d.id];
  const hour=new Date().getHours();
- if(A.decoration(ctx,d.id,x+T/2,y+T*.875,T,hour>=18||hour<7))return;
+ if(window.MWWorldArt?.enabled?.()!==false&&A.decoration(ctx,d.id,x+T/2,y+T*.875,T,hour>=18||hour<7))return;
  if(d.id==='teich'){ctx.fillStyle='#4f9ccf';ctx.beginPath();ctx.ellipse(x+T/2,y+T*.6,T*.6,T*.34,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8fd0f0';ctx.beginPath();ctx.ellipse(x+T*.4,y+T*.52,T*.2,T*.06,0,0,Math.PI*2);ctx.fill();return;}
  ctx.fillStyle='#0000002a';ctx.beginPath();ctx.ellipse(x+T/2,y+T*.85,T*.32,T*.1,0,0,Math.PI*2);ctx.fill();
  ctx.font=Math.round(T*(d.id==='baum'?.95:.72))+'px sans-serif';ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText(D.icon,x+T/2,y+T*.82);
