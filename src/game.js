@@ -1599,6 +1599,8 @@ function frame(t){
 }
 canvas.addEventListener('pointerdown',e=>{
  if(camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||(e.button!==0&&e.pointerType==='mouse'))return;
+ // Unter der Aufgabenleiste (Home-Balken-Bereich) zählt ein Tippen nicht als Laufbefehl
+ {const ft=document.querySelector?.('footer')?.getBoundingClientRect?.();if(ft&&ft.height&&e.clientY>ft.bottom)return;}
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
  if(indoor){indoorTap(px,py);return;}
  if(auto){stopAuto('Auto-Lauf angehalten.');route=[];marker=null;return;}
