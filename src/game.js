@@ -1188,7 +1188,7 @@ function indoorAction(e){
   say('Gefunden: '+[loot.gold?'🪙 '+loot.gold+' Taler':'',...Object.entries(loot.items).map(([k,n])=>n+'× '+MWMonsters.ITEMS[k].name)].filter(Boolean).join(' · '));
  }else if(e.action==='monster'){
   if((cooldowns.get(e.id)||0)>Date.now()){say('Das Weedmon ist gerade verschwunden.');return;}
-  MonsterUI.startEncounter({key:e.id,x:i.building.door.x,y:i.building.door.y,species:e.species,level:Math.max(8,Math.min(70,levelHere(hero.tx,hero.ty)+5)),shiny:hash(i.building.x,i.building.y,997)<.01},'Geheimer Keller');
+  MonsterUI.startEncounter({key:e.id,x:i.building.door.x,y:i.building.door.y,species:e.species,level:Math.max(8,Math.min(MWMonsters.MAX_LEVEL||250,levelHere(hero.tx,hero.ty)+5)),shiny:hash(i.building.x,i.building.y,997)<.01},'Geheimer Keller');
  }
 }
 function updateIndoor(dt){
@@ -1299,7 +1299,7 @@ function runAction(){
  else if(a.type==='down'){const c=MW.caveFromPoint(hero.tx,hero.ty);if(c.entrance&&c.L<c.levels-1){const n=MW.caveInfo(c.entrance,c.L+1);teleport(n.spawn.x,n.spawn.y);hero.dir='right';say(n.last?'Tiefste Ebene! Hier lauert der Höhlenwächter …':'Ebene '+(c.L+2)+' von '+c.levels);}}
  else if(a.type==='up'){const c=MW.caveFromPoint(hero.tx,hero.ty);if(c.entrance&&c.L>0){const p=MW.caveInfo(c.entrance,c.L-1);teleport(p.down.x-1,p.down.y);hero.dir='left';say('Ebene '+c.L+' von '+c.levels);}}
 }
-function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||START:{x,y};return Math.max(2,2+Math.floor((Math.abs(r.x-START.x)+Math.abs(r.y-START.y))/24));}
+function levelHere(x,y){const r=MW.isCave(x,y)?MW.caveFromPoint(x,y).entrance||START:{x,y};return Math.max(2,Math.min(MWMonsters.MAX_LEVEL||250,MWMonsters.distLevel(Math.abs(r.x-START.x)+Math.abs(r.y-START.y))));}
 function interactChest(x,y,key){const spot=adjacentTo(x,y);if(!spot)return;move(spot.x,spot.y,{type:'chest',key,x2:x,y2:y})}
 function interactNpc(n){const spot=adjacentTo(n.x,n.y);if(!spot){say('Hier kommst du nicht hin.');return}move(spot.x,spot.y,{type:'npc',npc:n})}
 function enterHouse(b,quick=false){move(b.door.x,b.door.y,{type:'door',house:b,quick})}
