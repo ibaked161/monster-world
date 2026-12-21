@@ -1665,6 +1665,7 @@
 #monsterOverlay.t-dunkel .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-dunkel .fps-toggle{background:#0000000f}
 #monsterOverlay.t-dunkel .fps-toggle button.on{background:#67736b;color:#ffffff}
+#monsterOverlay.t-dunkel .nick-edit input{border:2px solid #abb3ab;background:#fffdf6;color:#202120}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1876,6 +1877,7 @@
 #monsterOverlay.t-nacht .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-nacht .fps-toggle{background:#0000000f}
 #monsterOverlay.t-nacht .fps-toggle button.on{background:#3f599b;color:#ffffff}
+#monsterOverlay.t-nacht .nick-edit input{border:2px solid #8fa1cf;background:#fffdf6;color:#191d28}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -2087,6 +2089,7 @@
 #monsterOverlay.t-sakura .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-sakura .fps-toggle{background:#0000000f}
 #monsterOverlay.t-sakura .fps-toggle button.on{background:#9b3f66;color:#ffffff}
+#monsterOverlay.t-sakura .nick-edit input{border:2px solid #cf8faa;background:#fffdf6;color:#29181f}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -2298,6 +2301,7 @@
 #monsterOverlay.t-ozean .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-ozean .fps-toggle{background:#0000000f}
 #monsterOverlay.t-ozean .fps-toggle button.on{background:#3f859b;color:#ffffff}
+#monsterOverlay.t-ozean .nick-edit input{border:2px solid #8fc0cf;background:#fffdf6;color:#182529}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2509,6 +2513,7 @@
 #monsterOverlay.t-retro .sell-card .buy button.confirm{background:#306230;color:#c8da8a}
 #monsterOverlay.t-retro .fps-toggle{background:#0f380f0f}
 #monsterOverlay.t-retro .fps-toggle button.on{background:#306230;color:#c8da8a}
+#monsterOverlay.t-retro .nick-edit input{border:2px solid #306230;background:#c8da8a;color:#0f380f}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2720,6 +2725,7 @@
 #monsterOverlay.t-lavendel .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-lavendel .fps-toggle{background:#0000000f}
 #monsterOverlay.t-lavendel .fps-toggle button.on{background:#673f9b;color:#ffffff}
+#monsterOverlay.t-lavendel .nick-edit input{border:2px solid #ab8fcf;background:#fffdf6;color:#201829}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2931,6 +2937,7 @@
 #monsterOverlay.t-sonne .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-sonne .fps-toggle{background:#0000000f}
 #monsterOverlay.t-sonne .fps-toggle button.on{background:#9b763f;color:#ffffff}
+#monsterOverlay.t-sonne .nick-edit input{border:2px solid #cfb58f;background:#fffdf6;color:#2a2217}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -3142,6 +3149,7 @@
 #monsterOverlay.t-minze .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-minze .fps-toggle{background:#0000000f}
 #monsterOverlay.t-minze .fps-toggle button.on{background:#3f9b7f;color:#ffffff}
+#monsterOverlay.t-minze .nick-edit input{border:2px solid #8fcfbc;background:#fffdf6;color:#182924}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -3353,6 +3361,7 @@
 #monsterOverlay.t-gold .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-gold .fps-toggle{background:#0000000f}
 #monsterOverlay.t-gold .fps-toggle button.on{background:#9b7c3f;color:#ffffff}
+#monsterOverlay.t-gold .nick-edit input{border:2px solid #cfb98f;background:#fffdf6;color:#2c2415}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3564,6 +3573,7 @@
 #monsterOverlay.t-aurora .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-aurora .fps-toggle{background:#0000000f}
 #monsterOverlay.t-aurora .fps-toggle button.on{background:#3f9b90;color:#ffffff}
+#monsterOverlay.t-aurora .nick-edit input{border:2px solid #8fcfc7;background:#fffdf6;color:#172a28}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3775,6 +3785,7 @@
 #monsterOverlay.t-cyber .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-cyber .fps-toggle{background:#0000000f}
 #monsterOverlay.t-cyber .fps-toggle button.on{background:#9b3f92;color:#ffffff}
+#monsterOverlay.t-cyber .nick-edit input{border:2px solid #cf8fc9;background:#fffdf6;color:#2d142b}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -3986,6 +3997,7 @@
 #monsterOverlay.t-smaragd .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-smaragd .fps-toggle{background:#0000000f}
 #monsterOverlay.t-smaragd .fps-toggle button.on{background:#3f9b5e;color:#ffffff}
+#monsterOverlay.t-smaragd .nick-edit input{border:2px solid #8fcfa5;background:#fffdf6;color:#172a1d}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -4197,6 +4209,7 @@
 #monsterOverlay.t-marmor .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-marmor .fps-toggle{background:#0000000f}
 #monsterOverlay.t-marmor .fps-toggle button.on{background:#686c72;color:#ffffff}
+#monsterOverlay.t-marmor .nick-edit input{border:2px solid #abaeb3;background:#fffdf6;color:#1f2022}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -4408,6 +4421,7 @@
 #monsterOverlay.t-amethyst .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-amethyst .fps-toggle{background:#0000000f}
 #monsterOverlay.t-amethyst .fps-toggle button.on{background:#783f9b;color:#ffffff}
+#monsterOverlay.t-amethyst .nick-edit input{border:2px solid #b78fcf;background:#fffdf6;color:#23172a}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -4619,6 +4633,7 @@
 #monsterOverlay.t-glut .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-glut .fps-toggle{background:#0000000f}
 #monsterOverlay.t-glut .fps-toggle button.on{background:#9b553f;color:#ffffff}
+#monsterOverlay.t-glut .nick-edit input{border:2px solid #cf9e8f;background:#fffdf6;color:#2c1b15}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -4830,3 +4845,4 @@
 #monsterOverlay.t-graphit .sell-card .buy button.confirm{background:#c9533a;color:#ffffff}
 #monsterOverlay.t-graphit .fps-toggle{background:#0000000f}
 #monsterOverlay.t-graphit .fps-toggle button.on{background:#6a6c70;color:#ffffff}
+#monsterOverlay.t-graphit .nick-edit input{border:2px solid #adafb1;background:#fffdf6;color:#202021}

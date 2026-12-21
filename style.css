@@ -648,3 +648,4 @@ button.nick-btn{display:inline-grid!important;place-items:center;width:24px!impo
 .rarity.common{background:#3a3a36;color:#dad7cc;border:1px solid #77756b}
 .stat-badges .rarity{font-size:9px;font-weight:750;line-height:1;padding:3px 7px;border-radius:8px;border-width:1px}
 .battle-stat .rarity{font-size:9px;line-height:1;padding:2px 6px}
+.beast-hero .rarity{font-size:11px;padding:3px 8px;border-radius:8px}
