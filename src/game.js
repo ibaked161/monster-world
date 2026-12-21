@@ -12,6 +12,8 @@ const WORLD_DETAIL=2;
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||false;
 const lifeTime=()=>reducedMotion?0:last;
 let footprints=[];
+let healerTravel=null;
+const TRAVEL_SWITCH=360,TRAVEL_REVEAL=410,TRAVEL_END=800;
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 MW.setVillageStages(frontierState().villages);
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
@@ -475,7 +477,7 @@ function drawFishing(){
  if(bite)bubble(bx,by-8,'!','#ffd84a');
 }
 fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
-setInterval(()=>{tickFishing();updateFishBtn();updateMountBtn();updateAutoBtn();eventTick();},120);
+setInterval(()=>{if(healerTravel)return;tickFishing();updateFishBtn();updateMountBtn();updateAutoBtn();eventTick();},120);
 function drawHero(){if(drawMounted())return;drawHeroSprite(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
@@ -1566,6 +1568,66 @@ function drawHomePlot(x0,y0,x1,y1,drawable){
   const im=(w.mon.shiny&&shinySprite(w.mon.species))||img;if(im&&(im.getContext||(im.complete&&im.naturalWidth))){ctx.save();ctx.translate(px,py-bob);ctx.scale(w.face,1);ctx.drawImage(im,-s/2,-s,s,s);ctx.restore();}}});}
 }
 function teleport(x,y){if(indoor?.room.kind==='dimension'){F.leave(MonsterUI.getState(),Date.now());MonsterUI.save();}hunter=null;footprints=[];indoor=null;if(mount==='fly')mount=null;trail=[];fishing=null;route=[];next=null;marker=null;pendingAction=null;hero.tx=x;hero.ty=y;hero.x=(x+.5)*TILE;hero.y=(y+.5)*TILE;hero.dir='up';save();updateLocation();checkVisit();follow()}
+/* A short, one-shot transition only for the healer's travel menu. The
+   position is committed while the world is fully covered, never mid-fade. */
+function startHealerTravel(x,y,label){
+ if(healerTravel)return;
+ stopAuto();
+ if(reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+  teleport(x,y);hero.dir='down';say('Du bist in '+label+' angekommen.');return;
+ }
+ route=[];next=null;marker=null;pendingAction=null;fishing=null;
+ if(indoor){indoor.route=[];indoor.next=null;indoor.action=null;}
+ healerTravel={x,y,label,start:performance.now(),arrived:false};
+ $('travelShield').hidden=false;
+}
+function arriveHealerTravel(){
+ const a=healerTravel;if(!a||a.arrived)return;
+ a.arrived=true;teleport(a.x,a.y);hero.dir='down';
+}
+function finishHealerTravel(){
+ if(!healerTravel)return;
+ arriveHealerTravel();const label=healerTravel.label;healerTravel=null;
+ $('travelShield').hidden=true;say('Du bist in '+label+' angekommen.');
+}
+function advanceHealerTravel(now){
+ if(!healerTravel)return;
+ const elapsed=now-healerTravel.start;
+ if(elapsed>=TRAVEL_SWITCH)arriveHealerTravel();
+ if(elapsed>=TRAVEL_END)finishHealerTravel();
+}
+function drawHealerTravel(now){
+ if(!healerTravel)return;
+ const elapsed=Math.max(0,now-healerTravel.start),depart=elapsed<TRAVEL_SWITCH;
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const cover=depart?ease(elapsed/TRAVEL_SWITCH):1-ease((elapsed-TRAVEL_REVEAL)/(TRAVEL_END-TRAVEL_REVEAL));
+ const q=depart?Math.min(1,elapsed/TRAVEL_SWITCH):Math.max(0,Math.min(1,(elapsed-TRAVEL_REVEAL)/(TRAVEL_END-TRAVEL_REVEAL)));
+ const power=Math.sin(q*Math.PI);
+ let x=hero.x-camera.x,y=hero.y-camera.y,k=1;
+ if(indoor){const {z,ox,oy}=indoorLayout();x=Math.round(ox)+indoor.px*z;y=Math.round(oy)+indoor.py*z;k=z;}
+ ctx.save();
+ // Fade through deep teal rather than a bright full-screen flash.
+ ctx.fillStyle='rgba(10,31,42,'+cover+')';ctx.fillRect(0,0,vw,vh);
+ if(power>.001){
+  const radius=(22+q*12)*k,g=ctx.createRadialGradient(x,y-8*k,0,x,y-8*k,radius);
+  g.addColorStop(0,'rgba(169,255,225,'+(.55*power)+')');g.addColorStop(.4,'rgba(65,218,191,'+(.3*power)+')');g.addColorStop(1,'rgba(45,180,185,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-radius,y-8*k-radius,radius*2,radius*2);
+  // A pair of softly expanding ground rings and rising pixel motes.
+  for(let j=0;j<2;j++){
+   const r=(8+q*17+j*4)*k;
+   ctx.strokeStyle='rgba(153,255,222,'+(power*(j===0?.85:.32))+')';ctx.lineWidth=k;
+   ctx.beginPath();ctx.ellipse(x,y-1*k,r,r*.34,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalAlpha=power;
+  for(let j=0;j<14;j++){
+   const phase=j*2.39996+q*2.7,r=(8+(j%4)*3+q*7)*k;
+   const px=x+Math.cos(phase)*r,py=y-(3+(j%5)*3+q*25)*k+Math.sin(phase)*r*.24;
+   const size=(j%4===0?2:1)*k;
+   rect(ctx,px,py,size,size,j%3===0?'#ecfff7':'#86f3d9');
+  }
+ }
+ ctx.restore();
+}
 function checkVisit(){const s=cell(hero.tx,hero.ty).settlement;const key=s?s.key:'';if(key===visitedKey)return;visitedKey=key;if(s){const first=MonsterUI.visit(s);say((first?'Neu entdeckt: ':'Willkommen in ')+s.label+'!'+(first&&!s.town?' · Im Handy unter Expedition kannst du das Dorf ausbauen.':''));}}
 function update(dt){
  updateHomeWalkers(dt);
@@ -1587,6 +1649,7 @@ function update(dt){
 /* Energiesparen: weniger Bilder pro Sekunde im Stillstand oder hinter Menüs – das Handy bleibt kühler */
 const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{const m=localStorage.getItem(PERF_KEY);return m==='60'?'60':'30';}catch{return '30';}})(),lastMoveAt=0,lastHX=0,lastHY=0,lastDraw=0,drawCount=0;
 function targetFps(now){
+ if(healerTravel)return perfMode==='30'?30:60;
  if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 12;
  if(hero.x!==lastHX||hero.y!==lastHY){lastHX=hero.x;lastHY=hero.y;lastMoveAt=now;}
  const moving=now-lastMoveAt<1500;
@@ -1595,10 +1658,10 @@ function targetFps(now){
 function frame(t){
  requestAnimationFrame(frame);
  if(t-lastDraw<1000/targetFps(t)-2)return;lastDraw=t;
- let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();drawCount++;
+ let dt=Math.min(.05,(t-last)/1000||0);last=t;advanceHealerTravel(t);if(!healerTravel)update(dt);draw();drawHealerTravel(t);drawCount++;
 }
 canvas.addEventListener('pointerdown',e=>{
- if(camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||(e.button!==0&&e.pointerType==='mouse'))return;
+ if(healerTravel||camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||(e.button!==0&&e.pointerType==='mouse'))return;
  // Unter der Aufgabenleiste (Home-Balken-Bereich) zählt ein Tippen nicht als Laufbefehl
  {const ft=document.querySelector?.('footer')?.getBoundingClientRect?.();if(ft&&ft.height&&e.clientY>ft.bottom)return;}
  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*vw/r.width,py=(e.clientY-r.top)*vh/r.height;
@@ -1627,8 +1690,8 @@ canvas.addEventListener('pointerdown',e=>{
  if(c.object==='chest'||below.object==='chest'){const cy=c.object==='chest'?ty:ty+1;interactChest(tx,cy,cell(tx,cy).chest);return}
  move(tx,ty);
 });
-$('home').addEventListener('click',()=>{if(MonsterUI.busy())return;if(indoor){const e=indoor.room.entities.find(e=>e.action==='exit');indoorMove(e.x,e.y,e);return}if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle (Leiter am Eingang).');return}const h=MW.nearestHeal(hero.tx,hero.ty);enterHouse(h,true);if(hero.tx!==h.door.x||hero.ty!==h.door.y)say('Auf zum nächsten Heilhaus!')});
-window.addEventListener('keydown',e=>{if(MonsterUI.busy()||window.MWHome?.isOpen?.())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();if(indoor){const p=indoor.next||indoor;const x=p.x+d[0],y=p.y+d[1],target=MWInteriors.hit(indoor.room,x,y,MonsterUI.getState().houseLoot||[]);indoorMove(x,y,target);return;}const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
+$('home').addEventListener('click',()=>{if(healerTravel||MonsterUI.busy())return;if(indoor){const e=indoor.room.entities.find(e=>e.action==='exit');indoorMove(e.x,e.y,e);return}if(MW.isCave(hero.tx,hero.ty)){say('Verlasse zuerst die Höhle (Leiter am Eingang).');return}const h=MW.nearestHeal(hero.tx,hero.ty);enterHouse(h,true);if(hero.tx!==h.door.x||hero.ty!==h.door.y)say('Auf zum nächsten Heilhaus!')});
+window.addEventListener('keydown',e=>{if(healerTravel){e.preventDefault();return;}if(MonsterUI.busy()||window.MWHome?.isOpen?.())return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();if(indoor){const p=indoor.next||indoor;const x=p.x+d[0],y=p.y+d[1],target=MWInteriors.hit(indoor.room,x,y,MonsterUI.getState().houseLoot||[]);indoorMove(x,y,target);return;}const p=next||{x:hero.tx,y:hero.ty};move(p.x+d[0],p.y+d[1])}});
 
 function mapColor(c,x,y){
  if(c.object==='house')return '#b5523f';if(c.object==='cave')return '#ff5fd2';if(c.object==='chest')return '#ffd24a';
@@ -1762,11 +1825,11 @@ function forecast(){
  return out;
 }
 window.Game={frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
-window.addEventListener('resize',resize);window.addEventListener('pagehide',save);
+window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{if(healerTravel)finishHealerTravel();save();});
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
  onEncounterEnd:(mon,outcome)=>{if(mon.riftSerial&&F.guardResult(MonsterUI.getState(),mon.riftSerial,mon.riftSlot,outcome)){refreshRiftRoom();MonsterUI.save();say('✨ Ein Dimensionswächter ist überwunden.');}cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
- teleport:(x,y,label)=>{teleport(x,y);hero.dir='down';say('Du bist in '+label+' angekommen.');},
+ teleport:startHealerTravel,
  weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>indoor?.room.label||region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
  say,

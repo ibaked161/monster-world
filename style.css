@@ -683,3 +683,6 @@ html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
 
 /* Ortsanzeige darf nicht unter den Karten-Knopf laufen */
 .location{max-width:calc(100% - 24px - 54px);overflow:hidden;white-space:nowrap}.location small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* Briefly block taps while the healer teleport covers the world canvas. */
+#travelShield{position:absolute;inset:0;z-index:100;touch-action:none;cursor:wait}

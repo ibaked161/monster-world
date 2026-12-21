@@ -11,7 +11,7 @@ sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/world-frontiers.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/interior-art.js','src/terrain-detail.js','src/collector-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};globalThis.testHealerTravel={advance:advanceHealerTravel,draw:drawHealerTravel,active:()=>!!healerTravel};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -383,6 +383,36 @@ assert.ok(sandbox.Game.growVillage(village.key));const grown=W.settlement(villag
 const grownBodo=grown.houses.find(b=>b.kind==='collector');H.teleport(grownBodo.door.x,grownBodo.door.y);H.enterHouse(grownBodo,false);assert.equal(H.get().room.kind,'collector');H.leaveInterior();
 assert.equal(JSON.parse(storedMonster).frontiers.villages[village.key],2);
 console.log('Expedition journal, HD rift drawing, persistent dimension room/one-time reward and actual village-to-city building integration passed.');
+// Travel from a real healer dialogue to a known distant healer. Test the
+// departure frame, fully covered map switch, arrival and reduced-motion path.
+const destHeal=grown.houses.find(b=>b.kind==='heal');
+H.teleport(destHeal.door.x,destHeal.door.y);H.enterHouse(destHeal,true);
+assert.ok(st.healers.some(h=>h.key===grown.key));click('close');H.leaveInterior();
+H.teleport(heal.door.x,heal.door.y);H.enterHouse(heal,true);
+click('travel');assert.ok(nodes.monsterContent.innerHTML.includes('data-action="goto"'));
+click('goto',grown.key);
+const tr=sandbox.testHealerTravel;
+assert.ok(tr.active());assert.equal(nodes.travelShield.hidden,false);
+assert.equal(H.get().room.kind,'heal');assert.equal(sandbox.Game.hero().x,heal.door.x);
+const savedAtDeparture=stored;
+drawCalls.length=0;tr.advance(180);tr.draw(180);
+assert.ok(drawCalls.includes('rgba(10,31,42,0.5)'),'departure veil is drawn');
+assert.ok(drawCalls.some(c=>c==='#86f3d9'),'teleport sparkles are drawn');
+assert.equal(stored,savedAtDeparture,'departure has not moved the saved position');
+tr.advance(360);tr.draw(360);
+assert.equal(H.get(),null);assert.equal(sandbox.Game.hero().x,destHeal.door.x);assert.equal(sandbox.Game.hero().y,destHeal.door.y);
+assert.equal(JSON.parse(stored).x,destHeal.door.x);assert.equal(JSON.parse(stored).y,destHeal.door.y);
+assert.ok(drawCalls.includes('rgba(10,31,42,1)'),'map swap is completely covered');
+tr.advance(600);assert.ok(tr.active());
+tr.advance(800);assert.equal(tr.active(),false);assert.equal(nodes.travelShield.hidden,true);
+assert.ok(nodes.toast.textContent.includes(grown.label));
+// Reduced motion and ordinary scene transitions must remain immediate.
+sandbox.matchMedia=()=>({matches:true});
+H.enterHouse(destHeal,true);click('travel');click('goto','home');
+assert.equal(tr.active(),false);assert.equal(H.get(),null);assert.equal(sandbox.Game.hero().x,heal.door.x);
+delete sandbox.matchMedia;
+H.teleport(destHeal.door.x,destHeal.door.y);assert.equal(tr.active(),false);
+console.log('Healer travel: dialogue, 800ms transition, covered map switch, save, input shield, arrival and reduced motion passed.');
 console.log('House integration smoke test passed');
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');
 })().catch(e=>{console.error(e);process.exit(1)});
