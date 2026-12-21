@@ -1733,14 +1733,14 @@ function snap(){
 $('camShutter').addEventListener('click',snap);
 $('camClose').addEventListener('click',()=>setCamera(false));
 $('camAlbum').addEventListener('click',()=>{setCamera(false);window.Phone?.open('cam');});
-// Radar: seltene Signale im Umkreis (Legendäre, Elite, Shinys, Nest-Alphas, Nester, Sternschnuppen, Gerüchte, Kopfgeld)
+// Radar: seltene Signale im Umkreis (Legendäre, Elite, Holos, Nest-Alphas, Nester, Sternschnuppen, Gerüchte, Kopfgeld)
 function radarScan(R=45){
  if(indoor||MW.isCave(hero.tx,hero.ty))return {cave:true,list:[]};
  const hx=hero.tx,hy=hero.ty,day=Math.floor(Date.now()/86400000),st=MonsterUI.getState(),out=[];
  const add=(kind,label,x,y,extra)=>{const d=Math.round(Math.hypot(x-hx,y-hy));if(d<=R)out.push({kind,label,x,y,d,dx:x-hx,dy:y-hy,dir:compass(x-hx,y-hy),...extra});};
  const list=MWMonsters.wilds(MW,hx-R,hy-R,hx+R,hy+R,{night:isNight(),weather:weatherAt(hx,hy),shinySeed:Math.floor(Date.now()/600000)%997,day});
  for(const m of list){if(cooldowns.has(m.key))continue;const sp=MWMonsters.SPECIES[m.species];
-  if(m.shiny)add('shiny','Schillerndes Weedmon',m.x,m.y,{species:m.species});
+  if(m.shiny)add('shiny','Holo-Weedmon',m.x,m.y,{species:m.species});
   else if(sp.legendary)add('legend','Legendäres Signal',m.x,m.y,{species:m.species});
   else if(sp.elite)add('elite','Seltenes Weedmon',m.x,m.y,{species:m.species});}
  for(const n of MWMonsters.nestsIn(MW,hx-R,hy-R,hx+R,hy+R,day))add('nest','Weedmon-Nest',n.x,n.y,{species:n.species});

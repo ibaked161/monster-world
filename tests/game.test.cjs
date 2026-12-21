@@ -350,13 +350,13 @@ const counter=H.get().room.entities.find(e=>e.type==='collector-counter');
 H.indoorMove(counter.x,counter.y,counter);for(let i=0;i<200;i++)H.updateIndoor(.05);
 assert.ok(nodes.monsterContent.innerHTML.includes('Sammler Bodo'));assert.ok(nodes.monsterContent.innerHTML.includes('🐾 Weedmon-Ankauf'));
 click('sellmon',String(favorite.id));assert.ok(st.reserve.includes(favorite));
-click('sellmon',String(offered.id));assert.ok(nodes.monsterContent.innerHTML.includes('schillerndes legendäres'));assert.equal(st.gold,oldGold);
+click('sellmon',String(offered.id));assert.ok(nodes.monsterContent.innerHTML.includes('legendäres Holo-Weedmon'));assert.equal(st.gold,oldGold);
 click('sellmon',String(offered.id));assert.ok(!st.reserve.includes(offered));assert.equal(st.gold,oldGold+price);
 assert.equal(st.collectorStock[0].species,soldSpecies);assert.equal(st.collectorStock[0].shiny,true);
 click('sellmon',String(offered.id));assert.equal(st.gold,oldGold+price);
 click('close');spriteDraws.length=0;tt.draw();assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/interior-hd/collector-v1.webp'));assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/npcs/collector-bodo.png'));
 const display=H.get().room.entities.find(e=>e.action==='exhibit');H.indoorMove(display.x,display.y,display);for(let i=0;i<200;i++)H.updateIndoor(.05);
-assert.ok(nodes.monsterContent.innerHTML.includes('Vitrine'));assert.ok(nodes.monsterContent.innerHTML.includes('Shiny'));
+assert.ok(nodes.monsterContent.innerHTML.includes('Vitrine'));assert.ok(nodes.monsterContent.innerHTML.includes('Holo'));
 click('close');const savedBodo=JSON.parse(stored);H.leaveInterior();H.teleport(shopBodo.door.x,shopBodo.door.y);H.restoreInterior(savedBodo.interior);assert.equal(H.get().room.kind,'collector');
 H.leaveInterior();console.log('Bodo shop, exclusive sale route, collectible displays and room restore passed.');
 // Integrated mobile journal, dimension portal, actual realm rendering/exit

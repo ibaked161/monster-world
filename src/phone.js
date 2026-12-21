@@ -176,7 +176,7 @@ function dexApp(){
   const id=detail,sp=M.SPECIES[id],i=M.ORDER.indexOf(id)+1;
   if(!known(id))return bar('#'+String(i).padStart(2,'0')+' ???')+'<div class="beast-unknown">?</div><p class="app-note">Über dieses Weedmon weißt du noch nichts. Kämpfe gegen es oder fange es, um Infos freizuschalten.</p>';
   const hab=habitats(id),evo=sp.evolve,from=sp.from;
-  return bar('#'+String(i).padStart(2,'0')+' '+esc(sp.name))+'<div class="beast-hero"><img '+MWMonsterArt.attrs(id,true)+' alt="'+esc(sp.name)+'">'+(s.shinies.includes(id)?'<img class="shiny" '+MWMonsterArt.attrs(id,true)+' alt="Schillernd">':'')+'<div>'+badge(sp.type)+MonsterUI.rarity(id)+(s.shinies.includes(id)?'<span class="owned shiny-owned">✦ schillernd gefangen</span>':'')+(s.caught.includes(id)?'<span class="owned">◆ gefangen</span>':'<span class="owned faint">nur gesehen</span>')+'</div></div>'+
+  return bar('#'+String(i).padStart(2,'0')+' '+esc(sp.name))+'<div class="beast-hero"><img '+MWMonsterArt.attrs(id,true)+' alt="'+esc(sp.name)+'">'+(s.shinies.includes(id)?'<img class="shiny" '+MWMonsterArt.attrs(id,true)+' alt="Holo">':'')+'<div>'+badge(sp.type)+MonsterUI.rarity(id)+(s.shinies.includes(id)?'<span class="owned shiny-owned">✦ als Holo gefangen</span>':'')+(s.caught.includes(id)?'<span class="owned">◆ gefangen</span>':'<span class="owned faint">nur gesehen</span>')+'</div></div>'+
   '<p class="beast-text">'+esc(sp.dex||'')+'</p>'+evoChain(id)+
   '<div class="beast-counts"><div><strong>'+(s.fought[id]||0)+'</strong><small>bekämpft</small></div><div><strong>'+(s.defeated[id]||0)+'</strong><small>besiegt</small></div><div><strong>'+(s.caughtBy[id]||0)+'</strong><small>gefangen</small></div></div>'+
   '<h3 class="app-h">Werte</h3>'+statBar('KP',sp.hp)+statBar('Angriff',sp.attack)+statBar('Verteidigung',sp.defense)+
@@ -440,13 +440,13 @@ function statsApp(){
  const monCard=(mon,label,extra)=>mon?'<div class="st-mon"><img '+MWMonsterArt.attrs(mon.species)+' alt=""'+(mon.shiny?' class="shiny"':'')+'><div><small>'+label+'</small><strong>'+(mon.shiny?'✦ ':'')+esc(mon.nick||M.monName(mon))+'</strong><small>'+extra+'</small></div></div>':'';
  return bar('Statistik')
   +'<div class="st-grid">'+tile('⏱️','Spielzeit',(h?h+' Std ':'')+m+' Min')+tile('👣','Gelaufen',(s.stats.steps>=1000?(s.stats.steps/1000).toFixed(1).replace('.',',')+' km':s.stats.steps+' m'))+tile('⚔️','Siege',s.wins)+tile('🎯','Gefangen',s.stats.catches)
-  +tile('📖','Arten',s.caught.length+'/'+M.ORDER.length)+tile('✦','Shiny-Arten',s.shinies.length)+tile('🏅','Orden',s.badges.length)+tile('🧢','Trainer besiegt',s.stats.trainers)
+  +tile('📖','Arten',s.caught.length+'/'+M.ORDER.length)+tile('✦','Holo-Arten',s.shinies.length)+tile('🏅','Orden',s.badges.length)+tile('🧢','Trainer besiegt',s.stats.trainers)
   +tile('🎣','Geangelt',s.stats.fished)+tile('✨','Entwickelt',s.stats.evolutions)+tile('🥚','Geschlüpft',s.stats.eggs)+tile('📋','Aufträge',s.stats.mquests+s.stats.sidequests)
   +tile('🧺','Ernten',s.stats.harvests)+tile('💰','Kopfgelder',s.stats.bounties)+tile('🔁','Getauscht',s.stats.trades)+tile('📅','Beste Serie',(s.daily.best||0)+' Tage')+'</div>'
   +'<h3 class="app-h">Lieblinge</h3>'+monCard(fav,'💚 Lieblings-Weedmon','Freundschaft '+'♥'.repeat(M.friendTier?M.friendTier(fav):0)+' · Lv '+(fav?.level||0))+monCard(top,'💪 Stärkstes Weedmon','Level '+(top?.level||0))
   +'<h3 class="app-h">Fänge nach Typ</h3>'+(types.length?'<div class="st-bars">'+types.map(([t,n])=>'<div class="st-bar"><span>'+esc(t)+'</span><i style="width:'+Math.max(4,Math.round(n/max*100))+'%;background:'+(TYPE_COLORS[t]||'#888')+'"></i><b>'+n+'</b></div>').join('')+'</div>':'<p class="app-note">Noch keine Fänge.</p>');
 }
-const RADAR_KIND={rift:['🌀','Dimensionstor','#9df4ff'],hunter:['⚠','Kopfgeldjäger','#ed5964'],legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Shiny','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c'],secret:['🗝️','Versteckte Truhe','#8fe0c0']};
+const RADAR_KIND={rift:['🌀','Dimensionstor','#9df4ff'],hunter:['⚠','Kopfgeldjäger','#ed5964'],legend:['🌟','Legendär','#ffd36a'],shiny:['✨','Holo','#ffe680'],elite:['💎','Selten','#c8a9ff'],nest:['🪺','Nest','#d9a66a'],meteor:['☄️','Sternschnuppe','#9fc3ff'],rumor:['⭐','Gerücht','#ffd36a'],bounty:['💰','Kopfgeld','#ff8a5c'],secret:['🗝️','Versteckte Truhe','#8fe0c0']};
 function radarApp(){
  const scan=window.Game?.radarScan?.();if(!scan)return bar('Radar')+'<p class="app-note">Radar nicht verfügbar.</p>';
  if(scan.cave)return bar('Radar')+'<p class="app-note">📡 Kein Signal – in Höhlen und Häusern funktioniert das Radar nicht.</p>';

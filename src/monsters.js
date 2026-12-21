@@ -803,7 +803,7 @@ const ACH=[
  ['catch','🎯','Fänger','Weedmons gefangen',s=>s.stats.catches,[1,10,50,100,250]],
  ['fight','⚔️','Kämpfer','Kämpfe bestritten',s=>Object.values(s.fought).reduce((a,b)=>a+b,0),[10,100,500,1000]],
  ['species','📖','Sammler','verschiedene Arten gefangen',s=>s.caught.length,[10,20,49,100,149,250,400,500,649,1000,1500,2000,2475,2750,CATCHABLE]],
- ['shiny','✦','Glitzerjäger','schillernde Arten gefangen',s=>s.shinies.length,[1,5]],
+ ['shiny','✦','Glitzerjäger','Holo-Arten gefangen',s=>s.shinies.length,[1,5]],
  ['badge','🏅','Ordenträger','verschiedene Typ-Orden',s=>new Set(s.badges.map(b=>b.type)).size,[1,4,8]],
  ['arenas','🏟️','Arena-Sammler','Arena-Orden insgesamt',s=>new Set(s.badges.map(b=>b.key)).size,[12,25,50,100,250,500,1000]],
  ['photo','📷','Profi-Fotograf','Fotoaufträge erledigt',s=>s.stats.photojobs||0,[1,10,30]],
@@ -1234,7 +1234,7 @@ const SPAWN_POOLS=Object.fromEntries(Object.entries(POOLS).map(([area,ids])=>[ar
  elite:ids.filter(id=>SPECIES[id].elite),
  legendary:ids.filter(id=>SPECIES[id].legendary)
 }]));
-/* Weedmon-Nester: jeden Tag liegen in manchen 120er-Regionen Nester mit einer Gruppe derselben Art (Shiny-Chance 4 % statt 1 %) */
+/* Weedmon-Nester: jeden Tag liegen in manchen 120er-Regionen Nester mit einer Gruppe derselben Art (Holo-Chance 4 % statt 1 %) */
 const NEST_REGION=120;
 function nestsIn(world,x0,y0,x1,y1,day){
  const out=[];
