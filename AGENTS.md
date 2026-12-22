@@ -12,3 +12,7 @@
 
 - Seltene Farbvarianten heißen im Spiel **Holo / Holos** (nicht Shiny oder schillernd). Im Code bleibt das Feld `shiny`.
 - Monster heißen im Spiel **Weedmons** (kurz Mons).
+
+## Neue Arten und Tauschen
+
+- Jede neue Art muss auch in der Supabase-Tabelle `public.mw_species` stehen, sonst lehnt der Server Tausch-Angebote mit „Ungültiges Monster“ ab. Eine SQL-Datei unter `supabase/` anzulegen reicht nicht: sie muss auch ausgeführt werden.
