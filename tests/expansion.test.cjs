@@ -4,10 +4,10 @@ const fs=require('node:fs');
 const M=require('../src/monsters.js');
 const world=require('../src/world.js');
 const old=M.ORDER.slice(0,50), added=M.ORDER.slice(50,150);
-assert.equal(M.ORDER.length,3243);
-assert.equal(Object.keys(M.SPECIES).length,3243);
-assert.equal(new Set(M.ORDER).size,3243);
-assert.equal(M.CATCHABLE,3242);
+assert.equal(M.ORDER.length,3244);
+assert.equal(Object.keys(M.SPECIES).length,3244);
+assert.equal(new Set(M.ORDER).size,3244);
+assert.equal(M.CATCHABLE,3243);
 assert.equal(added.filter(id=>M.SPECIES[id].evolve).length,70);
 assert.equal(added.filter(id=>M.SPECIES[id].from).length,30);
 assert.equal(added.filter(id=>M.SPECIES[id].rare).length,10);
@@ -39,5 +39,6 @@ assert.deepEqual(migrated.team.map(m=>m.species),[old[0],added[0]]);
 assert.ok(M.wilds(world,-400,-400,400,400,{}).some(m=>added.includes(m.species)));
 assert.ok(M.wilds(world,-400,-400,400,400,{night:true}).some(m=>M.NIGHT.includes(m.species)));
 console.log('Original 150 species, 100 original new sprites, 70 current evolution links, reachable spawn/fish/night pools and save compatibility OK');
+
 
 

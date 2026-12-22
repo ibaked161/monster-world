@@ -10,6 +10,7 @@ let adventureSite=null,adventureMsg='',labPos=0;
 const APPS=[
  {id:'adventure',name:'Handwerk',icon:'🛠️',color:'#647f4e'},
  {id:'frontiers',name:'Expedition',icon:'🌀',color:'#6650a3'},
+ {id:'legends',name:'Horizont',icon:'🧭',color:'#426b78'},
  {id:'map',name:'Karte',icon:'🗺️',color:'#3f8f6a'},
  {id:'dex',name:'Bestiarium',icon:'📖',color:'#a0522d'},
  {id:'msg',name:'Nachrichten',icon:'💬',color:'#3f74b5'},
@@ -31,7 +32,7 @@ const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));retur
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
 function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
-function close(){editMode=false;openFolder=null;overlay.hidden=true;Game.updateLocation();}
+function close(){fusionPick=null;editMode=false;openFolder=null;overlay.hidden=true;Game.updateLocation();}
 /* ---------- Einstellungen: Design + Cloud ---------- */
 const THEMES=[
  {id:'hell',name:'Hell',text:'Standard',sw:['#f4f1ea','#2f6b55','#1d2420']},
@@ -359,6 +360,43 @@ function frontiersApp(){
  if(grown.length)html+='<h3 class="app-h">Deine Siedlungen</h3><div class="place-list">'+grown.map(([key,n])=>{const [ci,cj]=key.slice(1).split(',').map(Number),town=MW.settlement(ci,cj);if(!town)return '';return '<div class="place"><div><strong>'+esc(town.name)+'</strong><small>'+esc(F.VILLAGE_STAGES[n].name)+'</small></div><button data-p="setwp" data-x="'+town.x+'" data-y="'+town.y+'" data-label="'+esc(town.label)+'">Ziel</button></div>';}).join('')+'</div>';
  return html;
 }
+let fusionPick=null;
+function legendsApp(){
+ const L=MWLegends,s=S(),f=L.state(s),here=Game.expeditionHere(),h=Game.hero(),t=Date.now();
+ const button=(act,id,label,disabled=false)=>'<button class="wide-app" data-p="'+act+'" data-id="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ const card=(title,body)=>'<section class="frontier-card"><strong>'+title+'</strong>'+body+'</section>';
+ const point=(p,label)=>'<button class="wide-app" data-p="setwp" data-x="'+p.x+'" data-y="'+p.y+'" data-label="'+esc(label)+'">🧭 Als Ziel setzen</button>';
+ let html=bar('Horizont')+'<section class="frontier-hero"><strong>Jenseits des Horizonts</strong><small>'+f.completed+' Entdeckungen · '+f.legendCount+' Legenden · '+f.defenses+' Titelverteidigungen</small></section>';
+ const desc={cave:'Begehbare Höhle mit täglich wechselndem Labyrinth und Wächter.',island:'Schwebende Insel, deren Ankerpunkt sich jeden Spieltag verändert.',kingdom:'Verborgenes Reich mit Königin, Händler und Heilung.',legend:'Ein seltenes legendäres Weedmon wartet auf seinen Entdecker.'};
+ const need={cave:'Gewinne zuerst einen Kampf.',island:'Kaufe zuerst die Himmelswind.',kingdom:'Sammle zwei Hinweise von verschiedenen Dorfbewohnern ('+f.clues+'/2).',legend:'Gewinne drei Kämpfe und sprich mit Dorfbewohnern.'};
+ for(const k of L.KINDS){
+  const p=L.active(s,k,t),complete=p&&f.cleared[k]===(k==='cave'?L.tick(t):p.epoch);let body='<p>'+desc[k]+'</p>';
+  if(!L.unlocked(s,k))body+='<small>🔒 '+need[k]+'</small>';
+  else if(p){body+='<small>'+Math.round(Math.hypot(p.x-h.x,p.y-h.y))+' m · '+(complete?'✓ Entdeckt':k==='legend'?esc(M.SPECIES[p.species].name)+' · Lv. '+p.level:'Wächter Lv. '+p.level)+'</small>';if(!complete||k!=='legend')body+=point(p,L.LABEL[k]);}
+  else if(k==='legend'&&!f.sites.legend)body+='<small>Sprich mit Dorfbewohnern, nachdem du beide Auralis-Hinweise hast.</small>';
+  else body+=button('expfind',k,'Signal suchen',!!here||h.cave);
+  html+=card(({island:'☁️',cave:'💎',kingdom:'🏰',legend:'✦'})[k]+' '+L.LABEL[k],body);
+ }
+ const n=f.ship+1,shipName=['Nicht im Besitz','Himmelswind','Himmelswind · Sanitätskabine','Himmelswind · Navigationsdeck'];
+ let ship='<p>'+shipName[f.ship]+'</p>';
+ if(n<=3)ship+='<small>'+['','Kauf ab 4 Orden','Bett und Heilung','Reisen zu bekannten Heilern'][n]+' · '+L.SHIP_COST[n]+' Taler</small>'+button('shipupgrade','',n===1?'Luftschiff kaufen':'Ausbauen',s.badges.length<4||s.gold<L.SHIP_COST[n]||(n>1&&here!=='ship'));
+ if(f.ship&&here!=='ship')ship+=button('shipboard','','An Bord gehen',!!here||h.cave);
+ if(here==='ship'&&L.active(s,'island'))ship+=button('shipisland','','Zur Wandelinsel fliegen');
+ if(here==='ship'&&f.ship>=3)ship+='<h3 class="app-h">Reiseziele</h3>'+s.healers.map(x=>button('shiptravel',x.key,esc(x.label))).join('');
+ html+=card('🛩 Eigenes Luftschiff',ship);
+ let rivals=f.nemeses.length?'<p>Erneut herausfordern, sobald sie ihr Training beendet haben.</p>':'<p>Besiegte Straßentrainer merken sich die Niederlage und trainieren weiter.</p>';
+ for(const r of [...f.nemeses].reverse().slice(0,8)){rivals+='<div class="place"><div><strong>'+esc(r.leader)+'</strong><small>Rivalenrang '+r.rank+' · '+(r.next<=t?'Bereit':Math.ceil((r.next-t)/60000)+' Min. Training')+'</small></div>'+point(r,'Rivale '+r.leader)+'</div>';}
+ html+=card('⚔️ Nemesis-System',rivals);
+ const ready=L.championTrainer(s,M,t);
+ const pairA=L.fusionCandidates(s,'hainfenn'),pairB=L.fusionCandidates(s,'glutdrak');
+ const options=(xs)=>xs.map(m=>'<option value="'+m.id+'">'+esc(M.monName(m))+' · Lv. '+m.level+' (#'+m.id+')</option>').join('');
+ let fusion='<div class="trade-mon"><img '+MWMonsterArt.attrs('gluthain',true)+' alt="Gluthain"><div><strong>Gluthain</strong><small>Feuer · Natur-Attacke · HD</small></div></div><p>Hainfenn + Glutdrak, beide mindestens Lv. 15. 2 Orden · 500 Taler. Keine Holos, Favoriten oder Gartenbewohner.</p>';
+ if(fusionPick){const a=pairA.find(m=>m.id===fusionPick.a),b=pairB.find(m=>m.id===fusionPick.b);if(a&&b){fusion+='<p class="app-note warn">Diese Fusion ist dauerhaft. '+esc(M.monName(a))+' und '+esc(M.monName(b))+' werden durch ein Gluthain ersetzt. Möchtest du das wirklich?</p>'+button('fuseconfirm','','Dauerhaft fusionieren')+button('fusecancel','','Abbrechen');}else fusionPick=null;}
+ if(!fusionPick){if(pairA.length&&pairB.length){fusion+='<label>Hainfenn <select id="fuseA">'+options(pairA)+'</select></label><label>Glutdrak <select id="fuseB">'+options(pairB)+'</select></label>'+button('fuseprepare','','Fusion vorbereiten',s.badges.length<2||s.gold<L.FUSION_COST);}else fusion+='<small>Dir fehlen passende Weedmons.</small>';}
+ html+=card('🧬 Fusion',fusion);
+ html+=card('🏆 Liga-Champion','<p>'+(f.champion?'Du bist Champion · '+f.defenses+' Titelverteidigungen':'Erringe den Titel nach 12 verschiedenen Orden.')+'</p><small>'+(ready?esc(ready.leader)+' · '+ready.team.length+' Weedmons':s.badges.length<12?s.badges.length+'/12 Orden':'Nächste Herausforderung in '+Math.ceil(Math.max(0,f.championNext-t)/60000)+' Min.')+'</small>'+button('championfight','',f.champion?'Titel verteidigen':'Liga herausfordern',!ready));
+ return html;
+}
 function adventureApp(){
  const A=MWAdventure,S0=S(),s=S0.adventure,p=adventureSite;
  const cost=c=>Object.entries(c).map(([k,v])=>v+'× '+A.MATERIALS[k]).join(' · ');
@@ -482,7 +520,7 @@ function render(){
  $('phoneTime').textContent=clock();
  screenEl.className='phone-screen app-'+app;
  if(screenEl.style)screenEl.style.background=app==='home'?wall().bg:'';
- screenEl.innerHTML=app==='frontiers'?frontiersApp():app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='daily'?dailyApp():app==='stats'?statsApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
+ screenEl.innerHTML=app==='legends'?legendsApp():app==='frontiers'?frontiersApp():app==='adventure'?adventureApp():app==='skins'?skinsApp():app==='items'?itemsApp():app==='cam'?camApp():app==='ach'?achApp():app==='trade'?tradeApp():app==='cloud'?cloudApp():app==='settings'?settingsApp():app==='badge'?badgeApp():app==='map'?mapApp():app==='dex'?dexApp():app==='msg'?msgApp():app==='rank'?rankApp():app==='daily'?dailyApp():app==='stats'?statsApp():app==='radar'?radarApp():app==='weather'?weatherApp():home();
  if(app==='map'){const cv=$('phoneMap');Game.renderMap(cv,zoom);cv.addEventListener('pointerdown',pickOnMap);}
  screenEl.scrollTop=restoreScroll??0;restoreScroll=null;updateBadge();
 }
@@ -555,6 +593,17 @@ overlay.addEventListener('click',e=>{
  if(b.dataset.beast){listScroll=screenEl.scrollTop;detail=b.dataset.beast;render();return;}
  if(b.dataset.chat){listScroll=screenEl.scrollTop;detail='chat:'+b.dataset.chat;render();screenEl.scrollTop=screenEl.scrollHeight;return;}
  if(b.dataset.rank){rankTab=b.dataset.rank;render();loadRank();return;}
+ if(app==='legends'){
+  if(p==='fuseprepare'){fusionPick={a:Number($('fuseA').value),b:Number($('fuseB').value)};render();return;}
+  if(p==='fusecancel'){fusionPick=null;render();return;}
+  if(p==='fuseconfirm'){const mon=fusionPick&&MWLegends.fuse(S(),fusionPick.a,fusionPick.b,M);fusionPick=null;if(mon){MonsterUI.save();close();return;}render();return;}
+  if(p==='expfind'){Game.expeditionSurvey(b.dataset.id);render();return;}
+  if(p==='shipupgrade'){if(MWLegends.state(S()).ship===0||Game.expeditionHere()==='ship'){if(MWLegends.upgrade(S())){MonsterUI.save();if(Game.expeditionHere()==='ship'){close();Game.refreshShip();return;}}}render();return;}
+  if(p==='shipboard'){close();Game.enterShip();return;}
+  if(p==='shipisland'){close();Game.shipIsland();return;}
+  if(p==='shiptravel'){close();Game.shipTravel(b.dataset.id);return;}
+  if(p==='championfight'){const tr=MWLegends.championTrainer(S(),M);if(tr){close();MonsterUI.challenge(tr);}return;}
+ }
  if(p==='villagegrow'&&app==='frontiers'){Game.growVillage(b.dataset.key);render();return;}
  if(p==='adv'&&app==='adventure'){adventureAction(b.dataset.id);return;}
  if(p==='rankrefresh'){loadRank(true);return;}
@@ -609,5 +658,6 @@ $('mapShortcut')?.addEventListener('click',e=>{e.stopPropagation();if(window.Mon
 window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
+
 
 

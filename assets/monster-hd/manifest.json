@@ -1,5 +1,5 @@
 {
-  "revision": 17,
+  "revision": 18,
   "cellSize": 192,
   "columns": 5,
   "rows": 5,
@@ -2838,7 +2838,8 @@
     "riffhairoyal",
     "narwalkoenig",
     "sternenmantarochen",
-    "azurkalmar"
+    "azurkalmar",
+    "gluthain"
   ],
   "batches": [
     {
@@ -2925,10 +2926,15 @@
       "startSheet": 113,
       "offset": 2731,
       "count": 100
+    },
+    {
+      "startSheet": 117,
+      "offset": 2831,
+      "count": 1
     }
   ],
   "restoredCount": 2021,
-  "newArtCount": 177,
+  "newArtCount": 178,
   "legacyPendingIds": [
     "mx1406",
     "mx1410",

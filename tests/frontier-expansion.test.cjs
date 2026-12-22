@@ -6,8 +6,8 @@ assert.equal(ids.length,500);
 const artRevision=JSON.parse(fs.readFileSync('assets/monster-atlases/frontier-art.json','utf8'));
 assert.equal(artRevision.count,ids.length);assert.equal(artRevision.revision,2);assert.deepEqual(artRevision.atlases,[28,29,30,31,32]);
 assert.deepEqual(M.ORDER.slice(2476,2976),ids);
-assert.equal(M.ORDER.length,3243);assert.equal(M.CATCHABLE,3242);
-assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3243);
+assert.equal(M.ORDER.length,3244);assert.equal(M.CATCHABLE,3243);
+assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3244);
 assert.equal(ids.filter(id=>frontier[id].from).length,100);
 assert.equal(ids.filter(id=>frontier[id].legendary).length,20);
 assert.equal(ids.filter(id=>frontier[id].elite).length,40);
@@ -46,3 +46,4 @@ for(const area of Object.keys(M.POOLS)){
 }
 assert.equal(found.size,500,'Every new species must occur in the sampled biomes');
 console.log('500 new unique transparent sprites; 50 evolution families; all new species spawn, battle and save compatibility OK');
+

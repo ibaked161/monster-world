@@ -336,6 +336,8 @@ function talk(arg){
   const prof={farmer:['Die Felder machen viel Arbeit, aber die Beeren hier schmecken den Weedmons.','Bei Regen wächst alles doppelt so schnell. Nur ich werde nass.'],angler:['Pssst … sie beißen gerade! Am Wasser findest du mit einer Angel ganz besondere Weedmons.','Morgens im Nebel fängt man die schönsten Fische.'],child:['Fang mich doch! Hihi!','Wenn ich groß bin, werde ich auch Trainer!'],social:['Ich war gerade beim Nachbarn auf einen Plausch.','Habt ihr schon gehört? Auf den Straßen ziehen Händlerkarren von Dorf zu Dorf!']}[npc.prof]||[];
   const extra=prof.length&&talkCount%2?prof[(npc.seed+talkCount)%prof.length]:(npc.home?.ci!==undefined&&npc.seed%3===0?caveHint(npc):line);
   if(offerQuest(npc,npc.seed||0,greet+' Du siehst aus, als könntest du mir helfen!'))return;
+  const legendHint=Game.legendHint(npc);
+  if(legendHint){dialog(npc,greet+' '+esc(legendHint),[['close','Danke für den Hinweis!',true]]);return;}
   if(offerRumor(npc,greet))return;
   dialog(npc,greet+' '+extra,[['close',h<11?'Dir auch einen schönen Tag!':h>=17?'Schönen Abend!':'Danke!',true]]);
  }
@@ -534,12 +536,15 @@ function challenge(tr){
  if(tr.kind==='traveler'){talking=tr;dialog(tr,TRAVELER_LINES[(tr.seed+(talkCount++))%TRAVELER_LINES.length](tr.route),[['close','Gute Reise!',true]]);return;}
  if(tr.kind==='cart'){talking=tr;renderShop('Willkommen an meinem Karren! Ich ziehe von Dorf zu Dorf – heute unterwegs von '+esc(tr.route.from)+' nach '+esc(tr.route.to)+'.',tr,null);return;}
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
- const npc=trainerNpc(tr),beaten=state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
+ if(tr.kind==='road'&&state.beaten.includes(tr.key)){const rematch=MWLegends.rematch(state,tr,M);if(rematch)tr=rematch;}
+ const npc=trainerNpc(tr),beaten=!['nemesis','champion'].includes(tr.kind)&&state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
  if(tr.kind==='hunter'){dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team.at(-1).level:'')+'</span>',[['trainerfight','⚔ Herausforderung annehmen',true],['hunterescape','Entkommen']]);return;}
  if(beaten){dialog(npc,tr.kind==='road'?'Du warst echt stark! Ich trainiere weiter, dann sehen wir uns wieder.':'Grrr … Das wirst du noch bereuen!',[['close','Bis dann!',true]]);return;}
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
+ if(outcome==='defeat'&&battle.trainer?.kind==='nemesis')MWLegends.rematchResult(state,battle.trainer,'loss');
+ if(outcome==='defeat'&&battle.trainer?.kind==='champion'){const was=MWLegends.state(state).champion;MWLegends.championResult(state,'loss');message+='<span class="reward">'+(was?'Der Champion-Titel ist verloren. Du kannst ihn zurückerobern!':'Trainiere weiter und fordere die Liga erneut heraus.')+'</span>';}
  if(battle.trainer?.kind==='hunter'&&outcome==='defeat'){MWFrontiers.hunterResult(state,'loss');message+='<span class="reward">Der Kopfgeldjäger zieht sich zurück. Die Gilde lässt dich vorerst in Ruhe.</span>';}
  if(outcome==='defeat'&&battle.trainer?.kind==='rival'){M.rivalLost(state);rivalSpot=null;message+='<span class="reward">'+esc(battle.trainer.leader)+': „'+esc(battle.trainer.lose)+'“</span>';}
  if(battle.wild?.rumorKey&&(outcome==='win'||outcome==='capture')){M.rumorDone(state,battle.wild.rumorKey);if(state.waypoint&&state.waypoint.x===battle.wild.x&&state.waypoint.y===battle.wild.y)state.waypoint=null;}
@@ -585,10 +590,17 @@ function enemyDown(log){
   later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},1080);
   return;
  }
+ if(tr?.kind==='nemesis'||tr?.kind==='champion'){
+  state.gold=Math.min(999999,state.gold+tr.reward);
+  if(tr.kind==='nemesis'){MWLegends.rematchResult(state,tr,'win');text+='<span class="reward">⚔ Rivale besiegt! Er wird weiter trainieren. +'+tr.reward+' Taler</span>';}
+  else {const defending=MWLegends.state(state).champion;MWLegends.championResult(state,'win');text+='<span class="reward">🏆 '+(defending?'Titel verteidigt!':'Du bist Liga-Champion!')+' +'+tr.reward+' Taler</span>';}
+  later(()=>battle&&finish('trainer',text),1050);return;
+ }
  if(tr?.kind==='hunter'){
   state.gold+=tr.reward;MWFrontiers.hunterResult(state,'win');text+='<span class="reward">🏅 Kopfgeldjäger besiegt! +'+tr.reward+' Taler · Dein Ruf steigt.</span>';later(()=>battle&&finish('trainer',text),1050);return;
  }
  if(tr&&tr.kind!=='arena'){
+  if(tr.kind==='road')MWLegends.remember(state,tr);
   state.gold+=tr.reward;if(!state.beaten.includes(tr.key))state.beaten.push(tr.key);
   if(tr.kind==='rival'){const r=M.rivalBeaten(state,tr);rivalSpot=null;state.beaten=state.beaten.filter(k=>!k.startsWith('rival'));text+='<span class="reward">'+esc(tr.leader)+': „'+esc(tr.win)+'“ +'+tr.reward+' Taler'+(r?.final?' · 10× Sternbonbon'+(r.egg?' · 🥚 seltenes Ei':''):'')+'</span>';later(()=>battle&&finish('trainer',text),1050);return;}
   const statKey={road:'trainers',grunt:'grunts',commander:'commander',morgrim:'morgrim'}[tr.kind];state.stats[statKey]=(state.stats[statKey]||0)+1;
@@ -900,8 +912,9 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={openShipBox:()=>{boxSel=null;boxConfirm=false;renderBox();},rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
+
 
 
 

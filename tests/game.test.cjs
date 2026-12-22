@@ -8,10 +8,10 @@ function element(){return {hidden:true,innerHTML:'',textContent:'',width:0,heigh
 let raf,stored,storedMonster,storedHouseArt;
 const MonsterUIref={};const sandbox={fetch:()=>Promise.reject(new Error('offline')),crypto:require('node:crypto').webcrypto,document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{addEventListener:noop},requestAnimationFrame:f=>raf=f,localStorage:{getItem:k=>k==='mw-house-art-v1'?storedHouseArt||null:null,setItem:(k,v)=>{if(k==='mw-house-art-v1')storedHouseArt=v;if(k==='mw-v1')stored=v;if(k==='mw-monsters-v1')storedMonster=v}},Image:function(){this.complete=true;this.naturalWidth=64;Object.defineProperty(this,'src',{get:()=>this._src,set:v=>{this._src=v;if(v.includes('/terrain/terrain-v1.webp'))this.naturalWidth=1280;if(v.includes('/terrain-detail/'))this.naturalWidth=v.includes('materials-v1.webp')?1152:768;if(v.includes('/frontiers/'))this.naturalWidth=576;if(v.includes('/world-hd/'))this.naturalWidth=768;if(v.includes('/interior-hd/'))this.naturalWidth=v.includes('materials-v1.webp')?1024:v.includes('collector-v1.webp')?512:768;if(v.includes('/houses/collector-v1.webp'))this.naturalWidth=256;if(v.includes('/trees/trees-v1.webp'))this.naturalWidth=768;if(v.includes('/houses/houses-v1.webp'))this.naturalWidth=768;if(v.includes('/home/garden-v1.webp'))this.naturalWidth=512;if(v.includes('/monster-atlases/'))this.naturalWidth=960;if(v.includes('/monster-hd/')){this.complete=false;this.naturalWidth=this.naturalHeight=0;}if(v.includes('/heroes/'))this.naturalWidth=120;if(v.includes('/npcs/'))this.naturalWidth=40;}});loadedImages.push(this)},setInterval:noop,performance:{now:()=>0},navigator:{},setTimeout:noop,clearTimeout:noop,console};
 sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
-for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/world-frontiers.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/interior-art.js','src/terrain-detail.js','src/collector-art.js','src/game.js','src/phone.js']){
+for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/world-frontiers.js','src/world-legends.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/interior-art.js','src/terrain-detail.js','src/collector-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};globalThis.testHealerTravel={advance:advanceHealerTravel,draw:drawHealerTravel,active:()=>!!healerTravel};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testExpedition={enterExpedition,expeditionAction,drawExpedition};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};globalThis.testHealerTravel={advance:advanceHealerTravel,draw:drawHealerTravel,active:()=>!!healerTravel};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -413,9 +413,27 @@ assert.equal(tr.active(),false);assert.equal(H.get(),null);assert.equal(sandbox.
 delete sandbox.matchMedia;
 H.teleport(destHeal.door.x,destHeal.door.y);assert.equal(tr.active(),false);
 console.log('Healer travel: dialogue, 800ms transition, covered map switch, save, input shield, arrival and reduced motion passed.');
+// Horizont: actual app, room entry and persisted cabin restoration.
+const XL=sandbox.MWLegends;st.gold=10000;
+while(st.badges.length<12)st.badges.push({key:'legtest'+st.badges.length,type:'Natur'});
+nodes.phoneToggle.handlers.click();nodes.phoneOverlay.handlers.click({target:{closest:()=>({dataset:{app:'legends'}})}});
+assert.ok(nodes.phoneScreen.innerHTML.includes('Horizont')&&nodes.phoneScreen.innerHTML.includes('Gluthain'));
+sandbox.Phone.close();
+assert.ok(XL.upgrade(st));assert.ok(sandbox.Game.enterShip());assert.equal(H.get().room.expKind,'ship');
+assert.ok(H.get().room.entities.some(e=>e.action==='shipbox'));
+assert.equal(JSON.parse(stored).interior.expedition,'ship');
+const shipSaved=JSON.parse(stored).interior;H.leaveInterior();H.restoreInterior(shipSaved);assert.equal(H.get().room.expKind,'ship');
+assert.ok(XL.upgrade(st));sandbox.Game.refreshShip();assert.ok(H.get().room.entities.some(e=>e.action==='shipheal'));
+H.leaveInterior();
+st.wins=Math.max(st.wins,3);const here=sandbox.Game.hero(),cv=XL.site(st,'cave',here,Date.now(),M);
+assert.ok(cv);assert.ok(sandbox.testExpedition.enterExpedition('cave'));assert.equal(H.get().room.expKind,'cave');
+assert.ok(sandbox.MWInteriors.pathTo(H.get().room,H.get().room.spawn,H.get().room.entities.find(e=>e.action==='expguard')));
+H.leaveInterior();
+console.log('Horizont app, walkable ship, upgrades, save restoration and cave entry passed.');
 console.log('House integration smoke test passed');
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');
 })().catch(e=>{console.error(e);process.exit(1)});
+
 
 
 

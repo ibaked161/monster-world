@@ -2,14 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const M=require('../src/monsters'),manifest=require('../assets/monster-hd/manifest.json');
 const pairs=[["orchidechse","orchidrache",[],[]],["birkengeist","birkenkoenig",[],["land"]],["beerenmops","beerenwacht",[],["land"]],["farnwiesel","farnjaeger",[],[]],["sonnenskink","solarvaran",[],["land"]],["glutgeier","aschenkaiser",["fly"],["fly"]],["ofenmaus","schmelzhamster",[],[]],["fackelfant","magmamammut",["land"],["land"]],["quellpanda","lotuswaechter",[],[]],["schaumrochen","brandungsmanta",["swim"],["swim"]],["seifenqualle","perlenschimmer",[],[]],["schilfente","schilfprinz",[],[]],["glanzlibelle","prismenlibelle",[],[]],["tropfenspinne","orbtarantel",[],[]],["bernsteinlaus","bernsteinkoenig",[],[]],["moosmantis","moosklinge",[],[]],["sandgolem","duenenkoloss",[],[]],["obsidianeule","obsidiankauz",["fly"],["fly"]],["marmormaul","marmorburg",[],["land"]],["dornfossil","spiralfossar",[],[]],["mondkauz","mondorakel",["fly"],["fly"]],["segelmaki","segelstreifer",[],[]],["nimbusgeist","nimbusvulpin",[],["land"]],["luftkrake","wirbelpolyp",[],[]],["lampenfrosch","donnerkroete",[],[]],["funkenkoi","blitzkarpfen",[],[]],["akkuwicht","reaktorkaefer",[],[]],["magnetkrabb","polkrabbe",[],[]],["hagelhirsch","eisgeweih",["land"],["land"]],["polarmotte","auroramotte",[],[]],["reifpanda","reifschweif",["land"],["land"]],["eiskiesel","gletscherkern",[],[]],["algenhund","tangwaechter",["land"],["land"]],["nebelpilz","nebelmyzel",[],[]],["wuestenrose","wuestenrosenpanzer",[],[]],["glowfarn","leuchtfarnwyrm",[],[]],["sonnenphoenix","heliophoenix",["fly"],["fly"]],["felswyvern","bergdrakon",["fly"],["fly"]],["polarwyrm","kristallwyvern",["fly"],["fly"]],["donnerrabe","gewitterkralle",["fly"],["fly"]],["mw151","rankenflitzer",[],["land"]],["mw152","dornbollwerk",[],[]],["mw153","keimfalter",[],[]],["mw154","laubsaenger",[],[]],["mw155","honigregent",[],[]],["mw156","punktgigant",[],[]],["mw157","gruenspiral",[],[]],["mw158","keimkoloss",[],[]],["mw159","pilzfuerst",[],[]],["mw160","glockenbluete",[],[]],["mw161","nusshueter",[],[]],["mw162","farnphantom",[],["land"]],["mw163","hornbaron",[],[]],["mw164","klingensichel",[],[]],["mw165","seidenorakel",[],[]],["mw166","dornarachne",[],[]],["mw167","laubadler",[],["fly"]],["mw168","teichkoenig",[],[]],["mw169","bluetenwandler",[],[]],["mw170","sakurahirsch",["land"],["land"]],["mw251","flammensalam",[],[]],["mw252","basaltkroete",[],[]],["mw253","granithase",[],[]],["mw254","glutwirbel",[],[]],["mw255","flammengreif",[],["fly"]],["mw256","basaltnashorn",[],["land"]],["mw257","kohleschere",[],[]],["mw258","rubinbollwerk",[],[]],["mw259","runentitan",[],[]],["mw260","ignidrache",["land","fly"],["land","fly"]],["mw261","fenninferno",["land"],["land"]],["mw262","schieferfestung",[],[]],["mw263","lavakronbock",[],["land"]],["mw264","vulkanwacht",[],[]],["mw265","glutsperberfuerst",["fly"],["fly"]],["mw266","rubinkrater",[],[]],["mw267","bohrpanzer",[],[]],["mw268","rubinstegor",[],[]],["mw269","glutrunengolem",[],[]],["mw270","vulkanschwinge",[],["land","fly"]],["mw276","felszangenlord",[],[]],["mw286","lavastachler",["land"],["land"]],["mw293","magmabueffel",["land"],["land"]],["mw303","granitrammer",[],["land"]],["mw313","klippenzerber",[],[]],["mw323","infernostier",["land"],["land"]],["mw351","wellenfuerst",[],["swim"]],["mw352","frostimperator",[],[]],["mw353","perlenregent",["swim"],["swim"]],["mw354","azurmeduse",[],[]],["mw355","riffkroner",[],[]],["mw356","korallentitan",["swim"],["swim"]],["mw357","frostaxolwyrm",[],["swim"]],["mw358","goldfinn",["swim"],["swim"]],["mw359","stachelkugel",[],[]],["mw360","reifkaiser",["swim"],["swim"]],["mw361","riffhairoyal",["swim"],["swim"]],["mw362","narwalkoenig",["swim"],["swim"]],["mw363","sternenmantarochen",["swim"],["swim"]],["mw364","azurkalmar",[],["swim"]]];
-assert.deepEqual(M.ORDER.slice(3143),pairs.map(r=>r[1]));
-assert.equal(M.ORDER.length,3243);assert.equal(M.CATCHABLE,3242);
-assert.equal(M.ORDER.filter(id=>!M.SPECIES[id].from).length,2520);
+assert.deepEqual(M.ORDER.slice(3143,3243),pairs.map(r=>r[1]));
+assert.equal(M.ORDER.length,3244);assert.equal(M.CATCHABLE,3243);
+assert.equal(M.ORDER.filter(id=>!M.SPECIES[id].from).length,2521);
 assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,723);
-assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3243);
-assert.equal(manifest.ids.length,2831);
-assert.deepEqual(manifest.ids.slice(-100),pairs.map(r=>r[1]));
-assert.deepEqual(manifest.batches.at(-1),{startSheet:113,offset:2731,count:100});
+assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3244);
+assert.equal(manifest.ids.length,2832);
+assert.deepEqual(manifest.ids.slice(2731,2831),pairs.map(r=>r[1]));
+assert.deepEqual(manifest.batches.at(-2),{startSheet:113,offset:2731,count:100});
 const hashes=new Set(),sql=fs.readFileSync('supabase/monster-expansion-classic-2.sql','utf8');
 for(const [from,id,oldMounts,newMounts] of pairs){
  const base=M.SPECIES[from],s=M.SPECIES[id],level=base.evolve.level;
@@ -40,3 +40,4 @@ for(const [from,id,oldMounts,newMounts] of pairs){
 }
 assert.equal(hashes.size,100);
 console.log('100 individually illustrated HD evolutions: stable species IDs, types, levels, stats, shinies, saves and mount compatibility verified.');
+

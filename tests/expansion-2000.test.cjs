@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../src/monsters');
 const added=M.ORDER.slice(650,2476),roots=M.ORDER.slice(0,2476).filter(id=>!M.SPECIES[id].from);
-assert.equal(roots.length,2000);assert.equal(M.ORDER.length,3243);assert.equal(M.CATCHABLE,3242);assert.equal(added.length,1826);
+assert.equal(roots.length,2000);assert.equal(M.ORDER.length,3244);assert.equal(M.CATCHABLE,3243);assert.equal(added.length,1826);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
 const cells=new Set(),chains={3:0,4:0,5:0},sql=fs.readFileSync('supabase/monster-expansion-2000.sql','utf8');
 for(const id of added){
@@ -17,3 +17,4 @@ for(const id of added){
 assert.deepEqual(chains,{3:128,4:8,5:2});assert.equal(added.filter(id=>M.SPECIES[id].legendary).length,50);assert.equal(added.filter(id=>M.SPECIES[id].elite).length,150);
 const save=M.fresh();M.recruit(save,added.at(-1),65);assert.ok(M.normalize(JSON.parse(JSON.stringify(save))).team.some(mon=>mon.species===added.at(-1)));
 console.log('2000 independent species, 2476 total, 138 evolution families, 50 new legendary, 150 new elite; atlas and save compatibility OK');
+

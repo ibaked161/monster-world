@@ -36,6 +36,7 @@
  classic111.forEach((id,i)=>slots.set(id,Object.freeze({sheet:111+Math.floor(i/25),tile:i%25})));
  const classic113=["orchidrache","birkenkoenig","beerenwacht","farnjaeger","solarvaran","aschenkaiser","schmelzhamster","magmamammut","lotuswaechter","brandungsmanta","perlenschimmer","schilfprinz","prismenlibelle","orbtarantel","bernsteinkoenig","moosklinge","duenenkoloss","obsidiankauz","marmorburg","spiralfossar","mondorakel","segelstreifer","nimbusvulpin","wirbelpolyp","donnerkroete","blitzkarpfen","reaktorkaefer","polkrabbe","eisgeweih","auroramotte","reifschweif","gletscherkern","tangwaechter","nebelmyzel","wuestenrosenpanzer","leuchtfarnwyrm","heliophoenix","bergdrakon","kristallwyvern","gewitterkralle","rankenflitzer","dornbollwerk","keimfalter","laubsaenger","honigregent","punktgigant","gruenspiral","keimkoloss","pilzfuerst","glockenbluete","nusshueter","farnphantom","hornbaron","klingensichel","seidenorakel","dornarachne","laubadler","teichkoenig","bluetenwandler","sakurahirsch","flammensalam","basaltkroete","granithase","glutwirbel","flammengreif","basaltnashorn","kohleschere","rubinbollwerk","runentitan","ignidrache","fenninferno","schieferfestung","lavakronbock","vulkanwacht","glutsperberfuerst","rubinkrater","bohrpanzer","rubinstegor","glutrunengolem","vulkanschwinge","felszangenlord","lavastachler","magmabueffel","granitrammer","klippenzerber","infernostier","wellenfuerst","frostimperator","perlenregent","azurmeduse","riffkroner","korallentitan","frostaxolwyrm","goldfinn","stachelkugel","reifkaiser","riffhairoyal","narwalkoenig","sternenmantarochen","azurkalmar"];
  classic113.forEach((id,i)=>slots.set(id,Object.freeze({sheet:113+Math.floor(i/25),tile:i%25})));
+ slots.set('gluthain',Object.freeze({sheet:117,tile:0}));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;
@@ -104,3 +105,4 @@
  }
  root.MWMonsterArt={canvas,url,attrs,hdSlot,mountCanvas};
 })(typeof globalThis!=='undefined'?globalThis:this);
+

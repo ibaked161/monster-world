@@ -64,7 +64,7 @@ Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 723 
 
 ## Monster
 
-3.243 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 127 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
+3.244 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 127 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
 
 ### Frontier-Erweiterung
 
@@ -288,3 +288,18 @@ GitHub Pages veröffentlicht die reine Browser-Version direkt aus `index.html`, 
 
 Dies ist ein Singleplayer-Prototyp und keine fertige App.
 
+
+
+### Horizont – neue Abenteuer
+
+Im Handy findet sich **Horizont** mit acht neuen Systemen:
+- Wandelinseln erhalten pro Spieltag (24 echte Minuten) einen neuen Ankerpunkt; mit der Himmelswind kann man zur Insel fliegen.
+- Wandelhöhlen besitzen begehbare Labyrinthe, täglich neue Gänge und einen Wächter. Belohnung einmal pro Spieltag.
+- Zwei verschiedene Dorfbewohner erzählen von Auralis. Anschließend lässt sich der Eingang suchen; nach dem Wächter stehen Königin, Händler und Heilung offen.
+- Fusion: Hainfenn + Glutdrak ab Lv. 15, zwei Orden und 500 Taler ergeben Gluthain (Feuer und eine Natur-Attacke). Dauerhafte Fusion mit Bestätigung; Favoriten, Holos und Gartenbewohner werden nicht angeboten. Eigenes 192px HD-Art, 96px Welt-Sprite.
+- Himmelswind ab vier Orden und 1.200 Talern: begehbares Schiff, Box, Sanitätskabine (850 Taler) und Navigationsdeck (1.800 Taler) mit Schnellreise zu bekannten Heilern.
+- Straßentrainer merken sich die Niederlage. Nach fünf Minuten sind sie für stärkere Rückkämpfe bereit; Entwicklungen und zusätzliche Teammitglieder wachsen mit dem Rivalenrang.
+- Liga ab zwölf Orden: Champion werden und den Titel regelmäßig gegen skalierende Herausforderer verteidigen. Niederlage bedeutet Titelverlust, Rückeroberung bleibt möglich.
+- Bewohner erzählen nach den Auralis-Hinweisen von einem real auffindbaren legendären Weedmon; die Sichtung steht im Horizont-Handy.
+
+Alte Spielstände behalten IDs, Team und Fortschritt. Die Erweiterung speichert ihren Zustand im bisherigen Spielstand. Für die Online-Tauschfreigabe von Gluthain muss zusätzlich `supabase/monster-expansion-fusion.sql` im Supabase SQL Editor ausgeführt werden.

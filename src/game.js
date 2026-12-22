@@ -4,6 +4,7 @@
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener?.(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener?.('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 const {SIZE,CHUNK,TILE,START,T,houses,hash,terrain,cell,walk,path,region}=MW;
+const L=MWLegends,legendState=()=>L.state(MonsterUI.getState());
 const F=MWFrontiers,frontierState=()=>F.state(MonsterUI.getState());
 const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
@@ -387,7 +388,7 @@ function actorsIn(x0,y0,x1,y1){
  const st=MonsterUI.getState(),out=[];
  for(const t of MW.trainersIn(x0,y0,x1,y1)){let a=actorCache.get(t.key);if(!a){a={...MWMonsters.roadTrainer(t,Math.max(3,levelHere(t.x,t.y)+1)),x:t.x,y:t.y};actorCache.set(t.key,a);}out.push(a);}
  for(const a of MonsterUI.storyActors(x0,y0,x1,y1))out.push(a);
- for(const a of out)a.beaten=st.beaten.includes(a.key);
+ for(const a of out){a.beaten=st.beaten.includes(a.key);a.nemesisReady=a.kind==='road'&&a.beaten&&legendState().nemeses.some(n=>n.key===a.key&&Date.now()>=n.next);}
  for(const a of nightMerchants(x0,y0,x1,y1))out.push(a);
  for(const a of out)patrol(a);
  for(const a of travelersIn(x0,y0,x1,y1))out.push(a);
@@ -423,6 +424,7 @@ function drawActor(a){
  drawNpcArt(a,x+(a.kind==='cart'?({right:-14,left:14}[a.dir]??10):0),y+(a.kind==='cart'?({down:-12,up:12}[a.dir]??0):0),wdir);
  if((a.kind==='traveler'||a.kind==='cart')&&near)bubble(x,y-29,a.kind==='cart'?'🪙':'…','#f0e0b0');
  if(a.kind==='nightshop'&&near)bubble(x,y-29,'?','#c9a6ff');
+ if(a.nemesisReady&&near)bubble(x,y-30,'⚔','#ffd78b');
  if(!a.beaten&&near)bubble(x,y-29,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
 }
 function checkSight(){
@@ -735,6 +737,7 @@ function eventTick(){
 }
 
 /* ---------- Dimensionstore, Kopfgeldjäger und wachsende Siedlungen ---------- */
+let islandCheck=0;
 let hunter=null,hunterCheck=Date.now()+45000,riftCheck=Date.now()+30000;
 function safeHaven(x,y){return !!cell(x,y).settlement||(MW.isHomeLook(x,y)&&Math.abs(x-112)<15&&Math.abs(y-127)<15);}
 function frontierSpot(min,max){
@@ -747,6 +750,7 @@ function frontierSpot(min,max){
 }
 function frontierTick(now){
  const st=MonsterUI.getState(),f=frontierState(),p=f.portal;
+ if(now>=islandCheck&&!indoor&&!MonsterUI.busy()&&legendState().sites.island&&!L.active(st,'island',now)&&!MW.isCave(hero.tx,hero.ty)){islandCheck=now+60000;expeditionSurvey('island');}
  if(F.expirePortal(st,now)){if(st.waypoint?.label==='Dimensionstor'&&st.waypoint.x===p.x&&st.waypoint.y===p.y)st.waypoint=null;MonsterUI.save();}
  if(indoor||camOn||MonsterUI.busy()||window.MWHome?.isOpen?.()||!MonsterUI.hasTeam())return;
  if(MW.isCave(hero.tx,hero.ty)||safeHaven(hero.tx,hero.ty)||mount==='fly'){if(hunter){hunter=null;F.hunterResult(st,'escape',now);MonsterUI.save();say('Du hast den Kopfgeldjäger abgeschüttelt.');}return;}
@@ -781,6 +785,99 @@ function frontierTick(now){
    hunter={...tr,...spot,until:now+85000,stepAt:now,moving:false};MonsterUI.save();say('⚠ Ein Kopfgeldjäger verfolgt deine Spur! Flieh in ein Dorf oder stell dich dem Kampf.');
   }
  }
+}
+/* ---------- Expeditionen jenseits des Horizonts ---------- */
+function expeditionSites(){
+ if(MW.isCave(hero.tx,hero.ty))return [];
+ const st=MonsterUI.getState(),f=legendState();
+ return L.KINDS.map(k=>L.active(st,k)).filter(p=>p&&!(p.kind==='legend'&&f.cleared.legend===p.epoch));
+}
+function expeditionSurvey(kind){
+ if(indoor||camOn||MW.isCave(hero.tx,hero.ty)||!L.unlocked(MonsterUI.getState(),kind))return null;
+ const st=MonsterUI.getState(),old=L.active(st,kind);if(old)return old;
+ const spot=frontierSpot(8,19)||frontierSpot(4,8);if(!spot){say('Hier ist kein gesicherter Zugang. Versuche es in der Wildnis.');return null;}
+ if(expeditionSites().some(p=>p.x===spot.x&&p.y===spot.y))return null;
+ const p=L.site(st,kind,spot,Date.now(),MWMonsters);if(p){if(kind==='island'&&st.waypoint?.label===L.LABEL.island)st.waypoint={x:p.x,y:p.y,label:L.LABEL.island};MonsterUI.save();say(L.LABEL[kind]+' entdeckt! Setze einen Wegpunkt im Expeditions-Handy.');}return p;
+}
+function legendHint(npc){
+ const st=MonsterUI.getState(),f=legendState();
+ if(st.wins<3||indoor||MW.isCave(hero.tx,hero.ty)||npc.prof==='child')return '';
+ if(f.clues<2&&!st.flags.includes('legendhint:'+String(npc.id).slice(0,24))){
+  st.flags.push('legendhint:'+String(npc.id).slice(0,24));L.clue(st);MonsterUI.save();
+  return f.clues===1?'Meine Großmutter erzählte vom vergessenen Reich Auralis. Andere Bewohner kennen den zweiten Hinweis.':'Auralis existiert wirklich! Suche den verborgenen Zugang über dein Handy unter Horizont.';
+ }
+ if(!L.active(st,'legend')){const p=expeditionSurvey('legend');
+  if(p)return 'Ich habe '+MWMonsters.SPECIES[p.species].name+' gesehen! Im '+compass(p.x-hero.tx,p.y-hero.ty)+'en. Das Signal steht jetzt in deinem Horizont-Tagebuch.';}
+ return '';
+}
+function enterExpedition(kind,position=null,restoring=false,epoch){
+ const st=MonsterUI.getState(),f=legendState(),p=kind==='ship'?{x:hero.tx,y:hero.ty,epoch:L.tick()}:restoring?f.sites[kind]:L.active(st,kind);
+ if(!p||MW.isCave(hero.tx,hero.ty)||!walk(hero.tx,hero.ty)||(kind==='ship'&&!f.ship))return false;
+ if(!restoring&&kind!=='ship'&&(Math.abs(hero.tx-p.x)+Math.abs(hero.ty-p.y)>1||indoor))return false;
+ if(kind==='ship'&&!restoring&&(indoor||mount==='fly'))return false;
+ if(kind==='legend'){
+  if(restoring||f.cleared.legend===p.epoch)return false;
+  return MonsterUI.startEncounter({key:'legend:'+p.epoch,expKind:kind,expEpoch:p.epoch,x:p.x,y:p.y,species:p.species,level:p.level,biome:'Wiese'},L.LABEL.legend);
+ }
+ if(restoring&&kind!=='ship'&&(hero.tx!==p.x||hero.ty!==p.y))return false;
+ if(kind!=='ship'){hero.tx=p.x;hero.ty=p.y;hero.x=(p.x+.5)*TILE;hero.y=(p.y+.5)*TILE;}
+ const validEpoch=Number.isSafeInteger(epoch)&&epoch>=0&&epoch<=L.tick()?epoch:undefined;
+ const room=L.room(kind,p,st,Date.now(),restoring?validEpoch:undefined);
+ if(hunter){hunter=null;F.hunterResult(st,'escape');MonsterUI.save();}
+ openRoom({kind:'expedition',x:hero.tx,y:hero.ty,door:{x:hero.tx,y:hero.ty}},room,position);return true;
+}
+function shipIsland(){
+ if(indoor?.room.expKind!=='ship')return false;
+ const p=L.active(MonsterUI.getState(),'island');if(!p||!walk(p.x,p.y))return false;
+ teleport(p.x,p.y);return enterExpedition('island');
+}
+function shipTravel(key){
+ if(indoor?.room.expKind!=='ship'||legendState().ship<3)return false;
+ const h=MonsterUI.getState().healers.find(h=>h.key===key);if(!h||!walk(h.x,h.y))return false;
+ startHealerTravel(h.x,h.y,h.label);return true;
+}
+function expeditionAction(e){
+ const st=MonsterUI.getState(),f=legendState(),r=indoor.room,p=f.sites[r.expKind];
+ if(e.action==='expguard'&&p){MonsterUI.startEncounter({key:'exp:'+r.expKind+':'+r.epoch,expKind:r.expKind,expEpoch:r.epoch,species:e.species,level:p.level,x:p.x,y:p.y,biome:r.expKind==='cave'?'Höhle':'Wiese'},r.label);return;}
+ if(e.action==='expdone')say('Der Wächter wurde bereits überwunden.');
+ if(e.action==='expinfo')say('Die Insel driftet jeden Spieltag zu einem neuen Ankerpunkt. Dein Rückweg bleibt sicher.');
+ if(e.action==='shipbox'){MonsterUI.openShipBox();return;}
+ if(e.action==='shipnav'||e.action==='shipupgrade'){window.Phone?.open('legends');return;}
+ if(e.action==='shipheal'||e.action==='kingdomheal'&&f.kingdom){MWMonsters.heal(st);MonsterUI.save();say('Deine Weedmons sind wieder fit!');}
+ if(e.action==='kingdomtalk')say(f.kingdom?'Willkommen, Freund von Auralis! Unsere Händler und Heiler stehen dir offen.':'Bezwinge den Wächter, um das Vertrauen von Auralis zu gewinnen.');
+ if(e.action==='kingdomshop'){if(!f.kingdom){say('Gewinne zuerst das Vertrauen der Königin.');return;}MonsterUI.openBuilding('shop',{id:'auralis-shop',name:'Elion',role:'merchant',pal:{shirt:'#534d8b',trim:'#f5d992',skin:'#e3bc95',hair:'#342338',pants:'#252b40'}},null);}
+}
+function drawExpeditionSite(p){
+ const x=(p.x+.5)*TILE-camera.x,y=(p.y+.8)*TILE-camera.y;
+ if(p.kind==='island'){
+  const b=reducedMotion?0:Math.sin(last*.002)*2;ctx.save();ctx.translate(x,y+b);
+  rect(ctx,-23,-5,46,3,'#222c4055');rect(ctx,-20,-27,40,9,'#689c6b');rect(ctx,-17,-18,34,8,'#68596b');rect(ctx,-12,-10,24,7,'#3b405f');rect(ctx,-7,-3,14,4,'#474e6e');
+  rect(ctx,-17,-29,34,3,'#b3d58c');drawWorldProp('crystal',p.x,p.y,8,-27);ctx.restore();
+ }else if(p.kind==='cave')drawWorldProp('cave',p.x,p.y,x,y);
+ else if(p.kind==='kingdom'){rect(ctx,x-14,y-28,28,28,'#4e5565');rect(ctx,x-10,y-30,20,3,'#a4a8ba');rect(ctx,x-5,y-23,10,23,'#30243e');rect(ctx,x-13,y-25,3,15,'#e5bf74');rect(ctx,x+10,y-25,3,15,'#e5bf74');}
+ else {const img=wildSprite(p.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-21,y-42,42);}
+ bubble(x,y-48,p.kind==='legend'?'✦':p.kind==='island'?'↑':p.kind==='kingdom'?'♛':'◆','#f9d98b');
+}
+function drawExpedition(i,r){
+ const kind=r.expKind,ship=kind==='ship',cave=kind==='cave',base=ship?'#876449':cave?'#414352':kind==='kingdom'?'#67687e':'#67916a',edge=ship?'#40303a':cave?'#24232d':'#243b4c';
+ rect(ctx,0,0,r.w*TILE,r.h*TILE,edge);
+ // Existing HD tiles and world-detail artwork keep the familiar visual direction.
+ for(let y=1;y<r.h-1;y++)for(let x=1;x<r.w-1;x++){const ax=x*TILE,ay=y*TILE;rect(ctx,ax,ay,TILE,TILE,base);if(ship){rect(ctx,ax,ay,16,1,'#c79862');rect(ctx,ax,ay+15,16,1,'#593e37');}
+ else {ctx.globalAlpha=.72;MWTerrainArt.drawNamed(ctx,cave?'caverock':kind==='kingdom'?'stonefloor':'forest',x,y,ax,ay,TILE);ctx.globalAlpha=1;}}
+ rect(ctx,r.exit.x*TILE,(r.h-1)*TILE,TILE,TILE,'#e1c888');
+ const drawn=[];
+ for(const e of r.entities){const x=(e.x+.5)*TILE,y=(e.y+.8)*TILE;drawn.push({y,fn:()=>{
+  if(e.type==='monster'){const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-20,y-40,40);bubble(x,y-42,'!','#ffdc91');}
+  else if(e.type==='tree')drawTreeObject('tree',e.x,e.y,x,y);
+  else if(e.type==='rock')drawWorldProp('rock',e.x,e.y,x,y);
+  else if(e.type==='npc'){drawNpcArt({id:e.id,pal:{shirt:'#7669b3',hair:'#4b3442',trim:'#dfc37f',skin:'#e3bc95',pants:'#323842'}},x,y,'down');bubble(x,y-28,'…','#f5d69c');}
+  else if(e.type==='exit')bubble(x,y-11,'↩','#fff1b1');
+  else if(e.type==='bed'){rect(ctx,x-10,y-18,20,18,'#694633');rect(ctx,x-8,y-16,16,14,'#5da997');rect(ctx,x-7,y-15,14,5,'#fff4d6');bubble(x,y-22,'+','#f5d69c');}
+  else if(e.type==='helm'){rect(ctx,x-13,y-17,26,17,'#443347');rect(ctx,x-10,y-15,20,8,'#67c7c0');rect(ctx,x-5,y-7,10,3,'#e5c16e');bubble(x,y-23,'✧','#f5d69c');}
+  else if(e.type==='core'){drawWorldProp('crystal',e.x,e.y,x,y);bubble(x,y-25,e.action==='expdone'?'✓':'?','#f5d69c');}
+  else {rect(ctx,x-7,y-17,14,17,'#66566c');rect(ctx,x-5,y-15,10,11,'#b2a1ad');rect(ctx,x-7,y-4,14,4,'#3a3541');}
+ }});}
+ drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
 }
 function drawRift(p){
  const x=(p.x+.5)*TILE-camera.x,y=(p.y+.8)*TILE-camera.y,b=.7+Math.sin(lifeTime()*.004)*.3;
@@ -1186,6 +1283,7 @@ function draw(){
  for(const r of rustlesIn(x0,y0,x1,y1))drawable.push({y:(r.y+.8)*TILE-camera.y,ex:(r.x+.5)*TILE-camera.x,fn:()=>drawRustle(r)});
  for(const e of worldEvents)drawable.push({y:(e.y+.8)*TILE-camera.y,ex:(e.x+.5)*TILE-camera.x,fn:()=>drawWorldEvent(e)});
  const sig=frontierSignals();if(sig.portal){const p=sig.portal;drawable.push({y:(p.y+.8)*TILE-camera.y,ex:(p.x+.5)*TILE-camera.x,fn:()=>drawRift(p)});}
+ for(const p of expeditionSites())if(p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1)drawable.push({y:(p.y+.8)*TILE-camera.y,ex:(p.x+.5)*TILE-camera.x,fn:()=>drawExpeditionSite(p)});
  if(hunter)drawable.push({y:(hunter.y+.8)*TILE-camera.y,ex:(hunter.x+.5)*TILE-camera.x,fn:()=>hunter&&drawActor(hunter)});
 
  for(const b of MW.housesIn(x0,y0,x1+1,y1+1))drawable.push({y:(b.y+b.h)*TILE-camera.y,ex:(b.x+b.w/2)*TILE-camera.x,ew:b.w*TILE+8,eh:b.h*TILE+30,fn:()=>{const art=house(b);if(!reducedMotion){const c=art?art.chimney:{x:(b.x+b.w)*TILE-camera.x-11,y:b.y*TILE-camera.y-18};if(c)MWLife.smoke(ctx,c.x,c.y,lifeTime(),hash(b.x,b.y,314),isNight());}}});
@@ -1235,7 +1333,7 @@ function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw*WORLD_DETAIL;canvas.height=vh*WORLD_DETAIL;ctx.setTransform(WORLD_DETAIL,0,0,WORLD_DETAIL,0,0);ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?.room.kind==='dimension'?{interior:{dimension:frontierState().portal?.serial,x:indoor.x,y:indoor.y}}:indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y,...(indoor.room.kind==='ownhome'?{ownHome:true}: {})}}:{})}))}catch{}}
+function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?.room.kind==='expedition'?{interior:{expedition:indoor.room.expKind,epoch:indoor.room.epoch,x:indoor.x,y:indoor.y}}:indoor?.room.kind==='dimension'?{interior:{dimension:frontierState().portal?.serial,x:indoor.x,y:indoor.y}}:indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y,...(indoor.room.kind==='ownhome'?{ownHome:true}: {})}}:{})}))}catch{}}
 
 /* ---------- Begehbare, deterministische Häuser ---------- */
 function indoorLayout(){
@@ -1301,6 +1399,7 @@ function leaveInterior(){
  indoor=null;mount=null;hero.dir='down';trail=[];save();if(wasRift)MonsterUI.save();updateLocation();follow();updateFishBtn();updateMountBtn();updateAutoBtn();say('Wieder draußen!');
 }
 function restoreInterior(d=saved.interior){
+ if(d?.expedition&&enterExpedition(d.expedition,{x:d.x,y:d.y},true,d.epoch))return;
  if(d?.dimension&&enterRift(d.dimension,{x:d.x,y:d.y},true))return;
  if(frontierState().portal?.inside){F.leave(MonsterUI.getState(),Date.now());MonsterUI.save();}
  if(d?.ownHome){if(homePlotLayout().owned)enterOwnHome({x:d.x,y:d.y},true);return;}
@@ -1321,6 +1420,7 @@ function indoorAction(e){
  const i=indoor;
  if(e.action==='exit'){if(i.room.level){const stairs=MWInteriors.roomFor(i.building,0).entities.find(e=>e.action==='down');enterInterior(i.building,0,stairs||null);}else leaveInterior();return;}
  if(i.room.kind==='dimension'){realmAction(e);return;}
+ if(i.room.kind==='expedition'){expeditionAction(e);return;}
  if(e.action==='down'){enterInterior(i.building,1);return;}
  if(e.action==='service'){indoorService();return;}
  if(e.action==='exhibit'){MonsterUI.openExhibit(e.slot);return;}
@@ -1358,6 +1458,7 @@ function drawIndoor(){
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
  if(r.kind==='dimension'){drawRealm(i,r);ctx.restore();return;}
+ if(r.kind==='expedition'){drawExpedition(i,r);ctx.restore();return;}
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawExhibit:(e,x,y,w,h)=>{
   if(r.kind!=='collector')return;for(let j=0;j<2;j++){const m=st.collectorStock?.[e.slot*2+j];if(!m)continue;const img=wildSprite(m.species),shiny=m.shiny&&shinySprite(m.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x+4+j*13,y+8,12);if(shiny&&shiny.getContext)drawWeedmonSprite(shiny,x+4+j*13,y+8,12);if(m.shiny)rect(ctx,x+6+j*13,y+7,2,2,'#fff2a1');}
  },drawActor:(e,x,y)=>{
@@ -1371,7 +1472,7 @@ function drawIndoor(){
 }
 function indoorTap(px,py){
  const r=indoor.room,{z,ox,oy}=indoorLayout(),lx=(px-ox)/z,ly=(py-oy)/z,x=Math.floor(lx/TILE),y=Math.floor(ly/TILE);
- const st=MonsterUI.getState(),e=MWInteriors.hit(r,x,y,st.houseLoot||[])||r.entities.find(e=>(e.type==='npc'||e.type==='monster'||(r.kind==='dimension'&&e.action))&&Math.abs(lx-(e.x+.5)*TILE)<(r.kind==='dimension'?13:8)&&ly>(e.y+.8)*TILE-(r.kind==='dimension'?35:28)&&ly<(e.y+1)*TILE);
+ const st=MonsterUI.getState(),e=MWInteriors.hit(r,x,y,st.houseLoot||[])||r.entities.find(e=>(e.type==='npc'||e.type==='monster'||((r.kind==='dimension'||r.kind==='expedition')&&e.action))&&Math.abs(lx-(e.x+.5)*TILE)<(['dimension','expedition'].includes(r.kind)?13:8)&&ly>(e.y+.8)*TILE-(['dimension','expedition'].includes(r.kind)?35:28)&&ly<(e.y+1)*TILE);
  indoorMove(x,y,e||null);
 }
 
@@ -1439,6 +1540,7 @@ function runAction(){
  else if(a.type==='npc'){face(a.npc.x,a.npc.y);MonsterUI.talk(a.npc);}
  else if(a.type==='actor'){face(Math.round(a.actor.x),Math.round(a.actor.y));MonsterUI.challenge(a.actor);}
  else if(a.type==='rift')enterRift(a.serial);
+ else if(a.type==='expedition')enterExpedition(a.kind);
  else if(a.type==='event')runEvent(a.ev);
  else if(a.type==='adventure'){const p=a.site,s=MonsterUI.getState().adventure;if(p.kind==='material'){if(MWAdventure.collect(s,p)){MonsterUI.save();say('+1 '+MWAdventure.MATERIALS[p.material]);}else say('Hier gibt es gerade nichts zu sammeln.');}else if(p.kind==='ghost'&&!MWAdventure.fullMoon(Date.now()))say('Das Dorf ist im Nebel verschwunden.');else Phone.openAdventure(p);}
  else if(a.type==='door'){hero.dir='up';enterInterior(a.house,0,null,a.quick);}
@@ -1670,6 +1772,7 @@ canvas.addEventListener('pointerdown',e=>{
  let selected=null,dist=Infinity;
  for(const mon of visibleWilds()){const p=wildPosition(mon),size=wildSize(mon),d=Math.hypot(px-p.x,py-(p.y-size/2));if(d<size*.7&&d<dist){selected={...mon,renderPos:{x:p.x+camera.x,y:p.y+camera.y,face:p.face,tx:p.tx,ty:p.ty}};dist=d}}
  if(mount==='fly'){const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);move(tx,ty);return}
+ {const p=expeditionSites().find(p=>Math.abs(px-((p.x+.5)*TILE-camera.x))<22&&py>(p.y+.8)*TILE-camera.y-45&&py<(p.y+.8)*TILE-camera.y+5);if(p){move(p.x,p.y,{type:'expedition',kind:p.kind});return;}}
  {const p=riftAt(px,py);if(p){move(p.x,p.y,{type:'rift',serial:p.serial});return;}}
  {const ev=eventAt(px,py);if(ev){if(ev.type==='rustle'){const spot=adjacentTo(ev.x,ev.y);if(spot)move(spot.x,spot.y,{type:'event',ev});}else runEvent(ev);return;}}
  {const tx=Math.floor((px+camera.x)/TILE),ty=Math.floor((py+camera.y)/TILE);const site=adventureSites(tx-1,ty-1,tx+1,ty+3).filter(p=>!(p.kind==='bridge'&&MonsterUI.getState().adventure.done[p.id])).find(p=>Math.abs(px-((p.x+.5)*TILE-camera.x))<(p.kind==='material'?8:13)&&py>(p.y+.8)*TILE-camera.y-(p.kind==='material'?18:34)&&py<(p.y+.8)*TILE-camera.y+5);if(site){move(site.x,site.y,{type:'adventure',site});return;}}
@@ -1710,6 +1813,7 @@ function renderMapTo(canvas,zoom){
   for(let cj=Math.floor(oy/MW.CELL);cj<=Math.floor((oy+W*step)/MW.CELL);cj++)for(let ci=Math.floor(ox/MW.CELL);ci<=Math.floor((ox+W*step)/MW.CELL);ci++){const s=MW.settlement(ci,cj);if(s)dot(s.x,s.y,s.town?'#ffd36a':'#f1c47b',s.town?3:2)}
   if(MonsterUI.bossActive()){const B=MWMonsters.BOSS;dot(B.x,B.y,'#b884ff',3)}
   const sig=frontierSignals();if(sig.portal)dot(sig.portal.x,sig.portal.y,'#9df4ff',4);if(sig.hunter)dot(sig.hunter.x,sig.hunter.y,'#ed5964',3);
+  for(const p of expeditionSites())dot(p.x,p.y,'#b1ebd8',3);
   for(const b of MonsterUI.getState().bounties)dot(b.x,b.y,'#ff8a3d',3);
   for(const r of MonsterUI.getState().rumors||[])dot(r.x,r.y,'#ffd36a',3);
   if(MonsterUI.getState().home.level)dot(MW.HOME_PLOT.x+8,MW.HOME_PLOT.y+6,'#7fd36a',4);
@@ -1824,11 +1928,11 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{if(healerTravel)finishHealerTravel();save();});
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
- onEncounterEnd:(mon,outcome)=>{if(mon.riftSerial&&F.guardResult(MonsterUI.getState(),mon.riftSerial,mon.riftSlot,outcome)){refreshRiftRoom();MonsterUI.save();say('✨ Ein Dimensionswächter ist überwunden.');}cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
+ onEncounterEnd:(mon,outcome)=>{if(mon.expKind){const st=MonsterUI.getState(),p=legendState().sites[mon.expKind];if(p&&L.clear(st,p,outcome,mon.expEpoch)){if(indoor?.room.kind==='expedition'){indoor.room=L.room(mon.expKind,p,st,Date.now(),mon.expEpoch);indoor.route=[];indoor.action=null;}MonsterUI.save();say('✨ '+L.LABEL[mon.expKind]+' – Entdeckung abgeschlossen!');}}if(mon.riftSerial&&F.guardResult(MonsterUI.getState(),mon.riftSerial,mon.riftSlot,outcome)){refreshRiftRoom();MonsterUI.save();say('✨ Ein Dimensionswächter ist überwunden.');}cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
  teleport:startHealerTravel,
  weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>indoor?.room.label||region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},
@@ -1841,6 +1945,7 @@ homePlotLayout();restoreInterior();refreshOwnHome();updateLocation();
 visitedKey=cell(hero.tx,hero.ty).settlement?.key||'';
 resize();requestAnimationFrame(frame);
 })();
+
 
 
 

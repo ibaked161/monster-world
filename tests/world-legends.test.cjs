@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const L=require('../src/world-legends'),M=require('../src/monsters'),I=require('../src/interiors');
+const s=M.fresh(),now=Date.now(),epoch=L.tick(now);M.recruit(s,'hainfenn',20);M.recruit(s,'glutdrak',24);
+s.gold=5000;s.wins=4;s.badges=Array.from({length:12},(_,i)=>({key:'b'+i,type:'Natur'}));
+assert.ok(L.upgrade(s));assert.equal(L.state(s).ship,1);assert.ok(L.upgrade(s));assert.ok(L.upgrade(s));assert.equal(L.upgrade(s),false);
+const p=L.site(s,'island',{x:40,y:20},now,M);assert.ok(p);assert.equal(L.active(s,'island',now+L.DAY),null);
+const drift=L.site(s,'island',{x:41,y:20},now+L.DAY,M);assert.notEqual(drift.x,p.x);
+const cave=L.site(s,'cave',{x:3,y:7},now,M);assert.ok(cave);
+for(let d=0;d<25;d++){const r=L.room('cave',cave,s,now+L.DAY*d);assert.ok(I.pathTo(r,r.spawn,r.entities.find(e=>e.action==='expguard')));assert.ok(I.path(r,r.spawn,r.exit));}
+assert.notDeepEqual(L.room('cave',cave,s,now).entities,L.room('cave',cave,s,now+L.DAY).entities);
+assert.ok(L.clear(s,cave,'win',epoch));assert.equal(L.clear(s,cave,'capture',epoch),false);
+assert.equal(L.site(s,'kingdom',{x:5,y:9},now,M),null);L.clue(s);L.clue(s);const k=L.site(s,'kingdom',{x:5,y:9},now,M);assert.ok(k);
+assert.ok(L.clear(s,k,'capture'));assert.equal(L.state(s).kingdom,true);assert.ok(L.room('kingdom',k,s).entities.some(e=>e.action==='kingdomshop'));
+const legend=L.site(s,'legend',{x:20,y:9},now,M);assert.ok(M.SPECIES[legend.species].legendary);assert.equal(L.clear(s,legend,'flee'),false);assert.ok(L.clear(s,legend,'capture'));
+const tr={kind:'road',key:'road1',x:10,y:15,leader:'Ari',team:[{species:'glutling',level:5}]};assert.ok(L.remember(s,tr,now));assert.equal(L.rematch(s,tr,M,now),null);
+const rematch=L.rematch(s,tr,M,now+6*60000);assert.ok(rematch.team[0].level>5);assert.notEqual(rematch.team[0].species,'glutling');assert.ok(L.rematchResult(s,rematch,'win',now));
+assert.equal(L.state(s).nemeses[0].rank,2);assert.ok(L.championTrainer(s,M,now));assert.ok(L.championResult(s,'win',now));assert.equal(L.championTrainer(s,M,now),null);assert.ok(L.championResult(s,'win',now+600001));assert.equal(L.state(s).defenses,1);assert.equal(L.championResult(s,'loss',now+1200000),false);
+const a=s.team[0],b=s.team[1];a.fav=true;assert.equal(L.fuse(s,a.id,b.id,M),null);delete a.fav;b.shiny=true;assert.equal(L.fuse(s,a.id,b.id,M),null);delete b.shiny;
+const before=s.gold,m=L.fuse(s,a.id,b.id,M);assert.equal(m.species,'gluthain');assert.equal(m.level,22);assert.equal(s.gold,before-L.FUSION_COST);assert.equal(s.team.length,1);assert.equal(s.team[0].id,m.id);assert.ok(!M.WILD.includes('gluthain'));assert.ok(M.moves(m).some(m=>m.type==='Natur'));
+const migrated=M.normalize(JSON.parse(JSON.stringify(s)));assert.equal(migrated.team[0].species,'gluthain');assert.ok(migrated.legends.kingdom);assert.equal(migrated.legends.nemeses[0].rank,2);assert.equal(migrated.legends.ship,3);
+const man=require('../assets/monster-hd/manifest.json');assert.equal(man.ids.at(-1),'gluthain');assert.equal(man.batches.at(-1).startSheet,117);
+const hd=fs.readFileSync('assets/monster-hd/hd-117.webp');assert.equal(hd.toString('ascii',12,16),'VP8L');const bits=hd.readUInt32LE(21);assert.equal((bits&0x3fff)+1,960);assert.equal(((bits>>>14)&0x3fff)+1,960);assert.equal((bits>>>28)&1,1);
+const png=fs.readFileSync('assets/monsters/gluthain.png');assert.equal(png.readUInt32BE(16),96);assert.equal(png.readUInt32BE(20),96);assert.equal(png[25],6);
+console.log('Horizont: moving islands, 25 traversable cave layouts, permanent kingdom, legends, ship tiers, nemesis, league, fusion, art and save migration passed.');

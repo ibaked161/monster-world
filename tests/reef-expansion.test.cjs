@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../src/monsters'),reef=require('../src/expansion-reef'),W=require('../src/world');
 const ids=Object.keys(reef),set=new Set(ids),atlasMap=JSON.parse(fs.readFileSync('assets/monster-atlases/reef-art.json','utf8')),moved=JSON.parse(fs.readFileSync('assets/monster-atlases/older-art-polish.json','utf8'));
-assert.equal(ids.length,90);assert.equal(atlasMap.count,90);assert.deepEqual(M.ORDER.slice(2976,3066),ids);assert.equal(M.ORDER.length,3243);assert.equal(M.CATCHABLE,3242);assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
+assert.equal(ids.length,90);assert.equal(atlasMap.count,90);assert.deepEqual(M.ORDER.slice(2976,3066),ids);assert.equal(M.ORDER.length,3244);assert.equal(M.CATCHABLE,3243);assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
 const coords=new Set(),movedFrom=new Map(moved.moves.map(m=>[m.id,m]));
 for(const [id,s] of Object.entries(M.SPECIES)){if(s.atlas===undefined)continue;const key=s.atlas+':'+s.tile;assert.ok(!coords.has(key),'Duplicate active sprite '+id+' '+key);coords.add(key);}
 const sql=fs.readFileSync('supabase/monster-expansion-reef.sql','utf8');assert.ok(sql.includes('generate_series(1, 2416)'));
@@ -16,3 +16,4 @@ for(const area of ['Sumpf','Höhle','Schneefeld','Frosthang'])for(let i=0;i<1000
 const sample={START:W.START,T:{GRASS:1},hash:W.hash,walk:()=>true,terrain:()=>1,cell:()=>({}),isCave:()=>false,isHome:()=>false};
 for(const area of ['See','Sumpf','Silberfluss','Wiese'])for(const m of M.wilds({...sample,biome:()=>area},2000,2000,2600,2600,{}))assert.ok(!set.has(m.species),'Fish-only creatures must not wander on land');
 console.log('90 rescued aquatic species all fishable, unique art coordinates, valid saves and trade allowlist; old air identities retained.');
+

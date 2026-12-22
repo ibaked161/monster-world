@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const Frontiers=root.MWFrontiers||(typeof require==='function'?require('./world-frontiers.js'):null);
+const Legends=root.MWLegends||(typeof require==='function'?require('./world-legends.js'):null);
 const ITEM_MAX=420; // Höchstanzahl je Gegenstand/Fangstein
 const SPECIES = {
  leafenn:{name:'Laubfenn',type:'Natur',hp:6,attack:5,defense:3,starter:true,move:'Blatthieb',power:13,evolve:{into:'hainfenn',level:9},dex:'Versteckt sich gern in hohem Laub und wedelt mit seinem Blätterschweif.'},
@@ -305,6 +306,9 @@ for(const [from,id,name,level,hp,attack,defense,move,power,dex] of ALL_CLASSIC_E
  ORDER.push(id);
 }
 
+// Fusion recipe species, exclusive to the fusion workshop.
+SPECIES.gluthain={name:'Gluthain',type:'Feuer',hp:12,attack:12,defense:9,move:'Gluthain-Zorn',power:23,minLevel:15,fusionOnly:true,rare:true,dex:'Hainfenn und Glutdrak vereinen ihre Kräfte zu einem Drachen, dessen goldene Zweige in ewiger Glut brennen.'};
+ORDER.push('gluthain');
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
 /* Reittiere: finale Formen. Bisherige Reittiere behalten ihre Fähigkeit auch nach dem Entwicklungs-Update. */
@@ -345,7 +349,7 @@ function mountsOf(state){
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
-const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss&&!SPECIES[id].meteorOnly);
+const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss&&!SPECIES[id].meteorOnly&&!SPECIES[id].fusionOnly);
 const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht','mondkauz','nimbusgeist','nebelpilz'];
 const ITEMS={
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
@@ -366,7 +370,7 @@ const ITEMS={
 /* ---------- Geheimnisvoller Händler (nur nachts) ---------- */
 const NIGHT_STOCK=['sternbonbon','freundkeks','stone','superstone','superpotion','revive'];
 const EGG_PRICE=900,EGG_STEPS=350,EGG_MAX=3;
-function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly;});}
+function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly&&!s.fusionOnly;});}
 /* Sternschnuppen: Weltraum-Weedmons und Sternen-Ei */
 const STAR_EGG_COST=5;
 // Nur die eigens gemachten Weltraum-Weedmons (meteorOnly) kommen aus Meteoren – sonst nirgends.
@@ -489,10 +493,11 @@ function befriend(mon,amount){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
+function fresh(){return {version:1,legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
+ if(Legends)result.legends=Legends.normalize(raw.legends,{SPECIES,MAX_LEVEL});
  if(root.MWAdventure)result.adventure=root.MWAdventure.normalize(raw.adventure);
  if(Frontiers){result.frontiers=Frontiers.normalize(raw.frontiers);const p=result.frontiers.portal;if(p&&!Frontiers.validPortal(p,{SPECIES}))result.frontiers.portal=null;}
  const read=list=>Array.isArray(list)?list.filter(m=>m&&isSpecies(m.species)&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
@@ -733,6 +738,7 @@ function learnset(id){
  list.push({name:s.move,type:s.type,power:s.power,level:1});
  for(const m of TYPE_MOVES[s.type]||[])list.push({...m,type:s.type});
  list.push(LATE_MOVE);
+ if(s.fusionOnly)list.push({name:'Goldlaub-Klinge',type:'Natur',power:20,level:15});
  return list;
 }
 function specialMove(mon){const t=SPECIES[mon.species].type;return {name:SPECIAL_MOVES[t],type:t,power:26,level:0,special:true};}
@@ -848,7 +854,7 @@ const TRAINER_CLASSES=[
  {title:'Vogelfreund',types:['Luft'],names:['Anton','Emil','Kalle','Moritz']}
 ];
 const TRAINER_LINES=['Hey, du da! Unsere Blicke haben sich getroffen. Das heißt: Kampf!','Ich trainiere schon den ganzen Tag. Zeig mal, was du drauf hast!','Halt! Niemand kommt hier vorbei, ohne gegen mich zu kämpfen.','Endlich ein Gegner! Ich hab mich schon gelangweilt.','Meine Weedmons sind bereit. Sind deine es auch?'];
-const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly);
+const POOL_BY_TYPE=t=>Object.keys(SPECIES).filter(id=>SPECIES[id].type===t&&!SPECIES[id].boss&&!SPECIES[id].fishOnly&&!SPECIES[id].starter&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly&&!SPECIES[id].fusionOnly);
 function roadTrainer(t,level){
  const r=n=>((Math.imul(t.seed+n*7919,2654435761)>>>0)%100000)/100000;
  const cls=TRAINER_CLASSES[Math.floor(r(1)*TRAINER_CLASSES.length)];
@@ -990,7 +996,7 @@ function fishFor(area,level,random=Math.random){
 const LEADERS=['Arenaleiterin Wilma','Arenaleiter Bosse','Arenaleiterin Juna','Arenaleiter Ferro','Arenaleiterin Kaja','Arenaleiter Lasse','Arenaleiterin Smilla','Arenaleiter Rune'];
 function arenaFor(town,hash){
  const type=TYPES[Math.floor(hash(town.ci,town.cj,801)*TYPES.length)];
- const pool=Object.keys(SPECIES).filter(id=>SPECIES[id].type===type&&!SPECIES[id].boss&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly);
+ const pool=Object.keys(SPECIES).filter(id=>SPECIES[id].type===type&&!SPECIES[id].boss&&!SPECIES[id].legendary&&!SPECIES[id].elite&&!SPECIES[id].meteorOnly&&!SPECIES[id].fusionOnly);
  const dist=Math.abs(town.x-111)+Math.abs(town.y-127),lvl=clamp(dist<=1380?6+Math.floor(dist/20):75+Math.floor((dist-1380)/10),6,MAX_LEVEL-4);
  const base=pool.filter(id=>!SPECIES[id].from&&(SPECIES[id].minLevel||1)<=lvl),evo=pool.filter(id=>SPECIES[id].from&&(SPECIES[id].minLevel||14)<=lvl+4);
  const pickFrom=(list,i)=>list[Math.floor(hash(town.ci+i,town.cj,802)*list.length)%list.length];
@@ -1026,7 +1032,7 @@ const BOUNTY_MAX=3;
 function bountyHash(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
 /* Gerüchte: Leute in entfernten Orten verraten, wo sie ein seltenes oder legendäres Weedmon gesehen haben */
 const RUMOR_MAX=3,RUMOR_DAYS=3,RUMOR_FAR=180;
-function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly&&!s.meteorOnly;rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
+function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly&&!s.meteorOnly&&!s.fusionOnly;rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
 function rumorOffer(state,seed,town,place){
  if(!town||state.rumors.length>=RUMOR_MAX||Math.hypot(town.x-111,town.y-130)<RUMOR_FAR)return null;
  const day=Math.floor(Date.now()/86400000),key='r'+((seed>>>0)%1e8)+'-'+day,h=bountyHash(key);
@@ -1038,7 +1044,7 @@ function rumorOffer(state,seed,town,place){
 function rumorAccept(state,r){if(!r||state.rumors.length>=RUMOR_MAX||state.rumors.some(x=>x.key===r.key))return false;state.rumors.push({key:r.key,species:r.species,level:r.level,x:r.x,y:r.y,town:r.town,t:Date.now()});return true;}
 function rumorDone(state,key){const n=state.rumors.length;state.rumors=state.rumors.filter(r=>r.key!==key);if(state.rumors.length<n){state.rumorDone.push(key);state.rumorDone=state.rumorDone.slice(-200);return true;}return false;}
 function rumorsExpire(state){const now=Date.now(),n=state.rumors.length;state.rumors=state.rumors.filter(r=>now-r.t<RUMOR_DAYS*86400000);return n-state.rumors.length;}
-function bountyPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.meteorOnly&&!s.boss&&!s.starter&&!s.fishOnly&&!s.evolve&&!s.legendary&&!s.elite&&!s.minLevel;});}
+function bountyPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.meteorOnly&&!s.fusionOnly&&!s.boss&&!s.starter&&!s.fishOnly&&!s.evolve&&!s.legendary&&!s.elite&&!s.minLevel;});}
 function bountyOffers(state,town,day,place){
  const pool=bountyPool(),out=[];
  for(let i=0;i<3;i++){
@@ -1316,6 +1322,7 @@ function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.a
 const api={distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
+
 
 
 
