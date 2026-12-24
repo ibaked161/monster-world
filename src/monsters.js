@@ -599,19 +599,67 @@ function befriend(mon,amount){
  mon.friend=clamp((mon.friend|0)+add,0,FRIEND_MAX);
  return friendTier(mon)>old?friendTier(mon):0;
 }
-function creature(species,level,id,shiny=false){
- const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30};if(shiny)m.shiny=true;return m;
+/* ---------- Individuelle Kampfmeisterschaft, Auren und Nachtmarkt ---------- */
+const MASTERY_TIERS=Object.freeze([{wins:0,title:'Neuling'},{wins:10,title:'Kampferprobt'},{wins:25,title:'Duellant'},{wins:50,title:'Veteran'},{wins:100,title:'Meister'},{wins:250,title:'Legende'},{wins:500,title:'Unsterblicher Champion'}]);
+const AURAS=Object.freeze({
+ flame:{kind:'flame',name:'Inferno',icon:'🔥',color:'#ff6a38',accent:'#ffd06f',wins:10,desc:'Aufsteigende Glutpartikel'},
+ bolt:{kind:'bolt',name:'Blitzsturm',icon:'⚡',color:'#62d7ff',accent:'#fff2a1',wins:25,desc:'Elektrische Lichtblitze'},
+ frost:{kind:'frost',name:'Frostkrone',icon:'❄',color:'#83e9ff',accent:'#effdff',wins:50,desc:'Funkelnde Eiskristalle'},
+ galaxy:{kind:'galaxy',name:'Galaxie',icon:'✧',color:'#a279ff',accent:'#ff8deb',wins:100,desc:'Kreisende Sternenpartikel'},
+ emerald:{kind:'emerald',name:'Smaragd',icon:'◆',color:'#23e39c',accent:'#d7ff98',wins:250,desc:'Smaragdgrüne Lichtfunken'},
+ solar:{kind:'solar',name:'Sonnenkrone',icon:'☀',color:'#ffce55',accent:'#fff7db',wins:500,desc:'Goldene Lichtkrone'},
+ shadow:{kind:'shadow',name:'Schattenriss',icon:'☾',color:'#8d62f1',accent:'#ec64cd',market:true,desc:'Violette Schattenenergie'}
+});
+const masteryWins=m=>clamp(Number.isInteger(m?.mastery)?m.mastery:0,0,1000000);
+function masteryInfo(m){const wins=masteryWins(m);let i=0;while(i+1<MASTERY_TIERS.length&&wins>=MASTERY_TIERS[i+1].wins)i++;return {wins,title:MASTERY_TIERS[i].title,tier:i,next:MASTERY_TIERS[i+1]||null};}
+function recordMastery(state,id){const f=findMon(state,id);if(!f)return null;const m=f.mon,old=masteryInfo(m);if(old.wins>=1000000)return null;m.mastery=old.wins+1;const info=masteryInfo(m);return {mon:m,info,rankUp:info.tier>old.tier,aura:Object.keys(AURAS).find(k=>AURAS[k].wins===info.wins)||null};}
+function auraUnlocked(state,m,id){if(typeof id!=='string'||!Object.prototype.hasOwnProperty.call(AURAS,id)||!m)return false;const a=AURAS[id];return a.market?state.market?.shadow===true:masteryWins(m)>=a.wins;}
+function auraFor(state,m){return m&&auraUnlocked(state,m,m.aura)?AURAS[m.aura]:null;}
+function equipAura(state,id,aura){const f=findMon(state,id);if(!f)return false;if(aura==='none'){delete f.mon.aura;return true;}if(!auraUnlocked(state,f.mon,aura))return false;f.mon.aura=aura;return true;}
+const MARKET_BADGES=4;
+const MARKET_STOCK=Object.freeze({
+ shadow:{name:'Schattenriss-Aura',icon:'☾',price:2800,desc:'Einmaliger Freischaltkauf für alle deine Weedmons.'},
+ eliteegg:{name:'Versiegeltes Elite-Ei',icon:'🥚',price:4200,desc:'Ein seltenes Elite-Weedmon, 15 % Holo-Chance. Keine Meteor-, Fusions- oder legendären Arten.'},
+ starbundle:{name:'Sternen-Vorrat',icon:'★',price:1500,items:{sternbonbon:4},desc:'4× Sternbonbon'},
+ diamondbundle:{name:'Diamantpaket',icon:'◆',price:260,items:{superstone:15},desc:'15× Superstein'},
+ bondbundle:{name:'Treuebundle',icon:'♥',price:260,items:{freundkeks:5},desc:'5× Freundschaftskeks'},
+ rescuebundle:{name:'Rettungspaket',icon:'✚',price:280,items:{revive:5,superpotion:5},desc:'5× Beleber, 5× Supertrank'}
+});
+function marketNight(now=Date.now()){if(!Number.isFinite(now)||now<0)return null;const h=(now/60000)%24;return h>=20||h<5?Math.floor((now/60000+4)/24):null;}
+function marketOffers(state,now=Date.now()){
+ const night=marketNight(now);if(night===null||badgeCount(state)<MARKET_BADGES||night<(state.market?.night??-1))return [];
+ const rot=['starbundle','diamondbundle','bondbundle','rescuebundle'],offset=night%rot.length;
+ return ['shadow','eliteegg',rot[offset],rot[(offset+1)%rot.length]].map(id=>({id,...MARKET_STOCK[id],sold:id==='shadow'&&state.market?.shadow===true||state.market?.night===night&&state.market.sold.includes(id)}));
 }
-function fresh(){return {version:1,legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
+function buyMarket(state,id,now=Date.now(),random=Math.random){
+ const offer=marketOffers(state,now).find(o=>o.id===id);if(!offer||offer.sold)return {ok:false,reason:'Dieses Angebot ist gerade nicht verfügbar.'};
+ if(state.gold<offer.price)return {ok:false,reason:'Du hast nicht genug Taler.'};
+ if(offer.items&&Object.entries(offer.items).some(([k,n])=>(state.items[k]||0)+n>ITEM_MAX))return {ok:false,reason:'Nicht genug Platz in deiner Tasche.'};
+ if(id==='eliteegg'&&state.eggs.length>=EGG_MAX)return {ok:false,reason:'Deine Eiertasche ist voll.'};
+ let species=null;if(id==='eliteegg'){const pool=ELITE.filter(k=>{const s=SPECIES[k];return !s.from&&!s.boss&&!s.starter&&!s.legendary&&!s.meteorOnly&&!s.fusionOnly&&!s.fishOnly;});if(!pool.length)return {ok:false,reason:'Der Händler hat kein Ei vorrätig.'};species=pool[clamp(Math.floor(random()*pool.length),0,pool.length-1)];}
+ const night=marketNight(now),old=state.market||{night:-1,sold:[],shadow:false};
+ if(old.night!==night){old.night=night;old.sold=[];}state.market=old;
+ state.gold-=offer.price;old.sold.push(id);
+ if(id==='shadow')old.shadow=true;
+ else if(id==='eliteegg')state.eggs.push({id:Math.floor(now%1e9)+Math.floor(random()*1000),species,steps:EGG_STEPS,shiny:random()<.15});
+ else for(const [k,n] of Object.entries(offer.items))state.items[k]=(state.items[k]||0)+n;
+ return {ok:true,reason:offer.name+' gehört dir!'};
+}
+
+function creature(species,level,id,shiny=false){
+ const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30,mastery:0};if(shiny)m.shiny=true;return m;
+}
+function fresh(){return {version:1,market:{night:-1,sold:[],shadow:false},legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
+ if(raw.market&&typeof raw.market==='object'){const m=raw.market;result.market={night:Number.isSafeInteger(m.night)&&m.night>=0?m.night:-1,sold:Array.isArray(m.sold)?[...new Set(m.sold.filter(id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(MARKET_STOCK,id)))]:[],shadow:m.shadow===true};}
  if(Legends)result.legends=Legends.normalize(raw.legends,{SPECIES,MAX_LEVEL});
  if(root.MWAdventure)result.adventure=root.MWAdventure.normalize(raw.adventure);
  if(Frontiers){result.frontiers=Frontiers.normalize(raw.frontiers);const p=result.frontiers.portal;if(p&&!Frontiers.validPortal(p,{SPECIES}))result.frontiers.portal=null;}
  const read=list=>Array.isArray(list)?list.filter(m=>m&&isSpecies(m.species)&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
   const level=clamp(Number.isInteger(m.level)?m.level:1,1,MAX_LEVEL);
-  const extra={nature:NATURES[m.nature]?m.nature:seedNature(m.id,m.species),friend:clamp(Number.isInteger(m.friend)?m.friend:30,0,FRIEND_MAX)};if(m.fav===true)extra.fav=true;{const nk=typeof m.nick==='string'?cleanName(m.nick):'';if(nk)extra.nick=nk;}if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
+  const extra={nature:NATURES[m.nature]?m.nature:seedNature(m.id,m.species),friend:clamp(Number.isInteger(m.friend)?m.friend:30,0,FRIEND_MAX)};extra.mastery=masteryWins(m);if(auraUnlocked(result,m,m.aura))extra.aura=m.aura;if(m.fav===true)extra.fav=true;{const nk=typeof m.nick==='string'?cleanName(m.nick):'';if(nk)extra.nick=nk;}if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
   return {...extra,id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
  }):[];
  const team=read(raw.team);
@@ -1428,7 +1476,7 @@ function areaWild(world,x,y,seed,rare){
    danach doppelt so schnell (12 Felder je Level) bis zum Höchstlevel. */
 function distLevel(d){d=Math.max(0,d);return d<=1632?2+Math.floor(d/24):70+Math.floor((d-1632)/12);}
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(distLevel(d-r),2,MAX_LEVEL),clamp(distLevel(d+r)+2,2,MAX_LEVEL)];}
-const api={distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={MASTERY_TIERS,AURAS,masteryInfo,recordMastery,auraUnlocked,auraFor,equipAura,MARKET_BADGES,marketNight,marketOffers,buyMarket,distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

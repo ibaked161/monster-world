@@ -341,7 +341,7 @@ function drawMounted(){
  const [sx,sy]=MOUNT_SEATS[mon.species]||[.56,.49];
  // Only one shadow, grounded beneath the complete mount-rider composition.
  ctx.save();ctx.beginPath();ctx.ellipse(x,y+3,fly?12:15,fly?3:4,0,0,Math.PI*2);
- ctx.fillStyle=fly?'#00000026':'#0000003c';ctx.fill();ctx.restore();
+ ctx.fillStyle=fly?'#00000026':'#0000003c';ctx.fill();ctx.restore();drawMonAura(mon,x,top,size);
  ctx.save();ctx.translate(Math.round(x),Math.round(top));ctx.scale(mountFace,1);
  if(fly)ctx.rotate((moving?-.035:0)+Math.sin(t*3)*.035);
  else if(swim)ctx.rotate(Math.sin(t*3)*.025);
@@ -372,11 +372,27 @@ function companionPos(){
  const t=trail[0];return {x:t.x,y:t.y,mon,dx:hero.x-t.x};
 }
 let compFace=1;
+/* Die Aura gehört dem einzelnen Weedmon; keine Kampfwerte, nur ein leichter Canvas-Effekt. */
+function drawMonAura(mon,x,y,size){
+ const aura=MWMonsters.auraFor(MonsterUI.getState(),mon);if(!aura)return;
+ const t=lifeTime()*.002+mon.id*.73,r=size*.43;
+ ctx.save();ctx.globalAlpha=.46;ctx.strokeStyle=aura.color;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y-2,r,size*.13,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.86;
+ for(let i=0;i<6;i++){
+  const angle=t+i*Math.PI/3,px=x+Math.cos(angle)*r,py=y-size*(.25+.28*(1+Math.sin(angle*1.6+i)));
+  ctx.fillStyle=i%2?aura.accent:aura.color;ctx.strokeStyle=ctx.fillStyle;
+  if(aura.kind==='bolt'){ctx.beginPath();ctx.moveTo(px,py-4);ctx.lineTo(px-3,py);ctx.lineTo(px+1,py);ctx.lineTo(px-1,py+4);ctx.stroke();}
+  else if(aura.kind==='frost'||aura.kind==='emerald'){ctx.beginPath();ctx.moveTo(px,py-3);ctx.lineTo(px+2.5,py);ctx.lineTo(px,py+3);ctx.lineTo(px-2.5,py);ctx.closePath();ctx.fill();}
+  else if(aura.kind==='galaxy'||aura.kind==='solar'){const rr=i%2?2:1.2;ctx.fillRect(Math.round(px-rr),Math.round(py),rr*2+1,1);ctx.fillRect(Math.round(px),Math.round(py-rr),1,rr*2+1);}
+  else if(aura.kind==='flame'){const dy=((t+i*.35)%1+1)%1*size*.35;ctx.beginPath();ctx.moveTo(px,py-dy-4);ctx.lineTo(px+2,py-dy+1);ctx.lineTo(px-2,py-dy+1);ctx.closePath();ctx.fill();}
+  else{ctx.globalAlpha=.25+.3*Math.sin(angle)**2;ctx.beginPath();ctx.ellipse(px,py,3.8,2.4,angle,0,Math.PI*2);ctx.fill();}
+ }
+ ctx.restore();
+}
 function drawCompanion(c){
  const img=(c.mon.shiny&&shinySprite(c.mon.species))||wildSprite(c.mon.species);if(!img)return;
  if(Math.abs(c.dx)>2)compFace=c.dx>0?-1:1;
  const moving=!!next,b=moving?Math.abs(Math.sin(last*0.018))*3:Math.abs(Math.sin(last*0.004))*1.5,x=c.x-camera.x,y=c.y-camera.y,size=companionSize(c.mon);
- rect(ctx,x-6,y+2,12,3,'#00000033');
+ rect(ctx,x-6,y+2,12,3,'#00000033');drawMonAura(c.mon,x,y+4-b,size);
  if(img.getContext||(img.complete&&img.naturalWidth)){ctx.save();ctx.translate(Math.round(x),Math.round(y+4-b));ctx.scale(compFace,1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();}
  const t=MWMonsters.friendTier(c.mon);
  if(!emote&&!moving&&t>=3&&Math.sin(last*0.0011+c.mon.id)>0.995)emote={text:'♥',until:last+1400};
@@ -390,6 +406,7 @@ function actorsIn(x0,y0,x1,y1){
  for(const a of MonsterUI.storyActors(x0,y0,x1,y1))out.push(a);
  for(const a of out){a.beaten=st.beaten.includes(a.key);a.nemesisReady=a.kind==='road'&&a.beaten&&legendState().nemeses.some(n=>n.key===a.key&&Date.now()>=n.next);}
  for(const a of nightMerchants(x0,y0,x1,y1))out.push(a);
+ for(const a of blackMarkets(x0,y0,x1,y1))if(!out.some(b=>b.x===a.x&&b.y===a.y))out.push(a);
  for(const a of out)patrol(a);
  for(const a of travelersIn(x0,y0,x1,y1))out.push(a);
  return out;
@@ -408,6 +425,19 @@ function nightMerchants(x0,y0,x1,y1){
  }
  return out;
 }
+/* Vesper's hidden night market: a fixed clue in Sonnenruh and rotating city alleys. */
+const MARKET_PAL={shirt:'#252238',trim:'#d7ac70',hair:'#332641',skin:'#a98b78',pants:'#191a29',hat:'#252238'};
+function blackMarkets(x0,y0,x1,y1,now=Date.now()){
+ const st=MonsterUI.getState(),n=MWMonsters.marketNight(now);if(n===null||MWMonsters.badgeCount(st)<MWMonsters.MARKET_BADGES||MW.isCave(hero.tx,hero.ty))return [];
+ const out=[],add=(key,x,y,label)=>{if(x>=x0&&x<=x1&&y>=y0&&y<=y1&&walk(x,y))out.push({key:'vesper@'+key,kind:'blackmarket',name:'Vesper',pal:MARKET_PAL,x,y,beaten:true,town:label});};
+ add('home',121,126,'Sonnenruh');
+ for(let cj=Math.floor(y0/MW.CELL);cj<=Math.floor(y1/MW.CELL);cj++)for(let ci=Math.floor(x0/MW.CELL);ci<=Math.floor(x1/MW.CELL);ci++){
+  const s=MW.settlement(ci,cj);if(!s||!s.town||hash(ci*17+n,cj,819)>.55)continue;const shop=s.npcs.find(p=>p.role==='merchant');if(!shop)continue;
+  for(const [dx,dy] of [[3,2],[-3,2],[4,0],[0,3]]){const x=shop.x+dx,y=shop.y+dy;if(walk(x,y)&&!MW.cell(x,y).object&&!s.npcs.some(p=>p.x===x&&p.y===y)){add(s.key,x,y,s.label);break;}}
+ }
+ return out;
+}
+
 function drawNpcArt(n,x,y,dir,small=false){
  if(MWNpcArt.draw(ctx,n,x,y,dir))return;
  const pal=n.pal||{shirt:'#4c81ad',hair:'#765039',skin:'#e3bc95',pants:'#3b465b',trim:'#ddba86'};
@@ -416,6 +446,7 @@ function drawNpcArt(n,x,y,dir,small=false){
 function drawActor(a){
  const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,dx=hero.tx-a.x,dy=hero.ty-a.y,near=Math.abs(dx)+Math.abs(dy)<=6;
  const dir=near?(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')):'down';
+ if(a.kind==='blackmarket'){ctx.save();ctx.fillStyle='#bd853c55';ctx.beginPath();ctx.ellipse(x,y-10,13,16,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(a.kind==='nightshop'){const g=4+Math.sin(last*0.004)*2;ctx.fillStyle='#8f6bff33';ctx.beginPath();ctx.ellipse(x,y-12,11+g,15+g,0,0,Math.PI*2);ctx.fill();
   for(let i=0;i<3;i++){const t=last*0.002+i*2.1;rect(ctx,x+Math.cos(t)*12,y-18+Math.sin(t*1.3)*9,2,2,'#e6d8ff');}}
  const wdir=(a.kind==='traveler'||a.kind==='cart')?(near&&!a.moving?dir:a.dir):a.walkDir||dir;
@@ -424,6 +455,7 @@ function drawActor(a){
  drawNpcArt(a,x+(a.kind==='cart'?({right:-14,left:14}[a.dir]??10):0),y+(a.kind==='cart'?({down:-12,up:12}[a.dir]??0):0),wdir);
  if((a.kind==='traveler'||a.kind==='cart')&&near)bubble(x,y-29,a.kind==='cart'?'🪙':'…','#f0e0b0');
  if(a.kind==='nightshop'&&near)bubble(x,y-29,'?','#c9a6ff');
+ if(a.kind==='blackmarket'&&near)bubble(x,y-29,'☾','#e9c289');
  if(a.nemesisReady&&near)bubble(x,y-30,'⚔','#ffd78b');
  if(!a.beaten&&near)bubble(x,y-29,'!',a.kind==='road'?'#ffb070':'#d6a8ff');
 }

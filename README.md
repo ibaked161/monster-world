@@ -303,3 +303,9 @@ Im Handy findet sich **Horizont** mit acht neuen Systemen:
 - Bewohner erzählen nach den Auralis-Hinweisen von einem real auffindbaren legendären Weedmon; die Sichtung steht im Horizont-Handy.
 
 Alte Spielstände behalten IDs, Team und Fortschritt. Die Erweiterung speichert ihren Zustand im bisherigen Spielstand. Für die Online-Tauschfreigabe von Gluthain muss zusätzlich `supabase/monster-expansion-fusion.sql` im Supabase SQL Editor ausgeführt werden.
+
+
+### Kampfmeisterschaft, Auren & Schwarzmarkt
+Jedes eigene Weedmon zählt seine persönlich besiegten Gegner (keine EP-Teiler- oder Fang-Siege). Die Titel Kampferprobt, Duellant, Veteran, Meister, Legende und Unsterblicher Champion erscheinen bei 10, 25, 50, 100, 250 und 500 K.-o.-Siegen. Die jeweils freigeschalteten Auren Inferno, Blitzsturm, Frostkrone, Galaxie, Smaragd und Sonnenkrone sind im Team und in der Box auswählbar. Sie sind rein kosmetisch, in Kämpfen, am Begleiter und als Reittier sichtbar, und bleiben bei Entwicklungen erhalten. Alte Spielstände beginnen bei 0 persönlichen Siegen, da frühere Siege nicht zugeordnet werden können. Beim Online-Tausch beginnt die persönliche Meisterschaft beim neuen Besitzer neu.
+
+Ab vier Orden erscheint Vesper nachts (20–5 Uhr Spielzeit) in Sonnenruh bei Fotografin Elli und in einigen Städten. Die Nachricht im Handy verrät den ersten Standort. Das Angebot umfasst ein Elite-Ei (keine exklusiven Meteor-, Fusions- oder legendären Arten), wechselnde limitierte Item-Pakete und die einmalig freischaltbare Schattenriss-Aura. Die Angebote verwenden ausschließlich Taler; pro Nacht kann jedes Paket nur einmal pro Spielstand gekauft werden.

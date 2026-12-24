@@ -11,7 +11,7 @@ sandbox.window=sandbox;sandbox.addEventListener=noop;vm.createContext(sandbox);
 for(const f of ['src/world.js','src/interiors.js','src/mega-species.js','src/expansion-2000.js','src/expansion-frontier.js','src/expansion-reef.js','src/expansion-space.js','src/expansion-space-2.js','src/world-frontiers.js','src/world-legends.js','src/monsters.js','src/world-adventure.js','src/online.js','src/npc-art.js','src/monster-art.js','src/battle-fx.js','src/monster-ui.js','src/world-life.js','src/home-art.js','src/house-art.js','src/terrain-art.js','src/tree-art.js','src/world-art.js','src/interior-art.js','src/terrain-detail.js','src/collector-art.js','src/game.js','src/phone.js']){
  let source=fs.readFileSync(f,'utf8');
  // Expose the renderer only inside the VM test harness.
- if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testExpedition={enterExpedition,expeditionAction,drawExpedition};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};globalThis.testHealerTravel={advance:advanceHealerTravel,draw:drawHealerTravel,active:()=>!!healerTravel};\nfunction indoorLayout(){');
+ if(f==='src/game.js')source=source.replace('function house(b){','globalThis.testRenderHouse=house;globalThis.testTreeObject=drawTreeObject;globalThis.testWorldProp=drawWorldProp;globalThis.testWorldObjects={drawLamp,drawCart,drawStall,drawAdventure,drawObstacle,drawNest,drawWorldEvent,drawRustle};globalThis.testTerrain={chunk:getChunk,draw,ground,mode:()=>terrainHD,detail:()=>terrainDetailHD};\nfunction house(b){').replace('function drawHeroSprite(x,y,dir,moving,walkTime){','globalThis.testHeroSprite=drawHeroSprite;\nfunction drawHeroSprite(x,y,dir,moving,walkTime){').replace('function drawWild(mon){','globalThis.testDrawWild=drawWild;globalThis.testWildLife={position:wildPosition,wander:mon=>wanderRoute(mon,0),freeze:mon=>{pendingAction=mon?{type:"wild",mon}:null}};\nfunction drawWild(mon){').replace('function drawMounted(){','globalThis.testMount={draw:drawMounted,mode:m=>mount=m,seats:MOUNT_SEATS,position:(x,y)=>{hero.tx=x;hero.ty=y;},direction:d=>hero.dir=d};\nfunction drawMounted(){').replace('function indoorLayout(){','globalThis.testHouse={get:()=>indoor,layout:indoorLayout,teleport,enterHouse,enterInterior,leaveInterior,interiorNpc,restoreInterior,homePlotLayout,indoorMove,updateIndoor,drawHomePlot};globalThis.testExpedition={enterExpedition,expeditionAction,drawExpedition};globalThis.testBlackMarket={spots:blackMarkets,aura:drawMonAura};globalThis.testFrontiers={enterRift,refreshRiftRoom,realmAction,frontierTick,drawRift,frontierSpot,hunter:()=>hunter};globalThis.testHealerTravel={advance:advanceHealerTravel,draw:drawHealerTravel,active:()=>!!healerTravel};\nfunction indoorLayout(){');
  vm.runInContext(source,sandbox,{filename:f});
 }
 const wild={species:'minzhopp',x:117,y:124,level:2};
@@ -430,6 +430,28 @@ assert.ok(cv);assert.ok(sandbox.testExpedition.enterExpedition('cave'));assert.e
 assert.ok(sandbox.MWInteriors.pathTo(H.get().room,H.get().room.spawn,H.get().room.entities.find(e=>e.action==='expguard')));
 H.leaveInterior();
 console.log('Horizont app, walkable ship, upgrades, save restoration and cave entry passed.');
+// Actual mastery panel, aura equip/removal, rendered companion ring, market NPC and UI purchases.
+const master=st.team[0];master.mastery=10;st.activeId=master.id;master.hp=M.maxHP(master.species,master.level);
+nodes.teamToggle.handlers.click();assert.ok(nodes.monsterContent.innerHTML.includes('masteryopen'));
+click('masteryopen',String(master.id));assert.ok(nodes.monsterContent.innerHTML.includes('Kampferprobt'));
+click('auraequip','flame');assert.equal(master.aura,'flame');assert.ok(nodes.monsterContent.innerHTML.includes('aura-flame'));
+click('masteryback');click('close');
+const fillBefore=ctx.fill;ctx.fill=function(){drawCalls.push(this.fillStyle)};drawCalls.length=0;sandbox.testBlackMarket.aura(master,40,40,30);ctx.fill=fillBefore;assert.ok(drawCalls.includes(M.AURAS.flame.accent)&&drawCalls.includes(M.AURAS.flame.color));
+const realNow=Date.now(),fakeNight=21*60000;
+sandbox.Date=class extends Date{static now(){return fakeNight;}};
+H.teleport(121,126);
+let spots=sandbox.testBlackMarket.spots(116,120,125,133,fakeNight);assert.ok(spots.some(n=>n.name==='Vesper'&&n.x===121&&n.y===126));
+assert.equal(sandbox.testBlackMarket.spots(116,120,125,133,10*60000).length,0);
+st.gold=20000;st.market={night:-1,sold:[],shadow:false};
+sandbox.MonsterUI.challenge(spots[0]);assert.ok(nodes.monsterContent.innerHTML.includes('Schwarzmarkt'));click('marketbuy','shadow');
+assert.ok(st.market.shadow);assert.equal(st.gold,17200);assert.ok(nodes.monsterContent.innerHTML.includes('Ausverkauft'));click('marketbuy','shadow');assert.equal(st.gold,17200);click('close');
+delete sandbox.Date;
+master.mastery=9;delete master.aura;master.level=123;master.hp=M.maxHP(master.species,master.level);M.makeLeader(st,master.id);
+const other=st.team.find(m=>m.id!==master.id);const oldOther=other?.mastery||0;
+assert.ok(sandbox.MonsterUI.startEncounter({key:'masterytest',species:'minzhopp',level:1,x:121,y:126},'Sonnenruh'));
+click('attack','0');assert.equal(master.mastery,10);assert.ok(nodes.monsterContent.innerHTML.includes('Aura')||nodes.monsterContent.innerHTML.includes('Kampf'));
+if(other)assert.equal(other.mastery||0,oldOther);click('attack','0');assert.equal(master.mastery,10);
+console.log('Mastery UI, aura controls/world rendering, Vesper NPC, market purchase and real battle attribution passed.');
 console.log('House integration smoke test passed');
 console.log('Game smoke test passed: hero creation with name rules, starter, touch, movement, saving and phone apps.');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -20,7 +20,7 @@ const fixed={
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function unit(id,salt){let h=hash('weedmon-npc-v1|'+id+'|'+salt);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967296;}
 const pick=(arr,id,salt)=>arr[Math.floor(unit(id,salt)*arr.length)];
-function identity(n){if(n?.role==='collector')return 'bodo';if(n?.kind==='rival'||n?.role==='rival')return 'kai';return String(n?.key||n?.id||((n?.name||n?.leader||'npc')+'@'+(n?.x||0)+','+(n?.y||0)));}
+function identity(n){if(n?.kind==='blackmarket')return 'vesper';if(n?.role==='collector')return 'bodo';if(n?.kind==='rival'||n?.role==='rival')return 'kai';return String(n?.key||n?.id||((n?.name||n?.leader||'npc')+'@'+(n?.x||0)+','+(n?.y||0)));}
 function gender(n,id){
  const name=String(n?.name||n?.leader||'');
  if(n?.gender==='w'||n?.gender==='m')return n.gender;
@@ -35,7 +35,7 @@ function profile(n){
  const g=gender(n,id),role=n?.role||n?.kind||'villager',small=String(n?.name)==='Kind'||(!!n?.small&&!n?.role);
  let template;
  if(role==='healer')template='healer-'+g;
- else if(role==='merchant')template='merchant-'+g;
+ else if(role==='merchant'||role==='blackmarket')template='merchant-'+g;
  else if(role==='elder'||role==='morgrim')template='elder-'+g;
  else if(small)template='child-'+g;
  else if(/Fischer/i.test(n?.name||'')&&g==='m')template='fisher-m';
@@ -46,6 +46,7 @@ function profile(n){
  const elder=template.startsWith('elder')||template==='fisher-m',villain=['grunt','commander','morgrim'].includes(role);
  let shirt=role==='healer'?'#e8e1d4':villain?(role==='commander'?'#735296':'#40334f'):pick(role==='merchant'?['#386d9c','#71583a','#4c826a','#80535c']:SHIRTS,id,3);
  if(role==='arena'&&/^#[a-f0-9]{6}$/i.test(n?.pal?.shirt||''))shirt=n.pal.shirt;
+ if(role==='blackmarket')return {id,template:'merchant-m',shirt:'#252238',hair:'#332641',skin:'#a98b78',small:false};
  return {id,template,shirt,hair:elder?pick(['#77716c','#c3b4a1','#e2e0d9'],id,4):pick(HAIRS,id,4),skin:pick(SKINS,id,5),small};
 }
 function signature(p){return [p.template,p.shirt,p.hair,p.skin].join('|');}
@@ -121,3 +122,4 @@ if(typeof document!=='undefined'&&typeof Image!=='undefined')for(const t of TEMP
 const api={TEMPLATES,profile,signature,recolor,draw,portrait,identity};
 root.MWNpcArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
+

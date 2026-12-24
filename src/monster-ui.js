@@ -121,7 +121,7 @@ function boxDetail(){
  if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Weedmon aus der Box':'ein Team-Weedmon')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
  else if(inTeam)btns=(f.i>0?'<button data-action="boxlead">👑 Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
  else btns='<button data-action="boxwithdraw" class="primary-action"'+(state.team.length>=M.MAX_TEAM?' disabled':'')+'>＋ Ins Team</button><button data-action="boxswap">⇄ Tauschen</button><button data-action="boxrelease" class="danger">Freilassen</button>';
- return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+(inTeam?(f.i===0?' · 👑 Anführer':' · im Team'):' · in der Box')+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+xpBar(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+(boxSwapMode||boxConfirm?'':'<button data-action="boxfav" class="fav-btn'+(mon.fav?' on':'')+'">'+(mon.fav?'★ Favorit':'☆ Favorit')+'</button>')+btns+'</div>';
+ return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+(inTeam?(f.i===0?' · 👑 Anführer':' · im Team'):' · in der Box')+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+xpBar(mon)+friendLine(mon)+(!boxSwapMode&&!boxConfirm?masteryLine(mon):'')+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+(boxSwapMode||boxConfirm?'':'<button data-action="boxfav" class="fav-btn'+(mon.fav?' on':'')+'">'+(mon.fav?'★ Favorit':'☆ Favorit')+'</button>')+btns+'</div>';
 }
 function renderBox(note){
  const types=[...new Set(state.reserve.map(m=>M.SPECIES[m.species].type))].sort();
@@ -179,6 +179,7 @@ function checkMessages(){
  if(state.stats.evolutions>=1)M.message(state,'evo1','Heilerin Lina','Eine Entwicklung!','Ich habe gehört, eines deiner Weedmons hat sich entwickelt! Bring es ruhig mal zum Durchchecken vorbei.');
  if(state.visited.length>=1)M.message(state,'v1','Fischer Jost','Erste Reise','Du warst schon in einem fremden Ort! In der Karten-App kannst du bekannte Orte als Ziel setzen. Ein Pfeil zeigt dir dann den Weg.');
  if(state.wins>=3)M.message(state,'jostrod','Fischer Jost','Komm mal zum Fluss','Ich stehe am Silberfluss östlich vom Dorf. Ich hätte da etwas, das dir gefallen könnte …');
+ if(M.badgeCount(state)>=M.MARKET_BADGES)M.message(state,'market-tip','Unbekannt','Ein Geschäft im Schatten','Du hast genug Orden. Suche Vesper nach 20 Uhr in der Gasse östlich von Fotografin Ellis Platz in Sonnenruh. Auch in einigen Städten gibt es nachts einen Schwarzmarkt. Die Angebote wechseln jede Nacht.');
  if(state.wins>=8)M.message(state,'arena','Ältester Ruben','Arenen in den Städten','In jeder Stadt gibt es eine Arena mit einem Arenaleiter. Jeder kämpft mit einem bestimmten Typ. Besiegst du ihn, bekommst du einen Orden. Bärenburg im Osten und Silberbrück im Norden sind ganz in der Nähe!');
  {const sid=M.storyEnsure(state),sp=sid&&M.questProgress(state,sid);if(sp&&sp.done&&!state.flags.includes('told'+sid)){state.flags.push('told'+sid);later(()=>hooks.say?.('⭐ Hauptaufgabe erfüllt! Antworte Ruben im Handy mit „Erledigt“ oder geh zu ihm.'),700);}}
  if(M.rumorsExpire(state))hooks.say?.('Ein Gerücht ist verflogen – das seltene Weedmon ist weitergezogen.');
@@ -224,12 +225,29 @@ function purse(){return '<p class="inventory-line">🪙 '+state.gold+' Taler · 
 function hearts(mon){const t=M.friendTier(mon);return '<span class="hearts">'+'♥'.repeat(t)+'<i>'+'♥'.repeat(4-t)+'</i></span>';}
 function friendLine(mon){const n=M.NATURES[M.natureOf(mon)],t=M.FRIEND_TIERS[M.friendTier(mon)];return '<small class="friend-line" title="'+esc(n.text)+'">'+n.icon+' '+n.name+' · '+hearts(mon)+' '+t[1]+'</small><small class="nature-text">'+n.text+(M.friendTier(mon)>=4?' 💖 Kennt die Freundschafts-Attacke '+M.specialMove(mon).name+'!':'')+'</small>';}
 function tierUp(mon,tier){return tier?' <span class="reward">💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[tier][1]+'!'+(tier===4?' Neue Attacke: '+M.specialMove(mon).name+'!':'')+'</span>':'';}
+/* ---------- Kampfmeisterschaft und Auren ---------- */
+let masteryPick=null,masteryBack='menu';
+function masteryLine(mon){const info=M.masteryInfo(mon),a=M.auraFor(state,mon);return '<button class="mastery-open" data-action="masteryopen" data-id="'+mon.id+'"><span>⚔ '+esc(info.title)+' · '+info.wins+' K. o.</span><span>'+(a?a.icon+' '+esc(a.name):'Auren')+' ›</span></button>';}
+function auraMarkup(a){return a?'<span class="mon-aura aura-'+a.kind+'" aria-hidden="true" style="--aura:'+a.color+';--aura-light:'+a.accent+'"><i></i><i></i><i></i><i></i><i></i></span>':'';}
+function renderMastery(note=''){
+ const f=M.findMon(state,masteryPick);if(!f){renderTeam();return;}const mon=f.mon,info=M.masteryInfo(mon),a=M.auraFor(state,mon);
+ const prev=M.MASTERY_TIERS[info.tier].wins,pct=info.next?Math.floor(100*(info.wins-prev)/(info.next.wins-prev)):100;
+ const options=Object.entries(M.AURAS).map(([id,e])=>{const unlocked=M.auraUnlocked(state,mon,id),active=mon.aura===id&&unlocked;return '<article class="aura-option'+(active?' active':'')+'"><span class="aura-swatch" style="--aura:'+e.color+';--aura-light:'+e.accent+'">'+e.icon+'</span><div><strong>'+esc(e.name)+'</strong><small>'+esc(e.desc)+'</small><small>'+(unlocked?'Freigeschaltet':e.market?'Nur auf dem Schwarzmarkt':e.wins+' besiegte Gegner')+'</small></div><button data-action="auraequip" data-id="'+id+'" '+(!unlocked||active?'disabled':'')+'>'+(active?'Aktiv':unlocked?'Anlegen':'Gesperrt')+'</button></article>';}).join('');
+ show('mastery',heading('Kampfmeisterschaft',esc(nm(mon)),closeBtn)+'<div class="mastery-hero"><div class="aura-preview">'+auraMarkup(a)+art(mon.species,mon.shiny?'shiny':'',true)+'</div><div><span class="mastery-title">⚔ '+esc(info.title)+'</span><strong class="mastery-count">'+info.wins+'</strong><small>persönlich besiegte Gegner</small><div class="mastery-track"><span style="width:'+pct+'%"></span></div><small>'+(info.next?'Nächster Titel: '+esc(info.next.title)+' bei '+info.next.wins:'Höchster Meisterrang erreicht')+'</small></div></div>'+(note?'<p class="board-note" role="status">'+esc(note)+'</p>':'')+'<p class="dialog-sub">Auren sind rein kosmetisch. Meisterschaft bleibt bei Entwicklungen und in der Box erhalten.</p><div class="aura-options">'+options+'</div><button class="wide-btn" data-action="auraequip" data-id="none" '+(!a?'disabled':'')+'>Aura entfernen</button><button class="wide-btn" data-action="masteryback">Zurück</button>');
+}
+function renderMarket(note=''){
+ const offers=M.marketOffers(state);
+ if(!offers.length){show('blackmarket',heading('Schwarzmarkt','Heute geschlossen',closeBtn)+'<p class="dialog-sub">Vesper handelt nur nachts, ab '+M.MARKET_BADGES+' Orden.</p><button class="wide-btn" data-action="close">Verlassen</button>');return;}
+ const rows=offers.map(o=>'<article class="item-card market-item"><span class="market-icon">'+o.icon+'</span><div><strong>'+esc(o.name)+'</strong><small>'+esc(o.desc)+'</small></div><button data-action="marketbuy" data-id="'+o.id+'" '+(o.sold||state.gold<o.price?'disabled':'')+'>'+(o.sold?'Ausverkauft':o.price.toLocaleString('de-DE')+' 🪙')+'</button></article>').join('');
+ show('blackmarket',heading('Vesper · Nachtmarkt','Schwarzmarkt',closeBtn)+'<div class="market-banner"><span>☾</span><div><strong>Nur solange die Nacht dauert</strong><small>Wechselnde Angebote · ein Kauf pro Angebot und Nacht</small></div></div><p class="inventory-line">🪙 '+state.gold.toLocaleString('de-DE')+' Taler</p>'+(note?'<p class="board-note" role="status">'+esc(note)+'</p>':'')+'<div class="item-list market-list">'+rows+'</div><p class="dialog-sub">Neue Waren erscheinen in der nächsten Nacht. Die Schattenriss-Aura bleibt dauerhaft freigeschaltet.</p>');
+}
+
 function teamBody(){
  const row=mon=>{
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
-  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+xpBar(mon)+(data.evolve?'<small>Entwickelt sich ab Lv. '+data.evolve.level+'</small>':'')+'</div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(state.team[0]===mon?'<span class="active-tag">👑 Anführer</span>':'<button data-action="lead" data-id="'+mon.id+'">👑 Anführer</button>')+(mon.hp>0?'':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
+  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+masteryLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+xpBar(mon)+(data.evolve?'<small>Entwickelt sich ab Lv. '+data.evolve.level+'</small>':'')+'</div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(state.team[0]===mon?'<span class="active-tag">👑 Anführer</span>':'<button data-action="lead" data-id="'+mon.id+'">👑 Anführer</button>')+(mon.hp>0?'':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
- return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+holoTag(mon)+'</div></div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
+ return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+holoTag(mon)+'</div>'+masteryLine(mon)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
 }
 function itemCount(id){return id==='stone'?state.stones:state.items[id];}
 function bagBody(){
@@ -429,7 +447,7 @@ function caughtMark(mon){
 }
 function statCard(mon,side){
  const st=mon.status?M.STATUS[mon.status]:null;
- return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Holo">✦</span> ':'')+nm(mon)+(side==='enemy'?caughtMark(mon):'')+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species,true)+holoTag(mon)+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
+ return '<div class="battle-stat '+side+'"><div class="battle-name"><strong>'+(mon.shiny?'<span class="shiny-star" title="Holo">✦</span> ':'')+nm(mon)+(side==='enemy'?caughtMark(mon):'')+'</strong><span>Lv. '+mon.level+'</span></div><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species,true)+holoTag(mon)+(side==='player'&&M.masteryInfo(mon).tier>0?'<span class="battle-mastery">⚔ '+esc(M.masteryInfo(mon).title)+'</span>':'')+(st?'<span class="status-chip" style="background:'+st.color+'">'+st.name+'</span>':'')+'</div>'+battleHP(mon,side)+'</div>';
 }
 function fxMarkup(side){
  const fx=battle.playFx;let html='';
@@ -480,7 +498,7 @@ function renderBattle(){
  const eyebrow=tr?(tr.kind==='arena'?'Arenakampf · '+esc(tr.type)+'-Arena':tr.kind==='road'?'Trainerkampf':'Team Nebelkralle'):boss?(battle.wild.cave?'Höhlenwächter':'Bosskampf'):M.SPECIES[enemy.species].legendary?'✦ Legendäre Begegnung':M.SPECIES[enemy.species].elite?'◆ Elite-Begegnung':enemy.shiny?'✦ Holo-Begegnung':battle.wild.fished?'🎣 Am Haken!':'Wilde Begegnung';
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
- show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy),true)+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+art(ours.species,spriteClass('player',ours),true)+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
+ show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy),true)+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+auraMarkup(ours.hp>0?M.auraFor(state,ours):null)+art(ours.species,spriteClass('player',ours),true)+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
  MWBattleFX.mount(content.querySelector?.('.arena'),{area:battle.areaClass,night:battle.night,weather:battle.weather,fx:battle.playFx});
  battle.intro=false;battle.swapIn=false;
 }
@@ -535,6 +553,7 @@ function challenge(tr){
  if(tr.kind==='traveler'&&offerQuest(tr,(tr.seed||0)+7777,'Hey, warte mal! Du bist doch Trainer, oder?'))return;
  if(tr.kind==='traveler'){talking=tr;dialog(tr,TRAVELER_LINES[(tr.seed+(talkCount++))%TRAVELER_LINES.length](tr.route),[['close','Gute Reise!',true]]);return;}
  if(tr.kind==='cart'){talking=tr;renderShop('Willkommen an meinem Karren! Ich ziehe von Dorf zu Dorf – heute unterwegs von '+esc(tr.route.from)+' nach '+esc(tr.route.to)+'.',tr,null);return;}
+ if(tr.kind==='blackmarket'){renderMarket();return;}
  if(tr.kind==='nightshop'){talking=tr;renderShop('Psst … Ich bin nur bei Nacht hier. Bei Sonnenaufgang bin ich wieder fort. Was ich habe, findest du in keinem Laden.',tr,M.NIGHT_STOCK);return;}
  if(tr.kind==='road'&&state.beaten.includes(tr.key)){const rematch=MWLegends.rematch(state,tr,M);if(rematch)tr=rematch;}
  const npc=trainerNpc(tr),beaten=!['nemesis','champion'].includes(tr.kind)&&state.beaten.includes(tr.key);talking=npc;pendingTrainer=tr;
@@ -579,15 +598,18 @@ function chooseMove(attacker,defender){
 function statusText(mon,hit){return hit.status?' '+nm(mon)+' ist jetzt '+M.STATUS[hit.status].name.toLowerCase()+'!':'';}
 function enemyDown(log){
  const ours=M.active(state)||state.team.find(m=>m.id===state.activeId),enemy=battle.enemy,tr=battle.trainer;
+ if(battle.masteryEnemy===enemy)return;battle.masteryEnemy=enemy;
  state.wins++;M.count(state.defeated,enemy.species);
+ const mastery=battle.lastAttackerId!=null?M.recordMastery(state,battle.lastAttackerId):null;
  const bossMul=M.SPECIES[enemy.species].boss||battle.wild.boss?4:tr?2:1,gold=M.reward(enemy.level)*bossMul;state.gold+=gold;
  if(M.SPECIES[enemy.species].boss)state.stats.boss++;
  battle.locked=true;battle.log=log;renderBattle();
  let text=log+' '+name(enemy.species)+' ist besiegt! +'+gold+' Taler.'+(ours?earnTeam(ours,(12+enemy.level*4)*(tr?2:1)):'');
+ if(mastery?.rankUp)text+='<span class="reward">⚔ '+esc(nm(mastery.mon))+' ist jetzt '+esc(mastery.info.title)+'!'+(mastery.aura?' Aura freigeschaltet: '+esc(M.AURAS[mastery.aura].name):'')+'</span>';
  if(ours){const up=M.befriend(ours,tr?4:3);text+=tierUp(ours,up);
   if(M.natureOf(ours)==='glueckspilz'&&Math.random()<0.3){const lucky=5+enemy.level*2;state.gold+=lucky;text+=' 🍀 '+nm(ours)+' hat '+lucky+' Taler gefunden!';}}
  if(tr&&tr.idx<tr.team.length-1){
-  later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},1080);
+  later(()=>{if(!battle)return;tr.idx++;battle.enemy=tr.team[tr.idx];battle.lastAttackerId=null;M.count(state.fought,battle.enemy.species);battle.swapIn=true;battle.fx=null;battle.locked=false;battle.log=text+' '+esc(tr.leader)+' schickt '+name(battle.enemy.species)+' in den Kampf!';setSave();renderBattle();},1080);
   return;
  }
  if(tr?.kind==='nemesis'||tr?.kind==='champion'){
@@ -661,7 +683,7 @@ function attack(index){
  if(!move||battle.locked)return;
  const pre=M.statusBeforeTurn(ours);
  if(pre&&pre.skip){battle.fx=null;queueEnemy(nm(ours)+' '+pre.text);return;}
- const hit=M.strike(ours,enemy,move,Math.random,battle.weather);
+ const hit=M.strike(ours,enemy,move,Math.random,battle.weather);battle.lastAttackerId=ours.id;
  let log=(pre?nm(ours)+' '+pre.text+' ':'')+nm(ours)+' nutzt '+move.name+' (−'+hit.damage+' KP).';
  if(hit.factor>1)log+=' Sehr effektiv!';else if(hit.factor<1)log+=' Wenig effektiv.';
  if(hit.boost>1)log+=' Das Wetter verstärkt die Attacke!';
@@ -816,6 +838,9 @@ content.addEventListener('click',event=>{
   M.recruit(state,id,3);setSave();close();hooks.onStarter?.(name(id));return;
  }
  if(action==='close'&&screen!=='battle'){close();return;}
+ if((screen==='menu'||screen==='box')&&action==='masteryopen'){const f=M.findMon(state,Number(id));if(f){masteryPick=f.mon.id;masteryBack=screen;renderMastery();}return;}
+ if(screen==='mastery'){if(action==='masteryback'){if(masteryBack==='box')renderBox();else renderTeam();return;}if(action==='auraequip'){const ok=M.equipAura(state,masteryPick,id);if(ok)setSave();renderMastery(ok?(id==='none'?'Aura entfernt.':'Aura ausgerüstet!'):'Noch nicht freigeschaltet.');}return;}
+ if(screen==='blackmarket'){if(action==='marketbuy'){const r=M.buyMarket(state,id);if(r.ok)setSave();renderMarket(r.reason);}return;}
  if(screen==='menu'){
   if(action==='tab'){dexPick=null;bagItem=null;renderMenu(id);}
   else if(action==='lead'){if(M.makeLeader(state,Number(id))){setSave();renderTeam();}}
