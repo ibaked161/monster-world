@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../src/monsters');
 const added=M.ORDER.slice(650,2476),roots=M.ORDER.slice(0,2476).filter(id=>!M.SPECIES[id].from);
-assert.equal(roots.length,2000);assert.equal(M.ORDER.length,3244);assert.equal(M.CATCHABLE,3243);assert.equal(added.length,1826);
+assert.equal(roots.length,2000);assert.equal(M.ORDER.length,3344);assert.equal(M.CATCHABLE,3343);assert.equal(added.length,1826);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
-const cells=new Set(),chains={3:0,4:0,5:0},sql=fs.readFileSync('supabase/monster-expansion-2000.sql','utf8');
+const cells=new Set(),chains={2:0,3:0,4:0,5:0},sql=fs.readFileSync('supabase/monster-expansion-2000.sql','utf8');
 for(const id of added){
  const s=M.SPECIES[id];assert.ok(M.TYPES.includes(s.type));assert.ok(M.learnset(id).length>=4);assert.ok(Object.values(M.POOLS).some(p=>p.includes(id)));
  const key=s.atlas+':'+s.tile;assert.ok(!cells.has(key));cells.add(key);assert.ok(s.tile>=0&&s.tile<100);
@@ -14,7 +14,7 @@ for(const id of added){
  if(s.legendary){assert.ok(s.attack>=13&&s.power>=25&&!s.boss);assert.equal(s.minLevel,42)}
  if(s.elite)assert.equal(s.minLevel,24);
 }
-assert.deepEqual(chains,{3:128,4:8,5:2});assert.equal(added.filter(id=>M.SPECIES[id].legendary).length,50);assert.equal(added.filter(id=>M.SPECIES[id].elite).length,150);
+assert.deepEqual(chains,{2:54,3:128,4:8,5:2});assert.equal(added.filter(id=>M.SPECIES[id].legendary).length,50);assert.equal(added.filter(id=>M.SPECIES[id].elite).length,150);
 const save=M.fresh();M.recruit(save,added.at(-1),65);assert.ok(M.normalize(JSON.parse(JSON.stringify(save))).team.some(mon=>mon.species===added.at(-1)));
-console.log('2000 independent species, 2476 total, 138 evolution families, 50 new legendary, 150 new elite; atlas and save compatibility OK');
+console.log('2000 independent species, 2476 total, 192 evolution families, 50 new legendary, 150 new elite; atlas and save compatibility OK');
 

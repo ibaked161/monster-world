@@ -29,7 +29,7 @@ const old={version:1,nextId:3,stones:4,team:[{id:1,species:'blubbi',level:5,hp:2
 const n=M.normalize(JSON.parse(JSON.stringify(old)));
 assert.equal(n.team.length,2);assert.equal(n.wins,7);assert.equal(n.gold,30);assert.deepEqual(n.caught.sort(),['blubbi','honigwirr']);
 // every species has a sprite and NPCs are reachable
-const fs=require('node:fs');for(const id of M.ORDER)assert.ok(fs.existsSync(M.SPECIES[id].atlas===undefined?'assets/monsters/'+id+'.png':'assets/monster-atlases/exp-'+M.SPECIES[id].atlas+'.png'),id);
+const fs=require('node:fs');for(const id of M.ORDER)assert.ok(fs.existsSync(M.SPECIES[id].atlas===undefined?'assets/monsters/'+id+'.png':'assets/monster-atlases/exp-'+M.SPECIES[id].atlas+(M.SPECIES[id].atlas===36?'.webp':'.png')),id);
 for(const npc of MW.npcs)assert.ok([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>MW.path(MW.START.x,MW.START.y,npc.x+dx,npc.y+dy)),npc.id);
 // status effects
 const a=M.creature('glutling',10,90),b=M.creature('leafenn',10,91);
@@ -67,6 +67,7 @@ console.log('Monster tests passed: status items, hostile saves, achievements, tr
   if(!m.land||m.swim||!m.fly||m.flyUnlocked)throw new Error('mountsOf falsch');
   st.badges.push(4);if(!Mx.mountsOf(st).flyUnlocked)throw new Error('Fliegen ab 4 Orden');
   const legacyMounts=new Set(['rindenbaer','felsbock','raureiffuchs','kieselkatz','sturmfalke','mondflatter','glutgeier','fackelfant','schaumrochen','obsidianeule','mondkauz','hagelhirsch','reifpanda','algenhund','sonnenphoenix','felswyvern','polarwyrm','donnerrabe','mw170','mw260','mw261','mw265','mw286','mw293','mw323','mw353','mw356','mw358','mw360','mw361','mw362','mw363']);
+  for(const id of ["mw377","mw381","mw389","mw398","mw401","mw411","mw421","mw441","mw454","mw463","mw467","mx0803","mx0003","mx0013","mx0206","mx0207","mx0208","mx0211","mx0303","mx0312"])legacyMounts.add(id);
   for(const k in Mx.MOUNTS)for(const id of Mx.MOUNTS[k])if(!Mx.SPECIES[id]||(Mx.SPECIES[id].evolve&&!legacyMounts.has(id)))throw new Error('Reittier nicht final: '+id);
   console.log('Reittiere ok');
 }

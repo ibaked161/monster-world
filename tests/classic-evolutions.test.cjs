@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const M=require('../src/monsters'),manifest=require('../assets/monster-hd/manifest.json');
 const originals=M.ORDER.slice(0,50),ids=M.ORDER.slice(3116,3143),forms=new Set(ids);
-assert.equal(ids.length,27);assert.equal(new Set(M.ORDER).size,3244);
-assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3244);
+assert.equal(ids.length,27);assert.equal(new Set(M.ORDER).size,3344);
+assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3344);
 assert.equal(M.ORDER.filter(id=>!M.SPECIES[id].from).length,2521);
-assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,723);
+assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,823);
 const bases=originals.filter(id=>forms.has(M.SPECIES[id].evolve?.into));
 assert.equal(bases.length,27);
 const hashes=new Set();

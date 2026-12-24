@@ -19,7 +19,7 @@ assert.equal(L.state(s).nemeses[0].rank,2);assert.ok(L.championTrainer(s,M,now))
 const a=s.team[0],b=s.team[1];a.fav=true;assert.equal(L.fuse(s,a.id,b.id,M),null);delete a.fav;b.shiny=true;assert.equal(L.fuse(s,a.id,b.id,M),null);delete b.shiny;
 const before=s.gold,m=L.fuse(s,a.id,b.id,M);assert.equal(m.species,'gluthain');assert.equal(m.level,22);assert.equal(s.gold,before-L.FUSION_COST);assert.equal(s.team.length,1);assert.equal(s.team[0].id,m.id);assert.ok(!M.WILD.includes('gluthain'));assert.ok(M.moves(m).some(m=>m.type==='Natur'));
 const migrated=M.normalize(JSON.parse(JSON.stringify(s)));assert.equal(migrated.team[0].species,'gluthain');assert.ok(migrated.legends.kingdom);assert.equal(migrated.legends.nemeses[0].rank,2);assert.equal(migrated.legends.ship,3);
-const man=require('../assets/monster-hd/manifest.json');assert.equal(man.ids.at(-1),'gluthain');assert.equal(man.batches.at(-1).startSheet,117);
+const man=require('../assets/monster-hd/manifest.json');assert.equal(man.ids[2831],'gluthain');assert.equal(man.batches.find(b=>b.offset===2831).startSheet,117);
 const hd=fs.readFileSync('assets/monster-hd/hd-117.webp');assert.equal(hd.toString('ascii',12,16),'VP8L');const bits=hd.readUInt32LE(21);assert.equal((bits&0x3fff)+1,960);assert.equal(((bits>>>14)&0x3fff)+1,960);assert.equal((bits>>>28)&1,1);
 const png=fs.readFileSync('assets/monsters/gluthain.png');assert.equal(png.readUInt32BE(16),96);assert.equal(png.readUInt32BE(20),96);assert.equal(png[25],6);
 console.log('Horizont: moving islands, 25 traversable cave layouts, permanent kingdom, legends, ship tiers, nemesis, league, fusion, art and save migration passed.');

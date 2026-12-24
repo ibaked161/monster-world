@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 723 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 823 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -64,7 +64,7 @@ Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 723 
 
 ## Monster
 
-3.244 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 127 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
+3.344 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 227 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Die dritte Welle ergänzt weitere 100 HD-Entwicklungen in allen acht Typen (Level 18–29); sie erhalten eine eigene 96px-Weltgrafik aus dem neuen Atlas 36. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
 
 ### Frontier-Erweiterung
 
@@ -264,7 +264,7 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
 - Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.466 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 2831 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons, 127 neue klassische Entwicklungsformen) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
+- `assets/monster-hd/`: 2932 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons, 227 neue klassische Entwicklungsformen, 1 Fusionsform) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
 - **Sprite-Standard für neue Weedmons:** Jede neue Art und Entwicklungsform erhält von Anfang an eine echte, detailreiche 192×192-Grafik mit sauberer Transparenz und klarer, typgerechter Silhouette. Die Weltgrafik bleibt mobilfreundlich; der HD-Test lässt nur explizit gelistete Altgrafiken ohne HD zu. Siehe `AGENTS.md`.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.
