@@ -39,6 +39,8 @@
  slots.set('gluthain',Object.freeze({sheet:117,tile:0}));
  const classic118=["riffkronkrabbe","gletschereinsiedler","perlenthron","rubinstern","azurseepferd","nordfrostfenn","kristallfestung","gezeitenkranich","korallenkronlurch","runenoktopus","tiefenstachel","frostlanzenhase","sichelflossenhai","ambosshai","saegeschwert","prismenzangenkaiser","reifspirale","schneekronkauz","brandungsmaehne","nordkristalldrache","sternengezeitenwal","strudelrachen","klingenfinnenregent","tiefenpanzerhai","abysskrone","thalassakron","azurwindadler","wolkentempel","voltkronfenn","halonimbus","blitzstachelwespe","winterlangohr","donnerhahn","orkanzelle","himmelsmanta","plasmakernis","boeenkraehe","taifunspiris","donnerfangwolf","ringquabbel","spulengarde","schneewolkenspringer","gewitteraar","sturmzorn","windkronflosse","auroraplasma","voltpanzerhorn","donnergoldgreif","neonwyrmkoenig","funkengigant","pilzschneckenwacht","efeuzangenlord","bluetenmaehnenkoenig","mooswurzelgarde","nussfalterkatze","efeupilzwaechter","bluetengeweihfuerst","wurzelkroetenfuerst","kleehonigwacht","lotusgartenpanzer","knospenlangohr","wurzelraupentitan","rankenrachen","flirrhornkaiser","fluegelmosaik","netzsichel","glanzhornregent","seidensamtspinne","samtmonarch","goldlanzenameise","pollenwespenkoenigin","seidensichelfuesser","samtlibellenfuerst","florpunktritter","mosaikisopod","glutbasaltriese","funkenfeuerkamm","zunderdrakon","rauchvulkanpanzer","zinnoberphoenix","fackelrauchmaehne","zunderkristallkrabb","infernolum","hoellenhornceratops","lavaschmelzwerk","magmalangohr","infernostegor","achatkristallfenn","granitammonarch","opalhainkoloss","marmorprismenblob","achatceratops","quarzsonnenaar","fossilstollenmaul","kieselrunenkreis","obsidiankristalligel","quarzschlangenlord","onyxamethystpanzer","schieferfossilrex","kristallrunenhueter"];
  classic118.forEach((id,i)=>slots.set(id,Object.freeze({sheet:118+Math.floor(i/25),tile:i%25})));
+ const space122=["mx2467","mx2468","mx2469","mx2470","mx2471","mx2472","mx2473","mx2474","mx2475","mx2476","mx2477","mx2478","mx2479","mx2480","mx2481","mx2482","mx2483","mx2484","mx2485","mx2486","mx2487","mx2488","mx2489","mx2490","mx2491","mx2492","mx2493","mx2494","mx2495","mx2496","mx2497","mx2498","mx2499","mx2500","mx2501","mx2502","mx2503","mx2504","mx2505","mx2506","mx2507","mx2508","mx2509","mx2510","mx2511","mx2512","mx2513","mx2514","mx2515","mx2516"];
+ space122.forEach((id,i)=>slots.set(id,Object.freeze({sheet:122+Math.floor(i/25),tile:i%25})));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;
@@ -49,7 +51,7 @@
   const img=new Image();sheets.set(index,img);
   img.onload=()=>{for(const node of document.querySelectorAll?.('img[data-monster-art]')||[]){const id=node.getAttribute('data-monster-art');if(spec(id)?.atlas===index)setNode(node,id,node.getAttribute('data-monster-art-hd')==='1');}};
   img.onerror=()=>{sheets.delete(index)};
-  img.src='assets/monster-atlases/exp-'+index+(index===36?'.webp':'.png')+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
+  img.src='assets/monster-atlases/exp-'+index+((index===36||index===37)?'.webp':'.png')+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
  }
  function canvas(id){
   const s=spec(id);if(s?.atlas===undefined)return null;

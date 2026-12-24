@@ -1,7 +1,7 @@
 # Weedmon
 
 Eigenständiges 2D-Pixelart-Monsterabenteuer für den Browser, optimiert fürs Handy im Hochformat.
-Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 823 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
+Aktueller Stand: **Version 1.8** mit 2.540 eigenständigen Monsterarten und 853 Entwicklungsformen und einer endlosen, prozedural erzeugten Welt.
 
 **[▶ Jetzt spielen](https://ibaked161.github.io/monster-world/)**
 
@@ -64,7 +64,7 @@ Aktueller Stand: **Version 1.8** mit 2.520 eigenständigen Monsterarten und 823 
 
 ## Monster
 
-3.344 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 276 Elite-Monster und 94 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 50 neue Weltraum-Weedmons gehören exklusiv zum Meteor-Event (10 dreistufige Entwicklungsfamilien, 6 Elite und 4 legendäre Arten). 227 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Die dritte Welle ergänzt weitere 100 HD-Entwicklungen in allen acht Typen (Level 18–29); sie erhalten eine eigene 96px-Weltgrafik aus dem neuen Atlas 36. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
+3.394 Arten in 8 Typen: Natur, Feuer, Wasser, Insekt, Stein, Luft, Elektro und Eis. Jeder Typ ist gegen bestimmte andere Typen stark oder schwach. Jedes Biom hat eigene Monster, und wilde Starter sind sehr selten. Darunter sind 280 Elite-Monster und 96 legendäre Arten. 90 zusätzliche Wasser-Weedmons aus der Riff-Erweiterung lassen sich beim Angeln finden. 100 Weltraum-Weedmons gehören exklusiv zum Meteor-Event (20 dreistufige und 10 zweistufige Entwicklungsfamilien, 10 Elite und 6 legendäre Arten). Die zweite Welle ergänzt 20 Familien mit je einer oder zwei Entwicklungen in allen acht Typen; die 50 neuen Mons besitzen individuelle HD-Grafiken. 227 ursprüngliche Weedmons ohne Entwicklung erhalten neue, individuelle HD-Entwicklungsformen; die zweite Welle umfasst 100 neue Formen (Level 18–27) mit individuellen Attacken und Bestiariumsbeschreibungen. Die dritte Welle ergänzt weitere 100 HD-Entwicklungen in allen acht Typen (Level 18–29); sie erhalten eine eigene 96px-Weltgrafik aus dem neuen Atlas 36. Bereits gefangene Exemplare können sich bei erreichtem Level entwickeln; bisherige Reittiere behalten ihre Fähigkeiten.
 
 ### Frontier-Erweiterung
 
@@ -177,7 +177,7 @@ Jeden Tag liegen an anderen Stellen der Welt Nester (Ring aus Zweigen mit Eiern)
 
 ### Sternschnuppen-Nächte
 
-Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder eines der 50 exklusiven Weltraum-Weedmons (nur hier zu finden; 5 % Shiny) oder 1–3 Sternensplitter. 70 % der Weedmon-Begegnungen bei passenden Leveln bevorzugen die 50 neuen Meteor-Arten; Elite ab Level 24 und legendäre ab Level 42 sind seltener. Sie erscheinen nicht in normalen Biomen oder normalen Eiern. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (exklusives Weltraum-Weedmon, 30 % Shiny).
+Nachts fällt ab und zu eine Sternschnuppe (Schweif am Himmel, heller Blitz). Die Einschlagstelle (16–34 m entfernt) wird automatisch dein Ziel. Im leuchtenden Krater wartet entweder eines der 100 exklusiven Weltraum-Weedmons (nur hier zu finden; 5 % Shiny) oder 1–3 Sternensplitter. Die Arten werden nach Level ausgewählt; Elite ab Level 24 und legendäre ab Level 42 sind seltener. Sie erscheinen nicht in normalen Biomen oder normalen Eiern. Wanderer Nox tauscht 5 Sternensplitter gegen ein Sternen-Ei (exklusives Weltraum-Weedmon, 30 % Shiny).
 
 ### Radar- und Wetter-App
 
@@ -260,11 +260,11 @@ Das Monster muss Kraft haben (KP über 0). Im Bestiarium steht bei jedem Monster
 - `src/npc-art.js`: deterministische NPC-Sprites und passende Gesprächsporträts.
 - `src/monsters.js`: Monsterarten, Typentabelle, Kampf, Fangen, Entwicklung, Laden, Gegenstände, Aufgaben und Spielstand.
 - `src/monster-ui.js`: Dialoge, Kampfbildschirm mit Effekten, Team-Menü, Monsterdex und Laden.
-- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Erweiterung auf 3.243 Arten in `supabase/monster-expansion-classic-2.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
+- `src/online.js`: Online-Funktionen über Supabase: Rangliste (Namensprüfung, Werte melden, Bestenliste), Tauschen per Code und Cloud-Spielstand. Die Datenbank-Funktionen stehen in `supabase/rangliste.sql` und `supabase/tausch-und-cloud.sql`, die aktuelle Weltraum-Erweiterung auf 3.393 fangbare Arten in `supabase/monster-expansion-space-2.sql` (für Tausch und Rangliste im SQL Editor ausführen); die Tabellen sind nur über diese geprüften Funktionen erreichbar.
 - `src/phone.js`: das Handy mit Karte, Items, Bestiarium, Nachrichten, Rangliste, Orden, Kamera, Erfolgen, Tausch und Cloud.
 - `src/game.js`: Rendering in 32 × 32-Kachel-Chunks, Kamera, Tiefensortierung, Wetter, Minikarte und Touch-Steuerung.
-- Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.466 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
-- `assets/monster-hd/`: 2932 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 50 neue Weltraum-Weedmons, 227 neue klassische Entwicklungsformen, 1 Fusionsform) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
+- Grafiken liegen in `assets/monsters/` (650 ursprüngliche Arten), in `assets/monster-atlases/` (2.516 weitere Arten), `assets/heroes/` (Outfits und Laufanimationen) sowie `assets/npcs/` (15 Grundtypen).
+- `assets/monster-hd/`: 2982 detailreiche 192×192-Kampfsprites (625 aus Originalgrafiken, 8 überarbeitete Starter-/Drachen-Sprites, 2021 KI-gestützt originalnah restaurierte ältere Grafiken, 100 neue Weltraum-Weedmons, 227 neue klassische Entwicklungsformen, 1 Fusionsform) werden für Kämpfe, Entwicklungsanimationen, Bestiarium-Details und das aktive Reittier im HD-Modus als verlustfreie WebP-Bögen nach Bedarf geladen. Die Weltkarte verwendet weiterhin kleine Sprites; bei Ladefehlern greift automatisch die Standardgrafik.
 - **Sprite-Standard für neue Weedmons:** Jede neue Art und Entwicklungsform erhält von Anfang an eine echte, detailreiche 192×192-Grafik mit sauberer Transparenz und klarer, typgerechter Silhouette. Die Weltgrafik bleibt mobilfreundlich; der HD-Test lässt nur explizit gelistete Altgrafiken ohne HD zu. Siehe `AGENTS.md`.
 
 Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000` öffnen.

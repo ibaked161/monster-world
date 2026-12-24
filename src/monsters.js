@@ -415,6 +415,9 @@ SPECIES.gluthain={name:'Gluthain',type:'Feuer',hp:12,attack:12,defense:9,move:'G
 ORDER.push('gluthain');
 // Append after Gluthain: never move existing bestiary indices. World art uses one lazy 96px atlas.
 CLASSIC_EVOLUTIONS_3.forEach((row,tile)=>registerClassicEvolution(row,{atlas:36,tile}));
+// Meteor wave 2 is appended, so existing bestiary numbers and species IDs remain stable.
+const SPACE_2=typeof module!=='undefined'&&module.exports?require('./expansion-space-2.js'):(root.MWSpaceSpecies2||{});
+for(const [id,sp] of Object.entries(SPACE_2)){SPECIES[id]=sp;ORDER.push(id);}
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
 /* Reittiere: finale Formen. Bisherige Reittiere behalten ihre Fähigkeit auch nach dem Entwicklungs-Update. */
@@ -439,7 +442,7 @@ for(const [from,id,,,,,,,,,mount,oldMounts] of ALL_CLASSIC_EVOLUTIONS){
  const add=(k,id)=>{if(!MOUNTS[k].includes(id))MOUNTS[k].push(id);};
  add('land','mx1454'); // Sonnenaraar: fliegen und reiten
  for(const id of ORDER){
-  const s=SPECIES[id];if(!s||s.boss||evolving.has(id)||classicEvolutionIds.has(id))continue;const n=s.name,t=s.type;
+  const s=SPECIES[id];if(!s||s.boss||evolving.has(id)||classicEvolutionIds.has(id)||SPACE_2[id])continue;const n=s.name,t=s.type;
   if(!s.fishOnly&&t!=='Wasser'&&t!=='Insekt'&&LAND.test(n)&&!/(wyrm|naga|schwinge|segler|flosse)/i.test(n))add('land',id);
   if((t==='Wasser'||(t==='Eis'&&/(robbe|pingu|wal|hai|flosse|rochen)/i.test(n)))&&SWIM.test(n))add('swim',id);
   if(!s.fishOnly&&(t==='Luft'||t==='Feuer'||t==='Elektro'||t==='Eis'||t==='Natur'||t==='Stein')&&FLY.test(n)&&!(t!=='Luft'&&/wyrm/i.test(n)&&t!=='Feuer'&&t!=='Eis'))add('fly',id);

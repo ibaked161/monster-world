@@ -29,6 +29,8 @@ const img=fs.readFileSync('assets/monster-atlases/exp-35.png');assert.equal(img.
 const sql=fs.readFileSync('supabase/monster-expansion-space.sql','utf8');assert.ok(sql.includes('generate_series(2417, 2466)'));
 console.log('50 unique meteor-only species, 10 evolution families, all reachable from craters, star eggs, safe level gates, normal eggs/biomes excluded; HD and saves verified.');
 // Meteore liefern ausschließlich die eigenen Weltraum-Weedmons (auch Sternen-Eier)
-for(const lvl of [1,8,23,41,75])for(let i=0;i<500;i++)assert.ok(set.has(M.spaceWild(lvl,()=>i/500)),'meteor gave non-space species');
-for(let i=0;i<200;i++){const st=M.fresh();st.items.sternsplitter=5;M.starEgg(st,()=>i/200);assert.ok(set.has(st.eggs[0].species));}
+const allSpace=new Set([...ids,...Object.keys(require('../src/expansion-space-2'))]);
+for(const lvl of [1,8,23,41,75])for(let i=0;i<500;i++)assert.ok(allSpace.has(M.spaceWild(lvl,()=>i/500)),'meteor gave non-space species');
+for(let i=0;i<200;i++){const st=M.fresh();st.items.sternsplitter=5;M.starEgg(st,()=>i/200);assert.ok(allSpace.has(st.eggs[0].species));}
 console.log('Meteor pool is exclusive.');
+
