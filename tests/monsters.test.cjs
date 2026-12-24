@@ -29,7 +29,7 @@ const old={version:1,nextId:3,stones:4,team:[{id:1,species:'blubbi',level:5,hp:2
 const n=M.normalize(JSON.parse(JSON.stringify(old)));
 assert.equal(n.team.length,2);assert.equal(n.wins,7);assert.equal(n.gold,30);assert.deepEqual(n.caught.sort(),['blubbi','honigwirr']);
 // every species has a sprite and NPCs are reachable
-const fs=require('node:fs');for(const id of M.ORDER)assert.ok(fs.existsSync(M.SPECIES[id].atlas===undefined?'assets/monsters/'+id+'.png':'assets/monster-atlases/exp-'+M.SPECIES[id].atlas+((M.SPECIES[id].atlas===36||M.SPECIES[id].atlas===37)?'.webp':'.png')),id);
+const fs=require('node:fs');for(const id of M.ORDER)assert.ok(fs.existsSync(M.SPECIES[id].atlas===undefined?'assets/monsters/'+id+'.png':'assets/monster-atlases/exp-'+M.SPECIES[id].atlas+((M.SPECIES[id].atlas===36||M.SPECIES[id].atlas===37||M.SPECIES[id].atlas===38)?'.webp':'.png')),id);
 for(const npc of MW.npcs)assert.ok([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>MW.path(MW.START.x,MW.START.y,npc.x+dx,npc.y+dy)),npc.id);
 // status effects
 const a=M.creature('glutling',10,90),b=M.creature('leafenn',10,91);

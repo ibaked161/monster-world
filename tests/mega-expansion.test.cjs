@@ -4,8 +4,8 @@ const fs=require('node:fs'),crypto=require('node:crypto');
 const M=require('../src/monsters.js'),W=require('../src/world.js');
 const added=M.ORDER.slice(150,650),all=new Set(),found=new Set();
 assert.equal(added.length,500);
-assert.equal(M.ELITE.length,280);assert.equal(M.LEGENDARY.length,96);
-assert.equal(M.CATCHABLE,3393);
+assert.equal(M.ELITE.length,280);assert.equal(M.LEGENDARY.length,138);
+assert.equal(M.CATCHABLE,3435);
 const hashes=new Set(),names=new Set(M.ORDER.slice(0,150).map(id=>M.SPECIES[id].name));
 for(const id of added){
  const s=M.SPECIES[id];assert.ok(M.TYPES.includes(s.type));assert.ok(!names.has(s.name),'Duplicate name '+s.name);names.add(s.name);
@@ -32,7 +32,7 @@ for(const area of Object.keys(M.POOLS)){
  for(const m of M.wilds(world,80,80,150,160,{})){assert.ok(!M.SPECIES[m.species].legendary&&!M.SPECIES[m.species].elite);}
 }
 for(const id of added)assert.ok(found.has(id)||fish.has(id)||M.SPECIES[id].from,'unreachable '+id);
-for(const id of M.LEGENDARY.filter(id=>!M.SPECIES[id].meteorOnly))assert.ok(found.has(id),id+' spawn not found');
+for(const id of M.LEGENDARY.filter(id=>!M.SPECIES[id].meteorOnly&&(!M.SPECIES[id].legendLine||!M.SPECIES[id].from)))assert.ok(found.has(id),id+' spawn not found');
 const s=M.fresh();M.recruit(s,added[0],10);M.recruit(s,M.LEGENDARY[0],50,()=>.5,true);
 const norm=M.normalize(JSON.parse(JSON.stringify(s)));assert.equal(norm.team[1].species,M.LEGENDARY[0]);
 const sql=fs.readFileSync('supabase/monster-expansion-650.sql','utf8');

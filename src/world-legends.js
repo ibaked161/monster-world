@@ -3,7 +3,7 @@
 'use strict';
 const DAY=1440000, HOUR=60000, KINDS=['island','cave','kingdom','legend'];
 const LABEL={island:'Wandelinsel',cave:'Wandelhöhle',kingdom:'Reich von Auralis',legend:'Lebende Legende',ship:'Himmelswind'};
-const LEGENDS=['mw631','mw632','mw633','mw634','mw635','mw636','mw637','mw638'];
+const LEGENDS=['mw631','mw632','mw633','mw634','mw635','mw636','mw637','mw638','mx2517','mx2523','mx2529','mx2535','mx2541','mx2547','mx2553'];
 const POOLS={island:['segelmaki','sturmfalke','nimbusgeist','mondkauz'],cave:['kristallis','dornfossil','obsidianeule','marmormaul'],kingdom:['prismagreif','birkengeist','quarzgeweih','glowfarn']};
 const integer=(v,max=1000000)=>Number.isSafeInteger(v)?Math.max(0,Math.min(max,v)):0;
 const coord=v=>Number.isSafeInteger(v)&&Math.abs(v)<16000000;

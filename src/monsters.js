@@ -418,6 +418,9 @@ CLASSIC_EVOLUTIONS_3.forEach((row,tile)=>registerClassicEvolution(row,{atlas:36,
 // Meteor wave 2 is appended, so existing bestiary numbers and species IDs remain stable.
 const SPACE_2=typeof module!=='undefined'&&module.exports?require('./expansion-space-2.js'):(root.MWSpaceSpecies2||{});
 for(const [id,sp] of Object.entries(SPACE_2)){SPECIES[id]=sp;ORDER.push(id);}
+// Seven ancient legendary lineages: only the original form appears in the wild.
+const ANCIENTS=typeof module!=='undefined'&&module.exports?require('./expansion-ancients.js'):(root.MWAncientSpecies||{});
+for(const [id,sp] of Object.entries(ANCIENTS)){SPECIES[id]=sp;ORDER.push(id);if(!sp.from)MEGA[id]=sp;}
 const LEGENDARY=ORDER.filter(id=>SPECIES[id].legendary);
 const ELITE=ORDER.filter(id=>SPECIES[id].elite);
 /* Reittiere: finale Formen. Bisherige Reittiere behalten ihre Fähigkeit auch nach dem Entwicklungs-Update. */
@@ -442,7 +445,7 @@ for(const [from,id,,,,,,,,,mount,oldMounts] of ALL_CLASSIC_EVOLUTIONS){
  const add=(k,id)=>{if(!MOUNTS[k].includes(id))MOUNTS[k].push(id);};
  add('land','mx1454'); // Sonnenaraar: fliegen und reiten
  for(const id of ORDER){
-  const s=SPECIES[id];if(!s||s.boss||evolving.has(id)||classicEvolutionIds.has(id)||SPACE_2[id])continue;const n=s.name,t=s.type;
+  const s=SPECIES[id];if(!s||s.boss||evolving.has(id)||classicEvolutionIds.has(id)||SPACE_2[id]||ANCIENTS[id])continue;const n=s.name,t=s.type;
   if(!s.fishOnly&&t!=='Wasser'&&t!=='Insekt'&&LAND.test(n)&&!/(wyrm|naga|schwinge|segler|flosse)/i.test(n))add('land',id);
   if((t==='Wasser'||(t==='Eis'&&/(robbe|pingu|wal|hai|flosse|rochen)/i.test(n)))&&SWIM.test(n))add('swim',id);
   if(!s.fishOnly&&(t==='Luft'||t==='Feuer'||t==='Elektro'||t==='Eis'||t==='Natur'||t==='Stein')&&FLY.test(n)&&!(t!=='Luft'&&/wyrm/i.test(n)&&t!=='Feuer'&&t!=='Eis'))add('fly',id);
@@ -479,7 +482,7 @@ const ITEMS={
 /* ---------- Geheimnisvoller Händler (nur nachts) ---------- */
 const NIGHT_STOCK=['sternbonbon','freundkeks','stone','superstone','superpotion','revive'];
 const EGG_PRICE=900,EGG_STEPS=350,EGG_MAX=3;
-function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly&&!s.fusionOnly;});}
+function eggPool(){return ORDER.filter(id=>{const s=SPECIES[id];return !s.boss&&!s.starter&&!s.fishOnly&&!s.from&&!s.mega&&!s.meteorOnly&&!s.fusionOnly&&!s.legendLine;});}
 /* Sternschnuppen: Weltraum-Weedmons und Sternen-Ei */
 const STAR_EGG_COST=5;
 // Nur die eigens gemachten Weltraum-Weedmons (meteorOnly) kommen aus Meteoren – sonst nirgends.
@@ -899,7 +902,7 @@ function learnset(id){
  return list;
 }
 function specialMove(mon){const t=SPECIES[mon.species].type;return {name:SPECIAL_MOVES[t],type:t,power:26,level:0,special:true};}
-function moves(mon){const list=learnset(mon.species).filter(m=>m.level<=mon.level).slice(-4);if((mon.friend|0)>=200&&mon.id>0)return [...list.slice(-3),specialMove(mon)];return list;}
+function moves(mon){const all=learnset(mon.species).filter(m=>m.level<=mon.level),list=all.slice(-4),sp=SPECIES[mon.species];if((mon.friend|0)>=200&&mon.id>0){if(sp.legendLine){const signature=all.find(m=>m.name===sp.move);return [signature,...list.filter(m=>m.name!==sp.move).slice(-2),specialMove(mon)];}return [...list.slice(-3),specialMove(mon)];}return list;}
 function newMoves(mon,fromLevel){return learnset(mon.species).filter(m=>m.level>fromLevel&&m.level<=mon.level).map(m=>m.name);}
 /* Status: returns text for the start of a turn; may block the action */
 function statusBeforeTurn(mon,random=Math.random){
@@ -1189,7 +1192,7 @@ const BOUNTY_MAX=3;
 function bountyHash(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
 /* Gerüchte: Leute in entfernten Orten verraten, wo sie ein seltenes oder legendäres Weedmon gesehen haben */
 const RUMOR_MAX=3,RUMOR_DAYS=3,RUMOR_FAR=180;
-function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly&&!s.meteorOnly&&!s.fusionOnly;rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
+function rumorPools(){if(!rumorPools.c){const ok=s=>!s.boss&&!s.starter&&!s.fishOnly&&!s.meteorOnly&&!s.fusionOnly&&(!s.legendLine||!s.from);rumorPools.c={leg:ORDER.filter(id=>SPECIES[id].legendary&&ok(SPECIES[id])),elite:ORDER.filter(id=>SPECIES[id].elite&&ok(SPECIES[id]))};}return rumorPools.c;}
 function rumorOffer(state,seed,town,place){
  if(!town||state.rumors.length>=RUMOR_MAX||Math.hypot(town.x-111,town.y-130)<RUMOR_FAR)return null;
  const day=Math.floor(Date.now()/86400000),key='r'+((seed>>>0)%1e8)+'-'+day,h=bountyHash(key);
@@ -1456,7 +1459,7 @@ function wilds(world,x0,y0,x1,y1,options={}){
   }
   if(species==='donnerigel'&&level<12)species='zitterigel';
   const evo=SPECIES[species].evolve;
-  if(evo&&level>=evo.level&&world.hash(bx,by,76)<0.45)species=evo.into;
+  if(evo&&!SPECIES[species].legendLine&&level>=evo.level&&world.hash(bx,by,76)<0.45)species=evo.into;
   const shiny=world.hash(bx,by,77+(options.shinySeed||0))<0.01;
   push(x,y,species,level,shiny?{shiny:true}:undefined);
  }

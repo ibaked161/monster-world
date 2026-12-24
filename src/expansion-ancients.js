@@ -1,0 +1,811 @@
+/* Seven ancient legendary families, six forms each. Stable IDs mx2517–mx2558. */
+(function(root){
+const species={
+ "mx2517": {
+  "name": "Viridion",
+  "type": "Natur",
+  "hp": 21,
+  "attack": 15,
+  "defense": 12,
+  "power": 25,
+  "move": "Jadekralle",
+  "minLevel": 42,
+  "dex": "Seine goldenen Augen erkennen das älteste Leben im Wald.",
+  "atlas": 38,
+  "tile": 0,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2518",
+   "level": 50
+  }
+ },
+ "mx2518": {
+  "name": "Viridaryn",
+  "type": "Natur",
+  "hp": 25,
+  "attack": 17,
+  "defense": 14,
+  "power": 27,
+  "move": "Rankenbogen",
+  "minLevel": 50,
+  "dex": "Lebende Wurzeladern umschlingen seine kräftigen Beine.",
+  "atlas": 38,
+  "tile": 1,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2517",
+  "evolve": {
+   "into": "mx2519",
+   "level": 65
+  }
+ },
+ "mx2519": {
+  "name": "Viridalor",
+  "type": "Natur",
+  "hp": 29,
+  "attack": 19,
+  "defense": 16,
+  "power": 29,
+  "move": "Smaragdschwinge",
+  "minLevel": 65,
+  "dex": "Seine smaragdgrünen Federn wachsen zu mächtigen Flügeln.",
+  "atlas": 38,
+  "tile": 2,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2518",
+  "evolve": {
+   "into": "mx2520",
+   "level": 80
+  }
+ },
+ "mx2520": {
+  "name": "Viridarch",
+  "type": "Natur",
+  "hp": 33,
+  "attack": 21,
+  "defense": 18,
+  "power": 31,
+  "move": "Hainbollwerk",
+  "minLevel": 80,
+  "dex": "Eine Brustplatte aus uraltem Holz schützt sein schlagendes Herz.",
+  "atlas": 38,
+  "tile": 3,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2519",
+  "evolve": {
+   "into": "mx2521",
+   "level": 100
+  }
+ },
+ "mx2521": {
+  "name": "Viridarael",
+  "type": "Natur",
+  "hp": 37,
+  "attack": 23,
+  "defense": 20,
+  "power": 33,
+  "move": "Waldkrone",
+  "minLevel": 100,
+  "dex": "Seine goldverzweigten Hörner tragen den Duft tausender Wälder.",
+  "atlas": 38,
+  "tile": 4,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2520",
+  "evolve": {
+   "into": "mx2522",
+   "level": 125
+  }
+ },
+ "mx2522": {
+  "name": "Viridatheon",
+  "type": "Natur",
+  "hp": 41,
+  "attack": 25,
+  "defense": 22,
+  "power": 35,
+  "move": "Urwaldgericht",
+  "minLevel": 125,
+  "dex": "Der jadegoldene Urgreif trägt auf seinen Schwingen den Glanz des ersten Waldes.",
+  "atlas": 38,
+  "tile": 5,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2521"
+ },
+ "mx2523": {
+  "name": "Ignivyr",
+  "type": "Feuer",
+  "hp": 19,
+  "attack": 18,
+  "defense": 11,
+  "power": 26,
+  "move": "Lavafunke",
+  "minLevel": 42,
+  "dex": "Zwischen seinen dunklen Schuppen fließt ein glühender Funke.",
+  "atlas": 38,
+  "tile": 6,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2524",
+   "level": 50
+  }
+ },
+ "mx2524": {
+  "name": "Ignivaron",
+  "type": "Feuer",
+  "hp": 23,
+  "attack": 20,
+  "defense": 13,
+  "power": 28,
+  "move": "Glutzahn",
+  "minLevel": 50,
+  "dex": "Seine geschwungenen Krallen erhitzen sich bei jedem Sprint.",
+  "atlas": 38,
+  "tile": 7,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2523",
+  "evolve": {
+   "into": "mx2525",
+   "level": 65
+  }
+ },
+ "mx2525": {
+  "name": "Ignivarok",
+  "type": "Feuer",
+  "hp": 27,
+  "attack": 22,
+  "defense": 15,
+  "power": 30,
+  "move": "Magmaklaue",
+  "minLevel": 65,
+  "dex": "Schwarze Vulkanplatten überziehen seinen kräftigen Rücken.",
+  "atlas": 38,
+  "tile": 8,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2524",
+  "evolve": {
+   "into": "mx2526",
+   "level": 80
+  }
+ },
+ "mx2526": {
+  "name": "Ignivarkron",
+  "type": "Feuer",
+  "hp": 31,
+  "attack": 24,
+  "defense": 17,
+  "power": 32,
+  "move": "Sonnenrücken",
+  "minLevel": 80,
+  "dex": "Sein glühender Rückenkamm bündelt Hitze aus tiefen Erdschichten.",
+  "atlas": 38,
+  "tile": 9,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2525",
+  "evolve": {
+   "into": "mx2527",
+   "level": 100
+  }
+ },
+ "mx2527": {
+  "name": "Ignivarex",
+  "type": "Feuer",
+  "hp": 35,
+  "attack": 26,
+  "defense": 19,
+  "power": 34,
+  "move": "Obsidiansturm",
+  "minLevel": 100,
+  "dex": "Goldene Magmarisse durchziehen den obsidianfarbenen Panzer.",
+  "atlas": 38,
+  "tile": 10,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2526",
+  "evolve": {
+   "into": "mx2528",
+   "level": 125
+  }
+ },
+ "mx2528": {
+  "name": "Ignivathor",
+  "type": "Feuer",
+  "hp": 39,
+  "attack": 28,
+  "defense": 21,
+  "power": 36,
+  "move": "Kernschmelze",
+  "minLevel": 125,
+  "dex": "Der gewaltige Urzeitjäger trägt die Hitze eines Vulkaninneren in seinen Rückenplatten.",
+  "atlas": 38,
+  "tile": 11,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2527"
+ },
+ "mx2529": {
+  "name": "Neruvien",
+  "type": "Wasser",
+  "hp": 23,
+  "attack": 14,
+  "defense": 13,
+  "power": 25,
+  "move": "Saphirtropfen",
+  "minLevel": 42,
+  "dex": "Seine kleine blaue Flosse leuchtet im tiefsten Wasser.",
+  "atlas": 38,
+  "tile": 12,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2530",
+   "level": 50
+  }
+ },
+ "mx2530": {
+  "name": "Neruvyra",
+  "type": "Wasser",
+  "hp": 27,
+  "attack": 16,
+  "defense": 15,
+  "power": 27,
+  "move": "Tiefseebogen",
+  "minLevel": 50,
+  "dex": "Ein saphirblauer Kamm zeichnet seine geschmeidigen Bewegungen nach.",
+  "atlas": 38,
+  "tile": 13,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2529",
+  "evolve": {
+   "into": "mx2531",
+   "level": 65
+  }
+ },
+ "mx2531": {
+  "name": "Neruvial",
+  "type": "Wasser",
+  "hp": 31,
+  "attack": 18,
+  "defense": 17,
+  "power": 29,
+  "move": "Perlenwirbel",
+  "minLevel": 65,
+  "dex": "Perlmuttfarbene Segmente schützen den langen, gewundenen Körper.",
+  "atlas": 38,
+  "tile": 14,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2530",
+  "evolve": {
+   "into": "mx2532",
+   "level": 80
+  }
+ },
+ "mx2532": {
+  "name": "Neruvakar",
+  "type": "Wasser",
+  "hp": 35,
+  "attack": 20,
+  "defense": 19,
+  "power": 31,
+  "move": "Abgrundwelle",
+  "minLevel": 80,
+  "dex": "Leuchtende Flossen lenken gewaltige Strömungen.",
+  "atlas": 38,
+  "tile": 15,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2531",
+  "evolve": {
+   "into": "mx2533",
+   "level": 100
+  }
+ },
+ "mx2533": {
+  "name": "Neruvaxion",
+  "type": "Wasser",
+  "hp": 39,
+  "attack": 22,
+  "defense": 21,
+  "power": 33,
+  "move": "Saphirflut",
+  "minLevel": 100,
+  "dex": "Sein kristallblauer Panzer trägt eine Krone aus Korallen.",
+  "atlas": 38,
+  "tile": 16,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2532",
+  "evolve": {
+   "into": "mx2534",
+   "level": 125
+  }
+ },
+ "mx2534": {
+  "name": "Neruvatheon",
+  "type": "Wasser",
+  "hp": 43,
+  "attack": 24,
+  "defense": 23,
+  "power": 35,
+  "move": "Urozean",
+  "minLevel": 125,
+  "dex": "Der Herrscher der Tiefsee bündelt die Kraft uralter Strömungen in seinen Saphirflossen.",
+  "atlas": 38,
+  "tile": 17,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2533"
+ },
+ "mx2535": {
+  "name": "Amethor",
+  "type": "Stein",
+  "hp": 23,
+  "attack": 13,
+  "defense": 16,
+  "power": 25,
+  "move": "Runenkiesel",
+  "minLevel": 42,
+  "dex": "Goldene Risse durchziehen seinen amethystfarbenen Steinkörper.",
+  "atlas": 38,
+  "tile": 18,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2536",
+   "level": 50
+  }
+ },
+ "mx2536": {
+  "name": "Ametharon",
+  "type": "Stein",
+  "hp": 27,
+  "attack": 15,
+  "defense": 18,
+  "power": 27,
+  "move": "Achatfaust",
+  "minLevel": 50,
+  "dex": "Seine Steinfaust speichert die Energie alter Kristalle.",
+  "atlas": 38,
+  "tile": 19,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2535",
+  "evolve": {
+   "into": "mx2537",
+   "level": 65
+  }
+ },
+ "mx2537": {
+  "name": "Ametharok",
+  "type": "Stein",
+  "hp": 31,
+  "attack": 17,
+  "defense": 20,
+  "power": 29,
+  "move": "Quarzramme",
+  "minLevel": 65,
+  "dex": "Vier violette Kristallpfeiler wachsen auf seinen Schultern.",
+  "atlas": 38,
+  "tile": 20,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2536",
+  "evolve": {
+   "into": "mx2538",
+   "level": 80
+  }
+ },
+ "mx2538": {
+  "name": "Ametharkron",
+  "type": "Stein",
+  "hp": 35,
+  "attack": 19,
+  "defense": 22,
+  "power": 31,
+  "move": "Runenschild",
+  "minLevel": 80,
+  "dex": "Goldene Runen verbinden seine mächtigen Schildarme.",
+  "atlas": 38,
+  "tile": 21,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2537",
+  "evolve": {
+   "into": "mx2539",
+   "level": 100
+  }
+ },
+ "mx2539": {
+  "name": "Ametharion",
+  "type": "Stein",
+  "hp": 39,
+  "attack": 21,
+  "defense": 24,
+  "power": 33,
+  "move": "Prismabollwerk",
+  "minLevel": 100,
+  "dex": "Ein goldener Kronenkern leuchtet durch mehrere Lagen Quarzpanzer.",
+  "atlas": 38,
+  "tile": 22,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2538",
+  "evolve": {
+   "into": "mx2540",
+   "level": 125
+  }
+ },
+ "mx2540": {
+  "name": "Ametharmax",
+  "type": "Stein",
+  "hp": 43,
+  "attack": 23,
+  "defense": 26,
+  "power": 35,
+  "move": "Urgebirgsbruch",
+  "minLevel": 125,
+  "dex": "Der amethystgoldene Urkoloss trägt ganze Kristallbastionen auf seinem Rücken.",
+  "atlas": 38,
+  "tile": 23,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2539"
+ },
+ "mx2541": {
+  "name": "Caelivis",
+  "type": "Luft",
+  "hp": 19,
+  "attack": 17,
+  "defense": 11,
+  "power": 26,
+  "move": "Silberfeder",
+  "minLevel": 42,
+  "dex": "Seine blauen Stirnfedern bewegen sich selbst in stiller Luft.",
+  "atlas": 38,
+  "tile": 24,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2542",
+   "level": 50
+  }
+ },
+ "mx2542": {
+  "name": "Caelivar",
+  "type": "Luft",
+  "hp": 23,
+  "attack": 19,
+  "defense": 13,
+  "power": 28,
+  "move": "Windklinge",
+  "minLevel": 50,
+  "dex": "Die silbernen Federn gleiten lautlos zwischen den Wolken.",
+  "atlas": 38,
+  "tile": 25,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2541",
+  "evolve": {
+   "into": "mx2543",
+   "level": 65
+  }
+ },
+ "mx2543": {
+  "name": "Caelivaryn",
+  "type": "Luft",
+  "hp": 27,
+  "attack": 21,
+  "defense": 15,
+  "power": 30,
+  "move": "Sturmfächer",
+  "minLevel": 65,
+  "dex": "Eine türkisfarbene Federkrone zeichnet seinen Flug.",
+  "atlas": 38,
+  "tile": 26,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2542",
+  "evolve": {
+   "into": "mx2544",
+   "level": 80
+  }
+ },
+ "mx2544": {
+  "name": "Caelivark",
+  "type": "Luft",
+  "hp": 31,
+  "attack": 23,
+  "defense": 17,
+  "power": 32,
+  "move": "Himmelswirbel",
+  "minLevel": 80,
+  "dex": "Seine verzierten Flügelplatten lenken starke Höhenwinde.",
+  "atlas": 38,
+  "tile": 27,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2543",
+  "evolve": {
+   "into": "mx2545",
+   "level": 100
+  }
+ },
+ "mx2545": {
+  "name": "Caelivarael",
+  "type": "Luft",
+  "hp": 35,
+  "attack": 25,
+  "defense": 19,
+  "power": 34,
+  "move": "Wolkenkrone",
+  "minLevel": 100,
+  "dex": "Mehrere Schichten silberner Federn bilden eine eindrucksvolle Silhouette.",
+  "atlas": 38,
+  "tile": 28,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2544",
+  "evolve": {
+   "into": "mx2546",
+   "level": 125
+  }
+ },
+ "mx2546": {
+  "name": "Caelivatheon",
+  "type": "Luft",
+  "hp": 39,
+  "attack": 27,
+  "defense": 21,
+  "power": 36,
+  "move": "Himmelsurteil",
+  "minLevel": 125,
+  "dex": "Der strahlende Urfalke gleitet mit seinen silbernen Schwingen über Sturmfronten.",
+  "atlas": 38,
+  "tile": 29,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2545"
+ },
+ "mx2547": {
+  "name": "Raizolon",
+  "type": "Elektro",
+  "hp": 20,
+  "attack": 18,
+  "defense": 10,
+  "power": 26,
+  "move": "Goldfunke",
+  "minLevel": 42,
+  "dex": "Seine goldenen Pfoten sprühen winzige Funken.",
+  "atlas": 38,
+  "tile": 30,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2548",
+   "level": 50
+  }
+ },
+ "mx2548": {
+  "name": "Raizolar",
+  "type": "Elektro",
+  "hp": 24,
+  "attack": 20,
+  "defense": 12,
+  "power": 28,
+  "move": "Strompranke",
+  "minLevel": 50,
+  "dex": "Mit jedem Sprung lädt sich seine gelbe Mähne auf.",
+  "atlas": 38,
+  "tile": 31,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2547",
+  "evolve": {
+   "into": "mx2549",
+   "level": 65
+  }
+ },
+ "mx2549": {
+  "name": "Raizolux",
+  "type": "Elektro",
+  "hp": 28,
+  "attack": 22,
+  "defense": 14,
+  "power": 30,
+  "move": "Donnerzahn",
+  "minLevel": 65,
+  "dex": "Elektrische Leitbahnen leuchten in seinem schwarzen Fell.",
+  "atlas": 38,
+  "tile": 32,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2548",
+  "evolve": {
+   "into": "mx2550",
+   "level": 80
+  }
+ },
+ "mx2550": {
+  "name": "Raizolark",
+  "type": "Elektro",
+  "hp": 32,
+  "attack": 24,
+  "defense": 16,
+  "power": 32,
+  "move": "Gewitterlanze",
+  "minLevel": 80,
+  "dex": "Blitzartige Hörner krönen seine goldene Rüstung.",
+  "atlas": 38,
+  "tile": 33,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2549",
+  "evolve": {
+   "into": "mx2551",
+   "level": 100
+  }
+ },
+ "mx2551": {
+  "name": "Raizolrex",
+  "type": "Elektro",
+  "hp": 36,
+  "attack": 26,
+  "defense": 18,
+  "power": 34,
+  "move": "Donnerkrone",
+  "minLevel": 100,
+  "dex": "Seine mächtige Mähne spannt goldene elektrische Bögen.",
+  "atlas": 38,
+  "tile": 34,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2550",
+  "evolve": {
+   "into": "mx2552",
+   "level": 125
+  }
+ },
+ "mx2552": {
+  "name": "Raizoltheon",
+  "type": "Elektro",
+  "hp": 40,
+  "attack": 28,
+  "defense": 20,
+  "power": 36,
+  "move": "Urblitzsturm",
+  "minLevel": 125,
+  "dex": "Der schwarze Donnerherrscher trägt eine goldene Krone aus elektrischen Klingen.",
+  "atlas": 38,
+  "tile": 35,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2551"
+ },
+ "mx2553": {
+  "name": "Cryovenn",
+  "type": "Eis",
+  "hp": 22,
+  "attack": 14,
+  "defense": 15,
+  "power": 25,
+  "move": "Eisfunke",
+  "minLevel": 42,
+  "dex": "Winzige Frostkristalle wachsen an seinem bläulichen Geweih.",
+  "atlas": 38,
+  "tile": 36,
+  "legendary": true,
+  "legendLine": true,
+  "evolve": {
+   "into": "mx2554",
+   "level": 50
+  }
+ },
+ "mx2554": {
+  "name": "Cryovaryn",
+  "type": "Eis",
+  "hp": 26,
+  "attack": 16,
+  "defense": 17,
+  "power": 27,
+  "move": "Reiftritt",
+  "minLevel": 50,
+  "dex": "Sein türkisfarbenes Geweih lässt Wassertröpfchen erstarren.",
+  "atlas": 38,
+  "tile": 37,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2553",
+  "evolve": {
+   "into": "mx2555",
+   "level": 65
+  }
+ },
+ "mx2555": {
+  "name": "Cryovarok",
+  "type": "Eis",
+  "hp": 30,
+  "attack": 18,
+  "defense": 19,
+  "power": 29,
+  "move": "Gletscherstoß",
+  "minLevel": 65,
+  "dex": "Eisblumen wachsen aus seinem dichten silbernen Fell.",
+  "atlas": 38,
+  "tile": 38,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2554",
+  "evolve": {
+   "into": "mx2556",
+   "level": 80
+  }
+ },
+ "mx2556": {
+  "name": "Cryovarkron",
+  "type": "Eis",
+  "hp": 34,
+  "attack": 20,
+  "defense": 21,
+  "power": 31,
+  "move": "Frostrüstung",
+  "minLevel": 80,
+  "dex": "Ein kristalliner Gletscherpanzer schützt seinen indigo schimmernden Körper.",
+  "atlas": 38,
+  "tile": 39,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2555",
+  "evolve": {
+   "into": "mx2557",
+   "level": 100
+  }
+ },
+ "mx2557": {
+  "name": "Cryovarael",
+  "type": "Eis",
+  "hp": 38,
+  "attack": 22,
+  "defense": 23,
+  "power": 33,
+  "move": "Polarjuwel",
+  "minLevel": 100,
+  "dex": "Sein riesiges Geweih bricht das Licht in türkisfarbenen Strahlen.",
+  "atlas": 38,
+  "tile": 40,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2556",
+  "evolve": {
+   "into": "mx2558",
+   "level": 125
+  }
+ },
+ "mx2558": {
+  "name": "Cryovatheon",
+  "type": "Eis",
+  "hp": 42,
+  "attack": 24,
+  "defense": 25,
+  "power": 35,
+  "move": "Ewigwinter",
+  "minLevel": 125,
+  "dex": "Der königliche Frosthirsch trägt eine strahlende Krone aus uraltem Gletschereis.",
+  "atlas": 38,
+  "tile": 41,
+  "legendary": true,
+  "legendLine": true,
+  "from": "mx2557"
+ }
+};
+root.MWAncientSpecies=species;if(typeof module!=='undefined')module.exports=species;
+})(typeof window!=='undefined'?window:globalThis);
