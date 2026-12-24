@@ -59,7 +59,7 @@ function newHunter(s,now,M,rng=Math.random){
  const alive=s.team.filter(m=>m.hp>0);if(!alive.length)return null;
  const serial=++f.hunterSerial;f.hunterNext=now+(7-r.rank)*60000;
  // Scale against the current party, not the strongest creature in the box.
- const top=Math.max(...alive.map(m=>m.level)),size=Math.min(alive.length+1,1+r.rank,4);
+ const top=Math.max(...alive.map(m=>m.level)),size=Math.min(alive.length+1,rng()<0.5?2:3); // Spurenleser kommen mit 2 oder 3 Mons
  const names=['Jägerin Vexa','Spurenleser Rauk','Jäger Kestrel','Jägerin Nyra','Kopfgeldjäger Silex','Spurenleserin Asha'];
  const pool=['glutdrak','hainfenn','blubbon','kieselkatz','sturmfalke','raureiffuchs','voltmaus','mondflatter','mooskrabb','obsidianeule','hagelhirsch','fackelfant'];
  const team=Array.from({length:size},(_,i)=>{const level=clamp(top+r.rank-2+i,2,M.MAX_LEVEL);return {species:evolve(M,pool[(serial*3+i*5+Math.floor(rng()*pool.length))%pool.length],level),level};});
