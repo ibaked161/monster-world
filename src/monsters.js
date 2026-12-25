@@ -467,7 +467,267 @@ const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss&&!SPECIES[id].meteorOnly&&!SPECIES[id].fusionOnly&&!SPECIES[id].mythical);
 const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht','mondkauz','nimbusgeist','nebelpilz'];
+const COMBAT_STONES={
+ "kampfglut": {
+  "name": "Kampfstein · Glutfächer",
+  "icon": "🔥",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Glutfächer (Feuer, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfglut",
+   "name": "Glutfächer",
+   "type": "Feuer",
+   "power": 22,
+   "level": 1,
+   "stone": true,
+   "status": "burn",
+   "chance": 0.2
+  }
+ },
+ "kampfsonne": {
+  "name": "Kampfstein · Sonnenlanze",
+  "icon": "☀",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Sonnenlanze (Feuer, Stärke 30, 12 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfsonne",
+   "name": "Sonnenlanze",
+   "type": "Feuer",
+   "power": 30,
+   "level": 1,
+   "stone": true,
+   "status": "burn",
+   "chance": 0.12
+  }
+ },
+ "kampfwelle": {
+  "name": "Kampfstein · Strömungsklinge",
+  "icon": "🌊",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Strömungsklinge (Wasser, Stärke 22). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfwelle",
+   "name": "Strömungsklinge",
+   "type": "Wasser",
+   "power": 22,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampftiefe": {
+  "name": "Kampfstein · Tiefenbrecher",
+  "icon": "💧",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Tiefenbrecher (Wasser, Stärke 30). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampftiefe",
+   "name": "Tiefenbrecher",
+   "type": "Wasser",
+   "power": 30,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfranke": {
+  "name": "Kampfstein · Dornenfächer",
+  "icon": "🌿",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Dornenfächer (Natur, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfranke",
+   "name": "Dornenfächer",
+   "type": "Natur",
+   "power": 22,
+   "level": 1,
+   "stone": true,
+   "status": "poison",
+   "chance": 0.2
+  }
+ },
+ "kampfblume": {
+  "name": "Kampfstein · Blütenorkan",
+  "icon": "🌺",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Blütenorkan (Natur, Stärke 30). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfblume",
+   "name": "Blütenorkan",
+   "type": "Natur",
+   "power": 30,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfstachel": {
+  "name": "Kampfstein · Chitinsalve",
+  "icon": "🦋",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Chitinsalve (Insekt, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfstachel",
+   "name": "Chitinsalve",
+   "type": "Insekt",
+   "power": 22,
+   "level": 1,
+   "stone": true,
+   "status": "poison",
+   "chance": 0.2
+  }
+ },
+ "kampfkokon": {
+  "name": "Kampfstein · Seidenklinge",
+  "icon": "🕸",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Seidenklinge (Insekt, Stärke 30). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfkokon",
+   "name": "Seidenklinge",
+   "type": "Insekt",
+   "power": 30,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfkristall": {
+  "name": "Kampfstein · Quarzhieb",
+  "icon": "💎",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Quarzhieb (Stein, Stärke 22). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfkristall",
+   "name": "Quarzhieb",
+   "type": "Stein",
+   "power": 22,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfberg": {
+  "name": "Kampfstein · Obsidianbrecher",
+  "icon": "⛰",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Obsidianbrecher (Stein, Stärke 30). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfberg",
+   "name": "Obsidianbrecher",
+   "type": "Stein",
+   "power": 30,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfwind": {
+  "name": "Kampfstein · Windspalter",
+  "icon": "🪶",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Windspalter (Luft, Stärke 22). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfwind",
+   "name": "Windspalter",
+   "type": "Luft",
+   "power": 22,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampfsturm": {
+  "name": "Kampfstein · Himmelslanze",
+  "icon": "🌪",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Himmelslanze (Luft, Stärke 30). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfsturm",
+   "name": "Himmelslanze",
+   "type": "Luft",
+   "power": 30,
+   "level": 1,
+   "stone": true
+  }
+ },
+ "kampffunke": {
+  "name": "Kampfstein · Funkenlanze",
+  "icon": "⚡",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Funkenlanze (Elektro, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampffunke",
+   "name": "Funkenlanze",
+   "type": "Elektro",
+   "power": 22,
+   "level": 1,
+   "stone": true,
+   "status": "paralyze",
+   "chance": 0.2
+  }
+ },
+ "kampfblitz": {
+  "name": "Kampfstein · Gewitterkrone",
+  "icon": "✦",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Gewitterkrone (Elektro, Stärke 30, 12 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfblitz",
+   "name": "Gewitterkrone",
+   "type": "Elektro",
+   "power": 30,
+   "level": 1,
+   "stone": true,
+   "status": "paralyze",
+   "chance": 0.12
+  }
+ },
+ "kampffrost": {
+  "name": "Kampfstein · Reifklinge",
+  "icon": "❄",
+  "price": 200,
+  "kind": "combatStone",
+  "text": "Lehrt Reifklinge (Eis, Stärke 22, 15 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampffrost",
+   "name": "Reifklinge",
+   "type": "Eis",
+   "power": 22,
+   "level": 1,
+   "stone": true,
+   "status": "freeze",
+   "chance": 0.15
+  }
+ },
+ "kampfgletscher": {
+  "name": "Kampfstein · Gletschersalve",
+  "icon": "🧊",
+  "price": 420,
+  "kind": "combatStone",
+  "text": "Lehrt Gletschersalve (Eis, Stärke 30, 10 % Statuseffekt). Einmalig nutzbar.",
+  "move": {
+   "key": "stone:kampfgletscher",
+   "name": "Gletschersalve",
+   "type": "Eis",
+   "power": 30,
+   "level": 1,
+   "stone": true,
+   "status": "freeze",
+   "chance": 0.1
+  }
+ }
+};
+const COMBAT_STONE_IDS=Object.freeze(Object.keys(COMBAT_STONES));
 const ITEMS={
+ ...COMBAT_STONES,
  potion:{name:'Heiltrank',price:15,text:'Heilt 25 KP.',icon:'✚',kind:'heal',heal:25},
  hyperpotion:{name:'Hypertrank',price:28,text:'Heilt 60 KP.',icon:'✚',kind:'heal',heal:60},
  superpotion:{name:'Supertrank',price:40,text:'Heilt alle KP.',icon:'✚',kind:'heal',heal:9999},
@@ -604,6 +864,7 @@ function befriend(mon,amount){
  if(!mon||mon.id<=0)return 0;
  const add=amount>0&&natureOf(mon)==='anhaenglich'?amount*2:amount,old=friendTier(mon);
  mon.friend=clamp((mon.friend|0)+add,0,FRIEND_MAX);
+ if(old<4&&friendTier(mon)>=4)fillMoveSlots(mon,[specialMove(mon)]);
  return friendTier(mon)>old?friendTier(mon):0;
 }
 /* ---------- Individuelle Kampfmeisterschaft, Auren und Nachtmarkt ---------- */
@@ -662,7 +923,7 @@ function buyMarket(state,id,now=Date.now(),random=Math.random){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30,mastery:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,shadowCity:Shadow?.fresh()||null,market:{night:-1,sold:[],shadow:false},legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
+function fresh(){return {version:1,shadowCity:Shadow?.fresh()||null,market:{night:-1,sold:[],shadow:false},legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0,...Object.fromEntries(COMBAT_STONE_IDS.map(id=>[id,0]))},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -674,6 +935,7 @@ function normalize(raw){
  const read=list=>Array.isArray(list)?list.filter(m=>m&&isSpecies(m.species)&&Number.isSafeInteger(m.id)&&m.id>0&&!seen.has(m.id)&&seen.add(m.id)).map(m=>{
   const level=clamp(Number.isInteger(m.level)?m.level:1,1,MAX_LEVEL);
   const extra={nature:NATURES[m.nature]?m.nature:seedNature(m.id,m.species),friend:clamp(Number.isInteger(m.friend)?m.friend:30,0,FRIEND_MAX)};extra.mastery=masteryWins(m);if(level===MAX_LEVEL){const p=prestigeInfo(m);extra.prestige=p.rank;extra.prestigeWins=p.progress;}if(auraUnlocked(result,m,m.aura))extra.aura=m.aura;if(m.fav===true)extra.fav=true;{const nk=typeof m.nick==='string'?cleanName(m.nick):'';if(nk)extra.nick=nk;}if(m.shiny===true)extra.shiny=true;if(STATUS[m.status])extra.status=m.status;
+  const slots=normalizeMoveSlots({...m,level,friend:extra.friend},m.moveSlots);if(slots)extra.moveSlots=slots;
   return {...extra,id:m.id,species:m.species,level,hp:clamp(Number.isFinite(m.hp)?Math.round(m.hp):maxHP(m.species,level),0,maxHP(m.species,level)),xp:clamp(Number.isFinite(m.xp)?Math.floor(m.xp):0,0,threshold(level)-1)};
  }):[];
  const team=read(raw.team);
@@ -904,16 +1166,55 @@ const TYPE_MOVES={
 };
 const LATE_MOVE={name:'Hyperstoß',type:'Neutral',power:24,level:28};
 function learnset(id){
- const s=SPECIES[id],list=[{name:'Ansturm',type:'Neutral',power:9,level:1}];
- if(s.from){const p=SPECIES[s.from];list.push({name:p.move,type:p.type,power:p.power,level:1});}
- list.push({name:s.move,type:s.type,power:s.power,level:1});
- for(const m of TYPE_MOVES[s.type]||[])list.push({...m,type:s.type});
- list.push(LATE_MOVE);
- if(s.fusionOnly)list.push({name:'Goldlaub-Klinge',type:'Natur',power:20,level:15});
+ const s=SPECIES[id],list=[{key:"basic:ansturm",name:'Ansturm',type:'Neutral',power:9,level:1}];
+ if(s.from){const p=SPECIES[s.from];list.push({key:"species:"+s.from,name:p.move,type:p.type,power:p.power,level:1});}
+ list.push({key:"species:"+id,name:s.move,type:s.type,power:s.power,level:1});
+ for(const [i,m] of (TYPE_MOVES[s.type]||[]).entries())list.push({...m,key:"type:"+s.type+":"+i,type:s.type});
+ list.push({...LATE_MOVE,key:"basic:hyper"});
+ if(s.fusionOnly)list.push({key:'fusion:goldlaub',name:'Goldlaub-Klinge',type:'Natur',power:20,level:15});
  return list;
 }
-function specialMove(mon){const t=SPECIES[mon.species].type;return {name:SPECIAL_MOVES[t],type:t,power:26,level:0,special:true};}
-function moves(mon){const all=learnset(mon.species).filter(m=>m.level<=mon.level),list=all.slice(-4),sp=SPECIES[mon.species];if((mon.friend|0)>=200&&mon.id>0){if(sp.legendLine||sp.mythical){const signature=all.find(m=>m.name===sp.move);return [signature,...list.filter(m=>m.name!==sp.move).slice(-2),specialMove(mon)];}return [...list.slice(-3),specialMove(mon)];}return list;}
+function specialMove(mon){const t=SPECIES[mon.species].type;return {key:"friend:"+t,name:SPECIAL_MOVES[t],type:t,power:26,level:0,special:true};}
+function defaultMoves(mon){const all=learnset(mon.species).filter(m=>m.level<=mon.level),list=all.slice(-4),sp=SPECIES[mon.species];if((mon.friend|0)>=200&&mon.id>0){if(sp.legendLine||sp.mythical){const signature=all.find(m=>m.name===sp.move);return [signature,...list.filter(m=>m.name!==sp.move).slice(-2),specialMove(mon)];}return [...list.slice(-3),specialMove(mon)];}return list;}
+/* Manually selected attacks are stable across levels and evolutions.
+   Save only canonical keys; never accept arbitrary powers or move data. */
+function naturalMoveCatalog(mon){
+ const found=new Map(),seen=new Set();let id=mon.species;
+ while(id&&SPECIES[id]&&!seen.has(id)){seen.add(id);for(const move of learnset(id))if(move.level<=mon.level&&!found.has(move.key))found.set(move.key,move);id=SPECIES[id].from;}
+ if((mon.friend|0)>=200&&mon.id>0){for(const species of seen){const move=specialMove({...mon,species});found.set(move.key,move);}}
+ return [...found.values()];
+}
+function moveCatalog(mon){return new Map([...naturalMoveCatalog(mon),...COMBAT_STONE_IDS.map(id=>COMBAT_STONES[id].move)].map(m=>[m.key,m]));}
+function normalizeMoveSlots(mon,raw){
+ if(!Array.isArray(raw))return null;
+ const catalog=moveCatalog(mon),keys=[],names=new Set();
+ for(const key of raw.slice(0,4)){const m=typeof key==='string'?catalog.get(key):null;if(m&&!names.has(m.name)){keys.push(key);names.add(m.name);}}
+ return keys.length?keys:null;
+}
+function moves(mon){
+ const slots=normalizeMoveSlots(mon,mon.moveSlots);if(!slots)return defaultMoves(mon);
+ const catalog=moveCatalog(mon);return slots.map(k=>catalog.get(k));
+}
+function hasCustomMoves(mon){return Array.isArray(mon?.moveSlots)&&mon.moveSlots.length>0;}
+function fillMoveSlots(mon,candidates){if(!hasCustomMoves(mon))return;const current=moves(mon).slice();for(const candidate of candidates)if(current.length<4&&!current.some(m=>m.name===candidate.name))current.push(candidate);mon.moveSlots=current.map(m=>m.key);}
+function availableNaturalMoves(mon){const current=moves(mon);return naturalMoveCatalog(mon).filter(m=>!current.some(c=>c.name===m.name));}
+function stoneMove(id){return Object.hasOwn(COMBAT_STONES,id)?COMBAT_STONES[id].move:null;}
+function teachAttack(state,id,moveKey,replaceKey=null,item=null){
+ const f=findMon(state,id);if(!f)return {ok:false,reason:'Dieses Weedmon ist nicht mehr in deinem Besitz.'};
+ const mon=f.mon,current=moves(mon),candidate=item?stoneMove(item):availableNaturalMoves(mon).find(m=>m.key===moveKey);
+ if(!candidate||candidate.key!==moveKey)return {ok:false,reason:'Diese Attacke ist nicht verfügbar.'};
+ if(item&&!(state.items[item]>0))return {ok:false,reason:'Du besitzt keinen solchen Kampfstein.'};
+ if(current.some(m=>m.name===candidate.name))return {ok:false,reason:'Das Weedmon kennt diese Attacke bereits.'};
+ let forgotten=null;const next=current.slice();
+ if(current.length>=4){
+  const at=current.findIndex(m=>m.key===replaceKey);if(at<0)return {ok:false,needsChoice:true,reason:'Wähle die Attacke, die vergessen werden soll.'};
+  forgotten=next[at].name;next[at]=candidate;
+ }else{if(replaceKey!==null)return {ok:false,reason:'Diese Auswahl ist nicht mehr aktuell.'};next.push(candidate);}
+ mon.moveSlots=next.map(m=>m.key);if(item)state.items[item]--;
+ return {ok:true,learned:candidate.name,forgotten};
+}
+function teachStone(state,id,item,replaceKey=null){const m=stoneMove(item);return m?teachAttack(state,id,m.key,replaceKey,item):{ok:false,reason:'Das ist kein Kampfstein.'};}
+function learnNatural(state,id,key,replaceKey=null){return teachAttack(state,id,key,replaceKey);}
 function newMoves(mon,fromLevel){return learnset(mon.species).filter(m=>m.level>fromLevel&&m.level<=mon.level).map(m=>m.name);}
 /* Status: returns text for the start of a turn; may block the action */
 function statusBeforeTurn(mon,random=Math.random){
@@ -958,18 +1259,18 @@ function gainXP(mon,amount){
   mon.xp-=threshold(mon.level);const previous=maxHP(mon.species,mon.level);
   mon.level++;
  }
- if(mon.level>old)mon.hp=maxHP(mon.species,mon.level); // Level-Up heilt vollständig
+ if(mon.level>old){mon.hp=maxHP(mon.species,mon.level);fillMoveSlots(mon,learnset(mon.species).filter(m=>m.level>old&&m.level<=mon.level));} // Level-Up heilt vollständig
  if(mon.level>=MAX_LEVEL)mon.xp=Math.min(mon.xp,threshold(MAX_LEVEL)-1);
  return mon.level-old;
 }
-function canUse(item,mon){const it=ITEMS[item];if(!it||!mon)return false;const max=maxHP(mon.species,mon.level);if(it.kind==='heal')return mon.hp>0&&mon.hp<max;if(it.kind==='revive')return mon.hp===0;if(it.kind==='level')return mon.hp>0&&mon.level<MAX_LEVEL;if(it.kind==='friend')return (mon.friend|0)<FRIEND_MAX;if(it.kind==='status')return mon.hp>0&&!!mon.status&&(it.cures==='all'||it.cures===mon.status);return false;}
+function canUse(item,mon){const it=ITEMS[item];if(!it||!mon)return false;if(it.kind==="combatStone")return !moves(mon).some(m=>m.name===it.move.name);const max=maxHP(mon.species,mon.level);if(it.kind==='heal')return mon.hp>0&&mon.hp<max;if(it.kind==='revive')return mon.hp===0;if(it.kind==='level')return mon.hp>0&&mon.level<MAX_LEVEL;if(it.kind==='friend')return (mon.friend|0)<FRIEND_MAX;if(it.kind==='status')return mon.hp>0&&!!mon.status&&(it.cures==='all'||it.cures===mon.status);return false;}
 const USABLE=Object.keys(ITEMS).filter(k=>ITEMS[k].kind);
 const HEALER_STOCK=['potion','hyperpotion','superpotion','revive','antidote','burnheal','poisonheal','iceheal','paraheal'];
 function canEvolve(mon){const e=SPECIES[mon.species].evolve;return !!e&&mon.level>=e.level;}
 function evolve(state,mon){
  if(!canEvolve(mon))return null;
  const from=mon.species,into=SPECIES[from].evolve.into,ratio=mon.hp/maxHP(from,mon.level);
- mon.species=into;mon.hp=Math.max(1,Math.round(ratio*maxHP(into,mon.level)));
+ mon.species=into;mon.hp=Math.max(1,Math.round(ratio*maxHP(into,mon.level)));fillMoveSlots(mon,learnset(into).filter(m=>m.level<=mon.level));
  own(state,into);if(mon.shiny&&!state.shinies.includes(into))state.shinies.push(into);state.stats.evolutions++;
  return {from,into};
 }
@@ -1290,6 +1591,7 @@ function buy(state,item,count=1){
 function useItem(state,item,mon){
  if(!mon||!(state.items[item]>0))return false;
  const it=ITEMS[item];if(!it)return false;
+ if(it.kind==="combatStone")return teachStone(state,mon.id,item).ok;
  if(it.kind==='status'){if(!mon.status||mon.hp<=0||(it.cures!=='all'&&it.cures!==mon.status))return false;delete mon.status;state.items[item]--;return true;}
  const max=maxHP(mon.species,mon.level);
  if(it.kind==='heal'){
@@ -1303,7 +1605,7 @@ function useItem(state,item,mon){
   gainXP(mon,threshold(mon.level)-mon.xp);
  }else if(it.kind==='friend'){
   if((mon.friend|0)>=FRIEND_MAX)return false;
-  mon.friend=Math.min(FRIEND_MAX,(mon.friend|0)+40);
+  const old=friendTier(mon);mon.friend=Math.min(FRIEND_MAX,(mon.friend|0)+40);if(old<4&&friendTier(mon)>=4)fillMoveSlots(mon,[specialMove(mon)]);
  }else return false;
  state.items[item]--;return true;
 }
@@ -1490,7 +1792,7 @@ function areaWild(world,x,y,seed,rare){
    danach doppelt so schnell (12 Felder je Level) bis zum Höchstlevel. */
 function distLevel(d){d=Math.max(0,d);return d<=1632?2+Math.floor(d/24):70+Math.floor((d-1632)/12);}
 function wildLevelRange(world,x,y,r=40){const d=Math.abs(x-world.START.x)+Math.abs(y-world.START.y);return [clamp(distLevel(d-r),2,MAX_LEVEL),clamp(distLevel(d+r)+2,2,MAX_LEVEL)];}
-const api={MYTHICAL,PRESTIGE_LEVELS,PRESTIGE_TITLES,prestigeInfo,claimPrestige,recordPrestige,MASTERY_TIERS,AURAS,masteryInfo,recordMastery,auraUnlocked,auraFor,equipAura,MARKET_BADGES,marketNight,marketOffers,buyMarket,distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={COMBAT_STONES,COMBAT_STONE_IDS,stoneMove,hasCustomMoves,availableNaturalMoves,teachStone,learnNatural,MYTHICAL,PRESTIGE_LEVELS,PRESTIGE_TITLES,prestigeInfo,claimPrestige,recordPrestige,MASTERY_TIERS,AURAS,masteryInfo,recordMastery,auraUnlocked,auraFor,equipAura,MARKET_BADGES,marketNight,marketOffers,buyMarket,distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 

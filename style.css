@@ -715,3 +715,17 @@ html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
 .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#61436c,#95634f);box-shadow:inset 0 0 8px #f4c4fa44}
 .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
 .trade-mon:disabled{opacity:.48;cursor:not-allowed}
+
+/* Individuelle Attacken und Kampfsteine */
+.attack-manage{align-self:flex-start;border:1px solid #629a8b!important;color:#c3ffe4!important;padding:5px 9px!important;border-radius:9px;font-size:12px!important;background:#163931!important}
+.attack-mon{display:flex;align-items:center;gap:12px;padding:8px 10px;background:rgba(56,135,118,.13);border-radius:12px}
+.attack-mon .monster-art{width:88px;height:88px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
+.attack-mon>div,.attack-preview{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.attack-preview{border:1px solid #5ccba2;background:rgba(50,149,118,.16);padding:12px;border-radius:12px;margin:12px 0}
+.attack-preview>strong{font-size:19px;color:#b8ffe0}
+.attack-slots{display:flex;flex-direction:column;gap:7px;margin:8px 0 14px}
+.attack-slot{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:10px 12px;border:1px solid rgba(151,187,190,.27)!important;border-radius:10px;background:rgba(38,68,70,.7)!important;color:inherit!important;width:100%;min-height:53px}
+.attack-slot small,.attack-preview small{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px}
+.attack-slot:disabled{opacity:1;cursor:default}
+.attack-slot.selected{border-color:#f6c477!important;background:rgba(151,100,38,.22)!important;box-shadow:inset 3px 0 #f6c477}
+.skin-tabs{flex-wrap:wrap}

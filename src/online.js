@@ -152,9 +152,9 @@ async function ensureJoined(){
 }
 const monData=m=>({species:m.species,level:m.level,shiny:!!m.shiny});
 const Trade={
- async create(mon){const s=await ensureJoined();return rpc('mw_trade_create',{p_player:s.online.id,p_secret:s.online.secret,p_mon:monData(mon)});},
+ async create(mon){if(mon?.moveSlots?.length)throw new Error("Individuelle Attacken können noch nicht online übertragen werden.");const s=await ensureJoined();return rpc('mw_trade_create',{p_player:s.online.id,p_secret:s.online.secret,p_mon:monData(mon)});},
  async view(code){return rpc('mw_trade_view',{p_code:String(code).toUpperCase().replace(/[^A-Z0-9]/g,'')});},
- async accept(code,mon){const s=await ensureJoined();return rpc('mw_trade_accept',{p_player:s.online.id,p_secret:s.online.secret,p_code:String(code).toUpperCase().replace(/[^A-Z0-9]/g,''),p_mon:monData(mon)});},
+ async accept(code,mon){if(mon?.moveSlots?.length)throw new Error("Individuelle Attacken können noch nicht online übertragen werden.");const s=await ensureJoined();return rpc('mw_trade_accept',{p_player:s.online.id,p_secret:s.online.secret,p_code:String(code).toUpperCase().replace(/[^A-Z0-9]/g,''),p_mon:monData(mon)});},
  async collect(code){const s=await ensureJoined();return rpc('mw_trade_collect',{p_player:s.online.id,p_secret:s.online.secret,p_code:code});},
  async cancel(code){const s=await ensureJoined();return rpc('mw_trade_cancel',{p_player:s.online.id,p_secret:s.online.secret,p_code:code});}
 };
@@ -166,4 +166,5 @@ if(typeof setInterval!=='undefined'&&typeof window!=='undefined'){
 root.MWOnline={showConflict,deviceId,Online,Cloud,Trade,normCloud,nameProblem,checkName,nameError,simplify};
 if(typeof module!=='undefined')module.exports=root.MWOnline;
 })(typeof globalThis!=='undefined'?globalThis:window);
+
 

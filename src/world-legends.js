@@ -48,7 +48,7 @@ function active(s,k,now=Date.now()){
  return p;
 }
 const FUSION_COST=500;
-function fusionCandidates(s,id){return [...s.team,...s.reserve].filter(m=>m.species===id&&m.level>=15&&!m.fav&&!m.shiny&&!(s.home?.residents||[]).includes(m.id));}
+function fusionCandidates(s,id){return [...s.team,...s.reserve].filter(m=>m.species===id&&m.level>=15&&!m.fav&&!m.shiny&&!m.moveSlots?.length&&!(s.home?.residents||[]).includes(m.id));}
 function fuse(s,a,b,M){
  if(s.gold<FUSION_COST||s.badges.length<2||a===b)return null;
  const x=fusionCandidates(s,'hainfenn').find(m=>m.id===a),y=fusionCandidates(s,'glutdrak').find(m=>m.id===b);

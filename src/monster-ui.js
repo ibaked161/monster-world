@@ -121,7 +121,7 @@ function boxDetail(){
  if(boxSwapMode)btns='<p class="box-swaphint">⇄ Tippe jetzt '+(inTeam?'ein Weedmon aus der Box':'ein Team-Weedmon')+' zum Tauschen an.</p><button data-action="boxswapcancel">Abbrechen</button>';
  else if(inTeam)btns=(f.i>0?'<button data-action="boxlead">👑 Anführer</button>':'')+'<button data-action="boxmove" data-id="-1"'+(f.i===0?' disabled':'')+'>◀</button><button data-action="boxmove" data-id="1"'+(f.i===state.team.length-1?' disabled':'')+'>▶</button>'+(state.reserve.length?'<button data-action="boxswap">⇄ Tauschen</button>':'')+'<button data-action="boxdeposit"'+(state.team.length<=1?' disabled':'')+'>📦 In die Box</button><button data-action="boxrelease" class="danger"'+(state.team.length<=1?' disabled':'')+'>Freilassen</button>';
  else btns='<button data-action="boxwithdraw" class="primary-action"'+(state.team.length>=M.MAX_TEAM?' disabled':'')+'>＋ Ins Team</button><button data-action="boxswap">⇄ Tauschen</button><button data-action="boxrelease" class="danger">Freilassen</button>';
- return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+(inTeam?(f.i===0?' · 👑 Anführer':' · im Team'):' · in der Box')+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+xpBar(mon)+friendLine(mon)+(!boxSwapMode&&!boxConfirm?masteryLine(mon):'')+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small></div></div><div class="box-btns">'+(boxSwapMode||boxConfirm?'':'<button data-action="boxfav" class="fav-btn'+(mon.fav?' on':'')+'">'+(mon.fav?'★ Favorit':'☆ Favorit')+'</button>')+btns+'</div>';
+ return '<div class="box-detail">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+(inTeam?(f.i===0?' · 👑 Anführer':' · im Team'):' · in der Box')+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+'</div><small>KP '+mon.hp+' / '+max+'</small>'+xpBar(mon)+friendLine(mon)+(!boxSwapMode&&!boxConfirm?masteryLine(mon):'')+'<small class="move-list">'+M.moves(mon).map(m=>(m.special?'💖 ':'')+m.name).join(' · ')+'</small>'+(!boxSwapMode&&!boxConfirm?attackButton(mon):'')+'</div></div><div class="box-btns">'+(boxSwapMode||boxConfirm?'':'<button data-action="boxfav" class="fav-btn'+(mon.fav?' on':'')+'">'+(mon.fav?'★ Favorit':'☆ Favorit')+'</button>')+btns+'</div>';
 }
 function renderBox(note){
  const types=[...new Set(state.reserve.map(m=>M.SPECIES[m.species].type))].sort();
@@ -193,7 +193,7 @@ function renderCloudLoad(){
 }
 /* ---------- Tauschen: Weedmons abgeben und empfangen ---------- */
 function giveAway(id){
- const all=[...state.team,...state.reserve],mon=all.find(m=>m.id===id);if(!mon||M.prestigeInfo(mon).rank||M.prestigeInfo(mon).progress)return null;
+ const all=[...state.team,...state.reserve],mon=all.find(m=>m.id===id);if(!mon||M.prestigeInfo(mon).rank||M.prestigeInfo(mon).progress||M.hasCustomMoves(mon))return null;
  if(state.team.length===1&&state.team[0].id===id&&!state.reserve.length)return null;
  state.team=state.team.filter(m=>m.id!==id);state.reserve=state.reserve.filter(m=>m.id!==id);
  if(!state.team.length&&state.reserve.length)state.team.push(state.reserve.shift());
@@ -223,8 +223,8 @@ function tabs(){
 }
 function purse(){return '<p class="inventory-line">🪙 '+state.gold+' Taler · ◆ '+state.stones+' Fangsteine <span>'+state.wins+' Siege</span></p>';}
 function hearts(mon){const t=M.friendTier(mon);return '<span class="hearts">'+'♥'.repeat(t)+'<i>'+'♥'.repeat(4-t)+'</i></span>';}
-function friendLine(mon){const n=M.NATURES[M.natureOf(mon)],t=M.FRIEND_TIERS[M.friendTier(mon)];return '<small class="friend-line" title="'+esc(n.text)+'">'+n.icon+' '+n.name+' · '+hearts(mon)+' '+t[1]+'</small><small class="nature-text">'+n.text+(M.friendTier(mon)>=4?' 💖 Kennt die Freundschafts-Attacke '+M.specialMove(mon).name+'!':'')+'</small>';}
-function tierUp(mon,tier){return tier?' <span class="reward">💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[tier][1]+'!'+(tier===4?' Neue Attacke: '+M.specialMove(mon).name+'!':'')+'</span>':'';}
+function friendLine(mon){const n=M.NATURES[M.natureOf(mon)],t=M.FRIEND_TIERS[M.friendTier(mon)];return '<small class="friend-line" title="'+esc(n.text)+'">'+n.icon+' '+n.name+' · '+hearts(mon)+' '+t[1]+'</small><small class="nature-text">'+n.text+(M.friendTier(mon)>=4?' 💖 Freundschafts-Attacke verfügbar: '+M.specialMove(mon).name+'!':'')+'</small>';}
+function tierUp(mon,tier){return tier?' <span class="reward">💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[tier][1]+'!'+(tier===4?' Neue Attacke verfügbar: '+M.specialMove(mon).name+'!':'')+'</span>':'';}
 /* ---------- Kampfmeisterschaft und Auren ---------- */
 let masteryPick=null,masteryBack='menu';
 function masteryLine(mon){const info=M.masteryInfo(mon),a=M.auraFor(state,mon),p=M.prestigeInfo(mon);return '<button class="mastery-open" data-action="masteryopen" data-id="'+mon.id+'"><span>⚔ '+esc(info.title)+' · '+info.wins+' K. o.'+(mon.level===M.MAX_LEVEL?' · ✧ '+(p.rank?'Prestige '+p.rank:'Prestige'):'')+'</span><span>'+(a?a.icon+' '+esc(a.name):'Auren')+' ›</span></button>';}
@@ -247,9 +247,54 @@ function renderCityShop(note=''){const S=MWShadowCity,offers=S.offers(state,M);c
 function teamBody(){
  const row=mon=>{
   const data=M.SPECIES[mon.species],isActive=state.activeId===mon.id&&mon.hp>0;
-  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+masteryLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+xpBar(mon)+(data.evolve?'<small>Entwickelt sich ab Lv. '+data.evolve.level+'</small>':'')+'</div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(state.team[0]===mon?'<span class="active-tag">👑 Anführer</span>':'<button data-action="lead" data-id="'+mon.id+'">👑 Anführer</button>')+(mon.hp>0?'':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
+  return '<article class="team-card">'+art(mon.species,mon.shiny?'shiny':'')+'<div class="team-info"><strong>'+(mon.shiny?'<span class="shiny-star">✦</span> ':'')+esc(nm(mon))+nickBtn(mon)+' <small>Lv. '+mon.level+'</small></strong>'+nickBox(mon)+'<div class="stat-badges">'+badge(data.type)+rarity(mon.species)+holoTag(mon)+(mon.status?'<span class="status-chip" style="background:'+M.STATUS[mon.status].color+'">'+M.STATUS[mon.status].name+'</span>':'')+'</div>'+hp(mon)+friendLine(mon)+masteryLine(mon)+'<small class="move-list">'+M.moves(mon).map(m=>m.name).join(' · ')+'</small>'+attackButton(mon)+xpBar(mon)+(data.evolve?'<small>Entwickelt sich ab Lv. '+data.evolve.level+'</small>':'')+'</div><div class="team-actions">'+(M.canEvolve(mon)?'<button class="evolve-btn" data-action="evolve" data-id="'+mon.id+'">Entwickeln</button>':'')+(state.team[0]===mon?'<span class="active-tag">👑 Anführer</span>':'<button data-action="lead" data-id="'+mon.id+'">👑 Anführer</button>')+(mon.hp>0?'':'<span class="active-tag faint">K. o.</span>')+(state.team.length>1?'<button data-action="reserve" data-id="'+mon.id+'">Reserve</button>':'')+'</div></article>';
  };
- return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+holoTag(mon)+'</div>'+masteryLine(mon)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
+ return (state.eggs.length?'<p class="egg-line">'+state.eggs.map(e=>'🥚 <span>'+(e.steps>200?'Es ist ganz still …':e.steps>80?'Es wackelt ein bisschen!':'Es knackt schon!')+' <small>noch ~'+e.steps+' Schritte</small></span>').join('<br>')+'</p>':'')+'<div class="team-list">'+state.team.map(row).join('')+'</div>'+(state.reserve.length?'<h3>Reserve</h3><div class="team-list">'+state.reserve.map(mon=>'<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong><div class="stat-badges">'+badge(M.SPECIES[mon.species].type)+rarity(mon.species)+holoTag(mon)+'</div>'+masteryLine(mon)+attackButton(mon)+'</div><button data-action="add" data-id="'+mon.id+'" '+(state.team.length>=M.MAX_TEAM?'disabled':'')+'>Ins Team</button></article>').join('')+'</div>':'')+'<p class="dialog-sub">Im Heilhaus bei Lina wird dein Team kostenlos geheilt.</p>';
+}
+// The lesson is shared between the team bag and phone. No inventory change until confirmation.
+let attackLesson=null;
+function attackButton(mon){return '<button class="attack-manage" data-action="attackmanager" data-id="'+mon.id+'">⚔ Attacken ('+M.moves(mon).length+'/4)</button>';}
+function attackDetails(m){return badge(m.type)+' <span>Stärke '+m.power+'</span>'+(m.status?' · '+Math.round((m.chance||0)*100)+' % '+esc(M.STATUS[m.status]?.name||m.status):'')+(m.stone?' · Kampfstein':'')+(m.special?' · Freundschaft':'');}
+function openAttackLesson(id,item,back='bag'){
+ const f=M.findMon(state,id);
+ if(!f||!M.stoneMove(item)||!itemCount(item)||!M.canUse(item,f.mon))return false;
+ attackLesson={id,item,back,newKey:M.stoneMove(item).key,replace:null,done:false};renderAttackLesson();return true;
+}
+function openMoveManager(id,back){if(!M.findMon(state,id))return;attackLesson={id,item:null,back,newKey:null,replace:null,done:false};renderAttackLesson();}
+function attackBack(){
+ const back=attackLesson?.back;attackLesson=null;
+ if(back==='phone'){close();window.Phone?.open('items');}
+ else if(back==='bag'){if(bagItem&&!itemCount(bagItem))bagItem=null;renderMenu('bag');}
+ else if(back==='box')renderBox();else renderTeam();
+}
+function renderAttackLesson(note=''){
+ const l=attackLesson,f=l&&M.findMon(state,l.id);if(!f){attackBack();return;}
+ const mon=f.mon,current=M.moves(mon),available=M.availableNaturalMoves(mon);
+ const candidate=l.done?null:l.item?M.stoneMove(l.item):available.find(m=>m.key===l.newKey),full=current.length>=4;
+ const slots=current.map(m=>'<button class="attack-slot'+(l.replace===m.key?' selected':'')+'" data-action="attackreplace" data-id="'+esc(m.key)+'" '+(candidate&&full?'':'disabled')+'><strong>'+esc(m.name)+(l.replace===m.key?' · Vergessen':'')+'</strong><small>'+attackDetails(m)+'</small></button>').join('');
+ const confirm=!!candidate&&(!full||current.some(m=>m.key===l.replace));
+ const list=available.map(m=>'<button class="attack-slot'+(l.newKey===m.key?' selected':'')+'" data-action="attacknatural" data-id="'+esc(m.key)+'"><strong>'+esc(m.name)+'</strong><small>'+attackDetails(m)+'</small></button>').join('');
+ show('attacklesson',heading(l.item?'◆ Kampfstein':'⚔ Attackentraining',l.item?'Neue Attacke lernen':'Attacken verwalten',closeBtn)+
+ '<div class="attack-mon">'+art(mon.species,mon.shiny?'shiny':'',true)+'<div><strong>'+esc(nm(mon))+'</strong><small>Level '+mon.level+' · '+current.length+'/4 Attacken</small>'+badge(M.SPECIES[mon.species].type)+'</div></div>'+
+ (note?'<p class="board-note" role="status">'+esc(note)+'</p>':'')+
+ (candidate?'<div class="attack-preview"><small>Neue Attacke'+(l.item?' · 1 Kampfstein wird verbraucht':' · kostenlos')+'</small><strong>'+esc(candidate.name)+'</strong><small>'+attackDetails(candidate)+'</small></div><p class="dialog-sub">'+(full?'Tippe auf die Attacke, die dein Weedmon vergessen soll.':'Dein Weedmon hat noch einen freien Attackenplatz.')+'</p>':'')+
+ '<h3>Aktive Attacken</h3><div class="attack-slots">'+slots+'</div>'+
+ (candidate?'<div class="talk-buttons"><button data-action="attackconfirm" class="primary-action" '+(confirm?'':'disabled')+'>'+(full?'Attacke ersetzen':'Attacke lernen')+'</button><button data-action="attackback">Abbrechen</button></div>':'')+
+ (!l.item?'<h3>Weitere bekannte Attacken</h3><p class="dialog-sub">Art-, Entwicklungs- und Freundschaftsattacken kannst du kostenlos erneut lernen. Vergessene Kampfstein-Attacken erfordern einen neuen Stein.</p><div class="attack-slots">'+(list||'<p class="dialog-sub">Noch keine weiteren Attacken verfügbar.</p>')+'</div>':'')+
+ (!candidate?'<button class="wide-btn" data-action="attackback">Zurück</button>':''));
+}
+function attackAction(action,id){
+ const l=attackLesson;if(!l)return;
+ if(action==='attackback'||action==='close'){attackBack();return;}
+ const f=M.findMon(state,l.id);if(!f){attackBack();return;}
+ if(action==='attacknatural'&&!l.item&&M.availableNaturalMoves(f.mon).some(m=>m.key===id)){l.newKey=id;l.replace=null;renderAttackLesson();return;}
+ if(action==='attackreplace'&&l.newKey&&!l.done&&M.moves(f.mon).length>=4&&M.moves(f.mon).some(m=>m.key===id)){l.replace=id;renderAttackLesson();return;}
+ if(action==='attackconfirm'&&l.newKey&&!l.done){
+  const r=l.item?M.teachStone(state,l.id,l.item,l.replace):M.learnNatural(state,l.id,l.newKey,l.replace);
+  if(!r.ok){renderAttackLesson(r.reason);return;}
+  setSave();l.done=!!l.item;l.newKey=null;l.replace=null;
+  renderAttackLesson(nm(f.mon)+' hat '+r.learned+' gelernt!'+(r.forgotten?' '+r.forgotten+' wurde vergessen.':''));
+ }
 }
 function itemCount(id){return id==='stone'?state.stones:state.items[id];}
 function bagBody(){
@@ -257,7 +302,7 @@ function bagBody(){
   const it=M.ITEMS[bagItem],list=[...state.team,...state.reserve];
   return '<p class="dialog-sub">'+it.icon+' <strong>'+it.name+'</strong>: Für welches Weedmon?</p><div class="team-list">'+list.map(mon=>{
    const ok=M.canUse(bagItem,mon);
-   return '<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong>'+hp(mon)+'</div><button data-action="useitem" data-id="'+mon.id+'" '+(ok?'':'disabled')+'>Benutzen</button></article>';
+   return '<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong>'+hp(mon)+'</div><button data-action="useitem" data-id="'+mon.id+'" '+(ok&&itemCount(bagItem)?'':'disabled')+'>'+(it.kind==='combatStone'?'Attacke lehren':'Benutzen')+'</button></article>';
   }).join('')+'</div><button class="wide-btn" data-action="bagback">Zurück</button>';
  }
  return '<div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>{
@@ -428,8 +473,8 @@ function shopSkinCards(){
 function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
  const village=shopNpc?.home&&!shopNpc.home.town;
- const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone'));
- const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
+ const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone')&&(shopTab==='stones'?it.kind==='combatStone':it.kind!=='combatStone'));
+ const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Kampfsteine</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
  show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
@@ -487,7 +532,7 @@ function battleButtons(ours){
  if(battle.finishing)return battleXp()+'<button class="primary-action" data-action="end">'+(battle.outcome==='defeat'?'Zurück ins Heilhaus':evolveQueue.length?'Weiter …':'Weiter erkunden')+'</button>';
  const lock=battle.locked?' disabled':'';
  if(battle.bag){
-  const usable=[...M.USABLE,'superstone'].filter(id=>itemCount(id)>0&&!(id==='superstone'&&(battle.trainer||isBoss())));
+  const usable=[...M.USABLE,'superstone'].filter(id=>itemCount(id)>0&&!M.stoneMove(id)&&!(id==='superstone'&&(battle.trainer||isBoss())));
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
@@ -579,7 +624,7 @@ function earn(mon,amount){
  if(battle&&(!battle.xpGain||battle.xpGain.id!==mon.id))battle.xpGain={id:mon.id,level:mon.level,xp:mon.xp};
  const old=mon.level,levels=M.gainXP(mon,amount),learned=levels?M.newMoves(mon,old):[];const up=levels?M.befriend(mon,2*levels):0;
  if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);
- return ' '+nm(mon)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
+ return ' '+nm(mon)+' erhält '+amount+' EP.'+(levels?' Level '+mon.level+' erreicht – volle KP!':'')+learned.map(n=>' Neue Attacke verfügbar: <strong>'+n+'</strong>!').join('')+tierUp(mon,up);
 }
 /* EP-Teiler: das kämpfende Weedmon bekommt alles, alle anderen fitten Team-Mitglieder drei Viertel */
 function earnTeam(ours,amount){
@@ -590,7 +635,7 @@ function earnTeam(ours,amount){
  for(const m of others){const old=m.level,levels=M.gainXP(m,share);if(!levels)continue;
   const learned=M.newMoves(m,old),up=M.befriend(m,2*levels);
   if(M.canEvolve(m)&&!evolveQueue.includes(m.id))evolveQueue.push(m.id);
-  text+=' '+nm(m)+' erreicht Level '+m.level+'!'+learned.map(n=>' Neue Attacke: <strong>'+n+'</strong>!').join('')+tierUp(m,up);}
+  text+=' '+nm(m)+' erreicht Level '+m.level+'!'+learned.map(n=>' Neue Attacke verfügbar: <strong>'+n+'</strong>!').join('')+tierUp(m,up);}
  return text;
 }
 function chooseMove(attacker,defender){
@@ -718,7 +763,7 @@ function capture(kind='stone'){
  },1150);
 }
 function battleItem(id){
- if(battle.locked)return;
+ if(battle.locked||!M.ITEMS[id]||M.stoneMove(id))return;
  if(id==='superstone'){capture('superstone');return;}
  const ours=M.active(state);
  let target=ours;
@@ -841,6 +886,8 @@ content.addEventListener('click',event=>{
  if(screen==='starter'&&action==='starter'&&M.STARTERS.includes(id)&&!state.team.length){
   M.recruit(state,id,3);setSave();close();hooks.onStarter?.(name(id));return;
  }
+ if(screen==='attacklesson'){attackAction(action,id);return;}
+ if((screen==='menu'||screen==='box')&&action==='attackmanager'){openMoveManager(Number(id),screen);return;}
  if(action==='close'&&screen!=='battle'){close();return;}
  if((screen==='menu'||screen==='box')&&action==='masteryopen'){const f=M.findMon(state,Number(id));if(f){masteryPick=f.mon.id;masteryBack=screen;renderMastery();}return;}
  if(screen==='mastery'){if(action==='prestigeclaim'){const ok=M.claimPrestige(state,masteryPick);if(ok)setSave();renderMastery(ok?'Neuer Prestige-Rang erreicht!':'Die Voraussetzungen sind noch nicht erfüllt.');return;}if(action==='masteryback'){if(masteryBack==='box')renderBox();else renderTeam();return;}if(action==='auraequip'){const ok=M.equipAura(state,masteryPick,id);if(ok)setSave();renderMastery(ok?(id==='none'?'Aura entfernt.':'Aura ausgerüstet!'):'Noch nicht freigeschaltet.');}return;}
@@ -854,7 +901,7 @@ content.addEventListener('click',event=>{
   else if(action==='evolve'){evolveQueue=[Number(id)];nextEvolution();}
   else if(action==='pickitem'){bagItem=id;renderMenu('bag');}
   else if(action==='bagback'){bagItem=null;renderMenu('bag');}
-  else if(action==='useitem'){const mon=[...state.team,...state.reserve].find(m=>m.id===Number(id));if(M.useItem(state,bagItem,mon)){setSave();hooks.say?.(M.ITEMS[bagItem].name+' benutzt.');if(!(state.items[bagItem]>0))bagItem=null;}renderMenu('bag');}
+  else if(action==='useitem'){if(M.stoneMove(bagItem)){openAttackLesson(Number(id),bagItem,'bag');return;}const mon=[...state.team,...state.reserve].find(m=>m.id===Number(id));if(M.useItem(state,bagItem,mon)){setSave();hooks.say?.(M.ITEMS[bagItem].name+' benutzt.');if(!(state.items[bagItem]>0))bagItem=null;}renderMenu('bag');}
   else if(action==='dex'){dexPick=id;renderMenu('dex');}
   else if(action==='dexback'){dexPick=null;renderMenu('dex');}
   return;
@@ -906,7 +953,7 @@ content.addEventListener('click',event=>{
   }return;
  }
  if(screen==='shop'){
-  if(action==='shoptab'&&!shopStock&&['items','skins','phone'].includes(id)){shopTab=id;renderShop();return;}
+  if(action==='shoptab'&&!shopStock&&['items','stones','skins','phone'].includes(id)){shopTab=id;renderShop();return;}
   if(action==='buycos'){const c=M.COSMETICS.find(x=>x.id===id);if(M.buyCosmetic(state,id)){setSave();renderShop('Eine ausgezeichnete Wahl! „'+esc(c.name)+'“ gehört jetzt dir. Du findest es im Handy unter Einstellungen.');}else renderShop('Das kannst du dir leider noch nicht leisten.');return;}
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
    const ok=action==='buyskin'?M.buySkin(state,id):M.equipSkin(state,id);if(ok)setSave();renderShop(ok?'Viel Spaß mit deinem Outfit!':!M.skinUnlocked(state,id)?'Du brauchst mehr Orden für dieses Outfit.':'Dieses Outfit kannst du gerade nicht auswählen.');return;
@@ -942,7 +989,7 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={openCityShop:renderCityShop,openPrestige:renderTeam,openShipBox:()=>{boxSel=null;boxConfirm=false;renderBox();},rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+window.MonsterUI={openAttackLesson,openCityShop:renderCityShop,openPrestige:renderTeam,openShipBox:()=>{boxSel=null;boxConfirm=false;renderBox();},rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 

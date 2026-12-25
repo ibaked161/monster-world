@@ -316,3 +316,10 @@ Sieben legendäre Entwicklungsfamilien: Viridion (Natur), Ignivyr (Feuer), Neruv
 ### Nachtgrund, mythische Weedmons und Prestige
 Ab vier Orden und in der Nacht verrät der Händler Vesper den Zugang zur begehbaren Stadt Nachtgrund. Die Mondhändlerin hat eigene, wechselnde Vorräte; der Heiler hilft kostenlos. Der Schrein erfordert acht Orden und mindestens ein Team-Weedmon auf Level 100. Pro Spielnacht erscheint eines von acht exklusiven mythischen Weedmons; Fangen oder Besiegen erschöpft den Schrein bis zur nächsten Nacht. Die mythischen Arten haben separate Seltenheit, eigene HD-Sprites, Spezialattacken und eine besonders kleine Fangchance.
 Auf Level 250 sammeln einzelne Weedmons Prestige-Fortschritt durch persönliche K. o. gegen Gegner ab Level 200. Die fünf Ränge Bronze, Silber, Gold, Platin und Astral benötigen 25/50/75/100/125 zusätzliche K. o.; der Rang kann in der Kampfmeisterschaft aktiviert werden. Pro Rang gibt es 2 % mehr Angriffsschaden (max. 10 %) und ab Bronze eine kosmetische Astralkrone. Kein Level- oder Fortschrittsreset. Prestige-Weedmons werden vorerst nicht online getauscht, damit ihre Ränge nicht verloren gehen.
+
+### Kampfsteine und Attackentraining
+
+- 16 verbrauchbare Kampfsteine (zwei je Element; 200 bzw. 420 Taler) im Laden unter **Kampfsteine**. Auch über Team → Tasche oder Handy → Items benutzbar. Jedes Weedmon darf jeden Stein lernen.
+- Bei vier Attacken wird ein konkreter Platz ausgewählt. Erst die Bestätigung verbraucht einen Stein; Duplikate sind ausgeschlossen.
+- Individuelle Attacken bleiben beim Levelaufstieg, bei Entwicklungen, in der Box und nach Speichern/Laden erhalten. Freie Plätze werden bei neuen natürlichen Attacken automatisch gefüllt. Team und Box bieten eine Attackenverwaltung zum kostenlosen Wiedererlernen verfügbarer natürlicher Attacken. Vergessene Steinattacken benötigen erneut den jeweiligen Stein.
+- Individuell trainierte Weedmons sind bis zur Erweiterung des Tauschformats nicht online tauschbar und vor Verbrauch als Fusionsmaterial geschützt.
