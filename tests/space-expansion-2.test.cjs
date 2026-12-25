@@ -7,13 +7,13 @@ assert.equal(ids.filter(id=>S[id].from).length,30);
 assert.equal(ids.filter(id=>S[id].elite).length,4);
 assert.equal(ids.filter(id=>S[id].legendary).length,2);
 assert.equal(new Set(ids.map(id=>S[id].type)).size,8);
-assert.equal(M.ORDER.length,3436);assert.equal(M.CATCHABLE,3435);
+assert.equal(M.ORDER.length,3444);assert.equal(M.CATCHABLE,3443);
 assert.deepEqual(M.ORDER.slice(3344,3394),ids);
 assert.equal(M.ORDER.filter(id=>M.SPECIES[id].meteorOnly).length,100);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
 assert.deepEqual(manifest.ids.slice(2932,2982),ids);
 assert.deepEqual(manifest.batches.find(b=>b.startSheet===122),{startSheet:122,offset:2932,count:50});
-assert.equal(manifest.newArtCount,370);
+assert.equal(manifest.newArtCount,378);
 const chains={2:0,3:0},visited=new Set();
 for(const root of roots){let id=root,length=0;while(id){assert.ok(S[id]&&!visited.has(id));visited.add(id);length++;id=S[id].evolve?.into;}chains[length]++;}
 assert.deepEqual(chains,{2:10,3:10});assert.equal(visited.size,50);

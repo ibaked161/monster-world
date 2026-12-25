@@ -43,6 +43,8 @@
  space122.forEach((id,i)=>slots.set(id,Object.freeze({sheet:122+Math.floor(i/25),tile:i%25})));
  const ancient124=["mx2517","mx2518","mx2519","mx2520","mx2521","mx2522","mx2523","mx2524","mx2525","mx2526","mx2527","mx2528","mx2529","mx2530","mx2531","mx2532","mx2533","mx2534","mx2535","mx2536","mx2537","mx2538","mx2539","mx2540","mx2541","mx2542","mx2543","mx2544","mx2545","mx2546","mx2547","mx2548","mx2549","mx2550","mx2551","mx2552","mx2553","mx2554","mx2555","mx2556","mx2557","mx2558"];
  ancient124.forEach((id,i)=>slots.set(id,Object.freeze({sheet:124+Math.floor(i/25),tile:i%25})));
+ const mythical126=["mx2559","mx2560","mx2561","mx2562","mx2563","mx2564","mx2565","mx2566"];
+ mythical126.forEach((id,i)=>slots.set(id,Object.freeze({sheet:126,tile:i})));
  const blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;
@@ -53,7 +55,7 @@
   const img=new Image();sheets.set(index,img);
   img.onload=()=>{for(const node of document.querySelectorAll?.('img[data-monster-art]')||[]){const id=node.getAttribute('data-monster-art');if(spec(id)?.atlas===index)setNode(node,id,node.getAttribute('data-monster-art-hd')==='1');}};
   img.onerror=()=>{sheets.delete(index)};
-  img.src='assets/monster-atlases/exp-'+index+((index===36||index===37||index===38)?'.webp':'.png')+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
+  img.src='assets/monster-atlases/exp-'+index+((index===36||index===37||index===38||index===39)?'.webp':'.png')+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
  }
  function canvas(id){
   const s=spec(id);if(s?.atlas===undefined)return null;

@@ -4,6 +4,7 @@
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener?.(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener?.('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 const {SIZE,CHUNK,TILE,START,T,houses,hash,terrain,cell,walk,path,region}=MW;
+const S=MWShadowCity;
 const L=MWLegends,legendState=()=>L.state(MonsterUI.getState());
 const F=MWFrontiers,frontierState=()=>F.state(MonsterUI.getState());
 const coordText=(x,y)=>MW.isCave(x,y)?'':x+' / '+y;
@@ -818,6 +819,71 @@ function frontierTick(now){
   }
  }
 }
+/* Nachtgrund: a persistent, walkable secret town entered from Vesper's night market. */
+function enterShadowCity(position=null,restoring=false){
+ const st=MonsterUI.getState(),M=MWMonsters;
+ if(indoor||camOn||MW.isCave(hero.tx,hero.ty)||!walk(hero.tx,hero.ty))return false;
+ if(restoring){if(!S.state(st).visited||M.badgeCount(st)<S.ENTRY_BADGES)return false;}
+ else if(MonsterUI.busy()||!S.discover(st,M)){say('Nachtgrund öffnet erst ab vier Orden und bei Nacht.');return false;}
+ if(hunter){hunter=null;F.hunterResult(st,'escape');}
+ MonsterUI.save();openRoom({kind:'shadowcity',x:hero.tx,y:hero.ty,door:{x:hero.tx,y:hero.ty}},S.room(),position);return true;
+}
+function shadowCityAction(e){
+ const st=MonsterUI.getState(),M=MWMonsters;
+ if(e.action==='cityshop'){MonsterUI.openCityShop();return;}
+ if(e.action==='cityheal'){M.heal(st);MonsterUI.save();say('Morun heilt alle deine Weedmons.');return;}
+ if(e.action==='citylore'){say('Der Mondschrein ruft jede Nacht eines von acht mythischen Urwesen.');return;}
+ if(e.action==='cityprestige'){MonsterUI.openPrestige();say('Erreiche Level 250, besiege Gegner ab Level 200 und aktiviere Prestige in der Kampfmeisterschaft.');return;}
+ if(e.action==='mythshrine'){
+  const p=S.shrine(st,M);if(!p.species){say(p.reason);return;}
+  if((cooldowns.get('myth:'+p.night)||0)>Date.now()){say('Die Energie des Schreins sammelt sich neu.');return;}
+  MonsterUI.startEncounter({key:'myth:'+p.night,mythNight:p.night,species:p.species,level:p.level,x:hero.tx,y:hero.ty,biome:'Höhle',shiny:Math.random()<.01},'Mythischer Schrein');return;
+ }
+}
+function drawShadowCity(i,r){
+ const st=MonsterUI.getState(),T=TILE;
+ rect(ctx,0,0,r.w*T,r.h*T,'#141521');
+ for(let y=1;y<r.h-1;y++)for(let x=1;x<r.w-1;x++){
+  const ax=x*T,ay=y*T,main=x>=6&&x<=10||y===5||y===12,c=main?'#4b465a':'#303044';
+  rect(ctx,ax,ay,T,T,c);rect(ctx,ax+1,ay+1,14,1,main?'#625b6e':'#414154');rect(ctx,ax,ay+15,16,1,'#20212f');
+  if((x+y)%3===0){rect(ctx,ax+3,ay+5,4,1,'#696075');rect(ctx,ax+9,ay+11,3,1,'#242334');}
+  if((x===6||x===10)&&y>5&&y<15){rect(ctx,ax+7,ay+6,2,2,'#ac8c63');}
+ }
+ // City walls and golden archway, then the building roofs and stone facades.
+ for(let x=0;x<r.w;x++){let ax=x*T;rect(ctx,ax,0,15,12,'#42364d');rect(ctx,ax,0,15,3,'#746078');rect(ctx,ax+2,11,11,4,'#282438');}
+ for(let y=1;y<r.h;y++){for(const x of [0,r.w-1]){rect(ctx,x*T,y*T,16,16,'#3b374a');rect(ctx,x*T+1,y*T+1,14,2,'#5e5169');}}
+ rect(ctx,r.exit.x*T,(r.h-1)*T,T,T,'#a98761');rect(ctx,r.exit.x*T-2,(r.h-1)*T-3,20,3,'#e1bd87');
+ const drawn=[];
+ for(const e of r.entities){
+  const ax=e.x*T,ay=e.y*T,w=e.w*T,h=e.h*T,x=ax+w/2,y=ay+h;
+  drawn.push({y,fn:()=>{
+   if(e.type==='house'){
+    rect(ctx,ax+2,ay+5,w-4,h-4,'#22202c');rect(ctx,ax+3,ay+18,w-6,h-19,'#444253');rect(ctx,ax+3,ay+28,w-6,2,'#655369');
+    rect(ctx,ax+1,ay+1,w-2,20,e.color);rect(ctx,ax+4,ay+2,w-8,3,'#ac8aa8');for(let k=ay+7;k<ay+20;k+=5){rect(ctx,ax+1,k,w-2,1,'#332940');for(let j=ax+5;j<ax+w-5;j+=9)rect(ctx,j+(k%2?3:0),k,1,4,'#3e2e48');}
+    rect(ctx,x-6,y-16,12,16,'#201e2d');rect(ctx,x-4,y-15,8,2,'#b38f6c');rect(ctx,x+3,y-9,1,2,'#f2ce90');
+    for(const wx of [ax+8,ax+w-18]){rect(ctx,wx,y-20,10,9,'#171725');rect(ctx,wx+1,y-19,8,7,'#f0b976');rect(ctx,wx+4,y-19,2,7,'#5d4352');}
+   }else if(e.type==='lamp'){
+    rect(ctx,x-1,y-20,2,20,'#a68b7c');rect(ctx,x-4,y-23,8,8,'#251e30');rect(ctx,x-3,y-22,6,6,'#ffe0a0');rect(ctx,x-5,y-25,10,2,'#d7ae77');
+    ctx.fillStyle='#ffcf8220';ctx.beginPath();ctx.ellipse(x,y-18,13,13,0,0,Math.PI*2);ctx.fill();
+   }else if(e.type==='stall'){
+    const c=e.action==='cityshop'?'#7b396d':'#327c87';rect(ctx,ax+2,ay+10,w-4,h-8,'#261e30');rect(ctx,ax+4,ay+20,w-8,9,'#b68c64');rect(ctx,ax+2,ay+3,w-4,9,c);for(let n=0;n<5;n++)rect(ctx,ax+3+n*9,ay+3,4,9,'#e8c1a8');rect(ctx,ax+2,ay+12,w-4,2,'#e9b978');
+    drawNpcArt({id:e.id,pal:{shirt:c,hair:'#37303f',trim:'#f0c893',skin:'#e3bc95',pants:'#272632'}},x,y-4,'down');bubble(x,y-36,e.action==='cityshop'?'◆':'+','#f1d59d');
+   }else if(e.type==='shrine'){
+    rect(ctx,ax,ay+4,w,h-4,'#211d36');rect(ctx,ax+2,ay+3,w-4,h-5,'#4e406b');rect(ctx,ax+5,ay+7,w-10,h-11,'#232138');
+    rect(ctx,ax+1,ay+1,w-2,4,'#bfa3d6');rect(ctx,ax+5,y-10,w-10,7,'#8e77b7');rect(ctx,ax+9,y-13,w-18,4,'#c7add9');
+    for(const dx of [-16,16]){rect(ctx,x+dx-2,ay+8,4,26,'#c1a5d7');rect(ctx,x+dx-4,ay+6,8,4,'#e2cbf3');}
+    const p=S.shrine(st,MWMonsters);drawWorldProp('crystal',e.x,e.y,x,y-7);bubble(x,ay-3,p.species?'✧':'?','#e8bdff');
+    if(p.species){const img=wildSprite(p.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-18,y-41,36);}
+   }else if(e.type==='fountain'){
+    rect(ctx,ax,ay+4,w,h-5,'#716783');rect(ctx,ax+3,ay+7,w-6,h-11,'#234958');rect(ctx,ax+5,ay+9,w-10,h-15,'#46878e');rect(ctx,x-4,ay+5,8,14,'#8f8ea8');rect(ctx,x-9,ay+5,18,3,'#c5bfdb');rect(ctx,x-2,ay+1,4,5,'#a2e8e7');
+   }else if(e.type==='npc'){
+    drawNpcArt({id:e.id,pal:{shirt:e.action==='cityprestige'?'#846042':'#5f4b7f',hair:'#332741',trim:'#f2ca8b',skin:'#e3bc95',pants:'#232435'}},x,y-3,'down');bubble(x,y-28,e.action==='cityprestige'?'✧':'…','#f5d69c');
+   }else if(e.type==='exit')bubble(x,y-18,'↩','#f5d69c');
+  }});
+ }
+ drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+}
+
 /* ---------- Expeditionen jenseits des Horizonts ---------- */
 function expeditionSites(){
  if(MW.isCave(hero.tx,hero.ty))return [];
@@ -1365,7 +1431,7 @@ function weather(color,speed,size){for(let i=0;i<40;i++){const h=hash(i,7,91),h2
 function resize(){const r=canvas.getBoundingClientRect();scale=r.width<600?2:2.5;vw=Math.max(1,Math.round(r.width/scale));vh=Math.max(1,Math.round(r.height/scale));canvas.width=vw*WORLD_DETAIL;canvas.height=vh*WORLD_DETAIL;ctx.setTransform(WORLD_DETAIL,0,0,WORLD_DETAIL,0,0);ctx.imageSmoothingEnabled=false;follow();draw()}
 function follow(){camera.x=Math.round(hero.x-vw/2);camera.y=Math.round(hero.y-vh/2)}
 function say(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?.room.kind==='expedition'?{interior:{expedition:indoor.room.expKind,epoch:indoor.room.epoch,x:indoor.x,y:indoor.y}}:indoor?.room.kind==='dimension'?{interior:{dimension:frontierState().portal?.serial,x:indoor.x,y:indoor.y}}:indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y,...(indoor.room.kind==='ownhome'?{ownHome:true}: {})}}:{})}))}catch{}}
+function save(){if(window.__mwLoading||!walk(hero.tx,hero.ty))return;try{localStorage.setItem('mw-v1',JSON.stringify({x:hero.tx,y:hero.ty,...(indoor?.room.kind==='shadowcity'?{interior:{shadowCity:true,x:indoor.x,y:indoor.y}}:indoor?.room.kind==='expedition'?{interior:{expedition:indoor.room.expKind,epoch:indoor.room.epoch,x:indoor.x,y:indoor.y}}:indoor?.room.kind==='dimension'?{interior:{dimension:frontierState().portal?.serial,x:indoor.x,y:indoor.y}}:indoor?{interior:{houseX:indoor.building.x,houseY:indoor.building.y,level:indoor.room.level,x:indoor.x,y:indoor.y,...(indoor.room.kind==='ownhome'?{ownHome:true}: {})}}:{})}))}catch{}}
 
 /* ---------- Begehbare, deterministische Häuser ---------- */
 function indoorLayout(){
@@ -1431,6 +1497,7 @@ function leaveInterior(){
  indoor=null;mount=null;hero.dir='down';trail=[];save();if(wasRift)MonsterUI.save();updateLocation();follow();updateFishBtn();updateMountBtn();updateAutoBtn();say('Wieder draußen!');
 }
 function restoreInterior(d=saved.interior){
+ if(d?.shadowCity&&enterShadowCity({x:d.x,y:d.y},true))return;
  if(d?.expedition&&enterExpedition(d.expedition,{x:d.x,y:d.y},true,d.epoch))return;
  if(d?.dimension&&enterRift(d.dimension,{x:d.x,y:d.y},true))return;
  if(frontierState().portal?.inside){F.leave(MonsterUI.getState(),Date.now());MonsterUI.save();}
@@ -1451,6 +1518,7 @@ function indoorAction(e){
  if(!indoor)return;
  const i=indoor;
  if(e.action==='exit'){if(i.room.level){const stairs=MWInteriors.roomFor(i.building,0).entities.find(e=>e.action==='down');enterInterior(i.building,0,stairs||null);}else leaveInterior();return;}
+ if(i.room.kind==='shadowcity'){shadowCityAction(e);return;}
  if(i.room.kind==='dimension'){realmAction(e);return;}
  if(i.room.kind==='expedition'){expeditionAction(e);return;}
  if(e.action==='down'){enterInterior(i.building,1);return;}
@@ -1489,6 +1557,7 @@ function drawIndoor(){
  const i=indoor,r=i.room,{z,ox,oy}=indoorLayout();
  rect(ctx,0,0,vw,vh,'#211d26');ctx.save();ctx.translate(Math.round(ox),Math.round(oy));ctx.scale(z,z);ctx.imageSmoothingEnabled=false;
  const st=MonsterUI.getState();
+ if(r.kind==='shadowcity'){drawShadowCity(i,r);ctx.restore();return;}
  if(r.kind==='dimension'){drawRealm(i,r);ctx.restore();return;}
  if(r.kind==='expedition'){drawExpedition(i,r);ctx.restore();return;}
  MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawExhibit:(e,x,y,w,h)=>{
@@ -1960,11 +2029,11 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={enterShadowCity:()=>enterShadowCity(),inShadowCity:()=>indoor?.room.kind==='shadowcity',expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{if(healerTravel)finishHealerTravel();save();});
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
- onEncounterEnd:(mon,outcome)=>{if(mon.expKind){const st=MonsterUI.getState(),p=legendState().sites[mon.expKind];if(p&&L.clear(st,p,outcome,mon.expEpoch)){if(indoor?.room.kind==='expedition'){indoor.room=L.room(mon.expKind,p,st,Date.now(),mon.expEpoch);indoor.route=[];indoor.action=null;}MonsterUI.save();say('✨ '+L.LABEL[mon.expKind]+' – Entdeckung abgeschlossen!');}}if(mon.riftSerial&&F.guardResult(MonsterUI.getState(),mon.riftSerial,mon.riftSlot,outcome)){refreshRiftRoom();MonsterUI.save();say('✨ Ein Dimensionswächter ist überwunden.');}cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
+ onEncounterEnd:(mon,outcome)=>{if(mon.mythNight!==undefined&&S.finish(MonsterUI.getState(),mon,outcome,MWMonsters)){MonsterUI.save();say('✧ Der mythische Schrein ruht bis zur nächsten Nacht.');}if(mon.expKind){const st=MonsterUI.getState(),p=legendState().sites[mon.expKind];if(p&&L.clear(st,p,outcome,mon.expEpoch)){if(indoor?.room.kind==='expedition'){indoor.room=L.room(mon.expKind,p,st,Date.now(),mon.expEpoch);indoor.route=[];indoor.action=null;}MonsterUI.save();say('✨ '+L.LABEL[mon.expKind]+' – Entdeckung abgeschlossen!');}}if(mon.riftSerial&&F.guardResult(MonsterUI.getState(),mon.riftSerial,mon.riftSlot,outcome)){refreshRiftRoom();MonsterUI.save();say('✨ Ein Dimensionswächter ist überwunden.');}cooldowns.set(mon.key,Date.now()+(outcome==='flee'?12000:mon.boss?4000:60000));if(MWAdventure.win(MonsterUI.getState(),mon,outcome)){MonsterUI.save();say('Abenteuer abgeschlossen!');}},
  teleport:startHealerTravel,
  weather:()=>weatherAt(hero.tx,hero.ty),isNight,biomeHere:()=>cell(hero.tx,hero.ty).biome||region(hero.tx,hero.ty),regionHere:()=>indoor?.room.label||region(hero.tx,hero.ty),
  onDefeat:()=>{const h=MW.nearestHeal(hero.tx,hero.ty);teleport(h.door.x,h.door.y);say('Dein Team wurde im Heilhaus versorgt.');},

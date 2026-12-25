@@ -5,7 +5,7 @@ const M=require('../src/monsters.js'),W=require('../src/world.js');
 const added=M.ORDER.slice(150,650),all=new Set(),found=new Set();
 assert.equal(added.length,500);
 assert.equal(M.ELITE.length,280);assert.equal(M.LEGENDARY.length,138);
-assert.equal(M.CATCHABLE,3435);
+assert.equal(M.CATCHABLE,3443);
 const hashes=new Set(),names=new Set(M.ORDER.slice(0,150).map(id=>M.SPECIES[id].name));
 for(const id of added){
  const s=M.SPECIES[id];assert.ok(M.TYPES.includes(s.type));assert.ok(!names.has(s.name),'Duplicate name '+s.name);names.add(s.name);

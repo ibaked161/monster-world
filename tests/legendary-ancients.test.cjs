@@ -3,9 +3,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const M=require('../src/monsters'),S=require('../src/expansion-ancients'),W=require('../src/world'),L=require('../src/world-legends'),manifest=require('../assets/monster-hd/manifest.json');
 const ids=Object.keys(S),roots=ids.filter(id=>!S[id].from),set=new Set(ids),levels=[42,50,65,80,100,125];
 assert.equal(ids.length,42);assert.equal(roots.length,7);assert.equal(new Set(roots.map(id=>S[id].type)).size,7);
-assert.equal(M.ORDER.length,3436);assert.equal(M.CATCHABLE,3435);assert.equal(M.LEGENDARY.length,138);assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,888);
-assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);assert.deepEqual(M.ORDER.slice(3394),ids);
-assert.deepEqual(manifest.ids.slice(2982),ids);assert.deepEqual(manifest.batches.at(-1),{startSheet:124,offset:2982,count:42});assert.equal(manifest.newArtCount,370);
+assert.equal(M.ORDER.length,3444);assert.equal(M.CATCHABLE,3443);assert.equal(M.LEGENDARY.length,138);assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,888);
+assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);assert.deepEqual(M.ORDER.slice(3394,3436),ids);
+assert.deepEqual(manifest.ids.slice(2982,3024),ids);assert.deepEqual(manifest.batches.find(b=>b.startSheet===124),{startSheet:124,offset:2982,count:42});assert.equal(manifest.newArtCount,378);
 const images=[],ctx={MWMonsters:M,Image:function(){images.push(this)},document:{querySelectorAll:()=>[]}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/monster-art.js','utf8'),ctx);const art=ctx.MWMonsterArt;
 const ordinary=new Set(Object.values(M.POOLS).flat()),visited=new Set();
 for(const root of roots){let id=root,st=M.fresh(),mon=M.creature(root,42,15,true);mon.friend=200;mon.nick='Urkraft';mon.fav=true;st.team.push(mon);st.activeId=15;M.own(st,id);st.shinies.push(id);

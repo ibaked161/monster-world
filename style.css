@@ -704,3 +704,14 @@ html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
 @keyframes aura-rise{0%{opacity:0;transform:translateY(12px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-28px) scale(.8)}}@keyframes aura-zap{0%,100%{opacity:.25}45%{opacity:1}60%{opacity:.65}}
 @media(prefers-reduced-motion:reduce){.mon-aura[class] i{animation:none}}
 .battle-mastery{font-size:9px;white-space:nowrap;line-height:1.35;color:#f8e6ab;background:#283b33;border:1px solid #a48f5f;border-radius:4px;padding:1px 4px}
+
+/* Nachtgrund and mythic rarity / prestige. */
+.rarity.mythical{background:linear-gradient(120deg,#241748,#613970);color:#fff4ed;border:1px solid #e8abef;box-shadow:0 0 7px #c28df777;font-weight:800}
+.arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+.prestige-card{border:1px solid #c9a8d7;border-radius:12px;padding:12px;margin:12px 0;background:linear-gradient(145deg,#22273d,#433650);color:#f7edf7;display:grid;gap:8px}
+.prestige-card small{color:#e6d9ea;font-size:12px;line-height:1.35}.prestige-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prestige-head span,.prestige-chip{color:#fff1b1;font-weight:800;background:#5a3b65;border-radius:5px;padding:3px 6px;font-size:11px}
+.prestige-ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.prestige-ranks span{border:1px solid #837a97;background:#343449;color:#a8a0bb;text-align:center;padding:6px;border-radius:6px;font-size:12px}
+.prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#61436c,#95634f);box-shadow:inset 0 0 8px #f4c4fa44}
+.prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+.trade-mon:disabled{opacity:.48;cursor:not-allowed}
