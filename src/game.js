@@ -213,16 +213,35 @@ function drawPerson(x,y,dir,moving,walkTime,pal,small){
 const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',hair2:'#b0683a',skin:'#efc6a0',arm:'#e2b893',pants:'#3a3550',pack:'#8a6ab8',long:true};
 /* Hero sprites: 3 directions, mirrored right, idle + two walk frames. */
 const heroSprites=new Map(),HERO_FRAME_W=40,HERO_FRAME_H=56;
+const PHOTO_KEY='mw-neon-photo-v1';
+let photoMode=true,photoSheet;
+try{photoMode=localStorage.getItem(PHOTO_KEY)!=='off';}catch{}
+function setPhotoMode(on){
+ photoMode=!!on;
+ try{localStorage.setItem(PHOTO_KEY,on?'on':'off');}catch{}
+}
+function photoReady(key){
+ if(!photoMode||key!=='neon-m')return false;
+ if(!photoSheet){
+  photoSheet=new Image();
+  photoSheet.src='assets/heroes/neon-photo.webp';
+  window.MWRetryImg?.(photoSheet);
+ }
+ return photoSheet.complete&&photoSheet.naturalWidth===384&&photoSheet.naturalHeight===576;
+}
 function drawHeroSprite(x,y,dir,moving,walkTime){
  const st=MonsterUI.getState(),gender=st.hero?.gender==='w'?'w':'m',id=MWMonsters.heroSkin(st),key=id+'-'+gender;
  if(!heroSprites.has(key)){const img=new Image();img.src=MWMonsters.skinAsset(id,gender);window.MWRetryImg?.(img);heroSprites.set(key,img);}
- const img=heroSprites.get(key);
- if(!img.complete||img.naturalWidth!==HERO_FRAME_W*3){drawPerson(x,y,dir,moving,walkTime,gender==='w'?HEROINE_PAL:HERO_PAL);return;}
+ const img=heroSprites.get(key),photo=photoReady(key);
+ if(!photo&&(!img.complete||img.naturalWidth!==HERO_FRAME_W*3)){drawPerson(x,y,dir,moving,walkTime,gender==='w'?HEROINE_PAL:HERO_PAL);return;}
  const row=dir==='up'?1:dir==='left'||dir==='right'?2:0,
   frame=moving?[0,1,0,2][Math.floor(walkTime*10)%4]:0,w=20,h=28;
  rect(ctx,x-6,y-2,12,4,'#00000033');
  ctx.save();ctx.translate(Math.round(x),Math.round(y+1));if(dir==='right')ctx.scale(-1,1);
- ctx.drawImage(img,frame*HERO_FRAME_W,row*HERO_FRAME_H,HERO_FRAME_W,HERO_FRAME_H,-w/2,-h,w,h);ctx.restore();
+ if(photo){
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(photoSheet,frame*128,row*192,128,192,-11,-33,22,33);
+ }else ctx.drawImage(img,frame*HERO_FRAME_W,row*HERO_FRAME_H,HERO_FRAME_W,HERO_FRAME_H,-w/2,-h,w,h);ctx.restore();
 }
 /* ---------- Begleiter ---------- */
 let trail=[];
@@ -313,7 +332,10 @@ function drawSeatedRider(x,y,lean,swim){
  }
  // Seated upper body: original skin/hair, cropped above the standing legs.
  ctx.save();ctx.translate(lean,0);
- if(img.complete&&img.naturalWidth===HERO_FRAME_W*3){
+ if(photoReady(key)){
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(photoSheet,0,384,128,108,-11,-18,22,19);
+ }else if(img.complete&&img.naturalWidth===HERO_FRAME_W*3){
   ctx.drawImage(img,0,2*HERO_FRAME_H,HERO_FRAME_W,39,-10,-20,20,19.5);
  }else{
   const fallback=gender==='w'?HEROINE_PAL:HERO_PAL;
@@ -2029,7 +2051,7 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={enterShadowCity:()=>enterShadowCity(),inShadowCity:()=>indoor?.room.kind==='shadowcity',expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={enterShadowCity:()=>enterShadowCity(),inShadowCity:()=>indoor?.room.kind==='shadowcity',expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,photoMode:()=>photoMode,setPhotoMode,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{if(healerTravel)finishHealerTravel();save();});
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
