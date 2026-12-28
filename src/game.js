@@ -39,10 +39,12 @@ function drawWeedmonSprite(img,x,y,size){
 function wildSize(mon){const sp=MWMonsters.SPECIES[mon.species];return mon.boss?36:sp.legendary?44:sp.elite||mon.bounty?32:25;}
 function companionSize(mon){const sp=MWMonsters.SPECIES[mon.species];return sp.legendary?34:sp.elite?26:21;}
 function shinySprite(id){
+ if(id==='mx1454')return tintShinySprite(id,wildSprite(id),shinySprites,256);
  if(shinySprites.has(id))return shinySprites.get(id);
  return tintShinySprite(id,wildSprite(id),shinySprites,256);
 }
 function tintShinySprite(id,img,cache,limit){
+ if(id==='mx1454'&&img&&img===MWMonsterArt.photoCanvas(id))id+=':photo';
  if(cache.has(id))return cache.get(id);
  if(!img||(!img.getContext&&(!img.complete||!img.naturalWidth)))return null;
  const n=Math.min(96,img.naturalWidth||img.width||64),c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(img,0,0,n,n);

@@ -49,7 +49,29 @@
  const spec=id=>root.MWMonsters.SPECIES[id];
  const hdSlot=id=>slots.get(id)||null;
  function remember(map,key,value,max){if(map.has(key))map.delete(key);map.set(key,value);if(map.size>max)map.delete(map.keys().next().value);return value}
- function setNode(node,id,hd){const high=hd?hdUrl(id):null;const u=high||url(id);if(u!==blank&&node.src!==u)node.src=u;if(high)node.setAttribute?.('data-monster-art-hd-ready','1');}
+ const sunId='mx1454',sunUrl='assets/monster-hd/sonnenaraar-photo.webp';
+ let sunImage,sunCanvas;
+ function photo(id){
+  if(id!==sunId||!root.MWWorldArt?.photoMode?.())return null;
+  if(!sunImage){
+   sunImage=new Image();
+   sunImage.onload=()=>{
+    if(!root.MWWorldArt?.photoMode?.())return;
+    for(const node of document.querySelectorAll('img[data-monster-art="mx1454"]'))setNode(node,id,true);
+   };
+   sunImage.src=sunUrl;root.MWRetryImg?.(sunImage);
+  }
+  return sunImage.complete&&sunImage.naturalWidth===512&&sunImage.naturalHeight===512?sunImage:null;
+ }
+ function photoCanvas(id){
+  const img=photo(id);if(!img)return null;
+  if(!sunCanvas){
+   sunCanvas=document.createElement('canvas');sunCanvas.width=sunCanvas.height=96;
+   const g=sunCanvas.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,96,96);
+  }
+  return sunCanvas;
+ }
+ function setNode(node,id,hd){const high=photo(id)?sunUrl:hd?hdUrl(id):null;const u=high||url(id);if(u!==blank&&node.src!==u)node.src=u;if(high)node.setAttribute?.('data-monster-art-hd-ready','1');}
  function sheet(index){
   if(sheets.has(index))return sheets.get(index);
   const img=new Image();sheets.set(index,img);
@@ -58,6 +80,7 @@
   img.src='assets/monster-atlases/exp-'+index+((index===36||index===37||index===38||index===39)?'.webp':'.png')+(index>=28&&index<=32?'?v=frontier-art-2':'');return img;
  }
  function canvas(id){
+  const real=photoCanvas(id);if(real)return real;
   const s=spec(id);if(s?.atlas===undefined)return null;
   if(canvases.has(id))return remember(canvases,id,canvases.get(id),256);
   const img=sheet(s.atlas);if(!img.complete||img.naturalWidth!==960)return null;
@@ -66,6 +89,7 @@
   return remember(canvases,id,c,256);
  }
  function url(id){
+  if(photo(id))return sunUrl;
   if(spec(id)?.atlas===undefined)return 'assets/monsters/'+id+'.png';
   if(urls.has(id))return remember(urls,id,urls.get(id),512);
   const c=canvas(id);return c?remember(urls,id,c.toDataURL('image/png'),512):blank;
@@ -83,7 +107,7 @@
   if(hdSheets.has(index))return remember(hdSheets,index,hdSheets.get(index),5);
   const img=new Image();remember(hdSheets,index,img,5);
   img.onload=()=>{if(img.naturalWidth!==960||img.naturalHeight!==960){hdFailed.add(index);return;}
-   for(const node of document.querySelectorAll?.('img[data-monster-art-hd="1"]')||[]){const id=node.getAttribute('data-monster-art');if(hdSlot(id)?.sheet!==index)continue;const u=cropHD(id,img);if(u){node.src=u;node.setAttribute?.('data-monster-art-hd-ready','1');}}
+   for(const node of document.querySelectorAll?.('img[data-monster-art-hd="1"]')||[]){const id=node.getAttribute('data-monster-art');if(hdSlot(id)?.sheet!==index||photo(id))continue;const u=cropHD(id,img);if(u){node.src=u;node.setAttribute?.('data-monster-art-hd-ready','1');}}
   };
   img.onerror=()=>{hdFailed.add(index);if(hdSheets.get(index)===img)hdSheets.delete(index);};
   img.src='assets/monster-hd/hd-'+String(index).padStart(2,'0')+'.webp?v=1';return img;
@@ -96,6 +120,7 @@
  // once to the lightweight world resolution, preserving its original framing.
  // Wild monsters, companions and lists continue using their classic assets.
  function mountCanvas(id){
+  const real=photoCanvas(id);if(real)return real;
   if(mountCanvases.has(id))return remember(mountCanvases,id,mountCanvases.get(id),8);
   const slot=hdSlot(id);if(!slot)return null;
   const img=hdSheet(slot.sheet);
@@ -108,9 +133,9 @@
   }catch{return null;}
  }
  function attrs(id,detail=false){
-  const useHD=detail&&!!hdSlot(id),high=useHD?hdUrl(id):null;
+  const useHD=detail&&!!hdSlot(id),high=photo(id)?sunUrl:useHD?hdUrl(id):null;
   return 'src="'+(high||url(id))+'"'+(spec(id)?.atlas!==undefined||useHD?' data-monster-art="'+id+'"':'')+(useHD?' data-monster-art-hd="1"':'')+(high?' data-monster-art-hd-ready="1"':'');
  }
- root.MWMonsterArt={canvas,url,attrs,hdSlot,mountCanvas};
+ root.MWMonsterArt={photoCanvas,canvas,url,attrs,hdSlot,mountCanvas};
 })(typeof globalThis!=='undefined'?globalThis:this);
 
