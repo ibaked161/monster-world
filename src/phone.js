@@ -105,7 +105,8 @@ function settingsApp(){
  return bar('Einstellungen')+'<div class="set-wrap">'+
   '<h3 class="set-h">🎮 Grafik</h3><div class="set-group">'+
    row('Texturen',houseMode==='hd'?'Detailreiche Welt':'Ursprünglicher Look',seg('houseart',[['classic','Klassisch'],['hd','HD']],houseMode))+
-   row('Held & Häuser','Neon (m) und Fassaden',seg('herolook',[['on','Foto'],['off','Pixel']],window.Game?.photoMode?.()?'on':'off'))+
+   row('Held','Neon (männlich)',seg('herolook',[['on','Foto'],['off','Pixel']],window.Game?.photoMode?.()?'on':'off'))+
+   row('Häuser','Fassaden',seg('houselook',[['on','Foto'],['off','Pixel']],MWHouseArt.photoMode()?'on':'off'))+
    row('Bäume im Wind',sway?'Bäume schwanken':'Still – spart Leistung',seg('sway',[['on','An'],['off','Aus']],sway?'on':'off'))+
    row('Bildrate',fps==='30'?'Kühler, schont Akku':'Am flüssigsten',seg('perf',[['30','30'],['60','60']],fps))+
   '</div><p class="set-foot">Im Stillstand und hinter Menüs senkt das Spiel die Bildrate automatisch. Dein Spielstand bleibt bei allen Einstellungen unverändert.</p>'+
@@ -615,6 +616,7 @@ overlay.addEventListener('click',e=>{
  if(p==='msgdelread'){const st=S();if(M.deleteMessages(st,st.messages.filter(m=>m.read).map(m=>m.id)))MonsterUI.save();render();return;}
  if(p==='dailyclaim'){const r=M.dailyClaim(S());if(r){MonsterUI.save();dailyMsg='🎉 '+esc(r.text)+(r.big?(r.egg?' – das Ei liegt in deinem Korb!':''):'')+' erhalten!';}render();return;}
  if(p==='mqclaim'){const top=screenEl.scrollTop,r=M.questClaim(S(),b.dataset.q);if(r){MonsterUI.save();}render();screenEl.scrollTop=r?screenEl.scrollHeight:top;return;}
+ if(p==='houselook'&&app==='settings'){const top=screenEl.scrollTop;MWHouseArt.setPhotoMode(b.dataset.id==='on');render();screenEl.scrollTop=top;return;}
  if(p==='herolook'&&app==='settings'){const top=screenEl.scrollTop;Game.setPhotoMode(b.dataset.id==='on');render();screenEl.scrollTop=top;return;}
  if(p==='sway'&&app==='settings'){const top=screenEl.scrollTop;Game.setTreeSway(b.dataset.id==='on');render();screenEl.scrollTop=top;return;}
  if(p==='perf'&&app==='settings'){const top=screenEl.scrollTop;Game.setPerfMode(b.dataset.id);render();screenEl.scrollTop=top;return;}

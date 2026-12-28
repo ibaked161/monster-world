@@ -10,8 +10,20 @@ const CHIMNEYS=Object.freeze({0:[.24,.055],1:[.24,.064],3:[.27,.065],5:[.23,.055
 const PHOTO_URL='assets/houses/photo-v1.webp',PHOTO_COLS=5;
 const PHOTO_CHIMNEYS={0:[.22,.04],1:[.23,.06],3:[.23,.06],5:[.22,.06]};
 let current='hd',image=null,photo=null;
+const PHOTO_KEY='mw-house-photo-v1';
+let photoEnabled=true;
+function setPhotoMode(on){
+ photoEnabled=!!on;
+ try{root.localStorage?.setItem(PHOTO_KEY,on?'on':'off');}catch{}
+}
+try{
+ const saved=root.localStorage?.getItem(PHOTO_KEY);
+ // Copy the old shared setting once, before the hero can be changed independently.
+ if(saved==null)setPhotoMode(root.localStorage?.getItem('mw-neon-photo-v1')!=='off');
+ else photoEnabled=saved==='on';
+}catch{}
 function photoAtlas(){
- if(!root.Game?.photoMode?.()||typeof root.Image!=='function')return null;
+ if(!photoEnabled||typeof root.Image!=='function')return null;
  if(!photo){
   photo=new root.Image();
   photo.src=PHOTO_URL;
@@ -64,6 +76,6 @@ function draw(ctx,b,camera,tile){
  ctx.imageSmoothingEnabled=s;ctx.imageSmoothingQuality=q||'low';
  const c=(sheet?PHOTO_CHIMNEYS:CHIMNEYS)[i];return {index:i,chimney:c?{x:x+w*c[0],y:y+h*c[1]}:null};
 }
-const api={URL,KEY,CELL,IDS,mode,setMode,residential,variant,geometry,ready,draw};
+const api={URL,KEY,CELL,IDS,mode,setMode,photoMode:()=>photoEnabled,setPhotoMode,residential,variant,geometry,ready,draw};
 root.MWHouseArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
