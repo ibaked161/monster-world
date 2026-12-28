@@ -31,17 +31,20 @@ function choose(kind,zone,r){
  return mix.find(([,limit])=>r<limit)?.[0]??mix[mix.length-1][0];
 }
 function variant(kind,zone,wx,wy,W=root.MW){return choose(kind,zone,W.hash(wx,wy,851));}
-function ready(){
+function source(){
+ const photo=root.MWWorldArt?.photoAtlas?.("trees");
+ if(photo)return photo;
  if(root.MWHouseArt?.mode?.()==='classic')return false;
  if(!image&&typeof root.Image==='function'){image=new root.Image();image.src=URL;root.MWRetryImg?.(image);}
- return !!(image&&image.complete&&image.naturalWidth===CELL*COLS);
+ return image&&image.complete&&image.naturalWidth===CELL*COLS?image:null;
 }
+function ready(){return !!source();}
 function geometry(i,wx,wy,W=root.MW){
  const size=Math.round(SIZES[i]*(.94+.12*W.hash(wx,wy,852)));
  return {size,offset:Math.round(size*188/CELL)};
 }
 function draw(ctx,kind,zone,wx,wy,x,y,sway=0){
- if(!ready())return false;
+ const sheet=source();if(!sheet)return false;
  const i=variant(kind,zone,wx,wy);
  if(i<0)return false;
  const {size,offset}=geometry(i,wx,wy),s=ctx.imageSmoothingEnabled,q=ctx.imageSmoothingQuality;
@@ -49,7 +52,7 @@ function draw(ctx,kind,zone,wx,wy,x,y,sway=0){
  const bend=kind!=='cactus'&&sway!==0&&typeof ctx.transform==='function';
  if(bend){ctx.save();ctx.translate(x,y);ctx.transform(1,0,sway,1,0,0);}
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,(i%COLS)*CELL,Math.floor(i/COLS)*CELL,CELL,CELL,Math.round((bend?0:x)-size/2),Math.round((bend?0:y)-offset),size,size);
+ ctx.drawImage(sheet,(i%COLS)*CELL,Math.floor(i/COLS)*CELL,CELL,CELL,Math.round((bend?0:x)-size*(sheet!==image&&i===6 ? .15 : .5)),Math.round((bend?0:y)-offset),size,size);
  if(bend)ctx.restore();
  ctx.imageSmoothingEnabled=s;ctx.imageSmoothingQuality=q||'low';
  return true;

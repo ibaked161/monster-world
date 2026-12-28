@@ -18,7 +18,41 @@ const images={};
 const url=sheet=>'assets/world-hd/'+sheet+'-v1.webp';
 function enabled(){return root.MWHouseArt?.mode?.()!=='classic';}
 function atlas(sheet){if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);root.MWRetryImg?.(img);images[sheet]=img;}return images[sheet];}
-function ready(id){if(!enabled()||!Object.hasOwn(lookup,id))return false;const a=atlas(lookup[id].sheet);return !!(a&&a.complete&&a.naturalWidth===CELL*COLS);}
+const PHOTO_KEY='mw-world-photo-v1';
+const detailIds=['rock-snow','rock-volcanic','flower-daisy','flower-purple','fern','mushrooms','grass-tuft','clover','mushroom-tan','grass-dry','hedge-green','hedge-frost','cave-moss','cave-snow','cave-sand','cave-basalt'];
+const photos=Object.create(null),photoImages=Object.create(null);
+for(const [sheet,ids] of [['nature',SHEETS.nature],['detail',detailIds]]){
+ ids.forEach((id,i)=>{photos[id]={sheet,i}});
+}
+photos['bush-rustle']=photos['bush-green'];
+let photoEnabled=true;
+try{photoEnabled=root.localStorage?.getItem(PHOTO_KEY)!=='off';}catch{}
+function setPhotoMode(on){
+ photoEnabled=!!on;
+ try{root.localStorage?.setItem(PHOTO_KEY,on?'on':'off');}catch{}
+ root.Game?.refreshTerrain?.();
+}
+function photoAtlas(sheet){
+ if(!photoEnabled||typeof root.Image!=='function')return null;
+ let a=photoImages[sheet];
+ if(!a){
+  a=photoImages[sheet]=new root.Image();
+  // Existing terrain and tree chunks can still contain the fallback art.
+  a.onload=()=>{if(photoEnabled)root.Game?.refreshTerrain?.()};
+  a.src='assets/world-hd/photo-'+sheet+'-v1.webp';
+  root.MWRetryImg?.(a);
+ }
+ return a.complete&&a.naturalWidth===CELL*COLS&&a.naturalHeight===CELL*4?a:null;
+}
+function source(id){
+ if(!Object.hasOwn(lookup,id))return null;
+ if(photoEnabled&&photos[id]&&photoAtlas(photos[id].sheet))return photos[id];
+ if(!enabled())return null;
+ const entry=lookup[id],a=atlas(entry.sheet);
+ return a&&a.complete&&a.naturalWidth===CELL*COLS?entry:null;
+}
+function ready(id){return !!source(id);}
+
 function pick(r,items){return items.find(([,p])=>r<p)?.[0]??items[items.length-1][0];}
 function choose(kind,z,r){
  const snow=z==='snow'||z==='Schneefeld',ash=z==='ash'||z==='Vulkanland',desert=z==='Wüste';
@@ -45,15 +79,15 @@ function variant(kind,z,wx,wy,W=root.MW){return choose(kind,z,W.hash(wx,wy,877))
 // Default art uses the original tile's bottom centre; fit targets exact
 // dimensions only for structural sprites (e.g. fences or home facades).
 function draw(c,id,x,y,size,opt={}){
- if(!ready(id))return false;
- const {sheet,i}=lookup[id],sx=(i%COLS)*CELL,sy=Math.floor(i/COLS)*CELL;
+ const entry=source(id);if(!entry)return false;
+ const isPhoto=entry===photos[id],{sheet,i}=entry,sx=(i%COLS)*CELL,sy=Math.floor(i/COLS)*CELL;
  const old=c.imageSmoothingEnabled,q=c.imageSmoothingQuality;
- const flip=!!opt.flip&&typeof c.scale==='function',width=opt.width,height=opt.height,b=BOUNDS[id];
+ const flip=!!opt.flip&&typeof c.scale==='function',width=opt.width,height=opt.height,b=isPhoto?photoBounds[id]:BOUNDS[id];
  let src=[sx,sy,CELL,CELL],w=size,h=size,base=opt.center?size*.51:size*188/CELL;
  if(width&&height&&b){src=[sx+b[0],sy+b[1],b[2],b[3]];w=width;h=height;base=h;}
  if(flip){c.save();c.translate(x,y);c.scale(-1,1);x=0;y=0;}
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- c.drawImage(images[sheet],...src,Math.round(x-w/2),Math.round(y-base),w,h);
+ c.drawImage(isPhoto?photoImages[sheet]:images[sheet],...src,Math.round(x-w/2),Math.round(y-base),w,h);
  if(flip)c.restore();
  c.imageSmoothingEnabled=old;c.imageSmoothingQuality=q||'low';return true;
 }
@@ -74,6 +108,7 @@ function animal(c,kind,x,y,face,moving,phase){
  // Art faces left; the existing world movement uses positive for right.
  const fly=['bat','bird','hawk','riverbird','kingfisher'].includes(kind);return draw(c,kind+'-'+frame,x,fly?y-(kind==='bat'?3:0):y,size,{flip:face>0,center:fly});
 }
-const api={CELL,SHEETS,lookup,url,enabled,ready,choose,obstacle,variant,draw,glow,lamp,animal};
+const photoBounds={"rock-moss":[6,43,180,145],"rock-gray":[6,35,180,153],"rock-red":[6,39,180,149],"flower-white":[6,29,180,159],"flower-pink":[6,9,180,179],"flower-yellow":[6,18,180,170],"reed-cattail":[8,8,177,180],"reed-marsh":[8,8,177,180],"bush-green":[6,25,180,163],"bush-flower":[6,26,180,162],"bones":[6,45,180,143],"herb":[6,28,180,160],"wood":[6,36,180,152],"ore":[6,35,180,153],"shell":[6,18,180,170],"nest":[6,25,180,163],"rock-snow":[6,18,180,170],"rock-volcanic":[6,17,180,171],"flower-daisy":[6,10,180,178],"flower-purple":[6,10,180,178],"fern":[6,24,180,164],"mushrooms":[15,8,162,180],"grass-tuft":[11,8,170,180],"clover":[6,19,180,169],"mushroom-tan":[6,12,180,176],"grass-dry":[6,11,180,177],"hedge-green":[6,42,180,146],"hedge-frost":[6,48,180,140],"cave-moss":[6,29,180,159],"cave-snow":[6,27,180,161],"cave-sand":[6,26,180,162],"cave-basalt":[6,24,180,164]};
+const api={photoMode:()=>photoEnabled,setPhotoMode,photoAtlas,CELL,SHEETS,lookup,url,enabled,ready,choose,obstacle,variant,draw,glow,lamp,animal};
 root.MWWorldArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
