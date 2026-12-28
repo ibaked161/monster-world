@@ -63,9 +63,71 @@ function drawWorld(ctx,t,zone,wx,wy,x,y,tile){return outdoor(ctx,material(t,zone
 // tile, on the cached terrain chunks (never every animation frame).
 const EDGE_RANK={water:0,path:1,sand:2,desert:3,grass:4,meadow:5,forest:6,fir:7,swamp:8,mountain:9,ash:10,volcanic:11,snow:12};
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+// Photo terrain only. Blend matching world-space samples on cached chunks.
+// The irregular edge position is shared by adjacent tiles, including chunk seams.
+let brush,mask,field,pixels,failed=false;
+function prepareBrush(land){
+ if(failed)return false;
+ if(brush)return true;
+ if(!root.document?.createElement)return false;
+ const canvas=root.document.createElement('canvas');canvas.width=canvas.height=SAMPLE;
+ const c=canvas.getContext('2d');if(!c?.createImageData||!c.putImageData)return false;
+ try{
+  const side=CELL*COLS;
+  canvas.width=canvas.height=side;
+  c.drawImage(land,0,0);
+  pixels=c.getImageData(0,0,side,side).data;
+  canvas.width=canvas.height=SAMPLE;
+ }catch{failed=true;return false;}
+ brush=c;mask=c.createImageData(SAMPLE,SAMPLE);
+ field=new Float32Array(128*128);
+ for(let v=0;v<128;v++)for(let u=0;u<128;u++){
+  const a=u*Math.PI/64,b=v*Math.PI/64;
+  field[v*128+u]=2.15*Math.sin(3*a+2*b)+1.4*Math.cos(5*b-2*a)+
+   .85*Math.sin(9*a-7*b)+.52*Math.cos(17*b+11*a)+.75*Math.sin(51*a+47*b);
+ }
+ return true;
+}
+function softEdges(c,id,wx,wy,x,y,tile,terrainAt,zoneAt,T,land){
+ const ix=lookup[id],neighbors=[ix,ix,ix,ix,ix,ix,ix,ix,ix];
+ let changed=false;
+ for(let j=0;j<9;j++){
+  if(j===4)continue;
+  const nx=wx+j%3-1,ny=wy+Math.floor(j/3)-1,nt=terrainAt(nx,ny);
+  if(nt!==T.GRASS&&nt!==T.SAND&&nt!==T.PATH)continue;
+  const next=material(nt,zoneAt(nx,ny),T);
+  if(next!==id){neighbors[j]=lookup[next];changed=true;}
+ }
+ if(!changed)return 0;
+ if(!prepareBrush(land))return null;
+ const data=mask.data;
+ const sx=mod(wx,PERIOD)*SAMPLE,sy=mod(wy,PERIOD)*SAMPLE;
+ const stride=CELL*COLS;
+ const offsets=neighbors.map(k=>((Math.floor(k/COLS)*CELL+sy)*stride+k%COLS*CELL+sx)*4);
+ for(let v=0;v<SAMPLE;v++)for(let u=0;u<SAMPLE;u++){
+  const a=(sx+u)&127,b=(sy+v)&127;
+  const dx=u-15.5+field[b*128+a],dy=v-15.5+field[((a+37)&127)*128+((b+13)&127)];
+  const col=dx<0?-1:1,row=dy<0?-3:3;
+  const p=Math.max(0,(Math.abs(dx)-2)/28),q=Math.max(0,(Math.abs(dy)-2)/28);
+  const h=p*p*(3-2*p),k=q*q*(3-2*q),i=(v*SAMPLE+u)*4;
+  const A=offsets[4],B=offsets[4+col],C=offsets[4+row],D=offsets[4+row+col];
+  for(let m=0;m<3;m++){
+   const j=(v*stride+u)*4+m;
+   data[i+m]=(pixels[A+j]*(1-h)+pixels[B+j]*h)*(1-k)+(pixels[C+j]*(1-h)+pixels[D+j]*h)*k;
+  }
+  data[i+3]=255;
+ }
+ brush.putImageData(mask,0,0);c.drawImage(brush.canvas,x,y,tile,tile);
+ return 1;
+}
 function drawTransitions(c,t,z,wx,wy,x,y,tile,terrainAt,zoneAt,W=root.MW){
  const id=material(t,z,W.T),rank=EDGE_RANK[id];
  if(rank===undefined||!worldReady()||typeof c.clip!=='function')return 0;
+ const photo=photoSet();
+ if(photo&&(t===W.T.GRASS||t===W.T.PATH||t===W.T.SAND)){
+  const result=softEdges(c,id,wx,wy,x,y,tile,terrainAt,zoneAt,W.T,photo.land);
+  if(result!==null)return result;
+ }
  let count=0;
  for(let d=0;d<4;d++){
   const [dx,dy]=DIRS[d],nx=wx+dx,ny=wy+dy,nt=terrainAt(nx,ny);
@@ -86,6 +148,42 @@ function drawTransitions(c,t,z,wx,wy,x,y,tile,terrainAt,zoneAt,W=root.MW){
  }
  return count;
 }
-const api={worldReady,photoSet,URL,CELL,SAMPLE,PERIOD,IDS,enabled,ready,material,roomMaterial,sample,drawNamed,drawWorld,drawTransitions};
+// Feather the bank inside the water tile, keeping the outer eight pixels
+// independent of the animated water samples. Bridges retain a clean opening.
+function photoBank(c,wx,wy,x,y,tile,terrainAt,W,z){
+ const set=photoSet();if(!set||!prepareBrush(set.land))return false;
+ const T=W.T,edges=[];
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  if(!dx&&!dy)continue;
+  const nx=wx+dx,ny=wy+dy,t=terrainAt(nx,ny);
+  if(t===T.WATER||t===T.BRIDGE||t===T.LAVA)continue;
+  const id=material(t,W.cell?.(nx,ny)?.biome||z,T);
+  if(!id)continue;
+  const s=sample(id,wx,wy);
+  edges.push({dx,dy,offset:(s.y*CELL*COLS+s.x)*4});
+ }
+ if(!edges.length)return true;
+ const data=mask.data;
+ for(let v=0;v<SAMPLE;v++)for(let u=0;u<SAMPLE;u++){
+  let nearest=100,offset=0;
+  for(const e of edges){
+   const dx=e.dx<0?u:e.dx>0?31-u:0,dy=e.dy<0?v:e.dy>0?31-v:0;
+   const d=dx*dx+dy*dy;
+   if(d<nearest){nearest=d;offset=e.offset;}
+  }
+  const i=(v*SAMPLE+u)*4;
+  if(nearest>=64){data[i+3]=0;continue;}
+  const wave=field[((wy*32+v)&127)*128+((wx*32+u)&127)];
+  const d=Math.sqrt(nearest)-wave*.55;
+  const a=Math.max(0,Math.min(1,(6-d)/5));
+  const shine=Math.max(0,1-Math.abs(d-4.5)/1.4)*.36;
+  const j=offset+(v*CELL*COLS+u)*4;
+  for(let m=0;m<3;m++)data[i+m]=pixels[j+m]*(1-shine)+[198,228,218][m]*shine;
+  data[i+3]=255*Math.max(shine,a*a*(3-2*a));
+ }
+ brush.putImageData(mask,0,0);c.drawImage(brush.canvas,x,y,tile,tile);
+ return true;
+}
+const api={photoBank,worldReady,photoSet,URL,CELL,SAMPLE,PERIOD,IDS,enabled,ready,material,roomMaterial,sample,drawNamed,drawWorld,drawTransitions};
 root.MWTerrainArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

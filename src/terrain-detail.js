@@ -124,7 +124,11 @@ function base(c,t,z,wx,wy,x,y,tile,terrainAt,W=root.MW){
  const T=W.T,id=material(t,z,T);
  if(t===T.BRIDGE)return bridge(c,z,wx,wy,x,y,tile,terrainAt,T);
  if(t!==T.WATER&&t!==T.LAVA)return false;
- texture(c,id,wx,wy,x,y,tile);banks(c,t,z,wx,wy,x,y,tile,terrainAt,W);return true;
+ texture(c,id,wx,wy,x,y,tile);
+ if(t!==T.WATER||!root.MWTerrainArt?.photoBank?.(c,wx,wy,x,y,tile,terrainAt,W,z)){
+  banks(c,t,z,wx,wy,x,y,tile,terrainAt,W);
+ }
+ return true;
 }
 function flow(c,t,z,wx,wy,x,y,tile,time,terrainAt,T=root.MW.T){
  if(!ready('materials')||(t!==T.WATER&&t!==T.LAVA))return false;
