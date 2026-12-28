@@ -214,7 +214,7 @@ const HEROINE_PAL={shirt:'#c25a7a',dark:'#5a2a44',trim:'#f2c46a',hair:'#8a4a2a',
 /* Hero sprites: 3 directions, mirrored right, idle + two walk frames. */
 const heroSprites=new Map(),HERO_FRAME_W=40,HERO_FRAME_H=56;
 const PHOTO_KEY='mw-neon-photo-v1';
-let photoMode=true,photoSheet;
+let photoMode=true,photoSheet,sideWalk;
 try{photoMode=localStorage.getItem(PHOTO_KEY)!=='off';}catch{}
 function setPhotoMode(on){
  photoMode=!!on;
@@ -223,6 +223,9 @@ function setPhotoMode(on){
 function photoReady(key){
  if(!photoMode||key!=='neon-m')return false;
  if(!photoSheet){
+  sideWalk=new Image();
+  sideWalk.src='assets/heroes/neon-walk.webp';
+  window.MWRetryImg?.(sideWalk);
   photoSheet=new Image();
   photoSheet.src='assets/heroes/neon-photo.webp';
   window.MWRetryImg?.(photoSheet);
@@ -240,7 +243,11 @@ function drawHeroSprite(x,y,dir,moving,walkTime){
  ctx.save();ctx.translate(Math.round(x),Math.round(y+1));if(dir==='right')ctx.scale(-1,1);
  if(photo){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(photoSheet,frame*128,row*192,128,192,-11,-33,22,33);
+  if(row===2&&moving&&sideWalk.complete&&sideWalk.naturalWidth===384&&sideWalk.naturalHeight===576){
+   // Each planted foot travels 12 world units in half a cycle.
+   const step=Math.floor(walkTime*54*16/24)%16;
+   ctx.drawImage(sideWalk,(step%4)*96,(step>>2)*144,96,144,-12,-35.5,24,36);
+  }else ctx.drawImage(photoSheet,frame*128,row*192,128,192,-11,-33,22,33);
  }else ctx.drawImage(img,frame*HERO_FRAME_W,row*HERO_FRAME_H,HERO_FRAME_W,HERO_FRAME_H,-w/2,-h,w,h);ctx.restore();
 }
 /* ---------- Begleiter ---------- */
@@ -535,7 +542,7 @@ function drawFishing(){
 }
 fishBtn.addEventListener('click',()=>{if(fishing)reel();else startFishing();updateFishBtn();});
 setInterval(()=>{if(healerTravel)return;tickFishing();updateFishBtn();updateMountBtn();updateAutoBtn();eventTick();},120);
-function drawHero(){if(drawMounted())return;drawHeroSprite(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next,hero.walkTime)}
+function drawHero(){if(drawMounted())return;drawHeroSprite(hero.x-camera.x,hero.y-camera.y,hero.dir,!!next||route.length>0,hero.walkTime)}
 function npcFacing(n){
  const dx=hero.tx-n.x,dy=hero.ty-n.y;
  if(Math.abs(dx)+Math.abs(dy)>4)return n.dir;
@@ -903,7 +910,7 @@ function drawShadowCity(i,r){
    }else if(e.type==='exit')bubble(x,y-18,'↩','#f5d69c');
   }});
  }
- drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+ drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next||i.route.length>0,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
 }
 
 /* ---------- Expeditionen jenseits des Horizonts ---------- */
@@ -997,7 +1004,7 @@ function drawExpedition(i,r){
   else if(e.type==='core'){drawWorldProp('crystal',e.x,e.y,x,y);bubble(x,y-25,e.action==='expdone'?'✓':'?','#f5d69c');}
   else {rect(ctx,x-7,y-17,14,17,'#66566c');rect(ctx,x-5,y-15,10,11,'#b2a1ad');rect(ctx,x-7,y-4,14,4,'#3a3541');}
  }});}
- drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+ drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next||i.route.length>0,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
 }
 function drawRift(p){
  const x=(p.x+.5)*TILE-camera.x,y=(p.y+.8)*TILE-camera.y,b=.7+Math.sin(lifeTime()*.004)*.3;
@@ -1070,7 +1077,7 @@ function drawRealm(i,r){
    if(e.type==='rift-heal')bubble(x,y-25,'+',light);
   }});
  }
- drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+ drawn.push({y:i.py,fn:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next||i.route.length>0,i.time)});drawn.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
  const target=i.route.at(-1)||i.next;if(target){ctx.strokeStyle=light;ctx.lineWidth=1;ctx.strokeRect(target.x*TILE+3,target.y*TILE+3,10,10);}
 }
 function localVillage(){return !indoor&&!MW.isCave(hero.tx,hero.ty)?cell(hero.tx,hero.ty).settlement||null:null;}
@@ -1582,7 +1589,7 @@ function drawIndoor(){
  if(r.kind==='shadowcity'){drawShadowCity(i,r);ctx.restore();return;}
  if(r.kind==='dimension'){drawRealm(i,r);ctx.restore();return;}
  if(r.kind==='expedition'){drawExpedition(i,r);ctx.restore();return;}
- MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next,i.time),drawExhibit:(e,x,y,w,h)=>{
+ MWInteriors.draw(ctx,r,{claimed:st.houseLoot||[],time:last,player:i,drawPlayer:()=>drawHeroSprite(i.px,i.py,i.dir,!!i.next||i.route.length>0,i.time),drawExhibit:(e,x,y,w,h)=>{
   if(r.kind!=='collector')return;for(let j=0;j<2;j++){const m=st.collectorStock?.[e.slot*2+j];if(!m)continue;const img=wildSprite(m.species),shiny=m.shiny&&shinySprite(m.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x+4+j*13,y+8,12);if(shiny&&shiny.getContext)drawWeedmonSprite(shiny,x+4+j*13,y+8,12);if(m.shiny)rect(ctx,x+6+j*13,y+7,2,2,'#fff2a1');}
  },drawActor:(e,x,y)=>{
   if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-12,y-24,24);return;}
