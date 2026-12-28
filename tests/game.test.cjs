@@ -466,6 +466,25 @@ console.log('Nachtgrund via Vesper, actual path, shop, save/restore, render and 
 // Buy and teach via actual game menu; cancellation never consumes an item.
 const learner=M.recruit(st,'leafenn',3,()=>.5);
 st.gold+=1000;
+const fynn=sandbox.MW.npcAt(119,124);
+assert.equal(fynn.id,'fynn');
+assert.ok(sandbox.MW.walk(119,125));
+sandbox.MonsterUI.talk(fynn);
+const fruitIcons=()=>nodes.monsterContent.innerHTML.match(/assets\/fruits\.webp/g)||[];
+assert.equal(fruitIcons().length,50);
+assert.equal(new Set(M.COMBAT_STONE_IDS.map(M.itemIcon)).size,50);
+assert.ok(!nodes.monsterContent.innerHTML.includes('data-id="potion"'));
+for(const type of [...M.TYPES,'Neutral']){
+ click('fruitfilter',type);
+ assert.equal(fruitIcons().length,type==='Neutral'?2:6);
+ for(const id of M.COMBAT_STONE_IDS)assert.equal(nodes.monsterContent.innerHTML.includes('data-id="'+id+'"'),M.stoneMove(id).type===type);
+}
+const fruitGold=st.gold,fruitStock=st.items.fruchtkometenfaust;
+click('buy','fruchtkometenfaust');
+assert.equal(st.gold,fruitGold-M.ITEMS.fruchtkometenfaust.price);
+assert.equal(st.items.fruchtkometenfaust,fruitStock+1);
+assert.equal(fruitIcons().length,2);
+click('close');
 sandbox.MonsterUI.talk(sandbox.MW.npcs.find(n=>n.id==='mira'));
 assert.ok(nodes.monsterContent.innerHTML.includes('Früchte'));
 click('shoptab','stones');assert.ok(nodes.monsterContent.innerHTML.includes('Glutfächer'));

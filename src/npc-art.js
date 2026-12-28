@@ -14,6 +14,7 @@ const fixed={
  ruben:{template:'elder-m',shirt:'#7a5b9a',hair:'#e8e4dc',skin:'#e2b893'},
  lina:{template:'healer-w',shirt:'#e8e1d4',hair:'#c0643f',skin:'#efc6a0'},
  mira:{template:'merchant-w',shirt:'#3f6f9e',hair:'#3a2b26',skin:'#c99673'},
+ fynn:{template:'farmer-m',shirt:'#208a68',hair:'#783726',skin:'#bd7853'},
  tom:{template:'child-m',shirt:'#d9763f',hair:'#e1b65a',skin:'#f0c9a3'},
  jost:{template:'fisher-m',shirt:'#4f7d5c',hair:'#7a7a72',skin:'#d7a77f'}
 };

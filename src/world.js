@@ -12,6 +12,7 @@ const npcs=[
  {id:'ruben',name:'Ältester Ruben',x:112,y:124,dir:'down',pal:{shirt:'#7a5b9a',trim:'#c9a6e8',hair:'#e8e4dc',skin:'#e2b893',pants:'#3d3550',beard:true}},
  {id:'lina',name:'Heilerin Lina',x:108,y:123,dir:'down',role:'healer',pal:{shirt:'#e8e1d4',trim:'#d9574f',hair:'#c0643f',skin:'#efc6a0',pants:'#6b5a52'}},
  {id:'mira',name:'Händlerin Mira',x:117,y:122,dir:'down',role:'merchant',pal:{shirt:'#3f6f9e',trim:'#f0c45c',hair:'#3a2b26',skin:'#c99673',pants:'#2f3a4a'}},
+ {id:'fynn',name:'Fruchthändler Fynn',x:119,y:124,dir:'down',role:'fruitSeller',pal:{shirt:'#208a68',trim:'#ffb53d',hair:'#783726',skin:'#bd7853',pants:'#423349'}},
  {id:'tom',name:'Tom',x:114,y:131,dir:'left',small:true,pal:{shirt:'#d9763f',trim:'#f6d27a',hair:'#e1b65a',skin:'#f0c9a3',pants:'#3f5f8a'}},
  {id:'elli',name:'Fotografin Elli',x:119,y:127,dir:'down',role:'photographer',pal:{shirt:'#c95b7a',trim:'#2b2b33',hair:'#2f2a3a',skin:'#e9c09a',pants:'#3a4660',hat:'#2b2b33'}},
  {id:'jost',name:'Fischer Jost',x:136,y:125,dir:'right',pal:{shirt:'#4f7d5c',trim:'#e9e0b8',hair:'#7a7a72',skin:'#d7a77f',pants:'#4a4136',hat:'#c8a05a'}}

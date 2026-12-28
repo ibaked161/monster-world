@@ -259,11 +259,11 @@ function itemsApp(){
  const s=S(),note=itemMsg?'<p class="app-note">'+itemMsg+'</p>':'';
  if(itemPick){
   const it=M.ITEMS[itemPick],all=[...s.team,...s.reserve];
-  return bar(esc(it.name))+note+'<p class="app-note">'+esc(it.text)+' Du hast noch <strong>'+count(itemPick)+'</strong>. Für welches Weedmon?</p><div class="trade-list">'+all.map(m=>{const ok=M.canUse(itemPick,m),max=M.maxHP(m.species,m.level),st=m.status?M.STATUS[m.status]:null;
+  return bar(esc(it.name))+note+'<p class="app-note">'+M.itemIcon(itemPick)+esc(it.text)+' Du hast noch <strong>'+count(itemPick)+'</strong>. Für welches Weedmon?</p><div class="trade-list">'+all.map(m=>{const ok=M.canUse(itemPick,m),max=M.maxHP(m.species,m.level),st=m.status?M.STATUS[m.status]:null;
    return '<button class="trade-mon item-target" data-p="useon" data-id="'+m.id+'"'+(ok&&count(itemPick)?'':' disabled')+'><img '+MWMonsterArt.attrs(m.species)+' alt=""'+(m.shiny?' class="shiny"':'')+'><span><strong>'+esc(M.monName(m))+' · Lv. '+m.level+'</strong><small>'+m.hp+' / '+max+' KP'+(st?' · '+st.name:'')+'</small><i class="mini-hp"><b style="width:'+Math.round(m.hp/max*100)+'%"></b></i></span></button>';}).join('')+'</div>';
  }
  return bar('Items','<span class="app-sub">🪙 '+s.gold+'</span>')+note+ITEM_GROUPS.map(([title,ids])=>'<h3 class="app-h">'+title+'</h3><div class="item-grid">'+ids.map(id=>{const it=M.ITEMS[id],n=count(id),usable=M.USABLE.includes(id);
-  return '<button class="item-tile'+(n?'':' empty')+'" data-p="'+(usable?'pickitem':'iteminfo')+'" data-id="'+id+'"><span class="item-icon '+id+'">'+it.icon+'</span><strong>'+esc(it.name)+'</strong><small>'+esc(it.text)+'</small><em>×'+n+'</em></button>';}).join('')+'</div>').join('')+
+  return '<button class="item-tile'+(n?'':' empty')+'" data-p="'+(usable?'pickitem':'iteminfo')+'" data-id="'+id+'"><span class="item-icon '+id+'">'+M.itemIcon(id)+'</span><strong>'+esc(it.name)+'</strong><small>'+esc(it.text)+'</small><em>×'+n+'</em></button>';}).join('')+'</div>').join('')+
  '<p class="app-note">Heiltränke und Statusmittel gibt es bei jedem Heiler und im Laden. Fangsteine benutzt du im Kampf.</p>';
 }
 /* ---------- Kamera und Album ---------- */

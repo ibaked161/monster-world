@@ -277,7 +277,7 @@ function renderAttackLesson(note=''){
  show('attacklesson',heading(l.item?'🍓 Frucht':'⚔ Attackentraining',l.item?'Neue Attacke lernen':'Attacken verwalten',closeBtn)+
  '<div class="attack-mon">'+art(mon.species,mon.shiny?'shiny':'',true)+'<div><strong>'+esc(nm(mon))+'</strong><small>Level '+mon.level+' · '+current.length+'/4 Attacken</small>'+badge(M.SPECIES[mon.species].type)+'</div></div>'+
  (note?'<p class="board-note" role="status">'+esc(note)+'</p>':'')+
- (candidate?'<div class="attack-preview"><small>Neue Attacke'+(l.item?' · 1 Frucht wird verbraucht':' · kostenlos')+'</small><strong>'+esc(candidate.name)+'</strong><small>'+attackDetails(candidate)+'</small></div><p class="dialog-sub">'+(full?'Tippe auf die Attacke, die dein Weedmon vergessen soll.':'Dein Weedmon hat noch einen freien Attackenplatz.')+'</p>':'')+
+ (candidate?'<div class="attack-preview">'+(l.item?M.itemIcon(l.item):'')+'<small>Neue Attacke'+(l.item?' · 1 Frucht wird verbraucht':' · kostenlos')+'</small><strong>'+esc(candidate.name)+'</strong><small>'+attackDetails(candidate)+'</small></div><p class="dialog-sub">'+(full?'Tippe auf die Attacke, die dein Weedmon vergessen soll.':'Dein Weedmon hat noch einen freien Attackenplatz.')+'</p>':'')+
  '<h3>Aktive Attacken</h3><div class="attack-slots">'+slots+'</div>'+
  (candidate?'<div class="talk-buttons"><button data-action="attackconfirm" class="primary-action" '+(confirm?'':'disabled')+'>'+(full?'Attacke ersetzen':'Attacke lernen')+'</button><button data-action="attackback">Abbrechen</button></div>':'')+
  (!l.item?'<h3>Weitere bekannte Attacken</h3><p class="dialog-sub">Art-, Entwicklungs- und Freundschaftsattacken kannst du kostenlos erneut lernen. Vergessene Frucht-Attacken erfordern eine neue Frucht.</p><div class="attack-slots">'+(list||'<p class="dialog-sub">Noch keine weiteren Attacken verfügbar.</p>')+'</div>':'')+
@@ -300,14 +300,14 @@ function itemCount(id){return id==='stone'?state.stones:state.items[id];}
 function bagBody(){
  if(bagItem){
   const it=M.ITEMS[bagItem],list=[...state.team,...state.reserve];
-  return '<p class="dialog-sub">'+it.icon+' <strong>'+it.name+'</strong>: Für welches Weedmon?</p><div class="team-list">'+list.map(mon=>{
+  return '<p class="dialog-sub">'+M.itemIcon(bagItem)+' <strong>'+it.name+'</strong>: Für welches Weedmon?</p><div class="team-list">'+list.map(mon=>{
    const ok=M.canUse(bagItem,mon);
    return '<article class="team-card">'+art(mon.species)+'<div class="team-info"><strong>'+nm(mon)+' <small>Lv. '+mon.level+'</small></strong>'+hp(mon)+'</div><button data-action="useitem" data-id="'+mon.id+'" '+(ok&&itemCount(bagItem)?'':'disabled')+'>'+(it.kind==='combatStone'?'Attacke lehren':'Benutzen')+'</button></article>';
   }).join('')+'</div><button class="wide-btn" data-action="bagback">Zurück</button>';
  }
  return '<div class="item-list">'+Object.entries(M.ITEMS).map(([id,it])=>{
   const usable=M.USABLE.includes(id);
-  return '<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div>'+(usable?'<button data-action="pickitem" data-id="'+id+'" '+(itemCount(id)?'':'disabled')+'>Benutzen</button>':'<span class="item-note">im Kampf</span>')+'</article>';
+  return '<article class="item-card"><span class="item-icon '+id+'">'+M.itemIcon(id)+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div>'+(usable?'<button data-action="pickitem" data-id="'+id+'" '+(itemCount(id)?'':'disabled')+'>Benutzen</button>':'<span class="item-note">im Kampf</span>')+'</article>';
  }).join('')+'</div><p class="dialog-sub">Neue Gegenstände gibt es bei Händlerin Mira im Laden.</p>';
 }
 function dexBody(){
@@ -382,6 +382,7 @@ function talk(arg){
   const travel=[['box','📦 Weedmon-Box'],['bounties','📋 Kopfgeld-Brett'],['healshop','🧪 Heilmittel & Fangsteine'],...(state.healers.length>1?[['travel','✦ Zu einem anderen Heiler reisen']]:[])];
   dialog(npc,(isNew&&state.healers.length>1?'<span class="reward">Neues Reiseziel: '+esc(here.label)+'</span>':'')+(hurt?'Willkommen im Heilhaus! Deine Weedmons sehen erschöpft aus. Soll ich sie wieder fit machen?':'Willkommen im Heilhaus! Dein Team ist topfit.')+' Von hier aus kann ich dich auch zu jedem Heilhaus schicken, in dem du schon warst.',[hurt?['heal','Ja, bitte heilen',true]:['heal','Trotzdem durchchecken',true],...travel,['close',hurt?'Nein danke':'Tschüss!']]);
  }else if(npc.role==='collector'){renderCollector('Willkommen in meiner Sammlung! Jedes Weedmon hat eine Geschichte. Was hast du dabei?',npc);}
+ else if(npc.role==='fruitSeller')renderShop('Frisch vom Baum! Jede Frucht lehrt deinem Weedmon eine Attacke. Such dir ein Element aus.',npc,M.COMBAT_STONE_IDS);
  else if(npc.role==='merchant'){renderShop('Hallo! Schau dich ruhig um. Alles frisch eingetroffen!',npc,null);}
  else if(npc.role==='photographer')renderPhotoJobs();
  else if(id==='tom'){
@@ -432,6 +433,8 @@ function openChest(key,level,guard){
 function visit(s){const first=M.visit(state,s.key);if(first)setSave();return first;}
 /* ---------- Shop ---------- */
 let shopNpc=null;
+let fruitType='Alle';
+const fruitTypes=['Alle',...M.TYPES,'Neutral'];
 let shopStock=null,shopTab='items';
 let sellConfirm=null,sellSort='price',collectorNpc=null;
 function shopSellCards(){
@@ -471,12 +474,13 @@ function shopSkinCards(){
  }).join('')+'</div><p class="dialog-sub">Outfits verändern nur das Aussehen. Gekaufte Skins kannst du jederzeit im Handy unter „Outfits“ wechseln.</p>';
 }
 function renderShop(greeting,npc,stock){
- if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
+ if(npc){fruitType='Alle';shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
+ const fruitShop=who.role==='fruitSeller';
  const village=shopNpc?.home&&!shopNpc.home.town;
- const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone')&&(shopTab==='stones'?it.kind==='combatStone':it.kind!=='combatStone'));
- const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Früchte</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
- const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
- show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
+ const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id)&&(!fruitShop||fruitType==='Alle'||it.move.type===fruitType):!it.secret&&!(village&&id==='superstone')&&(shopTab==='stones'?it.kind==='combatStone':it.kind!=='combatStone'));
+ const tabs=fruitShop?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:5px;margin:8px 0">'+fruitTypes.map(t=>'<button data-action="fruitfilter" data-id="'+t+'" aria-pressed="'+(fruitType===t)+'" style="padding:6px 2px;min-height:36px;'+(fruitType===t?'outline:2px solid #23b784;font-weight:bold':'')+'">'+t+'</button>').join('')+'</div>':shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Früchte</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
+ const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+M.itemIcon(id)+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
+ show('shop',heading(esc(who.name),fruitShop?'Fruchtstand · '+entries.length:who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
 function battleHP(mon,side){
@@ -953,6 +957,7 @@ content.addEventListener('click',event=>{
   }return;
  }
  if(screen==='shop'){
+  if(action==='fruitfilter'&&shopNpc?.role==='fruitSeller'&&fruitTypes.includes(id)){fruitType=id;renderShop('Eine Frucht pro Attacke. Du kannst sie in der Tasche verwenden.');return;}
   if(action==='shoptab'&&!shopStock&&['items','stones','skins','phone'].includes(id)){shopTab=id;renderShop();return;}
   if(action==='buycos'){const c=M.COSMETICS.find(x=>x.id===id);if(M.buyCosmetic(state,id)){setSave();renderShop('Eine ausgezeichnete Wahl! „'+esc(c.name)+'“ gehört jetzt dir. Du findest es im Handy unter Einstellungen.');}else renderShop('Das kannst du dir leider noch nicht leisten.');return;}
   if(!shopStock&&shopTab==='skins'&&(action==='buyskin'||action==='equipskin')){
@@ -960,6 +965,7 @@ content.addEventListener('click',event=>{
   }
   if(action==='stareegg'){renderShop(M.starEgg(state)?'Oh … es leuchtet von innen. Dieses Ei kommt von ganz weit oben.':'Dafür brauchst du '+M.STAR_EGG_COST+' Sternensplitter – und Platz für ein Ei.');setSave();return;}
   if(action==='buyegg'){renderShop(M.buyEgg(state)?'Gute Wahl … Trag es immer bei dir. Wenn du genug läufst, schlüpft es.':'Das geht gerade nicht.');setSave();return;}
+  if(action==='buy'&&shopStock&&!shopStock.includes(id))return;
   if(action==='buy'&&Object.prototype.hasOwnProperty.call(M.ITEMS,id)){const count=Number(button.dataset.count)||1;renderShop(M.buy(state,id,count)?'Danke! Hier, bitteschön: '+count+'× '+M.ITEMS[id].name+'.':((id==='stone'?state.stones:(state.items[id]||0))+count>M.ITEM_MAX?'Mehr als '+M.ITEM_MAX+' passen nicht in deine Tasche.':'Das kannst du dir leider nicht leisten.'));setSave();}
   return;
  }

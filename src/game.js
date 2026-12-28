@@ -559,7 +559,30 @@ function npcPosition(n){const held=!!MonsterUI.npcMarker(n.id)||(pendingAction?.
  const m=MWLife.npcMotion(n,lifeTime(),isNight(),held||reducedMotion);return {x:(n.x+.5)*TILE-camera.x+m.dx,y:(n.y+.8)*TILE-camera.y+m.dy,bob:m.bob,dir:held?npcFacing(n):m.dir};}
 function drawNpc(n){
  const {x,y,bob,dir}=npcPosition(n);
+ const fruit=n.role==='fruitSeller';
+ if(fruit){
+  rect(ctx,x-12,y-2,24,4,'#29173755');
+  for(const dx of [-11,9])rect(ctx,x+dx,y-31,2,30,'#694127');
+  rect(ctx,x-13,y-35,26,7,'#482338');
+  for(let i=0;i<6;i++){
+   const u=x-12+i*4;
+   rect(ctx,u,y-34,4,5,i%2?'#fff0bb':'#eb5352');
+   rect(ctx,u,y-29,4,2,i%2?'#e7b063':'#ac3442');
+   rect(ctx,u+1,y-27,2,1,'#642f3b');
+  }
+ }
  drawNpcArt(n,x,y-bob,dir,n.small);
+ if(fruit){
+  rect(ctx,x-11,y-7,22,8,'#492535');
+  rect(ctx,x-10,y-5,20,5,'#ab5934');
+  rect(ctx,x-10,y-6,20,2,'#ffc471');
+  rect(ctx,x-9,y-2,18,1,'#703725');
+  ['#ff4a42','#ffa628','#84d838','#51cafa','#b080ff'].forEach((color,i)=>{
+   const u=x-10+i*4;
+   rect(ctx,u,y-10,4,4,'#492535');rect(ctx,u+1,y-9,3,3,color);
+   rect(ctx,u+1,y-9,1,1,'#fff9ce');rect(ctx,u+2,y-11,2,1,'#74dc55');
+  });
+ }
  const mark=MonsterUI.npcMarker(n.id);
  if(mark)bubble(x,y-(MWNpcArt.profile(n).small?24:29),mark,mark==='!'?'#f8d36a':'#bfe3a3');
 }
