@@ -6,7 +6,7 @@ assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('as
 assert.equal(bytes[20],0x2f);const h=bytes.readUInt32LE(21);
 assert.ok(h&(1<<28),'transparent building atlas');assert.equal((h&0x3fff)+1,768);assert.equal(((h>>>14)&0x3fff)+1,768);assert.ok(bytes.length<1000000);
 const src=fs.readFileSync('src/house-art.js','utf8');
-const storage=new Map();let img,images=0;
+const storage=new Map([['mw-house-photo-v1','off']]);let img,images=0;
 function fresh(){const env={MW:W,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:function(){img=this;images++;this.complete=false;this.naturalWidth=0}};vm.createContext(env);vm.runInContext(src,env);return env.MWHouseArt;}
 const A=fresh();assert.equal(A.mode(),'hd');assert.equal(A.IDS.length,10);assert.equal(new Set(A.IDS).size,10);
 assert.equal(A.setMode('invalid'),false);
