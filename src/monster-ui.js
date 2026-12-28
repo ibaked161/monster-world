@@ -547,7 +547,7 @@ function renderBattle(){
  const dots=tr?'<div class="trainer-dots">'+tr.team.map((m,i)=>'<i class="'+(m.hp<=0?'out':i===tr.idx?'now':'')+'"></i>').join('')+'</div>':'';
  const weather=battle.weather?'<span class="weather-chip">'+({Regen:'🌧 Regen',Gewitter:'⛈ Gewitter',Schnee:'❄ Schnee'}[battle.weather]||'')+'</span>':'';
  show('battle',heading(eyebrow,title,'<span class="battle-region">'+esc(battle.area)+weather+dots+'</span><button class="battle-sound" data-action="battlesound" aria-label="Kampf-Sound '+(MWBattleFX.sound?'ausschalten':'einschalten')+'">♪ '+(MWBattleFX.sound?'An':'Aus')+'</button>')+'<div class="arena'+(boss?' boss':M.SPECIES[enemy.species].mythical?' mythical-arena':M.SPECIES[enemy.species].legendary?' legendary-arena':M.SPECIES[enemy.species].elite?' elite-arena':'')+(tr?' trainer':'')+(battle.night?' night':'')+' area-'+battle.areaClass+'"><canvas class="battle-landscape" aria-hidden="true"></canvas><div class="arena-platform enemy-platform"></div><div class="arena-platform player-platform"></div><div class="arena-enemy">'+statCard(enemy,'enemy')+'<div class="sprite-wrap">'+art(enemy.species,spriteClass('enemy',enemy),true)+fxMarkup('enemy')+'</div></div><div class="arena-player"><div class="sprite-wrap">'+auraMarkup(ours.hp>0?M.auraFor(state,ours):null)+art(ours.species,spriteClass('player',ours),true)+fxMarkup('player')+'</div>'+statCard(ours,'player')+'</div><canvas class="battle-effects" aria-hidden="true"></canvas>'+(battle.playFx?.move?'<div class="battle-move-title">'+esc(battle.playFx.move)+'</div>':'')+'</div><p class="battle-log" role="status" aria-live="polite"><span>'+battle.log+'</span></p>'+battleButtons(ours));
- MWBattleFX.mount(content.querySelector?.('.arena'),{area:battle.areaClass,night:battle.night,weather:battle.weather,fx:battle.playFx});
+ MWBattleFX.mount(content.querySelector?.('.arena'),{area:battle.areaClass,night:battle.night,weather:battle.weather,intro:battle.intro,swapIn:battle.swapIn,boss,rare:enemy.shiny||M.SPECIES[enemy.species].legendary||M.SPECIES[enemy.species].mythical,fx:battle.playFx});
  battle.intro=false;battle.swapIn=false;
 }
 const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow',Frosthang:'snow',Glutsenke:'ash',Wiese:'meadow',Wald:'forest',Tannenwald:'forest',Schneefeld:'snow','Wüste':'sand',Vulkanland:'ash',Sumpf:'swamp','Blütenwiese':'village',Bergland:'mountain',See:'river','Höhle':'cave'};
@@ -712,7 +712,7 @@ function enemyTurn(prefix){
   const move=chooseMove(enemy,ours),hit=M.strike(enemy,ours,move,Math.random,battle.weather);
   log+=name(enemy.species)+' nutzt '+move.name+' (−'+hit.damage+' KP).'+(hit.factor>1?' Sehr effektiv!':'')+statusText(ours,hit);
   if(ours.hp===0&&(ours.friend|0)>=100&&Math.random()<0.15){ours.hp=1;log+=' 💞 '+nm(ours)+' hält dir zuliebe durch!';}
-  battle.fx={on:'player',attacker:'enemy',damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
+  battle.fx={on:'player',attacker:'enemy',ko:ours.hp===0,power:move.power,special:move.special,damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  }
  const tickE=M.statusAfterTurn(enemy);
  if(tickE)log+=' '+name(enemy.species)+' '+tickE.text+' (−'+tickE.damage+').';
@@ -737,7 +737,7 @@ function attack(index){
  if(hit.factor>1)log+=' Sehr effektiv!';else if(hit.factor<1)log+=' Wenig effektiv.';
  if(hit.boost>1)log+=' Das Wetter verstärkt die Attacke!';
  log+=statusText(enemy,hit);
- battle.fx={on:'enemy',attacker:'player',damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
+ battle.fx={on:'enemy',attacker:'player',ko:enemy.hp===0,power:move.power,special:move.special,damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  if(enemy.hp===0){enemyDown(log);return;}
  queueEnemy(log);
 }
