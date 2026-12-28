@@ -1631,6 +1631,34 @@
 #monsterOverlay.t-dunkel .frontier-card{border:1px solid #94969749;background:#90929312}
 #monsterOverlay.t-dunkel .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-dunkel .frontier-cost span{border:1px solid #94969749}
+#monsterOverlay.t-dunkel .mastery-open{border:1px solid #757875!important;background:#292c2c!important;color:#e3e4e2!important}
+#monsterOverlay.t-dunkel .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-dunkel .mastery-hero{background:linear-gradient(145deg,#172e35,#323434);border:1px solid #6e716f;color:#edeeed}
+#monsterOverlay.t-dunkel .mastery-hero small{color:#c6c8c6}
+#monsterOverlay.t-dunkel .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-dunkel .mastery-track{background:#1b1e1d}
+#monsterOverlay.t-dunkel .mastery-track span{background:linear-gradient(90deg,#969f9b,#e7d17c)}
+#monsterOverlay.t-dunkel .aura-option{border:1px solid #606462;background:#2f3231;color:#f1f1f1}
+#monsterOverlay.t-dunkel .aura-option.active{border-color:#c9c6ca;background:#3c3f3e}
+#monsterOverlay.t-dunkel .aura-option small{color:#c1c4c2}
+#monsterOverlay.t-dunkel .aura-swatch{background:#172b32}
+#monsterOverlay.t-dunkel .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-dunkel .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-dunkel .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-dunkel .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-dunkel .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-dunkel .battle-mastery{color:#f8e6ab;background:#303332;border:1px solid #86837d}
+#monsterOverlay.t-dunkel .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-dunkel .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#2e2e31,#434145);color:#f7edf7}
+#monsterOverlay.t-dunkel .prestige-card small{color:#e2e0e3}
+#monsterOverlay.t-dunkel .prestige-head span,#monsterOverlay.t-dunkel .prestige-chip{color:#fff1b1;background:#514d53}
+#monsterOverlay.t-dunkel .prestige-ranks span{border:1px solid #88878a;background:#3d3d40;color:#adacaf}
+#monsterOverlay.t-dunkel .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#59555a,#76706e);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-dunkel .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-dunkel .attack-manage{border:1px solid #7b8180!important;color:#dde5e1!important;background:#252a29!important}
+#monsterOverlay.t-dunkel .attack-preview{border:1px solid #8d9a95}
+#monsterOverlay.t-dunkel .attack-preview>strong{color:#d7e0dc}
+#monsterOverlay.t-dunkel .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1856,6 +1884,34 @@
 #monsterOverlay.t-nacht .frontier-card{border:1px solid #7e8bad49;background:#7987aa12}
 #monsterOverlay.t-nacht .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-nacht .frontier-cost span{border:1px solid #7e8bad49}
+#monsterOverlay.t-nacht .mastery-open{border:1px solid #5c6b91!important;background:#1a233b!important;color:#d7deef!important}
+#monsterOverlay.t-nacht .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-nacht .mastery-hero{background:linear-gradient(145deg,#172e35,#282e3e);border:1px solid #576588;color:#e7ebf4}
+#monsterOverlay.t-nacht .mastery-hero small{color:#bbc2d3}
+#monsterOverlay.t-nacht .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-nacht .mastery-track{background:#141925}
+#monsterOverlay.t-nacht .mastery-track span{background:linear-gradient(90deg,#768abf,#e7d17c)}
+#monsterOverlay.t-nacht .aura-option{border:1px solid #4c5978;background:#232b3e;color:#edeff5}
+#monsterOverlay.t-nacht .aura-option.active{border-color:#bac2d6;background:#30384b}
+#monsterOverlay.t-nacht .aura-option small{color:#b5bdd0}
+#monsterOverlay.t-nacht .aura-swatch{background:#172b32}
+#monsterOverlay.t-nacht .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-nacht .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-nacht .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-nacht .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-nacht .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-nacht .battle-mastery{color:#f8e6ab;background:#272d3c;border:1px solid #5f72a4}
+#monsterOverlay.t-nacht .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-nacht .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#222a3d,#343d52);color:#f7edf7}
+#monsterOverlay.t-nacht .prestige-card small{color:#d9deea}
+#monsterOverlay.t-nacht .prestige-head span,#monsterOverlay.t-nacht .prestige-chip{color:#fff1b1;background:#3b4765}
+#monsterOverlay.t-nacht .prestige-ranks span{border:1px solid #6e7da3;background:#31384c;color:#9ca6bf}
+#monsterOverlay.t-nacht .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#434e6c,#4f6395);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-nacht .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-nacht .attack-manage{border:1px solid #62729a!important;color:#d3dbee!important;background:#162039!important}
+#monsterOverlay.t-nacht .attack-preview{border:1px solid #637ec4}
+#monsterOverlay.t-nacht .attack-preview>strong{color:#ccd4eb}
+#monsterOverlay.t-nacht .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -2081,6 +2137,34 @@
 #monsterOverlay.t-sakura .frontier-card{border:1px solid #b07b9149;background:#ad768d12}
 #monsterOverlay.t-sakura .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-sakura .frontier-cost span{border:1px solid #b07b9149}
+#monsterOverlay.t-sakura .mastery-open{border:1px solid #945972!important;background:#3b1a28!important;color:#efd7e1!important}
+#monsterOverlay.t-sakura .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-sakura .mastery-hero{background:linear-gradient(145deg,#172e35,#402631);border:1px solid #8b546b;color:#f4e7ec}
+#monsterOverlay.t-sakura .mastery-hero small{color:#d5b9c5}
+#monsterOverlay.t-sakura .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-sakura .mastery-track{background:#25141b}
+#monsterOverlay.t-sakura .mastery-track span{background:linear-gradient(90deg,#bf7695,#e7d17c)}
+#monsterOverlay.t-sakura .aura-option{border:1px solid #7a4a5e;background:#3e232e;color:#f5edf0}
+#monsterOverlay.t-sakura .aura-option.active{border-color:#d6bac6;background:#4d2e3b}
+#monsterOverlay.t-sakura .aura-option small{color:#d2b3c0}
+#monsterOverlay.t-sakura .aura-swatch{background:#172b32}
+#monsterOverlay.t-sakura .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-sakura .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-sakura .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-sakura .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-sakura .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-sakura .battle-mastery{color:#f8e6ab;background:#3e2530;border:1px solid #a45f7c}
+#monsterOverlay.t-sakura .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-sakura .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#3d222d,#543240);color:#f7edf7}
+#monsterOverlay.t-sakura .prestige-card small{color:#ead9e0}
+#monsterOverlay.t-sakura .prestige-head span,#monsterOverlay.t-sakura .prestige-chip{color:#fff1b1;background:#653b4d}
+#monsterOverlay.t-sakura .prestige-ranks span{border:1px solid #a66b84;background:#4e2f3c;color:#c299aa}
+#monsterOverlay.t-sakura .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#6d4254,#954f6c);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-sakura .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-sakura .attack-manage{border:1px solid #9e5e79!important;color:#f0d2df!important;background:#391625!important}
+#monsterOverlay.t-sakura .attack-preview{border:1px solid #c95e8b}
+#monsterOverlay.t-sakura .attack-preview>strong{color:#edcad9}
+#monsterOverlay.t-sakura .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -2306,6 +2390,34 @@
 #monsterOverlay.t-ozean .frontier-card{border:1px solid #7ba3b049;background:#76a0ad12}
 #monsterOverlay.t-ozean .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-ozean .frontier-cost span{border:1px solid #7ba3b049}
+#monsterOverlay.t-ozean .mastery-open{border:1px solid #598694!important;background:#1a333b!important;color:#d7e9ef!important}
+#monsterOverlay.t-ozean .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-ozean .mastery-hero{background:linear-gradient(145deg,#172e35,#263a40);border:1px solid #547e8b;color:#e7f1f4}
+#monsterOverlay.t-ozean .mastery-hero small{color:#b9ced5}
+#monsterOverlay.t-ozean .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-ozean .mastery-track{background:#142125}
+#monsterOverlay.t-ozean .mastery-track span{background:linear-gradient(90deg,#76adbf,#e7d17c)}
+#monsterOverlay.t-ozean .aura-option{border:1px solid #4a6f7a;background:#23383e;color:#edf3f5}
+#monsterOverlay.t-ozean .aura-option.active{border-color:#bacfd6;background:#2e454d}
+#monsterOverlay.t-ozean .aura-option small{color:#b3cad2}
+#monsterOverlay.t-ozean .aura-swatch{background:#172b32}
+#monsterOverlay.t-ozean .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-ozean .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-ozean .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-ozean .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-ozean .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-ozean .battle-mastery{color:#f8e6ab;background:#25383e;border:1px solid #5f93a4}
+#monsterOverlay.t-ozean .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-ozean .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#22373d,#324c54);color:#f7edf7}
+#monsterOverlay.t-ozean .prestige-card small{color:#d9e6ea}
+#monsterOverlay.t-ozean .prestige-head span,#monsterOverlay.t-ozean .prestige-chip{color:#fff1b1;background:#3b5b65}
+#monsterOverlay.t-ozean .prestige-ranks span{border:1px solid #6b98a6;background:#2f474e;color:#99b8c2}
+#monsterOverlay.t-ozean .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#42636d,#4f8495);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-ozean .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-ozean .attack-manage{border:1px solid #5e8e9e!important;color:#d0eaf2!important;background:#163139!important}
+#monsterOverlay.t-ozean .attack-preview{border:1px solid #5cb0cb}
+#monsterOverlay.t-ozean .attack-preview>strong{color:#c8e6ef}
+#monsterOverlay.t-ozean .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2531,6 +2643,34 @@
 #monsterOverlay.t-retro .frontier-card{border:1px solid #30623049;background:#30623012}
 #monsterOverlay.t-retro .frontier-card.rift-active{border-color:#306230;box-shadow:inset 0 0 14px #30623022}
 #monsterOverlay.t-retro .frontier-cost span{border:1px solid #30623049}
+#monsterOverlay.t-retro .mastery-open{border:1px solid #306230!important;background:#0f380f!important;color:#9bbc0f!important}
+#monsterOverlay.t-retro .mastery-open span:last-child{color:#6f941a}
+#monsterOverlay.t-retro .mastery-hero{background:linear-gradient(145deg,#0f380f,#0f380f);border:1px solid #306230;color:#9bbc0f}
+#monsterOverlay.t-retro .mastery-hero small{color:#6f941a}
+#monsterOverlay.t-retro .mastery-title{color:#6f941a}
+#monsterOverlay.t-retro .mastery-track{background:#0f380f}
+#monsterOverlay.t-retro .mastery-track span{background:linear-gradient(90deg,#306230,#6f941a)}
+#monsterOverlay.t-retro .aura-option{border:1px solid #306230;background:#0f380f;color:#9bbc0f}
+#monsterOverlay.t-retro .aura-option.active{border-color:#6f941a;background:#306230}
+#monsterOverlay.t-retro .aura-option small{color:#6f941a}
+#monsterOverlay.t-retro .aura-swatch{background:#0f380f}
+#monsterOverlay.t-retro .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#30623077 56%,transparent 75%)}
+#monsterOverlay.t-retro .mon-aura.aura-flame i{background:linear-gradient(to top,#306230,#6f941a)}
+#monsterOverlay.t-retro .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#6f941a5c 61%,transparent 74%)}
+#monsterOverlay.t-retro .mon-aura.aura-solar:before{border:2px solid #9bbc0f7a}
+#monsterOverlay.t-retro .mon-aura.aura-shadow i{background:#306230}
+#monsterOverlay.t-retro .battle-mastery{color:#6f941a;background:#0f380f;border:1px solid #306230}
+#monsterOverlay.t-retro .arena.mythical-arena{box-shadow:inset 0 0 0 2px #6f941a,inset 0 0 42px #30623080}
+#monsterOverlay.t-retro .prestige-card{border:1px solid #306230;background:linear-gradient(145deg,#0f380f,#0f380f);color:#9bbc0f}
+#monsterOverlay.t-retro .prestige-card small{color:#6f941a}
+#monsterOverlay.t-retro .prestige-head span,#monsterOverlay.t-retro .prestige-chip{color:#9bbc0f;background:#306230}
+#monsterOverlay.t-retro .prestige-ranks span{border:1px solid #306230;background:#0f380f;color:#306230}
+#monsterOverlay.t-retro .prestige-ranks span.earned{color:#9bbc0f;border-color:#6f941a;background:linear-gradient(145deg,#306230,#306230);box-shadow:inset 0 0 8px #6f941a44}
+#monsterOverlay.t-retro .prestige-card .mastery-track span{background:linear-gradient(90deg,#306230,#6f941a)}
+#monsterOverlay.t-retro .attack-manage{border:1px solid #306230!important;color:#9bbc0f!important;background:#0f380f!important}
+#monsterOverlay.t-retro .attack-preview{border:1px solid #306230}
+#monsterOverlay.t-retro .attack-preview>strong{color:#9bbc0f}
+#monsterOverlay.t-retro .attack-slot.selected{border-color:#6f941a!important;box-shadow:inset 3px 0 #6f941a}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2756,6 +2896,34 @@
 #monsterOverlay.t-lavendel .frontier-card{border:1px solid #927bb049;background:#8e76ad12}
 #monsterOverlay.t-lavendel .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-lavendel .frontier-cost span{border:1px solid #927bb049}
+#monsterOverlay.t-lavendel .mastery-open{border:1px solid #735994!important;background:#291a3b!important;color:#e2d7ef!important}
+#monsterOverlay.t-lavendel .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-lavendel .mastery-hero{background:linear-gradient(145deg,#172e35,#312640);border:1px solid #6c548b;color:#ede7f4}
+#monsterOverlay.t-lavendel .mastery-hero small{color:#c5b9d5}
+#monsterOverlay.t-lavendel .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-lavendel .mastery-track{background:#1b1425}
+#monsterOverlay.t-lavendel .mastery-track span{background:linear-gradient(90deg,#9676bf,#e7d17c)}
+#monsterOverlay.t-lavendel .aura-option{border:1px solid #5f4a7a;background:#2f233e;color:#f1edf5}
+#monsterOverlay.t-lavendel .aura-option.active{border-color:#c6bad6;background:#3c2e4d}
+#monsterOverlay.t-lavendel .aura-option small{color:#c1b3d2}
+#monsterOverlay.t-lavendel .aura-swatch{background:#172b32}
+#monsterOverlay.t-lavendel .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-lavendel .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-lavendel .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-lavendel .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-lavendel .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-lavendel .battle-mastery{color:#f8e6ab;background:#30253e;border:1px solid #7d5fa4}
+#monsterOverlay.t-lavendel .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-lavendel .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#2e223d,#413254);color:#f7edf7}
+#monsterOverlay.t-lavendel .prestige-card small{color:#e0d9ea}
+#monsterOverlay.t-lavendel .prestige-head span,#monsterOverlay.t-lavendel .prestige-chip{color:#fff1b1;background:#4d3b65}
+#monsterOverlay.t-lavendel .prestige-ranks span{border:1px solid #856ba6;background:#3d2f4e;color:#ab99c2}
+#monsterOverlay.t-lavendel .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#55426d,#6e4f95);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-lavendel .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-lavendel .attack-manage{border:1px solid #7a5e9e!important;color:#dfd2f0!important;background:#251639!important}
+#monsterOverlay.t-lavendel .attack-preview{border:1px solid #8d5ec9}
+#monsterOverlay.t-lavendel .attack-preview>strong{color:#d9caed}
+#monsterOverlay.t-lavendel .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -2981,6 +3149,34 @@
 #monsterOverlay.t-sonne .frontier-card{border:1px solid #b59c7649;background:#b2987112}
 #monsterOverlay.t-sonne .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-sonne .frontier-cost span{border:1px solid #b59c7649}
+#monsterOverlay.t-sonne .mastery-open{border:1px solid #9a7e53!important;background:#3b2e1a!important;color:#efe5d7!important}
+#monsterOverlay.t-sonne .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-sonne .mastery-hero{background:linear-gradient(145deg,#172e35,#423624);border:1px solid #91764e;color:#f4efe7}
+#monsterOverlay.t-sonne .mastery-hero small{color:#d8cab6}
+#monsterOverlay.t-sonne .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-sonne .mastery-track{background:#251e14}
+#monsterOverlay.t-sonne .mastery-track span{background:linear-gradient(90deg,#bfa276,#e7d17c)}
+#monsterOverlay.t-sonne .aura-option{border:1px solid #7f6845;background:#3f3322;color:#f5f2ed}
+#monsterOverlay.t-sonne .aura-option.active{border-color:#d8cbb8;background:#50412b}
+#monsterOverlay.t-sonne .aura-option small{color:#d5c6b0}
+#monsterOverlay.t-sonne .aura-swatch{background:#172b32}
+#monsterOverlay.t-sonne .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-sonne .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-sonne .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-sonne .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-sonne .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-sonne .battle-mastery{color:#f8e6ab;background:#403423;border:1px solid #a7895c}
+#monsterOverlay.t-sonne .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-sonne .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#3e3221,#57472f);color:#f7edf7}
+#monsterOverlay.t-sonne .prestige-card small{color:#eae3d9}
+#monsterOverlay.t-sonne .prestige-head span,#monsterOverlay.t-sonne .prestige-chip{color:#fff1b1;background:#685538}
+#monsterOverlay.t-sonne .prestige-ranks span{border:1px solid #ac9065;background:#51422c;color:#c6b295}
+#monsterOverlay.t-sonne .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#725d3d,#95794f);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-sonne .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-sonne .attack-manage{border:1px solid #a48658!important;color:#f2e4d0!important;background:#392b16!important}
+#monsterOverlay.t-sonne .attack-preview{border:1px solid #cb9f5c}
+#monsterOverlay.t-sonne .attack-preview>strong{color:#efdfc8}
+#monsterOverlay.t-sonne .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -3206,6 +3402,34 @@
 #monsterOverlay.t-minze .frontier-card{border:1px solid #7bb0a049;background:#76ad9c12}
 #monsterOverlay.t-minze .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-minze .frontier-cost span{border:1px solid #7bb0a049}
+#monsterOverlay.t-minze .mastery-open{border:1px solid #599482!important;background:#1a3b31!important;color:#d7efe8!important}
+#monsterOverlay.t-minze .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-minze .mastery-hero{background:linear-gradient(145deg,#172e35,#264038);border:1px solid #548b7b;color:#e7f4f0}
+#monsterOverlay.t-minze .mastery-hero small{color:#b9d5cd}
+#monsterOverlay.t-minze .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-minze .mastery-track{background:#142520}
+#monsterOverlay.t-minze .mastery-track span{background:linear-gradient(90deg,#76bfa9,#e7d17c)}
+#monsterOverlay.t-minze .aura-option{border:1px solid #4a7a6c;background:#233e36;color:#edf5f3}
+#monsterOverlay.t-minze .aura-option.active{border-color:#bad6ce;background:#2e4d44}
+#monsterOverlay.t-minze .aura-option small{color:#b3d2c9}
+#monsterOverlay.t-minze .aura-swatch{background:#172b32}
+#monsterOverlay.t-minze .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-minze .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-minze .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-minze .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-minze .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-minze .battle-mastery{color:#f8e6ab;background:#253e36;border:1px solid #5fa48f}
+#monsterOverlay.t-minze .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-minze .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#223d35,#32544a);color:#f7edf7}
+#monsterOverlay.t-minze .prestige-card small{color:#d9eae5}
+#monsterOverlay.t-minze .prestige-head span,#monsterOverlay.t-minze .prestige-chip{color:#fff1b1;background:#3b6558}
+#monsterOverlay.t-minze .prestige-ranks span{border:1px solid #6ba694;background:#2f4e45;color:#99c2b6}
+#monsterOverlay.t-minze .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#426d60,#4f9580);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-minze .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-minze .attack-manage{border:1px solid #5e9e8b!important;color:#d2f0e7!important;background:#16392f!important}
+#monsterOverlay.t-minze .attack-preview{border:1px solid #5ec9a9}
+#monsterOverlay.t-minze .attack-preview>strong{color:#caede3}
+#monsterOverlay.t-minze .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -3431,6 +3655,34 @@
 #monsterOverlay.t-gold .frontier-card{border:1px solid #baa17149;background:#b89e6b12}
 #monsterOverlay.t-gold .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-gold .frontier-cost span{border:1px solid #baa17149}
+#monsterOverlay.t-gold .mastery-open{border:1px solid #a0844d!important;background:#3b301a!important;color:#efe7d7!important}
+#monsterOverlay.t-gold .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-gold .mastery-hero{background:linear-gradient(145deg,#172e35,#453921);border:1px solid #977c48;color:#f4f0e7}
+#monsterOverlay.t-gold .mastery-hero small{color:#dbcdb3}
+#monsterOverlay.t-gold .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-gold .mastery-track{background:#262013}
+#monsterOverlay.t-gold .mastery-track span{background:linear-gradient(90deg,#bfa676,#e7d17c)}
+#monsterOverlay.t-gold .aura-option{border:1px solid #846d40;background:#413620;color:#f6f3ec}
+#monsterOverlay.t-gold .aura-option.active{border-color:#dbceb5;background:#534428}
+#monsterOverlay.t-gold .aura-option small{color:#d8c9ad}
+#monsterOverlay.t-gold .aura-swatch{background:#172b32}
+#monsterOverlay.t-gold .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-gold .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-gold .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-gold .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-gold .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-gold .battle-mastery{color:#f8e6ab;background:#433720;border:1px solid #ad9056}
+#monsterOverlay.t-gold .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-gold .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#40351f,#5a4b2c);color:#f7edf7}
+#monsterOverlay.t-gold .prestige-card small{color:#ece5d7}
+#monsterOverlay.t-gold .prestige-head span,#monsterOverlay.t-gold .prestige-chip{color:#fff1b1;background:#6c5934}
+#monsterOverlay.t-gold .prestige-ranks span{border:1px solid #b2965f;background:#544629;color:#cab791}
+#monsterOverlay.t-gold .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#766139,#9a7f4a);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-gold .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-gold .attack-manage{border:1px solid #aa8c52!important;color:#f6e8cc!important;background:#392d16!important}
+#monsterOverlay.t-gold .attack-preview{border:1px solid #cba55c}
+#monsterOverlay.t-gold .attack-preview>strong{color:#f4e3c3}
+#monsterOverlay.t-gold .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3656,6 +3908,34 @@
 #monsterOverlay.t-aurora .frontier-card{border:1px solid #76b5ae49;background:#71b2aa12}
 #monsterOverlay.t-aurora .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-aurora .frontier-cost span{border:1px solid #76b5ae49}
+#monsterOverlay.t-aurora .mastery-open{border:1px solid #539a92!important;background:#1a3b37!important;color:#d7efec!important}
+#monsterOverlay.t-aurora .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-aurora .mastery-hero{background:linear-gradient(145deg,#172e35,#24423f);border:1px solid #4e9189;color:#e7f4f2}
+#monsterOverlay.t-aurora .mastery-hero small{color:#b6d8d4}
+#monsterOverlay.t-aurora .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-aurora .mastery-track{background:#142523}
+#monsterOverlay.t-aurora .mastery-track span{background:linear-gradient(90deg,#76bfb6,#e7d17c)}
+#monsterOverlay.t-aurora .aura-option{border:1px solid #457f78;background:#223f3c;color:#edf5f4}
+#monsterOverlay.t-aurora .aura-option.active{border-color:#b8d8d5;background:#2b504c}
+#monsterOverlay.t-aurora .aura-option small{color:#b0d5d0}
+#monsterOverlay.t-aurora .aura-swatch{background:#172b32}
+#monsterOverlay.t-aurora .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-aurora .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-aurora .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-aurora .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-aurora .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-aurora .battle-mastery{color:#f8e6ab;background:#23403d;border:1px solid #5ca79e}
+#monsterOverlay.t-aurora .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-aurora .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#213e3a,#2f5752);color:#f7edf7}
+#monsterOverlay.t-aurora .prestige-card small{color:#d9eae8}
+#monsterOverlay.t-aurora .prestige-head span,#monsterOverlay.t-aurora .prestige-chip{color:#fff1b1;background:#386862}
+#monsterOverlay.t-aurora .prestige-ranks span{border:1px solid #65aca4;background:#2c514d;color:#95c6c0}
+#monsterOverlay.t-aurora .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#3d726b,#4f958d);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-aurora .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-aurora .attack-manage{border:1px solid #58a49b!important;color:#d0f2ee!important;background:#163935!important}
+#monsterOverlay.t-aurora .attack-preview{border:1px solid #5ccbbe}
+#monsterOverlay.t-aurora .attack-preview>strong{color:#c8efea}
+#monsterOverlay.t-aurora .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -3881,6 +4161,34 @@
 #monsterOverlay.t-cyber .frontier-card{border:1px solid #c06bb749;background:#bd66b512}
 #monsterOverlay.t-cyber .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-cyber .frontier-cost span{border:1px solid #c06bb749}
+#monsterOverlay.t-cyber .mastery-open{border:1px solid #a6479c!important;background:#3c1a38!important;color:#efd7ed!important}
+#monsterOverlay.t-cyber .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-cyber .mastery-hero{background:linear-gradient(145deg,#172e35,#471f43);border:1px solid #9c4393;color:#f5e6f3}
+#monsterOverlay.t-cyber .mastery-hero small{color:#ddb1d9}
+#monsterOverlay.t-cyber .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-cyber .mastery-track{background:#281126}
+#monsterOverlay.t-cyber .mastery-track span{background:linear-gradient(90deg,#c372bb,#e7d17c)}
+#monsterOverlay.t-cyber .aura-option{border:1px solid #893b81;background:#441d40;color:#f7ebf5}
+#monsterOverlay.t-cyber .aura-option.active{border-color:#deb2da;background:#562551}
+#monsterOverlay.t-cyber .aura-option small{color:#dbaad6}
+#monsterOverlay.t-cyber .aura-swatch{background:#172b32}
+#monsterOverlay.t-cyber .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-cyber .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-cyber .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-cyber .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-cyber .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-cyber .battle-mastery{color:#f8e6ab;background:#451e41;border:1px solid #b44faa}
+#monsterOverlay.t-cyber .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-cyber .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#421c3f,#5e2858);color:#f7edf7}
+#monsterOverlay.t-cyber .prestige-card small{color:#edd6eb}
+#monsterOverlay.t-cyber .prestige-head span,#monsterOverlay.t-cyber .prestige-chip{color:#fff1b1;background:#70306a}
+#monsterOverlay.t-cyber .prestige-ranks span{border:1px solid #b859ae;background:#572652;color:#ce8dc8}
+#monsterOverlay.t-cyber .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#7a3574,#a04496);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-cyber .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-cyber .attack-manage{border:1px solid #b04ca6!important;color:#f8caf3!important;background:#391636!important}
+#monsterOverlay.t-cyber .attack-preview{border:1px solid #cb5cc0}
+#monsterOverlay.t-cyber .attack-preview>strong{color:#f6c1f1}
+#monsterOverlay.t-cyber .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -4106,6 +4414,34 @@
 #monsterOverlay.t-smaragd .frontier-card{border:1px solid #76b58b49;background:#71b28712}
 #monsterOverlay.t-smaragd .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-smaragd .frontier-cost span{border:1px solid #76b58b49}
+#monsterOverlay.t-smaragd .mastery-open{border:1px solid #539a6b!important;background:#1a3b25!important;color:#d7efdf!important}
+#monsterOverlay.t-smaragd .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-smaragd .mastery-hero{background:linear-gradient(145deg,#172e35,#24422e);border:1px solid #4e9165;color:#e7f4eb}
+#monsterOverlay.t-smaragd .mastery-hero small{color:#b6d8c2}
+#monsterOverlay.t-smaragd .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-smaragd .mastery-track{background:#14251a}
+#monsterOverlay.t-smaragd .mastery-track span{background:linear-gradient(90deg,#76bf8f,#e7d17c)}
+#monsterOverlay.t-smaragd .aura-option{border:1px solid #457f59;background:#223f2c;color:#edf5f0}
+#monsterOverlay.t-smaragd .aura-option.active{border-color:#b8d8c3;background:#2b5038}
+#monsterOverlay.t-smaragd .aura-option small{color:#b0d5bd}
+#monsterOverlay.t-smaragd .aura-swatch{background:#172b32}
+#monsterOverlay.t-smaragd .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-smaragd .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-smaragd .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-smaragd .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-smaragd .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-smaragd .battle-mastery{color:#f8e6ab;background:#23402d;border:1px solid #5ca775}
+#monsterOverlay.t-smaragd .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-smaragd .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#213e2b,#2f573d);color:#f7edf7}
+#monsterOverlay.t-smaragd .prestige-card small{color:#d9eadf}
+#monsterOverlay.t-smaragd .prestige-head span,#monsterOverlay.t-smaragd .prestige-chip{color:#fff1b1;background:#386848}
+#monsterOverlay.t-smaragd .prestige-ranks span{border:1px solid #65ac7d;background:#2c5139;color:#95c6a6}
+#monsterOverlay.t-smaragd .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#3d724f,#4f9567);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-smaragd .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-smaragd .attack-manage{border:1px solid #58a472!important;color:#cff3db!important;background:#163922!important}
+#monsterOverlay.t-smaragd .attack-preview{border:1px solid #5ccb82}
+#monsterOverlay.t-smaragd .attack-preview>strong{color:#c6f1d5}
+#monsterOverlay.t-smaragd .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -4331,6 +4667,34 @@
 #monsterOverlay.t-marmor .frontier-card{border:1px solid #90949b49;background:#8c909712}
 #monsterOverlay.t-marmor .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-marmor .frontier-cost span{border:1px solid #90949b49}
+#monsterOverlay.t-marmor .mastery-open{border:1px solid #71757c!important;background:#282a2d!important;color:#e2e3e4!important}
+#monsterOverlay.t-marmor .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-marmor .mastery-hero{background:linear-gradient(145deg,#172e35,#303236);border:1px solid #6a6e75;color:#ededee}
+#monsterOverlay.t-marmor .mastery-hero small{color:#c4c6ca}
+#monsterOverlay.t-marmor .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-marmor .mastery-track{background:#1b1c1e}
+#monsterOverlay.t-marmor .mastery-track span{background:linear-gradient(90deg,#9599a0,#e7d17c)}
+#monsterOverlay.t-marmor .aura-option{border:1px solid #5d6167;background:#2e3033;color:#f0f1f2}
+#monsterOverlay.t-marmor .aura-option.active{border-color:#c5c7cb;background:#3a3d41}
+#monsterOverlay.t-marmor .aura-option small{color:#bfc2c6}
+#monsterOverlay.t-marmor .aura-swatch{background:#172b32}
+#monsterOverlay.t-marmor .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-marmor .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-marmor .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-marmor .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-marmor .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-marmor .battle-mastery{color:#f8e6ab;background:#2f3134;border:1px solid #7b8088}
+#monsterOverlay.t-marmor .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-marmor .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#2d2f32,#404246);color:#f7edf7}
+#monsterOverlay.t-marmor .prestige-card small{color:#e0e1e3}
+#monsterOverlay.t-marmor .prestige-head span,#monsterOverlay.t-marmor .prestige-chip{color:#fff1b1;background:#4c4f54}
+#monsterOverlay.t-marmor .prestige-ranks span{border:1px solid #83878e;background:#3b3e42;color:#a9adb2}
+#monsterOverlay.t-marmor .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#53575c,#6c7178);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-marmor .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-marmor .attack-manage{border:1px solid #787d84!important;color:#dfe1e3!important;background:#262729!important}
+#monsterOverlay.t-marmor .attack-preview{border:1px solid #8e9299}
+#monsterOverlay.t-marmor .attack-preview>strong{color:#dadbdd}
+#monsterOverlay.t-marmor .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -4556,6 +4920,34 @@
 #monsterOverlay.t-amethyst .frontier-card{border:1px solid #9d76b549;background:#9971b212}
 #monsterOverlay.t-amethyst .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-amethyst .frontier-cost span{border:1px solid #9d76b549}
+#monsterOverlay.t-amethyst .mastery-open{border:1px solid #7f539a!important;background:#2e1a3b!important;color:#e6d7ef!important}
+#monsterOverlay.t-amethyst .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-amethyst .mastery-hero{background:linear-gradient(145deg,#172e35,#372442);border:1px solid #784e91;color:#efe7f4}
+#monsterOverlay.t-amethyst .mastery-hero small{color:#cbb6d8}
+#monsterOverlay.t-amethyst .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-amethyst .mastery-track{background:#1f1425}
+#monsterOverlay.t-amethyst .mastery-track span{background:linear-gradient(90deg,#a376bf,#e7d17c)}
+#monsterOverlay.t-amethyst .aura-option{border:1px solid #69457f;background:#34223f;color:#f2edf5}
+#monsterOverlay.t-amethyst .aura-option.active{border-color:#ccb8d8;background:#422b50}
+#monsterOverlay.t-amethyst .aura-option small{color:#c7b0d5}
+#monsterOverlay.t-amethyst .aura-swatch{background:#172b32}
+#monsterOverlay.t-amethyst .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-amethyst .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-amethyst .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-amethyst .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-amethyst .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-amethyst .battle-mastery{color:#f8e6ab;background:#352340;border:1px solid #8b5ca7}
+#monsterOverlay.t-amethyst .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-amethyst .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#33213e,#482f57);color:#f7edf7}
+#monsterOverlay.t-amethyst .prestige-card small{color:#e4d9ea}
+#monsterOverlay.t-amethyst .prestige-head span,#monsterOverlay.t-amethyst .prestige-chip{color:#fff1b1;background:#563868}
+#monsterOverlay.t-amethyst .prestige-ranks span{border:1px solid #9165ac;background:#432c51;color:#b395c6}
+#monsterOverlay.t-amethyst .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#5e3d72,#7a4f95);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-amethyst .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-amethyst .attack-manage{border:1px solid #8758a4!important;color:#e5d0f2!important;background:#2c1639!important}
+#monsterOverlay.t-amethyst .attack-preview{border:1px solid #a15ccb}
+#monsterOverlay.t-amethyst .attack-preview>strong{color:#e0c8ef}
+#monsterOverlay.t-amethyst .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -4781,6 +5173,34 @@
 #monsterOverlay.t-glut .frontier-card{border:1px solid #ba827149;background:#b87e6b12}
 #monsterOverlay.t-glut .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-glut .frontier-cost span{border:1px solid #ba827149}
+#monsterOverlay.t-glut .mastery-open{border:1px solid #a0614d!important;background:#3b221a!important;color:#efddd7!important}
+#monsterOverlay.t-glut .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-glut .mastery-hero{background:linear-gradient(145deg,#172e35,#452a21);border:1px solid #975b48;color:#f4eae7}
+#monsterOverlay.t-glut .mastery-hero small{color:#dbbdb3}
+#monsterOverlay.t-glut .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-glut .mastery-track{background:#261713}
+#monsterOverlay.t-glut .mastery-track span{background:linear-gradient(90deg,#bf8876,#e7d17c)}
+#monsterOverlay.t-glut .aura-option{border:1px solid #845040;background:#412820;color:#f6eeec}
+#monsterOverlay.t-glut .aura-option.active{border-color:#dbbeb5;background:#533228}
+#monsterOverlay.t-glut .aura-option small{color:#d8b7ad}
+#monsterOverlay.t-glut .aura-swatch{background:#172b32}
+#monsterOverlay.t-glut .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-glut .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-glut .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-glut .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-glut .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-glut .battle-mastery{color:#f8e6ab;background:#432820;border:1px solid #ad6b56}
+#monsterOverlay.t-glut .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-glut .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#40271f,#5a372c);color:#f7edf7}
+#monsterOverlay.t-glut .prestige-card small{color:#ecdcd7}
+#monsterOverlay.t-glut .prestige-head span,#monsterOverlay.t-glut .prestige-chip{color:#fff1b1;background:#6c4134}
+#monsterOverlay.t-glut .prestige-ranks span{border:1px solid #b2735f;background:#543329;color:#ca9f91}
+#monsterOverlay.t-glut .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#764839,#9a5d4a);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-glut .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-glut .attack-manage{border:1px solid #aa6752!important;color:#f4d7ce!important;background:#391e16!important}
+#monsterOverlay.t-glut .attack-preview{border:1px solid #cb775c}
+#monsterOverlay.t-glut .attack-preview>strong{color:#f3d0c4}
+#monsterOverlay.t-glut .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -5006,3 +5426,31 @@
 #monsterOverlay.t-graphit .frontier-card{border:1px solid #92959949;background:#8e919512}
 #monsterOverlay.t-graphit .frontier-card.rift-active{border-color:#6b9bc8;box-shadow:inset 0 0 14px #61a7d522}
 #monsterOverlay.t-graphit .frontier-cost span{border:1px solid #92959949}
+#monsterOverlay.t-graphit .mastery-open{border:1px solid #73767a!important;background:#292a2c!important;color:#e2e3e4!important}
+#monsterOverlay.t-graphit .mastery-open span:last-child{color:#d7c8ff}
+#monsterOverlay.t-graphit .mastery-hero{background:linear-gradient(145deg,#172e35,#313335);border:1px solid #6c6f73;color:#ededee}
+#monsterOverlay.t-graphit .mastery-hero small{color:#c5c7c9}
+#monsterOverlay.t-graphit .mastery-title{color:#ffe1a0}
+#monsterOverlay.t-graphit .mastery-track{background:#1c1c1d}
+#monsterOverlay.t-graphit .mastery-track span{background:linear-gradient(90deg,#979a9e,#e7d17c)}
+#monsterOverlay.t-graphit .aura-option{border:1px solid #5f6165;background:#2f3032;color:#f1f1f1}
+#monsterOverlay.t-graphit .aura-option.active{border-color:#c6c8ca;background:#3c3d3f}
+#monsterOverlay.t-graphit .aura-option small{color:#c1c2c4}
+#monsterOverlay.t-graphit .aura-swatch{background:#172b32}
+#monsterOverlay.t-graphit .mon-aura.aura-flame{background:radial-gradient(ellipse at 50% 70%,transparent 34%,#ff7b3977 56%,transparent 75%)}
+#monsterOverlay.t-graphit .mon-aura.aura-flame i{background:linear-gradient(to top,#ff492c,#ffdb8d)}
+#monsterOverlay.t-graphit .mon-aura.aura-bolt{background:radial-gradient(ellipse,transparent 45%,#78daff5c 61%,transparent 74%)}
+#monsterOverlay.t-graphit .mon-aura.aura-solar:before{border:2px solid #fff3a77a}
+#monsterOverlay.t-graphit .mon-aura.aura-shadow i{background:#a65dff}
+#monsterOverlay.t-graphit .battle-mastery{color:#f8e6ab;background:#303133;border:1px solid #7e8185}
+#monsterOverlay.t-graphit .arena.mythical-arena{box-shadow:inset 0 0 0 2px #e6aefb,inset 0 0 42px #996bf080}
+#monsterOverlay.t-graphit .prestige-card{border:1px solid #c9a8d7;background:linear-gradient(145deg,#2e2f31,#414345);color:#f7edf7}
+#monsterOverlay.t-graphit .prestige-card small{color:#e1e1e2}
+#monsterOverlay.t-graphit .prestige-head span,#monsterOverlay.t-graphit .prestige-chip{color:#fff1b1;background:#4e5052}
+#monsterOverlay.t-graphit .prestige-ranks span{border:1px solid #85888c;background:#3d3e40;color:#abadb0}
+#monsterOverlay.t-graphit .prestige-ranks span.earned{color:#fff6c1;border-color:#efc9ff;background:linear-gradient(145deg,#55575a,#6f7175);box-shadow:inset 0 0 8px #f4c4fa44}
+#monsterOverlay.t-graphit .prestige-card .mastery-track span{background:linear-gradient(90deg,#d1a2fc,#ffe695)}
+#monsterOverlay.t-graphit .attack-manage{border:1px solid #7a7d82!important;color:#e0e1e2!important;background:#262729!important}
+#monsterOverlay.t-graphit .attack-preview{border:1px solid #909397}
+#monsterOverlay.t-graphit .attack-preview>strong{color:#dadbdd}
+#monsterOverlay.t-graphit .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}

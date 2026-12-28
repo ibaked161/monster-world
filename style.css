@@ -729,3 +729,15 @@ html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
 .attack-slot:disabled{opacity:1;cursor:default}
 .attack-slot.selected{border-color:#f6c477!important;background:rgba(151,100,38,.22)!important;box-shadow:inset 3px 0 #f6c477}
 .skin-tabs{flex-wrap:wrap}
+/* Kampf: kompaktere Infokästen, weiter in die Ecken gerückt */
+.battle-dialog .battle-stat{width:38%;max-width:172px;padding:5px 8px 6px;gap:3px;border-radius:8px}
+.battle-dialog .battle-stat.enemy{left:2.5%;top:3.5%}
+.battle-dialog .battle-stat.player{right:2.5%;bottom:3%}
+.battle-dialog .battle-name{gap:1px 5px}
+.battle-dialog .battle-name strong{font-size:clamp(12px,3.3vw,14px)}
+.battle-dialog .battle-name span{font-size:10px}
+.battle-dialog .battle-stat .stat-badges{gap:3px}
+.battle-dialog .battle-stat .stat-badges>*{font-size:9px;line-height:1.1;padding:2px 6px}
+.battle-dialog .battle-stat .new-mark{font-size:8px;padding:1px 4px}
+.battle-dialog .battle-stat .hp-caption{font-size:10px}
+.battle-dialog .battle-stat .battle-hp{height:6px}
