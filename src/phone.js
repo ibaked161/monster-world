@@ -107,7 +107,7 @@ function settingsApp(){
    row('Texturen',houseMode==='hd'?'Detailreiche Welt':'Ursprünglicher Look',seg('houseart',[['classic','Klassisch'],['hd','HD']],houseMode))+
    row('Held','Neon (männlich)',seg('herolook',[['on','Foto'],['off','Pixel']],window.Game?.photoMode?.()?'on':'off'))+
    row('Häuser','Fassaden',seg('houselook',[['on','Foto'],['off','Pixel']],MWHouseArt.photoMode()?'on':'off'))+
-   row('Open World','Natur & Höhlen',seg('worldlook',[['on','Foto'],['off','Pixel']],MWWorldArt.photoMode()?'on':'off'))+
+   row('Open World','Natur, Boden & Wasser',seg('worldlook',[['on','Foto'],['off','Pixel']],MWWorldArt.photoMode()?'on':'off'))+
    row('Bäume im Wind',sway?'Bäume schwanken':'Still – spart Leistung',seg('sway',[['on','An'],['off','Aus']],sway?'on':'off'))+
    row('Bildrate',fps==='30'?'Kühler, schont Akku':'Am flüssigsten',seg('perf',[['30','30'],['60','60']],fps))+
   '</div><p class="set-foot">Im Stillstand und hinter Menüs senkt das Spiel die Bildrate automatisch. Dein Spielstand bleibt bei allen Einstellungen unverändert.</p>'+

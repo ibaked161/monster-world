@@ -15,7 +15,9 @@ const url=sheet=>'assets/terrain-detail/'+sheet+'-v1.webp';
 const mod=(n,m)=>((n%m)+m)%m;
 function enabled(){return root.MWHouseArt?.mode?.()!=='classic';}
 function ready(sheet='materials'){
- if(!enabled()||!Object.hasOwn(SHEETS,sheet))return false;
+ const photo=root.MWTerrainArt?.photoSet?.();
+ if(photo&&sheet==='materials')return true;
+ if((!enabled()&&!photo)||!Object.hasOwn(SHEETS,sheet))return false;
  if(!images[sheet]&&typeof root.Image==='function'){const img=new root.Image();img.src=url(sheet);root.MWRetryImg?.(img);images[sheet]=img;}
  const a=images[sheet];return !!(a&&a.complete&&a.naturalWidth===(sheet==='materials'?CELL:PROP_CELL)*COLS);
 }
@@ -31,9 +33,12 @@ function sample(id,wx,wy,dx=0,dy=0){
  return [o.i%COLS*CELL+mod(wx*SAMPLE+Math.floor(dx),PERIOD),Math.floor(o.i/COLS)*CELL+mod(wy*SAMPLE+Math.floor(dy),PERIOD),SAMPLE,SAMPLE];
 }
 function texture(c,id,wx,wy,x,y,tile,dx=0,dy=0,clip=null){
- const s=sample(id,wx,wy,dx,dy);if(!s||!ready('materials'))return false;
- if(clip){const [l,top,r,b]=clip,k=SAMPLE/tile;s[0]+=l*k;s[1]+=top*k;s[2]-=(l+r)*k;s[3]-=(top+b)*k;x+=l;y+=top;c.drawImage(images.materials,...s,x,y,tile-l-r,tile-top-b);}
- else c.drawImage(images.materials,...s,x,y,tile,tile);
+ const s=sample(id,wx,wy,dx,dy);if(!s)return false;
+ const photo=root.MWTerrainArt?.photoSet?.();
+ if(!photo&&!ready('materials'))return false;
+ const sheet=photo?.water||images.materials;
+ if(clip){const [l,top,r,b]=clip,k=SAMPLE/tile;s[0]+=l*k;s[1]+=top*k;s[2]-=(l+r)*k;s[3]-=(top+b)*k;x+=l;y+=top;c.drawImage(sheet,...s,x,y,tile-l-r,tile-top-b);}
+ else c.drawImage(sheet,...s,x,y,tile,tile);
  return true;
 }
 function prop(c,id,x,y,w,h,opt={}){

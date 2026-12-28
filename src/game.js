@@ -1376,7 +1376,7 @@ function treeOccluders(drawable,trees){
 function setTreeSway(on){treeSway=!!on;try{localStorage.setItem(TREE_SWAY_KEY,on?'on':'off');}catch{}scanKey='';}
 function draw(){
  if(indoor){drawIndoor();return;}
- const hd=MWTerrainArt.ready(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props"),grassArt=(MWWorldArt.ready("grass-tuft")?1:0)|(MWWorldArt.ready("fern")?2:0);
+ const hd=MWTerrainArt.worldReady(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props"),grassArt=(MWWorldArt.ready("grass-tuft")?1:0)|(MWWorldArt.ready("fern")?2:0);
  if(terrainHD!==hd||terrainDetailHD!==detail||terrainPropsHD!==props||grassArtHD!==grassArt){terrainHD=hd;terrainDetailHD=detail;terrainPropsHD=props;grassArtHD=grassArt;invalidateTerrain();}
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
  const n=CHUNK*TILE;
