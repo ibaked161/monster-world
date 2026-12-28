@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const W=require('../src/world');
 let mode='classic',loads=0,images=[];
-const sandbox={MW:W,MWHouseArt:{mode:()=>mode},Image:function(){loads++;images.push(this);this.complete=false;this.naturalWidth=0}};
+const sandbox={MW:W,MWHouseArt:{mode:()=>mode},localStorage:{getItem:k=>k==='mw-world-photo-v1'?'off':null,setItem(){}},Image:function(){loads++;images.push(this);this.complete=false;this.naturalWidth=0}};
 vm.runInNewContext(fs.readFileSync('src/world-art.js','utf8'),sandbox);
 const A=sandbox.MWWorldArt,ids=Object.values(A.SHEETS).flat();
 assert.equal(Object.keys(A.SHEETS).length,7);assert.equal(ids.length,112);assert.equal(new Set(ids).size,112);
