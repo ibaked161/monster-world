@@ -51,13 +51,13 @@ function fame(s){
  const f=state(s),score=Math.min(10000,(s.wins||0)+8*(s.badges?.length||0)+3*(s.stats?.trainers||0)+4*(s.stats?.bounties||0)+10*f.rifts+6*f.huntersWon+5*Object.values(f.villages).reduce((a,b)=>a+b,0));
  const top=Math.max(0,...(s.team||[]).map(m=>m.level||0));
  const rank=top>=12&&score>=20?(score>=160&&top>=35?3:score>=65&&top>=22?2:1):0;
- return {score,top,rank,label:['Unbekannt','Aufstrebend','Berüchtigt stark','Legende'][rank],chance:[0,.28,.46,.70][rank]};
+ return {score,top,rank,label:['Unbekannt','Aufstrebend','Berüchtigt stark','Legende'][rank],chance:[0,.20,.30,.40][rank]};
 }
 function hunterDue(s,now,rng=Math.random){const f=state(s),r=fame(s);return r.rank>0&&now>=f.hunterNext&&rng()<r.chance;}
 function newHunter(s,now,M,rng=Math.random){
  const f=state(s),r=fame(s);if(!r.rank||now<f.hunterNext)return null;
  const alive=s.team.filter(m=>m.hp>0);if(!alive.length)return null;
- const serial=++f.hunterSerial;f.hunterNext=now+(7-r.rank)*60000;
+ const serial=++f.hunterSerial;f.hunterNext=now+(20-3*r.rank)*60000; // Pause bis zum nächsten Spurenleser: 17/14/11 Minuten
  // Scale against the current party, not the strongest creature in the box.
  const top=Math.max(...alive.map(m=>m.level)),size=Math.min(alive.length+1,rng()<0.5?2:3); // Spurenleser kommen mit 2 oder 3 Mons
  const names=['Jägerin Vexa','Spurenleser Rauk','Jäger Kestrel','Jägerin Nyra','Kopfgeldjäger Silex','Spurenleserin Asha'];
@@ -67,7 +67,7 @@ function newHunter(s,now,M,rng=Math.random){
 }
 function hunterResult(s,outcome,now=Date.now()){
  const f=state(s);if(outcome==='win')f.huntersWon++;else if(outcome==='loss')f.huntersLost++;else f.huntersEscaped++;
- f.hunterNext=Math.max(f.hunterNext,now+180000);
+ f.hunterNext=Math.max(f.hunterNext,now+600000); // nach Kampf oder Flucht mindestens 10 Minuten Ruhe
 }
 function evolve(M,id,level){
  if(!M.SPECIES[id])return M.STARTERS[0]||'leafenn';
