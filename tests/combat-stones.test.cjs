@@ -3,9 +3,18 @@ const M=require('../src/monsters.js'),L=require('../src/world-legends.js');
 const s=M.fresh(),m=M.recruit(s,'leafenn',3,()=>.5),other=M.recruit(s,'leafenn',3,()=>.5);
 const keys=x=>M.moves(x).map(a=>a.key);
 const ids=M.COMBAT_STONE_IDS;
-assert.equal(ids.length,16);
-assert.equal(new Set(ids.map(id=>M.stoneMove(id).name)).size,16);
-for(const type of new Set(ids.map(id=>M.stoneMove(id).type)))assert.equal(ids.filter(id=>M.stoneMove(id).type===type).length,2);
+assert.equal(ids.length,50);
+assert.equal(new Set(ids.map(id=>M.stoneMove(id).name)).size,50);
+for(const type of [...Object.keys(M.STRONG),'Neutral'])assert.equal(ids.filter(id=>M.stoneMove(id).type===type).length,type==='Neutral'?2:6);
+for(const id of ids){
+ const state=M.fresh(),mon=M.recruit(state,'leafenn',3,()=>.5),move=M.stoneMove(id);
+ state.gold=M.ITEMS[id].price;
+ assert.ok(M.buy(state,id));
+ assert.ok(M.teachStone(state,mon.id,id).ok);
+ assert.equal(state.items[id],0);
+ assert.ok(keys(M.normalize(JSON.parse(JSON.stringify(state))).team[0]).includes(move.key));
+ if(move.status)assert.ok(M.STATUS[move.status]&&move.chance>0&&move.chance<=1);
+}
 assert.equal(M.moves(m).length,2);const base=keys(m);
 s.gold=2000;
 for(const id of ['kampfglut','kampfwelle','kampfblitz']){const gold=s.gold;assert.equal(s.items[id],0);assert.ok(M.buy(s,id));assert.equal(s.gold,gold-M.ITEMS[id].price);assert.equal(s.items[id],1);}
@@ -37,4 +46,4 @@ rm.moveSlots=['stone:kampfglut','stone:kampfglut','fake:attack','species:hainfen
 reload=M.normalize(reload);assert.deepEqual(keys(M.findMon(reload,m.id).mon),['stone:kampfglut','species:hainfenn']);
 const old=M.fresh();delete old.items.kampfglut;assert.equal(M.normalize(old).items.kampfglut,0);
 assert.ok(M.useItem(s,'kampfglut',other));assert.equal(M.moves(other).length,3);M.gainXP(other,10000);assert.equal(M.moves(other).length,4);assert.ok(keys(other).includes('stone:kampfglut'));
-console.log('Kampfsteine: stock, purchase, teaching, limits, replacement, cancellation, combat, evolution, friendship, box and save compatibility verified.');
+console.log('Früchte: stock, purchase, teaching, limits, replacement, cancellation, combat, evolution, friendship, box and save compatibility verified.');

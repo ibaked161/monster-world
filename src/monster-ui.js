@@ -254,7 +254,7 @@ function teamBody(){
 // The lesson is shared between the team bag and phone. No inventory change until confirmation.
 let attackLesson=null;
 function attackButton(mon){return '<button class="attack-manage" data-action="attackmanager" data-id="'+mon.id+'">⚔ Attacken ('+M.moves(mon).length+'/4)</button>';}
-function attackDetails(m){return badge(m.type)+' <span>Stärke '+m.power+'</span>'+(m.status?' · '+Math.round((m.chance||0)*100)+' % '+esc(M.STATUS[m.status]?.name||m.status):'')+(m.stone?' · Kampfstein':'')+(m.special?' · Freundschaft':'');}
+function attackDetails(m){return badge(m.type)+' <span>Stärke '+m.power+'</span>'+(m.status?' · '+Math.round((m.chance||0)*100)+' % '+esc(M.STATUS[m.status]?.name||m.status):'')+(m.stone?' · Frucht':'')+(m.special?' · Freundschaft':'');}
 function openAttackLesson(id,item,back='bag'){
  const f=M.findMon(state,id);
  if(!f||!M.stoneMove(item)||!itemCount(item)||!M.canUse(item,f.mon))return false;
@@ -274,13 +274,13 @@ function renderAttackLesson(note=''){
  const slots=current.map(m=>'<button class="attack-slot'+(l.replace===m.key?' selected':'')+'" data-action="attackreplace" data-id="'+esc(m.key)+'" '+(candidate&&full?'':'disabled')+'><strong>'+esc(m.name)+(l.replace===m.key?' · Vergessen':'')+'</strong><small>'+attackDetails(m)+'</small></button>').join('');
  const confirm=!!candidate&&(!full||current.some(m=>m.key===l.replace));
  const list=available.map(m=>'<button class="attack-slot'+(l.newKey===m.key?' selected':'')+'" data-action="attacknatural" data-id="'+esc(m.key)+'"><strong>'+esc(m.name)+'</strong><small>'+attackDetails(m)+'</small></button>').join('');
- show('attacklesson',heading(l.item?'◆ Kampfstein':'⚔ Attackentraining',l.item?'Neue Attacke lernen':'Attacken verwalten',closeBtn)+
+ show('attacklesson',heading(l.item?'🍓 Frucht':'⚔ Attackentraining',l.item?'Neue Attacke lernen':'Attacken verwalten',closeBtn)+
  '<div class="attack-mon">'+art(mon.species,mon.shiny?'shiny':'',true)+'<div><strong>'+esc(nm(mon))+'</strong><small>Level '+mon.level+' · '+current.length+'/4 Attacken</small>'+badge(M.SPECIES[mon.species].type)+'</div></div>'+
  (note?'<p class="board-note" role="status">'+esc(note)+'</p>':'')+
- (candidate?'<div class="attack-preview"><small>Neue Attacke'+(l.item?' · 1 Kampfstein wird verbraucht':' · kostenlos')+'</small><strong>'+esc(candidate.name)+'</strong><small>'+attackDetails(candidate)+'</small></div><p class="dialog-sub">'+(full?'Tippe auf die Attacke, die dein Weedmon vergessen soll.':'Dein Weedmon hat noch einen freien Attackenplatz.')+'</p>':'')+
+ (candidate?'<div class="attack-preview"><small>Neue Attacke'+(l.item?' · 1 Frucht wird verbraucht':' · kostenlos')+'</small><strong>'+esc(candidate.name)+'</strong><small>'+attackDetails(candidate)+'</small></div><p class="dialog-sub">'+(full?'Tippe auf die Attacke, die dein Weedmon vergessen soll.':'Dein Weedmon hat noch einen freien Attackenplatz.')+'</p>':'')+
  '<h3>Aktive Attacken</h3><div class="attack-slots">'+slots+'</div>'+
  (candidate?'<div class="talk-buttons"><button data-action="attackconfirm" class="primary-action" '+(confirm?'':'disabled')+'>'+(full?'Attacke ersetzen':'Attacke lernen')+'</button><button data-action="attackback">Abbrechen</button></div>':'')+
- (!l.item?'<h3>Weitere bekannte Attacken</h3><p class="dialog-sub">Art-, Entwicklungs- und Freundschaftsattacken kannst du kostenlos erneut lernen. Vergessene Kampfstein-Attacken erfordern einen neuen Stein.</p><div class="attack-slots">'+(list||'<p class="dialog-sub">Noch keine weiteren Attacken verfügbar.</p>')+'</div>':'')+
+ (!l.item?'<h3>Weitere bekannte Attacken</h3><p class="dialog-sub">Art-, Entwicklungs- und Freundschaftsattacken kannst du kostenlos erneut lernen. Vergessene Frucht-Attacken erfordern eine neue Frucht.</p><div class="attack-slots">'+(list||'<p class="dialog-sub">Noch keine weiteren Attacken verfügbar.</p>')+'</div>':'')+
  (!candidate?'<button class="wide-btn" data-action="attackback">Zurück</button>':''));
 }
 function attackAction(action,id){
@@ -474,7 +474,7 @@ function renderShop(greeting,npc,stock){
  if(npc){shopNpc=npc;shopStock=stock||null;shopTab='items';}const who=shopNpc||homeNpc('mira');
  const village=shopNpc?.home&&!shopNpc.home.town;
  const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id):!it.secret&&!(village&&id==='superstone')&&(shopTab==='stones'?it.kind==='combatStone':it.kind!=='combatStone'));
- const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Kampfsteine</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
+ const tabs=shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Früchte</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+it.icon+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
  show('shop',heading(esc(who.name),who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }

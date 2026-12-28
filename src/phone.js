@@ -253,7 +253,7 @@ function badgeApp(){
 }
 /* ---------- Items ---------- */
 let itemPick=null,itemMsg='';
-const ITEM_GROUPS=[['Heilung',['potion','hyperpotion','superpotion','revive']],['Statuseffekte',['antidote','burnheal','poisonheal','iceheal','paraheal']],['Fangsteine',['stone','superstone']],['Kampfsteine',M.COMBAT_STONE_IDS]];
+const ITEM_GROUPS=[['Heilung',['potion','hyperpotion','superpotion','revive']],['Statuseffekte',['antidote','burnheal','poisonheal','iceheal','paraheal']],['Fangsteine',['stone','superstone']],['Früchte',M.COMBAT_STONE_IDS]];
 const count=id=>id==='stone'?S().stones:(S().items[id]||0);
 function itemsApp(){
  const s=S(),note=itemMsg?'<p class="app-note">'+itemMsg+'</p>':'';

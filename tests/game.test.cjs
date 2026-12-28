@@ -467,7 +467,7 @@ console.log('Nachtgrund via Vesper, actual path, shop, save/restore, render and 
 const learner=M.recruit(st,'leafenn',3,()=>.5);
 st.gold+=1000;
 sandbox.MonsterUI.talk(sandbox.MW.npcs.find(n=>n.id==='mira'));
-assert.ok(nodes.monsterContent.innerHTML.includes('Kampfsteine'));
+assert.ok(nodes.monsterContent.innerHTML.includes('Früchte'));
 click('shoptab','stones');assert.ok(nodes.monsterContent.innerHTML.includes('Glutfächer'));
 const stockBefore=st.items.kampfglut;click('buy','kampfglut');assert.equal(st.items.kampfglut,stockBefore+1);click('close');
 nodes.teamToggle.handlers.click();click('tab','bag');click('pickitem','kampfglut');click('useitem',String(learner.id));assert.ok(nodes.monsterContent.innerHTML.includes('Neue Attacke lernen'));assert.equal(st.items.kampfglut,stockBefore+1);
@@ -482,7 +482,7 @@ pc('pickitem','kampfblitz');pc('useon',String(learner.id));assert.equal(nodes.ph
 click('attackreplace',previous[0]);assert.equal(st.items.kampfblitz,1);click('attackconfirm');assert.equal(st.items.kampfblitz,0);assert.equal(M.moves(learner)[0].key,'stone:kampfblitz');click('attackback');assert.equal(nodes.phoneOverlay.hidden,false);sandbox.Phone.close();
 nodes.teamToggle.handlers.click();click('attackmanager',String(learner.id));assert.ok(nodes.monsterContent.innerHTML.includes('Attacken verwalten'));click('attacknatural',previous[0]);click('attackreplace','stone:kampfglut');click('attackconfirm');assert.ok(M.moves(learner).some(m=>m.key===previous[0]));click('attackback');click('close');
 assert.equal(sandbox.MonsterUI.giveAway(learner.id),null);
-console.log('Kampfstein shop, bag, cancellation, phone, custom replacement, natural training and transfer guard passed.');
+console.log('Frucht shop, bag, cancellation, phone, custom replacement, natural training and transfer guard passed.');
 master.mastery=9;delete master.aura;master.level=123;master.hp=M.maxHP(master.species,master.level);M.makeLeader(st,master.id);
 const other=st.team.find(m=>m.id!==master.id);const oldOther=other?.mastery||0;
 assert.ok(sandbox.MonsterUI.startEncounter({key:'masterytest',species:'minzhopp',level:1,x:121,y:126},'Sonnenruh'));

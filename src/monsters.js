@@ -467,264 +467,67 @@ const isSpecies=k=>has(SPECIES,k);
 const STARTERS=Object.keys(SPECIES).filter(id=>SPECIES[id].starter);
 const WILD=Object.keys(SPECIES).filter(id=>!SPECIES[id].starter&&!SPECIES[id].from&&!SPECIES[id].boss&&!SPECIES[id].meteorOnly&&!SPECIES[id].fusionOnly&&!SPECIES[id].mythical);
 const NIGHT=['schattling','mondflatter','daemmerflaum','glimmraupe','schattling','mondflatter','irrlicht','irrlicht','mondkauz','nimbusgeist','nebelpilz'];
-const COMBAT_STONES={
- "kampfglut": {
-  "name": "Kampfstein · Glutfächer",
-  "icon": "🔥",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Glutfächer (Feuer, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfglut",
-   "name": "Glutfächer",
-   "type": "Feuer",
-   "power": 22,
-   "level": 1,
-   "stone": true,
-   "status": "burn",
-   "chance": 0.2
-  }
- },
- "kampfsonne": {
-  "name": "Kampfstein · Sonnenlanze",
-  "icon": "☀",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Sonnenlanze (Feuer, Stärke 30, 12 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfsonne",
-   "name": "Sonnenlanze",
-   "type": "Feuer",
-   "power": 30,
-   "level": 1,
-   "stone": true,
-   "status": "burn",
-   "chance": 0.12
-  }
- },
- "kampfwelle": {
-  "name": "Kampfstein · Strömungsklinge",
-  "icon": "🌊",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Strömungsklinge (Wasser, Stärke 22). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfwelle",
-   "name": "Strömungsklinge",
-   "type": "Wasser",
-   "power": 22,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampftiefe": {
-  "name": "Kampfstein · Tiefenbrecher",
-  "icon": "💧",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Tiefenbrecher (Wasser, Stärke 30). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampftiefe",
-   "name": "Tiefenbrecher",
-   "type": "Wasser",
-   "power": 30,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfranke": {
-  "name": "Kampfstein · Dornenfächer",
-  "icon": "🌿",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Dornenfächer (Natur, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfranke",
-   "name": "Dornenfächer",
-   "type": "Natur",
-   "power": 22,
-   "level": 1,
-   "stone": true,
-   "status": "poison",
-   "chance": 0.2
-  }
- },
- "kampfblume": {
-  "name": "Kampfstein · Blütenorkan",
-  "icon": "🌺",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Blütenorkan (Natur, Stärke 30). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfblume",
-   "name": "Blütenorkan",
-   "type": "Natur",
-   "power": 30,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfstachel": {
-  "name": "Kampfstein · Chitinsalve",
-  "icon": "🦋",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Chitinsalve (Insekt, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfstachel",
-   "name": "Chitinsalve",
-   "type": "Insekt",
-   "power": 22,
-   "level": 1,
-   "stone": true,
-   "status": "poison",
-   "chance": 0.2
-  }
- },
- "kampfkokon": {
-  "name": "Kampfstein · Seidenklinge",
-  "icon": "🕸",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Seidenklinge (Insekt, Stärke 30). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfkokon",
-   "name": "Seidenklinge",
-   "type": "Insekt",
-   "power": 30,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfkristall": {
-  "name": "Kampfstein · Quarzhieb",
-  "icon": "💎",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Quarzhieb (Stein, Stärke 22). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfkristall",
-   "name": "Quarzhieb",
-   "type": "Stein",
-   "power": 22,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfberg": {
-  "name": "Kampfstein · Obsidianbrecher",
-  "icon": "⛰",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Obsidianbrecher (Stein, Stärke 30). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfberg",
-   "name": "Obsidianbrecher",
-   "type": "Stein",
-   "power": 30,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfwind": {
-  "name": "Kampfstein · Windspalter",
-  "icon": "🪶",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Windspalter (Luft, Stärke 22). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfwind",
-   "name": "Windspalter",
-   "type": "Luft",
-   "power": 22,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampfsturm": {
-  "name": "Kampfstein · Himmelslanze",
-  "icon": "🌪",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Himmelslanze (Luft, Stärke 30). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfsturm",
-   "name": "Himmelslanze",
-   "type": "Luft",
-   "power": 30,
-   "level": 1,
-   "stone": true
-  }
- },
- "kampffunke": {
-  "name": "Kampfstein · Funkenlanze",
-  "icon": "⚡",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Funkenlanze (Elektro, Stärke 22, 20 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampffunke",
-   "name": "Funkenlanze",
-   "type": "Elektro",
-   "power": 22,
-   "level": 1,
-   "stone": true,
-   "status": "paralyze",
-   "chance": 0.2
-  }
- },
- "kampfblitz": {
-  "name": "Kampfstein · Gewitterkrone",
-  "icon": "✦",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Gewitterkrone (Elektro, Stärke 30, 12 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfblitz",
-   "name": "Gewitterkrone",
-   "type": "Elektro",
-   "power": 30,
-   "level": 1,
-   "stone": true,
-   "status": "paralyze",
-   "chance": 0.12
-  }
- },
- "kampffrost": {
-  "name": "Kampfstein · Reifklinge",
-  "icon": "❄",
-  "price": 200,
-  "kind": "combatStone",
-  "text": "Lehrt Reifklinge (Eis, Stärke 22, 15 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampffrost",
-   "name": "Reifklinge",
-   "type": "Eis",
-   "power": 22,
-   "level": 1,
-   "stone": true,
-   "status": "freeze",
-   "chance": 0.15
-  }
- },
- "kampfgletscher": {
-  "name": "Kampfstein · Gletschersalve",
-  "icon": "🧊",
-  "price": 420,
-  "kind": "combatStone",
-  "text": "Lehrt Gletschersalve (Eis, Stärke 30, 10 % Statuseffekt). Einmalig nutzbar.",
-  "move": {
-   "key": "stone:kampfgletscher",
-   "name": "Gletschersalve",
-   "type": "Eis",
-   "power": 30,
-   "level": 1,
-   "stone": true,
-   "status": "freeze",
-   "chance": 0.1
-  }
- }
-};
+// Keep the original item IDs and stone: keys for existing saves.
+// ID, attack, element, fruit, power, price, optional status and chance in percent.
+const fruitEffects={burn:'Verbrennung',freeze:'Einfrieren',poison:'Vergiftung',paralyze:'Lähmung'};
+const COMBAT_STONES=Object.fromEntries([
+ ["kampfglut","Glutfächer","Feuer","🍒",22,200,"burn",20],
+ ["kampfsonne","Sonnenlanze","Feuer","🍒",30,420,"burn",12],
+ ["fruchtaschenpeitsche","Aschenpeitsche","Feuer","🍒",16,150,"burn",40],
+ ["fruchtlavapuls","Lavapuls","Feuer","🍒",26,280],
+ ["fruchtsengspirale","Sengspirale","Feuer","🍒",24,360,"burn",25],
+ ["fruchtvulkankrone","Vulkankrone","Feuer","🍒",34,540],
+ ["kampfwelle","Strömungsklinge","Wasser","🫐",22,200],
+ ["kampftiefe","Tiefenbrecher","Wasser","🫐",30,420],
+ ["fruchtnebelnetz","Nebelnetz","Wasser","🫐",16,150,"paralyze",40],
+ ["fruchtbrandungshieb","Brandungshieb","Wasser","🫐",26,280],
+ ["fruchtpolarsog","Polarsog","Wasser","🫐",24,360,"freeze",15],
+ ["fruchtflutkatapult","Flutkatapult","Wasser","🫐",34,540],
+ ["kampfranke","Dornenfächer","Natur","🍏",22,200,"poison",20],
+ ["kampfblume","Blütenorkan","Natur","🍏",30,420],
+ ["fruchtnesselgriff","Nesselgriff","Natur","🍏",16,150,"paralyze",40],
+ ["fruchtwurzelhammer","Wurzelhammer","Natur","🍏",26,280],
+ ["fruchtsporenmond","Sporenmond","Natur","🍏",24,360,"poison",25],
+ ["fruchturwaldzorn","Urwaldzorn","Natur","🍏",34,540],
+ ["kampfstachel","Chitinsalve","Insekt","🍓",22,200,"poison",20],
+ ["kampfkokon","Seidenklinge","Insekt","🍓",30,420],
+ ["fruchttaumelstaub","Taumelstaub","Insekt","🍓",16,150,"paralyze",40],
+ ["fruchtpanzersaege","Panzersäge","Insekt","🍓",26,280],
+ ["fruchtgiftspirale","Giftspirale","Insekt","🍓",24,360,"poison",25],
+ ["fruchthornissenheer","Hornissenheer","Insekt","🍓",34,540],
+ ["kampfkristall","Quarzhieb","Stein","🥥",22,200],
+ ["kampfberg","Obsidianbrecher","Stein","🥥",30,420],
+ ["fruchtbernsteinfalle","Bernsteinfalle","Stein","🥥",16,150,"paralyze",40],
+ ["fruchtbasaltfaust","Basaltfaust","Stein","🥥",26,280],
+ ["fruchtmagmasplitter","Magmasplitter","Stein","🥥",24,360,"burn",25],
+ ["fruchtkontinentalbruch","Kontinentalbruch","Stein","🥥",34,540],
+ ["kampfwind","Windspalter","Luft","🍐",22,200],
+ ["kampfsturm","Himmelslanze","Luft","🍐",30,420],
+ ["fruchtgewitterboee","Gewitterböe","Luft","🍐",16,150,"paralyze",40],
+ ["fruchtorkansichel","Orkansichel","Luft","🍐",26,280],
+ ["fruchtfrostaufwind","Frostaufwind","Luft","🍐",24,360,"freeze",15],
+ ["fruchthimmelsriss","Himmelsriss","Luft","🍐",34,540],
+ ["kampffunke","Funkenlanze","Elektro","🍋",22,200,"paralyze",20],
+ ["kampfblitz","Gewitterkrone","Elektro","🍋",30,420,"paralyze",12],
+ ["fruchtimpulsnetz","Impulsnetz","Elektro","🍋",16,150,"paralyze",40],
+ ["fruchtvoltpranke","Voltpranke","Elektro","🍋",26,280],
+ ["fruchtplasmabrand","Plasmabrand","Elektro","🍋",24,360,"burn",25],
+ ["fruchtdonnernova","Donnernova","Elektro","🍋",34,540],
+ ["kampffrost","Reifklinge","Eis","🍇",22,200,"freeze",15],
+ ["kampfgletscher","Gletschersalve","Eis","🍇",30,420,"freeze",10],
+ ["fruchtraureifkuss","Raureifkuss","Eis","🍇",16,150,"freeze",25],
+ ["fruchteisspeerregen","Eisspeerregen","Eis","🍇",26,280],
+ ["fruchtwinterbann","Winterbann","Eis","🍇",24,360,"freeze",15],
+ ["fruchtlawinenkrone","Lawinenkrone","Eis","🍇",34,540],
+ ["fruchtkometenfaust","Kometenfaust","Neutral","🍑",25,250],
+ ["fruchtkometenschleuder","Kometenschleuder","Neutral","🍑",33,520]
+].map(([id,name,type,icon,power,price,status,percent])=>{
+ const move={key:'stone:'+id,name,type,power,level:1,stone:true};
+ if(status)Object.assign(move,{status,chance:percent/100});
+ const effect=status?', '+percent+' % '+fruitEffects[status]:'';
+ return [id,{name:'Frucht · '+name,icon,price,kind:'combatStone',move,
+  text:'Lehrt '+name+' ('+type+', Stärke '+power+effect+'). Einmalig nutzbar.'}];
+}));
 const COMBAT_STONE_IDS=Object.freeze(Object.keys(COMBAT_STONES));
 const ITEMS={
  ...COMBAT_STONES,
@@ -1203,7 +1006,7 @@ function teachAttack(state,id,moveKey,replaceKey=null,item=null){
  const f=findMon(state,id);if(!f)return {ok:false,reason:'Dieses Weedmon ist nicht mehr in deinem Besitz.'};
  const mon=f.mon,current=moves(mon),candidate=item?stoneMove(item):availableNaturalMoves(mon).find(m=>m.key===moveKey);
  if(!candidate||candidate.key!==moveKey)return {ok:false,reason:'Diese Attacke ist nicht verfügbar.'};
- if(item&&!(state.items[item]>0))return {ok:false,reason:'Du besitzt keinen solchen Kampfstein.'};
+ if(item&&!(state.items[item]>0))return {ok:false,reason:'Du besitzt keine solche Frucht.'};
  if(current.some(m=>m.name===candidate.name))return {ok:false,reason:'Das Weedmon kennt diese Attacke bereits.'};
  let forgotten=null;const next=current.slice();
  if(current.length>=4){
@@ -1213,7 +1016,7 @@ function teachAttack(state,id,moveKey,replaceKey=null,item=null){
  mon.moveSlots=next.map(m=>m.key);if(item)state.items[item]--;
  return {ok:true,learned:candidate.name,forgotten};
 }
-function teachStone(state,id,item,replaceKey=null){const m=stoneMove(item);return m?teachAttack(state,id,m.key,replaceKey,item):{ok:false,reason:'Das ist kein Kampfstein.'};}
+function teachStone(state,id,item,replaceKey=null){const m=stoneMove(item);return m?teachAttack(state,id,m.key,replaceKey,item):{ok:false,reason:'Das ist keine Attackenfrucht.'};}
 function learnNatural(state,id,key,replaceKey=null){return teachAttack(state,id,key,replaceKey);}
 function newMoves(mon,fromLevel){return learnset(mon.species).filter(m=>m.level>fromLevel&&m.level<=mon.level).map(m=>m.name);}
 /* Status: returns text for the start of a turn; may block the action */
