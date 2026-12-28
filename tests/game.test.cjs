@@ -359,6 +359,33 @@ const display=H.get().room.entities.find(e=>e.action==='exhibit');H.indoorMove(d
 assert.ok(nodes.monsterContent.innerHTML.includes('Vitrine'));assert.ok(nodes.monsterContent.innerHTML.includes('Holo'));
 click('close');const savedBodo=JSON.parse(stored);H.leaveInterior();H.teleport(shopBodo.door.x,shopBodo.door.y);H.restoreInterior(savedBodo.interior);assert.equal(H.get().room.kind,'collector');
 H.leaveInterior();console.log('Bodo shop, exclusive sale route, collectible displays and room restore passed.');
+const fruitHouse=W.houses.find(b=>b.kind==='fruitshop'),fd=fruitHouse.door;
+assert.ok(W.path(W.START.x,W.START.y,fd.x,fd.y)?.length);
+assert.equal(W.cell(fd.x,fd.y-1).house,fruitHouse);
+const oldPhoto=ha.photoMode();
+for(const photo of [false,true,false]){
+ ha.setPhotoMode(photo);spriteDraws.length=0;sandbox.testRenderHouse(fruitHouse);
+ assert.ok(spriteDraws.some(a=>a[0]?.src==='assets/houses/fynn-'+(photo?'photo':'pixel')+'.webp'));
+}
+ha.setPhotoMode(oldPhoto);
+H.teleport(fd.x,fd.y);H.enterHouse(fruitHouse,false);
+const fr=H.get().room;
+assert.equal(fr.kind,'fruitshop');
+assert.equal(fr.entities.filter(e=>e.action==='service').length,4);
+for(const e of fr.entities.filter(e=>e.action)){
+ assert.notEqual(I.pathTo(fr,fr.spawn,e),null);
+}
+tt.draw();
+for(const e of fr.entities.filter(e=>e.action==='service')){
+ H.indoorMove(e.x,e.y,e);for(let i=0;i<200;i++)H.updateIndoor(.05);
+ assert.ok(nodes.monsterContent.innerHTML.includes('Fruchthändler Fynn'));
+ assert.ok(nodes.monsterContent.innerHTML.includes('Kometenschleuder'));
+ click('close');
+}
+const savedFruit=JSON.parse(stored);
+H.leaveInterior();H.teleport(fd.x,fd.y);H.restoreInterior(savedFruit.interior);
+assert.equal(H.get().room.kind,'fruitshop');H.leaveInterior();
+console.log('Fruit house: route, both facades, four shop interactions and reload passed.');
 // Integrated mobile journal, dimension portal, actual realm rendering/exit
 // and real village building changes. All existing state stays in the same save.
 const F=sandbox.MWFrontiers,TF=sandbox.testFrontiers;let riftSpot=null;

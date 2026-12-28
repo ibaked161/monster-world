@@ -319,7 +319,7 @@ Auf Level 250 sammeln einzelne Weedmons Prestige-Fortschritt durch persönliche 
 
 ### Früchte und Attackentraining
 
-Fruchthändler Fynn steht in Sonnenruh südöstlich von Miras Laden (119, 124). Sein Stand bietet alle 50 Früchte mit Elementfilter. Die individuellen Symbole erscheinen auch in der Tasche und im Handy.
+Fruchthändler Fynn steht in Sonnenruh südöstlich von Miras Laden (119, 124). Rechts neben Bodos Ankauf steht sein Fruchthaus mit dem Eingang bei (127, 122). Über „Häuser Foto“ wechselst du zwischen Pixel- und Fotoansicht. Fynn und seine Obsttheken öffnen den Laden. Sein Stand bietet alle 50 Früchte mit Elementfilter. Die individuellen Symbole erscheinen auch in der Tasche und im Handy.
 
 - 50 verbrauchbare Früchte (sechs je Element und zwei neutrale Attacken, 150 bis 540 Taler) im Laden unter **Früchte**. Auch über Team → Tasche oder Handy → Items benutzbar. Jedes Weedmon darf jede Frucht nutzen.
 - Bei vier Attacken wird ein konkreter Platz ausgewählt. Erst die Bestätigung verbraucht eine Frucht; Duplikate sind ausgeschlossen.

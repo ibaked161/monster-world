@@ -11,14 +11,15 @@ const point=(x,y)=>({x,y});
 function rng(b,s){let n=Math.imul(b.x+12345,374761393)^Math.imul(b.y+6789,668265263)^Math.imul(s+9,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;}
 function key(b,level,slot){return 'h:'+b.x+','+b.y+':'+level+':'+slot;}
 function hasCellar(b){return !b.kind&&rng(b,105)<.03;}
+let fruitAtlas;
 function roomFor(b,level=0){
  level=level===1&&hasCellar(b)?1:0;
  const kind=level?'cellar':b.kind||(rng(b,101)<.13?'abandoned':'home');
- const service=['heal','shop','arena','collector'].includes(kind);
- const w=kind==='collector'||kind==='arena'?11:9+2*Math.floor(rng(b,110+level)*2),h=kind==='collector'?8:7+Math.floor(rng(b,112+level)*2);
+ const service=['heal','shop','arena','collector','fruitshop'].includes(kind);
+ const w=kind==='fruitshop'||kind==='collector'||kind==='arena'?11:9+2*Math.floor(rng(b,110+level)*2),h=kind==='fruitshop'||kind==='collector'?8:7+Math.floor(rng(b,112+level)*2);
  const mid=Math.floor(w/2),spawn=point(mid,h-2),exit=point(mid,h-1);
- const palette=kind==='collector'?'honey':level||kind==='abandoned'?'stone':pick(['oak','honey','walnut'],rng(b,114));
- const room={key:key(b,level,'room'),kind,level,w,h,spawn,exit,palette,entities:[],label:({home:'Wohnhaus',abandoned:'Verlassenes Haus',heal:'Heilhaus',shop:'Laden',collector:'Weedmon-Ankauf',arena:'Arena',cellar:'Geheimer Keller'})[kind]};
+ const palette=kind==='fruitshop'||kind==='collector'?'honey':level||kind==='abandoned'?'stone':pick(['oak','honey','walnut'],rng(b,114));
+ const room={key:key(b,level,'room'),kind,level,w,h,spawn,exit,palette,entities:[],label:({home:'Wohnhaus',abandoned:'Verlassenes Haus',heal:'Heilhaus',shop:'Laden',fruitshop:'Fynns Fruchthaus',collector:'Weedmon-Ankauf',arena:'Arena',cellar:'Geheimer Keller'})[kind]};
  const add=(type,x,y,extra={})=>{const e={type,x,y,w:1,h:1,block:true,...extra};room.entities.push(e);return e;};
  const furniture=(type,x,y,w=1,h=1)=>add(type,x,y,{w,h});
  if(kind==='home'||kind==='abandoned'){
@@ -34,13 +35,21 @@ function roomFor(b,level=0){
   for(let n=0;n<3;n++)add('displaycase',1+n*3,1,{w:2,h:2,action:'exhibit',slot:n});
   add('collector-counter',mid-1,5,{w:3,h:1,action:'service'});
   furniture('collector-cabinet',1,5,2,2);furniture('collector-banner',w-2,1);furniture('plant',w-2,5);
+ }else if(kind==='fruitshop'){
+  furniture('plant',1,1);furniture('plant',w-2,1);
+  furniture('shelf',2,1,2);furniture('shelf',w-4,1,2);
+  add('fruit-counter',mid-1,3,{w:3,action:'service',row:0});
+  for(const [x,row] of [[1,3],[w-3,6]]){
+   add('fruit-counter',x,5,{w:2,action:'service',row});
+   furniture('plant',x,3);
+  }
  }else if(kind==='shop'){
   furniture('shelf',1,1,3,1);furniture('shelf',w-4,1,3,1);furniture('crate',1,4);furniture('cabinet',w-2,4);
  }else{
   furniture('banner',1,1);furniture('banner',w-2,1);furniture('pillar',1,3);furniture('pillar',w-2,3);
  }
  add('exit',exit.x,exit.y,{block:false,action:'exit'});
- if(service)add('npc',mid,kind==='collector'?4:2,{action:'service',name:kind==='collector'?'Sammler Bodo':room.label});
+ if(service)add('npc',mid,kind==='collector'?4:2,{action:'service',name:kind==='fruitshop'?'Fruchthändler Fynn':kind==='collector'?'Sammler Bodo':room.label});
  // Open central aisles are reserved. Each added entity must be accessible
  // from the entrance and must not cut off the other interactive objects.
  const spots=[];
@@ -124,7 +133,7 @@ function draw(ctx,room,opts={}){
  if(!hdShell){
  R(0,0,w,h,'#332c34');R(2,2,w-4,h-4,'#533d36');R(TILE,TILE,w-2*TILE,h-TILE,floor[1]);
  for(let y=1;y<room.h-1;y++)for(let x=1;x<room.w-1;x++){if(root.MWTerrainArt?.drawNamed(ctx,root.MWTerrainArt.roomMaterial(room.palette),x,y,x*TILE,y*TILE,TILE))continue;const c=floor[(x*17+y*7+(x*y)%5)%floor.length];R(x*TILE,y*TILE,TILE,TILE,c);if(stone){R(x*TILE,y*TILE,TILE,1,'#595760');R(x*TILE+(y%2?7:0),y*TILE,1,TILE,'#595760');}else{R(x*TILE,y*TILE,TILE,1,'#795941');if((x+y)%3===0)R(x*TILE+3,y*TILE+5,9,1,'#a47c56');}}
- const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':['shop','collector'].includes(room.kind)?'#d9b786':'#cfae88';
+ const wall=stone?'#77717e':room.kind==='heal'?'#dce4da':['shop','collector','fruitshop'].includes(room.kind)?'#d9b786':'#cfae88';
  R(3,3,w-6,13,'#5a443b');R(5,3,w-10,9,wall);R(4,12,w-8,3,'#765848');
  for(let y=16;y<h;y+=16){R(3,y,10,16,wall);R(13,y,3,16,'#6d5044');R(w-13,y,10,16,wall);R(w-16,y,3,16,'#6d5044');}
  }
@@ -143,6 +152,19 @@ function draw(ctx,room,opts={}){
   if(e.action==='loot'&&claimed&&e.type!=='chest')continue;
   if(e.type==='npc'||e.type==='monster'){drawn.push({y:y+13,draw:()=>opts.drawActor?.(e,x+8,y+13)});continue;}
   drawn.push({y:y+eh-2,draw:()=>{
+   if(e.type==='fruit-counter'){
+    if(!fruitAtlas&&typeof root.Image==='function'){
+     fruitAtlas=new root.Image();fruitAtlas.src='assets/fruits.webp?v=1';root.MWRetryImg?.(fruitAtlas);
+    }
+    R(x,y,ew,16,'#563221');R(x+1,y+1,ew-2,13,'#b56332');
+    R(x+1,y+1,ew-2,8,'#643629');R(x+1,y+11,ew-2,2,'#ffca73');
+    for(let k=0;k<e.w;k++){
+     const px=x+k*16;
+     if(fruitAtlas?.complete&&fruitAtlas.naturalWidth===576)ctx.drawImage(fruitAtlas,k*96,(e.row+k)*96,96,96,px,y-5,16,16);
+     else R(px+5,y+2,6,6,['#f45338','#85c834','#ffb830'][k]);
+    }
+    return;
+   }
    if(e.type==='displaycase'){
     if(!root.MWCollectorArt?.fixture(ctx,'case',x+1,y+1,ew-2,eh-2)){R(x+1,y+1,ew-2,eh-1,'#62472f');R(x+3,y+3,ew-6,eh-10,'#295755');R(x+4,y+4,ew-8,eh-13,'#416f6c');R(x+4,y+eh-9,ew-8,3,'#c89e55');R(x+ew/2,y+3,1,eh-12,'#afccbe');}
     opts.drawExhibit?.(e,x,y,ew,eh);R(x+4,y+4,1,eh-14,'#dcfff44d');R(x+4,y+4,ew-9,1,'#dcfff44d');return;

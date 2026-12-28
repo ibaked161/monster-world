@@ -19,7 +19,7 @@ const TRAVEL_SWITCH=360,TRAVEL_REVEAL=410,TRAVEL_END=800;
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 MW.setVillageStages(frontierState().villages);
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
-const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if(b?.kind==='collector'&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
+const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if((b?.kind==='collector'||b?.kind==='fruitshop')&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 let scanKey='',scanItems=[],scanSparks=[],scanPuddles=[];
 const TREE_SWAY_KEY='mw-treesway-v1';let treeSway=(()=>{try{return localStorage.getItem(TREE_SWAY_KEY)==='on';}catch{return false;}})(); // Grundeinstellung: still (spart Leistung)
@@ -1498,6 +1498,7 @@ function interiorNpc(i,e){
  const cached=interiorNpcCache.get(e);if(cached)return cached;
  const kind=i.building.kind,home=i.settlement||{name:'Sonnenruh',label:'Sonnenruh'};
  if(e.action==='service'){
+  if(kind==='fruitshop')return MW.npcs.find(n=>n.id==='fynn');
   if(kind==='collector'){const n=MW.collectorNpc(i.building,i.settlement);interiorNpcCache.set(e,n);return n;}
   if(kind==='arena'&&i.settlement){const a=MonsterUI.arenaNpcFor(i.settlement);interiorNpcCache.set(e,a);return a;}
   const role=kind==='heal'?'healer':'merchant';
@@ -1509,6 +1510,7 @@ function interiorNpc(i,e){
 function indoorService(){
  const r=indoor,kind=r.building.kind;
  if(!kind)return;
+ if(kind==='fruitshop'){MonsterUI.openBuilding(kind);return;}
  if(kind==='collector'){MonsterUI.openBuilding(kind,MW.collectorNpc(r.building,r.settlement),r.settlement);return;}
  const role=kind==='heal'?'healer':'merchant';
  MonsterUI.openBuilding(kind,r.settlement?.npcs.find(n=>n.role===role)||null,r.settlement);

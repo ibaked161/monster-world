@@ -6,7 +6,7 @@
 const SIZE=256, CHUNK=32, TILE=16, START={x:111,y:130};
 const T={GRASS:0,PATH:1,WATER:2,SAND:3,BRIDGE:4,ROCK:5,LAVA:6};
 const LIMIT=12000000;
-const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'},{x:120,y:118,w:4,h:3,roof:'#39755b',kind:'collector',name:'Weedmon-Ankauf'}];
+const houses=[{x:105,y:118,w:5,h:4,roof:'#bb674d',kind:'heal',name:'Heilhaus'},{x:114,y:117,w:5,h:4,roof:'#748eaa',kind:'shop',name:'Laden'},{x:101,y:128,w:5,h:4,roof:'#d59d57'},{x:116,y:133,w:5,h:4,roof:'#b76b55'},{x:109,y:138,w:4,h:3,roof:'#9b8361'},{x:120,y:118,w:4,h:3,roof:'#39755b',kind:'collector',name:'Weedmon-Ankauf'},{x:125,y:118,w:5,h:4,roof:'#277751',kind:'fruitshop',name:'Fynns Fruchthaus'}];
 for(const b of houses){b.door={x:b.x+Math.floor(b.w/2),y:b.y+b.h};}
 const npcs=[
  {id:'ruben',name:'Ältester Ruben',x:112,y:124,dir:'down',pal:{shirt:'#7a5b9a',trim:'#c9a6e8',hair:'#e8e4dc',skin:'#e2b893',pants:'#3d3550',beard:true}},
@@ -51,13 +51,15 @@ function homeTerrainRaw(x,y){
  if(d===4)return (y>=125&&y<=129)||riverBridge(y)?T.PATH:T.SAND;
  if(d<=10&&riverBridge(y))return T.PATH;
  const horizontal=Math.abs(y-127)<=1;
+ const fruitPath=x===127&&y>=122&&y<=127;
  const collectorPath=x===122&&y>=121&&y<=127;
  const vertical=Math.abs(x-111)<=1;
  const village=x>=106&&x<=115&&y>=122&&y<=136;
  const trail=Math.abs(y-(Math.round(89+7*Math.sin(x*.09))))<=1&&x>=52&&x<=111;
- return horizontal||vertical||village||trail||collectorPath?T.PATH:T.GRASS;
+ return horizontal||vertical||village||trail||fruitPath||collectorPath?T.PATH:T.GRASS;
 }
 function homeObject(x,y){
+ if(x>=124&&x<=130&&y>=117&&y<=123)return '';
  const village=x>94&&x<125&&y>111&&y<145;
  const forest=(Math.sin(x*.051)+Math.cos(y*.075)+Math.sin((x+y)*.031))*.075+.22;
  const n=hash(x,y,1);

@@ -4,8 +4,8 @@
 (function(root){
 'use strict';
 const CELL=256,COLS=3,URL='assets/houses/houses-v1.webp',KEY='mw-house-art-v1';
-const IDS=['cottage','woodland','stone','snow','desert','volcanic','heal','shop','arena','collector'];
-const SERVICES=Object.freeze({heal:6,shop:7,arena:8,collector:9});
+const IDS=['cottage','woodland','stone','snow','desert','volcanic','heal','shop','arena','collector','fruitshop'];
+const SERVICES=Object.freeze({heal:6,shop:7,arena:8,collector:9,fruitshop:10});
 const CHIMNEYS=Object.freeze({0:[.24,.055],1:[.24,.064],3:[.27,.065],5:[.23,.055]});
 const PHOTO_URL='assets/houses/photo-v1.webp',PHOTO_COLS=5;
 const PHOTO_CHIMNEYS={0:[.22,.04],1:[.23,.06],3:[.23,.06],5:[.22,.06]};
@@ -64,7 +64,24 @@ function geometry(b,camera,tile){
  const w=b.w*tile+8,h=b.h*tile+16,base=(b.y+b.h)*tile-camera.y,cx=(b.door.x+.5)*tile-camera.x;
  return {x:Math.round(cx-w/2),y:Math.round(base-h*252/CELL),w,h};
 }
+// Fynn uses two standalone facades so the existing atlases retain their layout.
+const fruitFacades={};
+function fruitFacade(ctx,b,camera,tile){
+ if(typeof root.Image!=='function')return null;
+ const style=photoEnabled?'photo':'pixel';
+ if(!fruitFacades[style]){
+  const img=fruitFacades[style]=new root.Image();
+  img.src='assets/houses/fynn-'+style+'.webp';root.MWRetryImg?.(img);
+ }
+ const img=fruitFacades[style];
+ if(!img.complete||!img.naturalWidth)return null;
+ const {x,y,w,h}=geometry(b,camera,tile),smooth=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=photoEnabled;
+ ctx.drawImage(img,x,y,w,h);ctx.imageSmoothingEnabled=smooth;
+ return {index:10,chimney:null};
+}
 function draw(ctx,b,camera,tile){
+ if(b.kind==='fruitshop')return fruitFacade(ctx,b,camera,tile);
  const sheet=photoAtlas();
  if(!sheet&&current!=='hd')return null;
  if(!sheet&&b.kind==='collector'){const g=geometry(b,camera,tile);return root.MWCollectorArt?.house(ctx,g)?{index:9,chimney:null}:null;}

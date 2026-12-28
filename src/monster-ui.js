@@ -419,6 +419,7 @@ function npcMarker(id){
 function openBuilding(kind,npc,settlement){
  if(kind==='arena'){openArena(settlement);return;}
  if(kind==='heal')talk(npc||'lina');
+ else if(kind==='fruitshop')talk('fynn');
  else if(kind==='shop')renderShop('Willkommen im Laden!',npc||homeNpc('mira'),null);
  else if(kind==='collector')renderCollector('Willkommen! Ich bin Sammler Bodo – zeig mir deine besonderen Weedmons!',npc||MW.collectorNpc());
 }
@@ -480,7 +481,7 @@ function renderShop(greeting,npc,stock){
  const entries=Object.entries(M.ITEMS).filter(([id,it])=>shopStock?shopStock.includes(id)&&(!fruitShop||fruitType==='Alle'||it.move.type===fruitType):!it.secret&&!(village&&id==='superstone')&&(shopTab==='stones'?it.kind==='combatStone':it.kind!=='combatStone'));
  const tabs=fruitShop?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:5px;margin:8px 0">'+fruitTypes.map(t=>'<button data-action="fruitfilter" data-id="'+t+'" aria-pressed="'+(fruitType===t)+'" style="padding:6px 2px;min-height:36px;'+(fruitType===t?'outline:2px solid #23b784;font-weight:bold':'')+'">'+t+'</button>').join('')+'</div>':shopStock?'':'<nav class="menu-tabs skin-tabs"><button data-action="shoptab" data-id="items" class="'+(shopTab==='items'?'on':'')+'">Items</button><button data-action="shoptab" data-id="stones" class="'+(shopTab==='stones'?'on':'')+'">Früchte</button><button data-action="shoptab" data-id="skins" class="'+(shopTab==='skins'?'on':'')+'">Outfits</button><button data-action="shoptab" data-id="phone" class="'+(shopTab==='phone'?'on':'')+'">📱 Handy</button></nav>';
  const items='<div class="item-list">'+entries.map(([id,it])=>'<article class="item-card"><span class="item-icon '+id+'">'+M.itemIcon(id)+'</span><div><strong>'+it.name+' <small>×'+itemCount(id)+'</small></strong><small>'+it.text+'</small></div><div class="buy">'+[1,10].map(n=>{const room=M.ITEM_MAX-itemCount(id),ok=state.gold>=it.price*n&&room>=n;return '<button data-action="buy" data-id="'+id+'" data-count="'+n+'" '+(ok?'':'disabled')+'>'+(n>1?n+'× '+it.price*n:it.price+' 🪙')+'</button>';}).join('')+'</div></article>').join('')+'</div>';
- show('shop',heading(esc(who.name),fruitShop?'Fruchtstand · '+entries.length:who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
+ show('shop',heading(esc(who.name),fruitShop?'Fynns Früchte · '+entries.length:who.kind==='nightshop'?'Nur heute Nacht':shopStock?'Heilmittel':'Laden',closeBtn)+'<div class="talk compact">'+face(who)+'<div class="talk-box"><p>'+(greeting||'Noch etwas?')+'</p></div></div><p class="inventory-line">🪙 '+state.gold+' Taler <span>Du hast</span></p>'+tabs+(!shopStock&&shopTab==='skins'?shopSkinCards():!shopStock&&shopTab==='phone'?shopPhoneCards():items)+(who.kind==='nightshop'?eggCard():''));
 }
 /* ---------- Battle ---------- */
 function battleHP(mon,side){
