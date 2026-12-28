@@ -7,7 +7,18 @@ const CELL=256,COLS=3,URL='assets/houses/houses-v1.webp',KEY='mw-house-art-v1';
 const IDS=['cottage','woodland','stone','snow','desert','volcanic','heal','shop','arena','collector'];
 const SERVICES=Object.freeze({heal:6,shop:7,arena:8,collector:9});
 const CHIMNEYS=Object.freeze({0:[.24,.055],1:[.24,.064],3:[.27,.065],5:[.23,.055]});
-let current='hd',image=null;
+const PHOTO_URL='assets/houses/photo-v1.webp',PHOTO_COLS=5;
+const PHOTO_CHIMNEYS={0:[.22,.04],1:[.23,.06],3:[.23,.06],5:[.22,.06]};
+let current='hd',image=null,photo=null;
+function photoAtlas(){
+ if(!root.Game?.photoMode?.()||typeof root.Image!=='function')return null;
+ if(!photo){
+  photo=new root.Image();
+  photo.src=PHOTO_URL;
+  root.MWRetryImg?.(photo);
+ }
+ return photo.complete&&photo.naturalWidth===CELL*PHOTO_COLS&&photo.naturalHeight===CELL*2?photo:null;
+}
 try{if(root.localStorage?.getItem(KEY)==='classic')current='classic';}catch{}
 const indexCache=new WeakMap();
 function mode(){return current;}
@@ -42,14 +53,16 @@ function geometry(b,camera,tile){
  return {x:Math.round(cx-w/2),y:Math.round(base-h*252/CELL),w,h};
 }
 function draw(ctx,b,camera,tile){
- if(current!=='hd')return null;
- if(b.kind==='collector'){const g=geometry(b,camera,tile);return root.MWCollectorArt?.house(ctx,g)?{index:9,chimney:null}:null;}
- if(!ready())return null;
+ const sheet=photoAtlas();
+ if(!sheet&&current!=='hd')return null;
+ if(!sheet&&b.kind==='collector'){const g=geometry(b,camera,tile);return root.MWCollectorArt?.house(ctx,g)?{index:9,chimney:null}:null;}
+ if(!sheet&&!ready())return null;
  const i=variant(b),{x,y,w,h}=geometry(b,camera,tile),s=ctx.imageSmoothingEnabled,q=ctx.imageSmoothingQuality;
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,(i%COLS)*CELL,Math.floor(i/COLS)*CELL,CELL,CELL,x,y,w,h);
+ const cols=sheet?PHOTO_COLS:COLS;
+ ctx.drawImage(sheet||image,(i%cols)*CELL,Math.floor(i/cols)*CELL,CELL,CELL,x,y,w,h);
  ctx.imageSmoothingEnabled=s;ctx.imageSmoothingQuality=q||'low';
- const c=CHIMNEYS[i];return {index:i,chimney:c?{x:x+w*c[0],y:y+h*c[1]}:null};
+ const c=(sheet?PHOTO_CHIMNEYS:CHIMNEYS)[i];return {index:i,chimney:c?{x:x+w*c[0],y:y+h*c[1]}:null};
 }
 const api={URL,KEY,CELL,IDS,mode,setMode,residential,variant,geometry,ready,draw};
 root.MWHouseArt=api;if(typeof module!=='undefined')module.exports=api;

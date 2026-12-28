@@ -105,7 +105,7 @@ function settingsApp(){
  return bar('Einstellungen')+'<div class="set-wrap">'+
   '<h3 class="set-h">🎮 Grafik</h3><div class="set-group">'+
    row('Texturen',houseMode==='hd'?'Detailreiche Welt':'Ursprünglicher Look',seg('houseart',[['classic','Klassisch'],['hd','HD']],houseMode))+
-   row('Held','Neon (männlich)',seg('herolook',[['on','Foto'],['off','Pixel']],window.Game?.photoMode?.()?'on':'off'))+
+   row('Held & Häuser','Neon (m) und Fassaden',seg('herolook',[['on','Foto'],['off','Pixel']],window.Game?.photoMode?.()?'on':'off'))+
    row('Bäume im Wind',sway?'Bäume schwanken':'Still – spart Leistung',seg('sway',[['on','An'],['off','Aus']],sway?'on':'off'))+
    row('Bildrate',fps==='30'?'Kühler, schont Akku':'Am flüssigsten',seg('perf',[['30','30'],['60','60']],fps))+
   '</div><p class="set-foot">Im Stillstand und hinter Menüs senkt das Spiel die Bildrate automatisch. Dein Spielstand bleibt bei allen Einstellungen unverändert.</p>'+
