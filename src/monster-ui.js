@@ -254,7 +254,8 @@ function teamBody(){
 // The lesson is shared between the team bag and phone. No inventory change until confirmation.
 let attackLesson=null;
 function attackButton(mon){return '<button class="attack-manage" data-action="attackmanager" data-id="'+mon.id+'">⚔ Attacken ('+M.moves(mon).length+'/4)</button>';}
-function attackDetails(m){return badge(m.type)+' <span>Stärke '+m.power+'</span>'+(m.status?' · '+Math.round((m.chance||0)*100)+' % '+esc(M.STATUS[m.status]?.name||m.status):'')+(m.stone?' · Frucht':'')+(m.special?' · Freundschaft':'');}
+function fxLabel(m){const e=m.effect&&M.MOVE_EFFECTS[m.effect];return e?' · '+e.icon+' '+e.name+' ('+e.desc+')':'';}
+function attackDetails(m){return badge(m.type)+(m.type2?badge(m.type2)+' <span>Kombi</span>':'')+' <span>Stärke '+m.power+'</span>'+fxLabel(m)+(m.status?' · '+Math.round((m.chance||0)*100)+' % '+esc(M.STATUS[m.status]?.name||m.status):'')+(m.stone?' · Frucht':'')+(m.special?' · Freundschaft':'');}
 function openAttackLesson(id,item,back='bag'){
  const f=M.findMon(state,id);
  if(!f||!M.stoneMove(item)||!itemCount(item)||!M.canUse(item,f.mon))return false;
@@ -541,7 +542,7 @@ function battleButtons(ours){
   return '<div class="battle-actions">'+(usable.length?usable.map(id=>'<button data-action="battleitem" data-id="'+id+'"'+lock+'><strong>'+M.ITEMS[id].icon+' '+M.ITEMS[id].name+'</strong><small>×'+itemCount(id)+'</small></button>').join(''):'<p class="capture-hint">Deine Tasche ist leer.</p>')+'<button data-action="bagclose">Zurück</button></div>';
  }
  const choices=state.team.filter(m=>m.hp>0&&m.id!==ours.id),noCatch=battle.trainer||isBoss();
- return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button attack-'+typeClass(move.type)+'"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')'+(noCatch?'':' · ~'+Math.round(catchOdds()*100)+' %')+'</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+nm(mon)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
+ return '<div class="battle-actions moves-'+M.moves(ours).length+'">'+M.moves(ours).map((move,index)=>'<button data-action="attack" data-id="'+index+'" class="attack-button attack-'+typeClass(move.type)+'"'+lock+'><strong>'+(move.special?'💖 ':'')+move.name+'</strong><span class="move-meta">'+badge(move.type)+(move.type2?badge(move.type2):'')+(move.status?'<em>'+M.STATUS[move.status].short+'</em>':'')+(move.effect?'<em title="'+esc(M.MOVE_EFFECTS[move.effect].desc)+'">'+M.MOVE_EFFECTS[move.effect].icon+'</em>':'')+'</span></button>').join('')+'</div><div class="battle-actions three"><button data-action="bag"'+lock+'>Tasche</button><button class="catch-button" data-action="catch" '+(state.stones===0||noCatch||battle.locked?'disabled':'')+'>◆ Fangen <small>('+state.stones+')'+(noCatch?'':' · ~'+Math.round(catchOdds()*100)+' %')+'</small></button><button data-action="flee"'+lock+(noCatch?' disabled':'')+'>Fliehen</button></div>'+(choices.length?'<div class="switch-row"><select id="switchMonster" aria-label="Weedmon wechseln">'+choices.map(mon=>'<option value="'+mon.id+'">'+nm(mon)+' · '+mon.hp+' KP'+(mon.status?' · '+M.STATUS[mon.status].short:'')+'</option>').join('')+'</select><button data-action="switch"'+lock+'>Wechseln</button></div>':'')+'<p class="capture-hint">'+(battle.trainer?'Arenakampf: Fangen und Fliehen sind nicht möglich.':isBoss()?'Dieses Weedmon lässt sich nicht fangen und nicht abschütteln!':'Schwäche das wilde Weedmon, bevor du es fängst. Weedmons mit Statuseffekt sind leichter zu fangen.')+'</p>';
 }
 function renderBattle(){
  battle.playFx=battle.fx&&battle.fx!==battle.lastFx&&!battle.finishing?battle.fx:null;
@@ -557,6 +558,7 @@ function renderBattle(){
 }
 const AREA_CLASS={Sonnenruh:'village',Silberfluss:'river',Mooswald:'forest','Südwald':'forest',Ostweiden:'meadow',Frosthang:'snow',Glutsenke:'ash',Wiese:'meadow',Wald:'forest',Tannenwald:'forest',Schneefeld:'snow','Wüste':'sand',Vulkanland:'ash',Sumpf:'swamp','Blütenwiese':'village',Bergland:'mountain',See:'river','Höhle':'cave'};
 function baseBattle(extra){
+ for(const m of state.team)M.clearBattleMods(m);if(extra?.enemy)M.clearBattleMods(extra.enemy);for(const m of extra?.trainer?.team||[])M.clearBattleMods(m);
  return {finishing:false,outcome:'',intro:true,locked:false,fx:null,bag:false,weather:hooks.weather?.()||'',night:!!hooks.isNight?.(),...extra};
 }
 function startEncounter(wild,area){
@@ -618,6 +620,7 @@ function challenge(tr){
  dialog(npc,esc(tr.intro)+'<span class="reward">'+tr.team.length+' Weedmons · Lv. '+tr.team[0].level+(tr.team.length>1?'–'+tr.team[tr.team.length-1].level:'')+'</span>',[['trainerfight','Kampf!',true]]);
 }
 function finish(outcome,message){
+ for(const m of state.team)M.clearBattleMods(m);
  if(outcome==='defeat'&&battle.trainer?.kind==='nemesis')MWLegends.rematchResult(state,battle.trainer,'loss');
  if(outcome==='defeat'&&battle.trainer?.kind==='champion'){const was=MWLegends.state(state).champion;MWLegends.championResult(state,'loss');message+='<span class="reward">'+(was?'Der Champion-Titel ist verloren. Du kannst ihn zurückerobern!':'Trainiere weiter und fordere die Liga erneut heraus.')+'</span>';}
  if(battle.trainer?.kind==='hunter'&&outcome==='defeat'){MWFrontiers.hunterResult(state,'loss');message+='<span class="reward">Der Kopfgeldjäger zieht sich zurück. Die Gilde lässt dich vorerst in Ruhe.</span>';}
@@ -645,6 +648,16 @@ function earnTeam(ours,amount){
   if(M.canEvolve(m)&&!evolveQueue.includes(m.id))evolveQueue.push(m.id);
   text+=' '+nm(m)+' erreicht Level '+m.level+'!'+learned.map(n=>' Neue Attacke verfügbar: <strong>'+n+'</strong>!').join('')+tierUp(m,up);}
  return text;
+}
+function effectLog(user,uname,target,tname,hit){
+ const e=hit.eff||{};let t='';
+ if(e.hits)t+=' '+e.hits+' Treffer!';
+ if(e.heal)t+=' '+uname+' erholt sich (+'+e.heal+' KP).';
+ if(e.recoil)t+=' '+uname+' erleidet Rückstoß (−'+e.recoil+').';
+ if(e.boost)t+=' '+uname+'s Angriff steigt! ⬆';
+ if(e.weaken)t+=' '+tname+'s Verteidigung sinkt! ⬇';
+ if(e.shield)t+=' '+uname+' errichtet einen Schutz. 🛡';
+ return t;
 }
 function chooseMove(attacker,defender){
  const list=M.moves(attacker),d=M.SPECIES[defender.species].type;
@@ -718,7 +731,7 @@ function enemyTurn(prefix){
  else{
   if(pre)log=name(enemy.species)+' '+pre.text+' ';
   const move=chooseMove(enemy,ours),hit=M.strike(enemy,ours,move,Math.random,battle.weather);
-  log+=name(enemy.species)+' nutzt '+move.name+' (−'+hit.damage+' KP).'+(hit.factor>1?' Sehr effektiv!':'')+statusText(ours,hit);
+  log+=name(enemy.species)+' nutzt '+move.name+' (−'+hit.damage+' KP).'+(hit.factor>1?' Sehr effektiv!':'')+statusText(ours,hit)+effectLog(enemy,name(enemy.species),ours,nm(ours),hit);
   if(ours.hp===0&&(ours.friend|0)>=100&&Math.random()<0.15){ours.hp=1;log+=' 💞 '+nm(ours)+' hält dir zuliebe durch!';}
   battle.fx={on:'player',attacker:'enemy',ko:ours.hp===0,power:move.power,special:move.special,damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  }
@@ -744,7 +757,7 @@ function attack(index){
  let log=(pre?nm(ours)+' '+pre.text+' ':'')+nm(ours)+' nutzt '+move.name+' (−'+hit.damage+' KP).';
  if(hit.factor>1)log+=' Sehr effektiv!';else if(hit.factor<1)log+=' Wenig effektiv.';
  if(hit.boost>1)log+=' Das Wetter verstärkt die Attacke!';
- log+=statusText(enemy,hit);
+ log+=statusText(enemy,hit)+effectLog(ours,nm(ours),enemy,name(enemy.species),hit);
  battle.fx={on:'enemy',attacker:'player',ko:enemy.hp===0,power:move.power,special:move.special,damage:hit.damage,factor:hit.factor,type:move.type,move:move.name};
  if(enemy.hp===0){enemyDown(log);return;}
  queueEnemy(log);

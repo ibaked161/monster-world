@@ -968,10 +968,52 @@ const TYPE_MOVES={
  Eis:[{name:'Frosthauch',power:9,status:'freeze',chance:.25,level:6},{name:'Blizzard',power:21,level:16}]
 };
 const LATE_MOVE={name:'Hyperstoß',type:'Neutral',power:24,level:28};
+/* Attacken-Wirkungen: zusätzliche Effekte neben Schaden und Statuseffekt */
+const MOVE_EFFECTS={
+ drain:{name:'Lebensraub',icon:'🩸',desc:'heilt 40 % des Schadens'},
+ multi:{name:'Serie',icon:'✖',desc:'trifft 2–4 Mal'},
+ recoil:{name:'Wucht',icon:'💥',desc:'sehr stark, 25 % Rückstoß'},
+ boost:{name:'Aufladen',icon:'⬆',desc:'eigener Angriff +1 Stufe'},
+ weaken:{name:'Bruch',icon:'⬇',desc:'Verteidigung des Gegners −1 Stufe'},
+ shield:{name:'Schutz',icon:'🛡',desc:'halbiert den nächsten Treffer'},
+ heal:{name:'Erholung',icon:'✚',desc:'heilt 30 % der KP'},
+ pierce:{name:'Durchschlag',icon:'➶',desc:'ignoriert die Verteidigung'}
+};
+/* Neue Typ-Attacken mit Wirkung (im Attacken-Menü wählbar, ändern keine bestehende Auswahl) */
+const EFFECT_MOVES={
+ Feuer:[['Glutsauger',16,24,'drain'],['Flammenkaskade',22,36,'multi'],['Infernoschlag',32,50,'recoil']],
+ Wasser:[['Quellheilung',10,24,'heal'],['Sprudelsalve',22,36,'multi'],['Tiefseedruck',26,50,'pierce']],
+ Natur:[['Wurzelsog',16,24,'drain'],['Dornenpanzer',10,36,'shield'],['Urwaldwut',32,50,'recoil']],
+ Insekt:[['Panzerknacker',14,24,'weaken'],['Stachelsalve',22,36,'multi'],['Chitinbohrer',26,50,'pierce']],
+ Stein:[['Steinwall',10,24,'shield'],['Felsbrecher',18,36,'weaken'],['Meteorhammer',32,50,'recoil']],
+ Luft:[['Rückenwind',10,24,'boost'],['Federhagel',22,36,'multi'],['Vakuumklinge',26,50,'pierce']],
+ Elektro:[['Ladestrom',10,24,'boost'],['Kettenblitz',22,36,'multi'],['Gigavolt',32,50,'recoil']],
+ Eis:[['Eisspiegel',10,24,'shield'],['Frostbiss',16,36,'drain'],['Gletscherbruch',26,50,'pierce']]
+};
+/* Kombi-Attacken: zwei Typen, es zählt der wirksamere. Jede Art hat eine feste Zweit-Neigung. */
+const COMBO_TYPES=['Natur','Feuer','Wasser','Insekt','Stein','Luft','Elektro','Eis'];
+const COMBO_NAMES={'Natur+Feuer':'Aschenblüte','Natur+Wasser':'Lotusflut','Natur+Insekt':'Schwarmranke','Natur+Stein':'Moosgeröll','Natur+Luft':'Blütenwirbel','Natur+Elektro':'Rankenblitz','Natur+Eis':'Reifdorn',
+ 'Feuer+Wasser':'Dampfexplosion','Feuer+Insekt':'Glutschwarm','Feuer+Stein':'Magmaschlag','Feuer+Luft':'Feuerwirbel','Feuer+Elektro':'Plasmaschuss','Feuer+Eis':'Frostfeuer',
+ 'Wasser+Insekt':'Wasserläuferstoß','Wasser+Stein':'Schlammlawine','Wasser+Luft':'Monsun','Wasser+Elektro':'Strudelblitz','Wasser+Eis':'Hagelflut',
+ 'Insekt+Stein':'Panzerkäferstoß','Insekt+Luft':'Mottensturm','Insekt+Elektro':'Summvolt','Insekt+Eis':'Frostschwarm',
+ 'Stein+Luft':'Sandsturm','Stein+Elektro':'Magnetfels','Stein+Eis':'Gletschergeröll','Luft+Elektro':'Gewitterfront','Luft+Eis':'Schneesturm','Elektro+Eis':'Kristallblitz'};
+function strHash(t){let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;}
+function comboPartner(id){const t=SPECIES[id]?.type,others=COMBO_TYPES.filter(x=>x!==t);return t&&COMBO_TYPES.includes(t)?others[Math.floor(strHash('combo:'+id)*others.length)]:null;}
+function comboMove(id){
+ const t=SPECIES[id]?.type,p=comboPartner(id);if(!p)return null;
+ const [a,b]=COMBO_TYPES.indexOf(t)<COMBO_TYPES.indexOf(p)?[t,p]:[p,t];
+ return {key:'combo:'+a+'+'+b,name:COMBO_NAMES[a+'+'+b],type:t,type2:p,power:28,level:40};
+}
+/* Manche Art-Attacken bekommen eine feste Zusatzwirkung (ohne Stärke-Änderung) */
+function speciesEffect(name){const r=strHash('fx:'+name);return r<.35?['drain','multi','pierce','weaken','boost'][Math.floor(r/.07)]:undefined;}
+function extraMoves(id){
+ const s=SPECIES[id];if(!s)return [];const out=(EFFECT_MOVES[s.type]||[]).map(([name,power,level,effect],i)=>({key:'fx:'+s.type+':'+i,name,type:s.type,power,level,effect}));
+ const c=comboMove(id);if(c)out.push(c);return out;
+}
 function learnset(id){
  const s=SPECIES[id],list=[{key:"basic:ansturm",name:'Ansturm',type:'Neutral',power:9,level:1}];
- if(s.from){const p=SPECIES[s.from];list.push({key:"species:"+s.from,name:p.move,type:p.type,power:p.power,level:1});}
- list.push({key:"species:"+id,name:s.move,type:s.type,power:s.power,level:1});
+ if(s.from){const p=SPECIES[s.from];list.push({key:"species:"+s.from,name:p.move,type:p.type,power:p.power,level:1,effect:speciesEffect(p.move)});}
+ list.push({key:"species:"+id,name:s.move,type:s.type,power:s.power,level:1,effect:speciesEffect(s.move)});
  for(const [i,m] of (TYPE_MOVES[s.type]||[]).entries())list.push({...m,key:"type:"+s.type+":"+i,type:s.type});
  list.push({...LATE_MOVE,key:"basic:hyper"});
  if(s.fusionOnly)list.push({key:'fusion:goldlaub',name:'Goldlaub-Klinge',type:'Natur',power:20,level:15});
@@ -983,7 +1025,7 @@ function defaultMoves(mon){const all=learnset(mon.species).filter(m=>m.level<=mo
    Save only canonical keys; never accept arbitrary powers or move data. */
 function naturalMoveCatalog(mon){
  const found=new Map(),seen=new Set();let id=mon.species;
- while(id&&SPECIES[id]&&!seen.has(id)){seen.add(id);for(const move of learnset(id))if(move.level<=mon.level&&!found.has(move.key))found.set(move.key,move);id=SPECIES[id].from;}
+ while(id&&SPECIES[id]&&!seen.has(id)){seen.add(id);for(const move of [...learnset(id),...extraMoves(id)])if(move.level<=mon.level&&!found.has(move.key))found.set(move.key,move);id=SPECIES[id].from;}
  if((mon.friend|0)>=200&&mon.id>0){for(const species of seen){const move=specialMove({...mon,species});found.set(move.key,move);}}
  return [...found.values()];
 }
@@ -1037,14 +1079,25 @@ const STRONG={Feuer:['Natur','Insekt','Eis'],Wasser:['Feuer','Stein'],Natur:['Wa
 const WEAK={Feuer:['Wasser','Stein'],Wasser:['Natur'],Natur:['Feuer','Luft','Insekt'],Stein:['Wasser','Natur'],Luft:['Stein','Elektro'],Insekt:['Feuer','Luft'],Elektro:['Natur','Stein'],Eis:['Feuer','Wasser','Eis']};
 function effectiveness(type,target){return STRONG[type]?.includes(target)?1.5:WEAK[type]?.includes(target)?0.65:1;}
 function strike(attacker,defender,move,random=Math.random,weather=''){
- const a=SPECIES[attacker.species],d=SPECIES[defender.species],factor=effectiveness(move.type,d.type);
- const boost=(weather==='Regen'&&move.type==='Wasser')||(weather==='Gewitter'&&move.type==='Elektro')||(weather==='Schnee'&&move.type==='Eis')?1.2:1;
+ const a=SPECIES[attacker.species],d=SPECIES[defender.species],factor=move.type2?Math.max(effectiveness(move.type,d.type),effectiveness(move.type2,d.type)):effectiveness(move.type,d.type);
+ const wb=t=>(weather==='Regen'&&t==='Wasser')||(weather==='Gewitter'&&t==='Elektro')||(weather==='Schnee'&&t==='Eis'),boost=wb(move.type)||(move.type2&&wb(move.type2))?1.2:1;
+ const fx=move.effect,atkM=1+0.2*(attacker._atk|0),defM=fx==='pierce'?0:1+0.2*(defender._def|0),hits=fx==='multi'?2+Math.floor(random()*3):1,pw=fx==='multi'?move.power*0.42:move.power;
  const burn=(attacker.status==='burn'?0.8:1)*(natureOf(attacker)==='mutig'?1.1:1)*(natureOf(defender)==='vorsichtig'?0.9:1);
- const damage=Math.max(2,Math.round((move.power*0.65+a.attack*0.55+(attacker.level-defender.level)*1.5-d.defense*0.45)*factor*boost*burn*(1+(attacker.level===MAX_LEVEL?prestigeInfo(attacker).bonus:0)/100)*(0.9+random()*0.2)));
+ let damage=0;for(let h=0;h<hits;h++)damage+=Math.max(fx==='multi'?1:2,Math.round((pw*0.65+a.attack*0.55*(fx==='multi'?0.45:1)+(attacker.level-defender.level)*1.5*(fx==='multi'?0.45:1)-d.defense*0.45*defM*(fx==='multi'?0.45:1))*atkM*factor*boost*burn*(1+(attacker.level===MAX_LEVEL?prestigeInfo(attacker).bonus:0)/100)*(0.9+random()*0.2)));
+ if(defender._shield){damage=Math.max(1,Math.round(damage/2));defender._shield=0;}
  defender.hp=Math.max(0,defender.hp-damage);
+ // Wirkungen nach dem Treffer
+ const eff={};const mx=maxHP(attacker.species,attacker.level);
+ if(fx==='drain'&&attacker.hp>0){const h=Math.min(mx-attacker.hp,Math.round(damage*0.4));attacker.hp+=h;eff.heal=h;}
+ if(fx==='heal'&&attacker.hp>0){const h=Math.min(mx-attacker.hp,Math.round(mx*0.3));attacker.hp+=h;eff.heal=h;}
+ if(fx==='recoil'){const r=Math.max(1,Math.round(damage*0.25));attacker.hp=Math.max(attacker.hp>1?1:0,attacker.hp-r);eff.recoil=r;}
+ if(fx==='boost'&&(attacker._atk|0)<3){attacker._atk=(attacker._atk|0)+1;eff.boost=attacker._atk;}
+ if(fx==='weaken'&&defender.hp>0&&(defender._def|0)>-3){defender._def=(defender._def|0)-1;eff.weaken=defender._def;}
+ if(fx==='shield'){attacker._shield=1;eff.shield=true;}
+ if(hits>1)eff.hits=hits;
  let status=null;
  if(move.status&&defender.hp>0&&!defender.status&&!(move.status==='freeze'&&d.type==='Eis')&&!(move.status==='burn'&&d.type==='Feuer')&&random()<move.chance+(natureOf(attacker)==='frech'?0.12:0)){defender.status=move.status;status=move.status;}
- return {damage,factor,boost,status};
+  return {damage,factor,boost,status,eff};
 }
 function captureChance(mon,bonus=0,boss=false){
  if(boss||SPECIES[mon.species].boss)return 0;
@@ -1601,7 +1654,7 @@ function itemIcon(id){
  if(i<0)return ITEMS[id]?.icon||'';
  return '<span aria-hidden="true" style="display:inline-block;width:30px;height:30px;flex:none;vertical-align:middle;background:url(assets/fruits.webp?v=1) '+(i%6*20)+'% '+(Math.floor(i/6)*12.5)+'% / 600% 900% no-repeat"></span>';
 }
-const api={itemIcon,COMBAT_STONES,COMBAT_STONE_IDS,stoneMove,hasCustomMoves,availableNaturalMoves,teachStone,learnNatural,MYTHICAL,PRESTIGE_LEVELS,PRESTIGE_TITLES,prestigeInfo,claimPrestige,recordPrestige,MASTERY_TIERS,AURAS,masteryInfo,recordMastery,auraUnlocked,auraFor,equipAura,MARKET_BADGES,marketNight,marketOffers,buyMarket,distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
+const api={MOVE_EFFECTS,COMBO_NAMES,comboMove,comboPartner,extraMoves,clearBattleMods:m=>{if(m){delete m._atk;delete m._def;delete m._shield;}},itemIcon,COMBAT_STONES,COMBAT_STONE_IDS,stoneMove,hasCustomMoves,availableNaturalMoves,teachStone,learnNatural,MYTHICAL,PRESTIGE_LEVELS,PRESTIGE_TITLES,prestigeInfo,claimPrestige,recordPrestige,MASTERY_TIERS,AURAS,masteryInfo,recordMastery,auraUnlocked,auraFor,equipAura,MARKET_BADGES,marketNight,marketOffers,buyMarket,distLevel,evoStage,ITEM_MAX,setNick,monName,sellPrice,sellMon,FIELD,FIELD_LEVEL,fieldHelper,fieldClear,DAILY,dailyStatus,dailyClaim,HOME_LEVELS,SEEDS,DECOS,homeInfo,homeBuy,bedReady,homePlant,homeHarvest,homeFree,homeBedSpots,homeDecoBuy,homeDecoRemove,homeToggleResident,homeVisit,RIVAL_NAME,rivalDue,rivalTrainer,rivalBeaten,rivalLost,WEATHER_MONS,NIGHT_MONS:NIGHT,STAR_EGG_COST,spaceWild,starEgg,nestsIn,wildLevelRange,MAX_LEVEL,RUMOR_MAX,rumorOffer,rumorAccept,rumorDone,rumorsExpire,COSMETICS,ownsCosmetic,buyCosmetic,canDeleteMessage,deleteMessages,storyEnsure,storyId,SQ_MAX,sqOffer,sqAccept,questFor,questProgress,questClaim,readyQuests,mqEnsure,mqProgress,mqClaim,MQ_KINDS,BADGE_MAX,BADGE_MILESTONES,badgeCount,badgeTitle,badgeMilestone,areaWild,fixActive,makeLeader,toggleFav,findMon,boxSwap,boxDeposit,boxWithdraw,boxMove,boxRelease,NIGHT_STOCK,EGG_PRICE,EGG_STEPS,EGG_MAX,buyEgg,eggStep,photoJobs,photoFits,completePhotoJob,HERO_SKINS,heroSkin,skinAsset,equipSkin,buySkin,skinBadgeCount,skinUnlocked,LEGENDARY,ELITE,NATURES,FRIEND_TIERS,FRIEND_MAX,natureOf,friendTier,befriend,specialMove,BOUNTY_MAX,bountyOffers,acceptBounty,completeBounty,dropBounty,MOUNTS,FLY_BADGES,mountTypes,mountsOf,storyStep,roadTrainer,villain,fishFor,TRAINER_CLASSES,canUse,USABLE,HEALER_STOCK,isSpecies,achievements,unlockAchievements,CATCHABLE,TYPES,STATUS,NIGHT,learnset,newMoves,statusBeforeTurn,statusAfterTurn,arenaFor,addBadge,cleanName,message,flag,learnHealer,count,sum,STRONG,WEAK,POOLS,SPECIES,ORDER,STARTERS,WILD,ITEMS,QUESTS,BOSS,MAX_TEAM,REFILL,KEY,maxHP,threshold,creature,fresh,normalize,load,save,see,own,recruit,active,heal,gift,moves,effectiveness,strike,captureChance,gainXP,canEvolve,evolve,reward,buy,useItem,openChest,claimHouseLoot,visit,chestLoot,questInfo,acceptQuest,completeQuest,bossActive,wilds};
 root.MWMonsters=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
 
