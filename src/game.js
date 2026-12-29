@@ -1246,18 +1246,39 @@ const HOME_FOLK=[
  {id:'hv6',name:'Schmied Bernd',prof:'social',pal:{shirt:'#5a4a40',trim:'#c98a4a',hair:'#2a2226',skin:'#d7a77f',pants:'#3a3330'}}
 ];
 const PROF_BY_NAME={Bauer:'farmer',Hirte:'farmer',Fischerin:'angler',Kind:'child'};
+/* Mehr Leben in Dörfern: zusätzliche Bewohner (nur Alltagsfiguren, keine Händler oder Quests)
+   und Haus-Weedmons, die ihren Besitzern hinterherlaufen. */
+const EXTRA_FOLK=[['Bäckerin','social'],['Gärtner','farmer'],['Hirtin','farmer'],['Fischer','angler'],['Kind','child'],['Kind','child'],['Oma','social'],['Opa','social'],['Postbotin','social'],['Musikant','social'],['Wanderer','social'],['Weedmon-Fan','social'],['Bäuerin','farmer'],['Anglerin','angler'],['Händlersohn','child']];
+const FOLK_SHIRTS=['#4f7d5c','#7a5b9a','#3f6f9e','#d9763f','#b5484a','#5d8a8a','#8a6a3a','#c9a03f','#6b5aa8','#e06a8a'],FOLK_HAIR=['#3a2b26','#c0643f','#e1b65a','#7a7a72','#5d4035','#e8e4dc','#1f1a24','#9a5a2a'],FOLK_SKIN=['#efc6a0','#e2b893','#c99673','#a8754f','#f0c9a3','#8a5a3a'],FOLK_PANTS=['#3d3550','#2f3a4a','#4a4136','#3f5f8a','#5a4a3a'];
+function extraFolk(key,n,base){
+ const out=[];for(let i=0;i<n;i++){const h=k=>hash(base+i*13,k,881),[name,prof]=EXTRA_FOLK[Math.floor(h(1)*EXTRA_FOLK.length)],old=name==='Oma'||name==='Opa';
+  out.push({id:'x'+i+'@'+key,role:'villager',name,prof,small:prof==='child',seed:Math.floor(h(2)*1000)+40+i,
+   pal:{shirt:FOLK_SHIRTS[Math.floor(h(3)*FOLK_SHIRTS.length)],trim:'#e9e0b8',hair:old?'#e8e4dc':FOLK_HAIR[Math.floor(h(4)*FOLK_HAIR.length)],skin:FOLK_SKIN[Math.floor(h(5)*FOLK_SKIN.length)],pants:FOLK_PANTS[Math.floor(h(6)*FOLK_PANTS.length)]}});}
+ return out;
+}
+let petPool=null;
+function petSpecies(seed){
+ if(!petPool){const S=MWMonsters.SPECIES;petPool=Object.keys(S).filter(id=>{const d=S[id];return d&&!d.from&&d.evolve&&!d.legendary&&!d.elite&&!d.meteorOnly&&!d.boss&&!d.starter;});}
+ return petPool.length?petPool[Math.floor(hash(seed,7,883)*petPool.length)]:null;
+}
+function drawFolkPet(a,x,y){
+ if(!a.pet)return;const img=wildSprite(a.pet);if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return;
+ const side=a.dir==='left'?1:a.dir==='right'?-1:(a.seed%2?1:-1),size=a.f.small?20:24,hop=a.moving?Math.abs(Math.sin(last*0.02+a.seed))*3:Math.abs(Math.sin(last*0.003+a.seed))*1.2;
+ const px=x+side*13,py=y+(a.dir==='up'?-3:2);rect(ctx,px-5,py+1,10,2,'#00000030');
+ ctx.save();ctx.translate(Math.round(px),Math.round(py-hop));ctx.scale(side,1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();
+}
 const villages=new Map(),agents=new Map();let agentLast=0;
 function homeVillage(){
  if(villages.has('home'))return villages.get('home');
  const res=MW.houses.filter(b=>!b.kind);
- const v={key:'home',label:'Sonnenruh',x:112,y:127,r:12,houses:MW.houses,resid:res.length?res:MW.houses,merchant:null,folk:HOME_FOLK.map((f,i)=>({...f,role:'villager',seed:i*7+3,home:{key:'home',label:'Sonnenruh',name:'Sonnenruh'}}))};
+ const v={key:'home',label:'Sonnenruh',x:112,y:127,r:12,houses:MW.houses,resid:res.length?res:MW.houses,merchant:null,folk:[...HOME_FOLK.map((f,i)=>({...f,role:'villager',seed:i*7+3,home:{key:'home',label:'Sonnenruh',name:'Sonnenruh'}})),...extraFolk('home',4,77)]};
  villages.set('home',v);return v;
 }
 function settlementVillage(s){
  if(villages.has(s.key))return villages.get(s.key);
  const res=s.houses.filter(b=>!b.kind),m=s.npcs.find(n=>n.role==='merchant');
  const v={key:s.key,label:s.label,x:s.x,y:s.y,r:s.r,houses:s.houses,resid:res.length?res:s.houses,merchant:m,s,
-  folk:s.npcs.filter(n=>n.role==='villager').map((n,i)=>({...n,prof:n.small||n.name==='Kind'?'child':PROF_BY_NAME[n.name]||'social',seed:Math.floor(hash(s.ci+i,s.cj,441)*1000)+i}))};
+  folk:[...s.npcs.filter(n=>n.role==='villager').map((n,i)=>({...n,prof:n.small||n.name==='Kind'?'child':PROF_BY_NAME[n.name]||'social',seed:Math.floor(hash(s.ci+i,s.cj,441)*1000)+i})),...extraFolk(s.key,s.town?6:4,s.ci*977+s.cj*131)]};
  villages.set(s.key,v);if(villages.size>40)villages.delete(villages.keys().next().value);return v;
 }
 function villagesNear(){
@@ -1296,6 +1317,7 @@ function nextGoal(a){
 function agentFor(v,f){
  let a=agents.get(f.id);if(a)return a;
  a={f,v,id:f.id,seed:f.seed,step:0,path:[],stay:0,act:'idle',dir:'down',moving:false,inside:false,wave:0,talk:null};
+ if(f.prof!=='angler'&&hash(f.seed,5,882)<.45)a.pet=petSpecies(f.seed);
  a.door=homeDoor(v,f);
  if(wantsHome(f)){a.x=a.door.x;a.y=a.door.y;a.inside=true;a.act='home';}
  else{const g=nextGoal(a),p=g.to||a.door;a.x=p.x;a.y=p.y;a.act=g.act;a.stay=Date.now()+hash(a.seed,9,466)*g.stay*1000;a.run=g.run;}
@@ -1343,7 +1365,9 @@ function drawAgent(a){
  if(!a.moving&&a.act==='fish'){const water=[[1,0,'right'],[-1,0,'left'],[0,1,'down'],[0,-1,'up']].find(([dx,dy2])=>cell(Math.round(a.x)+dx,Math.round(a.y)+dy2).t===T.WATER);if(water&&near>3)dir=water[2];
   const wd=water||[0,1],hx=x+(dir==='left'?-4:dir==='right'?4:2),hy=y-14,tx=x+wd[0]*20,ty=y+wd[1]*16-2+Math.sin(last*0.004+a.seed)*1.5;
   ctx.strokeStyle='#5a4030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.stroke();ctx.strokeStyle='#e8eef0aa';ctx.beginPath();ctx.moveTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.lineTo(tx,ty);ctx.stroke();rect(ctx,tx-1,ty-1,3,3,'#e2533f');}
+ if(a.dir==='up')drawFolkPet(a,x,y);
  drawNpcArt({...a.f,x:a.x,y:a.y},Math.round(x),Math.round(y-bob+dy),dir,a.f.small);
+ if(a.dir!=='up')drawFolkPet(a,x,y);
  const top=y-(a.f.small?24:29)-bob;
  if(raining()){const c=['#d9574f','#3f6f9e','#e0b040','#5fae52','#9a5f8a'][a.seed%5];ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,top+2,9,Math.PI,0);ctx.fill();rect(ctx,x-9,top+1,18,2,'#00000033');rect(ctx,x,top+2,1,9,'#3a3030');}
  if(a.talk&&!a.moving){const k=Math.floor((now+a.seed*311)/1700),mine=(k%2===0)===(a.seed<a.talk.seed);if(mine&&hash(k,a.seed,468)<.8)speech(x,top-(raining()?8:0),CHAT_LINES[Math.floor(hash(k,a.seed,469)*CHAT_LINES.length)]);}

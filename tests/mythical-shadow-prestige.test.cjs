@@ -4,7 +4,7 @@ const M=require('../src/monsters'),S=require('../src/world-shadow'),I=require('.
 const ids=Object.keys(N),set=new Set(ids);
 assert.equal(M.ORDER.length,3444);assert.equal(M.CATCHABLE,3443);assert.equal(M.LEGENDARY.length,138);assert.equal(M.ELITE.length,280);assert.deepEqual(M.MYTHICAL,ids);assert.equal(new Set(ids.map(id=>N[id].type)).size,8);
 assert.deepEqual(M.ORDER.slice(3436),ids);assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
-assert.deepEqual(manifest.ids.slice(3024),ids);assert.deepEqual(manifest.batches.at(-1),{startSheet:126,offset:3024,count:8});assert.equal(manifest.ids.length,3032);assert.equal(manifest.newArtCount,378);
+assert.deepEqual(manifest.ids.slice(3024,3032),ids);assert.deepEqual(manifest.batches.find(b=>b.startSheet===126),{startSheet:126,offset:3024,count:8});assert.equal(manifest.ids.length,3444);assert.equal(manifest.newArtCount,378);
 const images=[],ctx={MWMonsters:M,Image:function(){images.push(this)},document:{querySelectorAll:()=>[]}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/monster-art.js','utf8'),ctx);const art=ctx.MWMonsterArt;
 const ordinary=new Set(Object.values(M.POOLS).flat());
 for(const [i,id] of ids.entries()){

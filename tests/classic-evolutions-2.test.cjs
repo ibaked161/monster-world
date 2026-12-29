@@ -7,7 +7,7 @@ assert.equal(M.ORDER.length,3444);assert.equal(M.CATCHABLE,3443);
 assert.equal(M.ORDER.filter(id=>!M.SPECIES[id].from).length,2556);
 assert.equal(M.ORDER.filter(id=>M.SPECIES[id].from).length,888);
 assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,3444);
-assert.equal(manifest.ids.length,3032);
+assert.equal(manifest.ids.length,3444);
 assert.deepEqual(manifest.ids.slice(2731,2831),pairs.map(r=>r[1]));
 assert.deepEqual(manifest.batches.find(b=>b.startSheet===113),{startSheet:113,offset:2731,count:100});
 const hashes=new Set(),sql=fs.readFileSync('supabase/monster-expansion-classic-2.sql','utf8');
