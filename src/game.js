@@ -1421,6 +1421,54 @@ function speech(x,y,text,col='#fffbe8'){
  const bx=Math.round(x-w/2),by=Math.round(y-12+b);rect(ctx,bx-1,by-1,w+2,11,'#1a2b25');rect(ctx,bx,by,w,9,col);rect(ctx,Math.round(x)-1,by+9,3,2,'#1a2b25');rect(ctx,Math.round(x),by+9,1,1,col);
  ctx.fillStyle='#1a2b25';ctx.textAlign='center';ctx.fillText(text,Math.round(x)+.5,by+7);
 }
+// Rain gear, painted once per colour at the same density as the NPC sheets.
+const rainDyes=[
+ ['#792e47','#c13e50','#f66052','#ffaf79'],
+ ['#243764','#325497','#438dd2','#8ce3ff'],
+ ['#884a2b','#d77c30','#ffb937','#ffeb8c'],
+ ['#124947','#137567','#3ab989','#a2edac'],
+ ['#4c2b64','#824488','#c768af','#ffb6cf']
+];
+const rainCaps=new Map();
+function rainCap(index){
+ if(rainCaps.has(index))return rainCaps.get(index);
+ const cv=document.createElement('canvas');cv.width=50;cv.height=28;
+ const g=cv.getContext('2d'),[shade,deep,base,shine]=rainDyes[index],ink='#211d35';
+ g.lineJoin='round';g.lineCap='round';
+ function paint(fill,edge,width){
+  if(fill){g.fillStyle=fill;g.fill()}
+  if(edge){g.strokeStyle=edge;g.lineWidth=width;g.stroke()}
+ }
+ // The curved back hem shows through below the panels.
+ g.beginPath();g.moveTo(2,22);g.quadraticCurveTo(25,31,48,22);
+ g.lineTo(25,10);g.closePath();paint(shade,ink,1.5);
+ const ribs=[[2,22,6,5],[10,24,12,5],[20,25,20,6],[31,25,31,6],[41,24,39,5],[48,22,44,5]];
+ const panels=[deep,base,base,deep,shade];
+ for(let i=0;i<5;i++){
+  const [x,y,c,d]=ribs[i],[X,Y,C,D]=ribs[i+1];
+  g.beginPath();g.moveTo(25,4);g.quadraticCurveTo(c,d,x,y);
+  g.quadraticCurveTo((x+X)/2,Math.min(y,Y)-4,X,Y);
+  g.quadraticCurveTo(C,D,25,4);g.closePath();paint(panels[i],ink,1.35);
+  g.beginPath();g.moveTo(x+.5,y-2);g.quadraticCurveTo((x+X)/2,Math.min(y,Y)-5,X-.5,Y-2);
+  paint(null,i<3?shine:base,1.2);
+ }
+ g.beginPath();g.moveTo(11,17);g.quadraticCurveTo(14,9,22,6);g.lineTo(16,14);g.closePath();paint(shine);
+ g.beginPath();g.moveTo(22,16);g.lineTo(24,7);g.quadraticCurveTo(28,9,28,14);g.closePath();paint(shine);
+ g.fillStyle=ink;g.fillRect(23,0,4,5);g.fillRect(21,3,8,2);
+ g.fillStyle='#ffcb70';g.fillRect(24,1,2,3);
+ g.fillStyle='#fff5d8';g.fillRect(16,10,2,2);g.fillRect(13,13,2,1);
+ rainCaps.set(index,cv);return cv;
+}
+function rainHandle(x,y,side,s,profileView){
+ // Draw behind the body so the shaft never crosses a face.
+ ctx.save();ctx.translate(x,y);ctx.scale(side*s,s);
+ ctx.lineCap='round';
+ const grip=profileView?3.3:5.5;
+ ctx.beginPath();ctx.moveTo(2,-29);ctx.lineTo(grip,-8.5);
+ ctx.quadraticCurveTo(grip+.5,-6.2,grip+1.8,-8.4);
+ ctx.strokeStyle='#271f31';ctx.lineWidth=1.8;ctx.stroke();
+ ctx.strokeStyle='#f1c58a';ctx.lineWidth=.72;ctx.stroke();ctx.restore();
+}
 function drawAgent(a){
  const x=(a.x+.5)*TILE-camera.x,y=(a.y+.8)*TILE-camera.y,now=Date.now(),near=Math.abs(hero.tx-a.x)+Math.abs(hero.ty-a.y);
  let dir=a.dir,bob=a.moving?Math.abs(Math.sin(last*(a.run?0.03:0.018)))*1.3:0,dy=0;
@@ -1431,15 +1479,19 @@ function drawAgent(a){
   const wd=water||[0,1],hx=x+(dir==='left'?-4:dir==='right'?4:2),hy=y-14,tx=x+wd[0]*20,ty=y+wd[1]*16-2+Math.sin(last*0.004+a.seed)*1.5;
   ctx.strokeStyle='#5a4030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.stroke();ctx.strokeStyle='#e8eef0aa';ctx.beginPath();ctx.moveTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.lineTo(tx,ty);ctx.stroke();rect(ctx,tx-1,ty-1,3,3,'#e2533f');}
  if(a.dir==='up')drawFolkPet(a,x,y);
- drawNpcArt({...a.f,x:a.x,y:a.y},Math.round(x),Math.round(y-bob+dy),dir,a.f.small);
+ const npc={...a.f,x:a.x,y:a.y},px=Math.round(x),py=Math.round(y-bob+dy);
+ const wet=raining(),small=wet?MWNpcArt.profile(npc).small:a.f.small;
+ const side=dir==='left'?-1:dir==='right'?1:a.seed%2?1:-1,s=small ? .82 : 1;
+ if(wet)rainHandle(px,py,side,s,dir==='left'||dir==='right');
+ drawNpcArt(npc,px,py,dir,a.f.small);
  if(a.dir!=='up')drawFolkPet(a,x,y);
- const top=y-(a.f.small?24:29)-bob;
- if(raining()){const c=['#d9574f','#3f6f9e','#e0b040','#5fae52','#9a5f8a'][a.seed%5];ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,top+2,9,Math.PI,0);ctx.fill();rect(ctx,x-9,top+1,18,2,'#00000033');rect(ctx,x,top+2,1,9,'#3a3030');}
- if(a.talk&&!a.moving){const k=Math.floor((now+a.seed*311)/1700),mine=(k%2===0)===(a.seed<a.talk.seed);if(mine&&hash(k,a.seed,468)<.8)speech(x,top-(raining()?8:0),CHAT_LINES[Math.floor(hash(k,a.seed,469)*CHAT_LINES.length)]);}
+ const top=wet?py-39*s:y-(a.f.small?24:29)-bob;
+ if(wet)ctx.drawImage(rainCap(Math.abs(a.seed)%rainDyes.length),px+(side*2-12.5)*s,top,25*s,14*s);
+ if(a.talk&&!a.moving){const k=Math.floor((now+a.seed*311)/1700),mine=(k%2===0)===(a.seed<a.talk.seed);if(mine&&hash(k,a.seed,468)<.8)speech(x,top,CHAT_LINES[Math.floor(hash(k,a.seed,469)*CHAT_LINES.length)]);}
  else if(near<=4&&!a.moving){
   if(!a.wave||now-a.wave>45000)a.wave=now;
   if(now-a.wave<2200){const st=MonsterUI.getState(),badges=new Set(st.badges.map(b=>b.key)).size,nm=(MonsterUI.hero()?.name||'').slice(0,10);
-   speech(x,top-(raining()?8:0),badges&&nm?'Hallo '+nm+'! 👋':['Hallo! 👋','Hi! 👋','Moin! 👋'][a.seed%3]);}
+   speech(x,top,badges&&nm?'Hallo '+nm+'! 👋':['Hallo! 👋','Hi! 👋','Moin! 👋'][a.seed%3]);}
  }
 }
 function merchantStall(v){
