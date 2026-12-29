@@ -22,6 +22,7 @@ MWAdventure.syncBridges(MonsterUI.getState().adventure);
 const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if((b?.kind==='collector'||b?.kind==='fruitshop')&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 let scanKey='',scanItems=[],scanSparks=[],scanPuddles=[];
+let waterLayer=false;const WATER_PAD=2;let waterView={cv:null,step:-1,x0:0,y0:0,w:0,h:0,any:false};
 const TREE_SWAY_KEY='mw-treesway-v1';let treeSway=(()=>{try{return localStorage.getItem(TREE_SWAY_KEY)==='on';}catch{return false;}})(); // Grundeinstellung: still (spart Leistung)
 const treeChunks=new Map();let treeChunkSig='';
 const chunkCache=new Map();let terrainHD=false,terrainDetailHD=false,terrainPropsHD=false,grassArtHD=0,visitedKey='',indoor=null;
@@ -73,7 +74,7 @@ function zone(wx,wy){
  const r=region(wx,wy+Math.floor(hash(wx,wy,11)*5)-2);return r==='Frosthang'?'snow':r==='Glutsenke'?'ash':'';
 }
 const snowy=z=>z==='snow'||z==='Schneefeld';
-function invalidateTerrain(){chunkCache.clear();treeChunks.clear();scanKey='';MWTerrainDetail.reset();}
+function invalidateTerrain(){chunkCache.clear();waterView.step=-1;treeChunks.clear();scanKey='';MWTerrainDetail.reset();}
 function ground(c,x,y,wx,wy){
  const t=terrain(wx,wy), n=hash(wx,wy,5), zn=zone(wx,wy), z=ZONES[t===T.GRASS||t===T.ROCK?zn:''];
  if(terrainHD&&MWTerrainArt.drawWorld(c,t,zn,wx,wy,x,y,TILE)){
@@ -1552,6 +1553,21 @@ function treeOccluders(drawable,trees){
  }
 }
 function setTreeSway(on){treeSway=!!on;try{localStorage.setItem(TREE_SWAY_KEY,on?'on':'off');}catch{}scanKey='';}
+/* Bewegtes Wasser/Lava: die Strömung ändert sich nur alle ~135 ms um einen Pixel.
+   Deshalb wird sie in ein Bild für den Ausschnitt (+2 Felder Rand) gezeichnet und nur bei einem neuen
+   Strömungsschritt oder nach größerer Kamerabewegung neu erstellt. */
+function waterOverlay(step){
+ const x0=Math.floor(camera.x/TILE)-WATER_PAD,y0=Math.floor(camera.y/TILE)-WATER_PAD,w=Math.ceil(vw/TILE)+WATER_PAD*2+1,h=Math.ceil(vh/TILE)+WATER_PAD*2+1,v=waterView;
+ const inside=v.cv&&x0>=v.x0&&y0>=v.y0&&x0+w<=v.x0+v.w&&y0+h<=v.y0+v.h;
+ if(v.step===step&&inside)return v.any?v:null;
+ const nx=x0-WATER_PAD,ny=y0-WATER_PAD,nw=w+WATER_PAD*2,nh=h+WATER_PAD*2;
+ if(!v.cv)v.cv=document.createElement('canvas');
+ if(v.cv.width!==nw*TILE*WORLD_DETAIL||v.cv.height!==nh*TILE*WORLD_DETAIL){v.cv.width=nw*TILE*WORLD_DETAIL;v.cv.height=nh*TILE*WORLD_DETAIL;}
+ const c=v.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,v.cv.width,v.cv.height);c.setTransform(WORLD_DETAIL,0,0,WORLD_DETAIL,0,0);
+ const time=step*135||1;let any=false;
+ for(let y=ny;y<ny+nh;y++)for(let x=nx;x<nx+nw;x++){const cl=cell(x,y);if(cl.object||(cl.t!==T.WATER&&cl.t!==T.LAVA))continue;any=true;MWTerrainDetail.flow(c,cl.t,zone(x,y),x,y,(x-nx)*TILE,(y-ny)*TILE,TILE,time,terrain);}
+ Object.assign(v,{step,x0:nx,y0:ny,w:nw,h:nh,any});return any?v:null;
+}
 function draw(){
  if(indoor){drawIndoor();return;}
  const hd=MWTerrainArt.worldReady(),detail=hd&&MWTerrainDetail.ready(),props=hd&&MWTerrainDetail.ready("props"),grassArt=(MWWorldArt.ready("grass-tuft")?1:0)|(MWWorldArt.ready("fern")?2:0);
@@ -1559,13 +1575,15 @@ function draw(){
  ctx.fillStyle='#496e46';ctx.fillRect(0,0,vw,vh);
  const n=CHUNK*TILE;
  for(let cy=Math.floor(camera.y/n);cy<=Math.floor((camera.y+vh)/n);cy++)for(let cx=Math.floor(camera.x/n);cx<=Math.floor((camera.x+vw)/n);cx++)ctx.drawImage(getChunk(cx,cy),Math.round(cx*n-camera.x),Math.round(cy*n-camera.y),n,n);
+ waterLayer=!!(terrainDetailHD&&!reducedMotion&&MWTerrainDetail.ready?.('materials'));
+ if(waterLayer){const wv=waterOverlay(Math.floor(lifeTime()/135));if(wv)ctx.drawImage(wv.cv,Math.round(wv.x0*TILE-camera.x),Math.round(wv.y0*TILE-camera.y),wv.w*TILE,wv.h*TILE);}
  const treeLayer=treeLayerActive(),layeredTrees=[];
  if(marker){let x=(marker.x+.5)*TILE-camera.x,y=(marker.y+.5)*TILE-camera.y;ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-5),Math.round(y-5),10,10);rect(ctx,x-1,y-1,2,2,'#fff0a2')}
  const drawable=[];
  const x0=Math.floor(camera.x/TILE)-2,x1=Math.floor((camera.x+vw)/TILE)+2,y0=Math.floor(camera.y/TILE)-2,y1=Math.floor((camera.y+vh)/TILE)+3;
  for(const it of scanObjects(x0,y0,x1,y1)){const {x,y,object,t}=it,worldCell=it;let sx=(x+.5)*TILE-camera.x,sy=(y+.8)*TILE-camera.y;
  if(!object&&(t===T.WATER||t===T.LAVA)){
-  const z=it.z;const flowed=terrainDetailHD&&MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain);if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
+  const z=it.z;const flowed=terrainDetailHD&&(waterLayer||MWTerrainDetail.flow(ctx,t,z,x,y,Math.round(x*TILE-camera.x),Math.round(y*TILE-camera.y),TILE,lifeTime(),terrain));if(!flowed)MWLife.ground(ctx,x,y,sx-8,sy-13,lifeTime(),t===T.WATER?'water':'lava',z,ZONES[z]||ZONES['']);
  }
  if(object==='flower')drawWorldProp(object,x,y,sx,sy);
  else if(TREE_OBJECTS.has(object)){if(treeLayer&&it.tv>=0)layeredTrees.push({x,y,object,sx,sy});else drawable.push({y:sy,fn:()=>drawTreeObject(object,x,y,sx,sy)});}
@@ -2062,7 +2080,7 @@ function update(dt){
 const PERF_KEY='mw-perf-v1';let perfMode=(()=>{try{const m=localStorage.getItem(PERF_KEY);return m==='60'?'60':'30';}catch{return '30';}})(),lastMoveAt=0,lastHX=0,lastHY=0,lastDraw=0,drawCount=0;
 function targetFps(now){
  if(healerTravel)return perfMode==='30'?30:60;
- if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 12;
+ if(window.MonsterUI?.busy?.()||window.Phone?.isOpen?.()||window.MWHome?.isOpen?.())return 6; // hinter Menüs reicht ein ruhiges Bild
  if(hero.x!==lastHX||hero.y!==lastHY){lastHX=hero.x;lastHY=hero.y;lastMoveAt=now;}
  const moving=now-lastMoveAt<1500;
  return perfMode==='30'?(moving?30:20):(moving?60:30);

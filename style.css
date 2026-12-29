@@ -459,7 +459,7 @@ img{-webkit-user-drag:none}
 .battle-dialog .arena .enemy-sprite:not(.intro):not(.hit):not(.lunge):not(.captured):not(.breakout):not(.fainted-after):not(.fainted-final):not(.caught-final):not(.st-paralyze){animation:weedBreath 2.8s ease-in-out infinite}
 .battle-dialog .arena .player-sprite:not(.intro):not(.hit):not(.lunge):not(.fainted-after):not(.fainted-final):not(.st-paralyze){animation:weedBreathP 2.8s ease-in-out infinite}
 @keyframes weedBreath{50%{transform:translateY(-3px) scaleY(1.025)}}@keyframes weedBreathP{0%,100%{transform:scaleX(-1)}50%{transform:scale(-1,1.025) translateY(-3px)}}
-.battle-dialog .battle-stat{position:absolute;z-index:5;width:43%;max-width:220px;padding:9px 10px;background:linear-gradient(135deg,#102a2aee,#10251de8);border:1px solid #8aafa894;box-shadow:0 4px 12px #0005;backdrop-filter:blur(4px)}
+.battle-dialog .battle-stat{position:absolute;z-index:5;width:43%;max-width:220px;padding:9px 10px;background:linear-gradient(135deg,#102a2aee,#10251de8);border:1px solid #8aafa894;box-shadow:0 4px 12px #0005}
 .battle-dialog .battle-stat.enemy{left:3%;top:12%}.battle-dialog .battle-stat.player{right:3%;bottom:7%}
 .battle-dialog .battle-name{flex-wrap:wrap;gap:2px}.battle-dialog .battle-name strong{font-size:clamp(13px,3.8vw,16px)}.battle-dialog .battle-name span{font-size:11px}
 .battle-dialog .battle-hp{position:relative;height:9px}.battle-dialog .battle-hp i,.battle-dialog .battle-hp span{position:absolute;inset:0 auto 0 0;width:var(--hp-to);height:100%}.battle-dialog .battle-hp i{background:#e8c373;animation:weedHP .65s calc(var(--hp-delay) + .16s) both}.battle-dialog .battle-hp span{animation:weedHP .35s var(--hp-delay) both}
