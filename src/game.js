@@ -1353,7 +1353,7 @@ function villagesNear(){
  for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const s=MW.settlement(i,j);if(s&&Math.abs(s.x-hero.tx)<s.r+30&&Math.abs(s.y-hero.ty)<s.r+40)out.push(settlementVillage(s));}
  return out;
 }
-const okTile=(x,y)=>walk(x,y)&&!cell(x,y).object;
+const okTile=(x,y)=>walk(x,y)&&!cell(x,y).object&&!(cell(x,y+1).house?.y===y+1);
 function nearOk(x,y,rad=3){for(let r=0;r<=rad;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(okTile(x+dx,y+dy))return {x:x+dx,y:y+dy};}return null;}
 function villageSpot(v,kind,seed){
  v.spots=v.spots||{};const key=kind+seed;if(v.spots[key]!==undefined)return v.spots[key];let p=null;
@@ -1378,6 +1378,18 @@ function nextGoal(a){
  const base=villageSpot(v,kind,kind==='neighbor'?Math.floor(hash(s,6,464)*9):0)||villageSpot(v,'plaza',0);
  const idx=v.folk.indexOf(f),off=(idx%2?1:-1)*(1+(Math.floor(idx/2)%2)),spot=base&&okTile(base.x+off,base.y)?{x:base.x+off,y:base.y}:base;
  return {to:spot,act:kind==='market'?'shop':'chat',stay:14+hash(s,7,465)*24};
+}
+/* Wege für Dorfbewohner: meiden zusätzlich die Reihe direkt hinter (über) einem Haus,
+   weil das Dach dort über die Figuren ragt und es sonst so aussieht, als liefen sie durchs Haus. */
+function behindHouse(x,y){const h=cell(x,y+1).house;return !!h&&h.y===y+1&&!cell(x,y).house;}
+function folkPath(sx,sy,tx,ty){
+ const ok=(x,y)=>walk(x,y)&&!behindHouse(x,y);
+ if(!walk(sx,sy))return null;
+ let gx=tx,gy=ty;if(!ok(gx,gy)){const n=[[0,1],[1,0],[-1,0],[0,2],[1,1],[-1,1]].map(([dx,dy])=>[tx+dx,ty+dy]).find(([x,y])=>ok(x,y));if(!n)return null;[gx,gy]=n;}
+ const key=(x,y)=>x+','+y,prev=new Map([[key(sx,sy),null]]),q=[[sx,sy]];let found=false;
+ for(let i=0;i<q.length&&q.length<2500;i++){const [x,y]=q[i];if(x===gx&&y===gy){found=true;break;}
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(prev.has(k)||!ok(nx,ny))continue;prev.set(k,[x,y]);q.push([nx,ny]);}}
+ if(!found)return null;const out=[];for(let c=[gx,gy];c&&!(c[0]===sx&&c[1]===sy);c=prev.get(key(c[0],c[1])))out.push({x:c[0],y:c[1]});return out.reverse();
 }
 function agentFor(v,f){
  let a=agents.get(f.id);if(a)return a;
@@ -1406,7 +1418,7 @@ function updateAgents(){
   if(now<a.stay&&!(wantsHome(a.f)&&a.act!=='home'))continue;
   const g=nextGoal(a);a.goal=g;a.run=!!g.run;
   if(!g.to){a.stay=now+5000;continue;}
-  const p=MW.path(Math.round(a.x),Math.round(a.y),g.to.x,g.to.y,'walk',2500);
+  const p=folkPath(Math.round(a.x),Math.round(a.y),g.to.x,g.to.y)||MW.path(Math.round(a.x),Math.round(a.y),g.to.x,g.to.y,'walk',2500);
   if(p&&p.length)a.path=p;else if(g.act==='home'){a.inside=true;a.act='home';}else{a.act=g.act;a.stay=now+g.stay*1000;}
  }
  // Gespräche: zwei Plauderer stehen nah beieinander
