@@ -1476,7 +1476,7 @@ function drawAgent(a){
  if(!a.moving&&a.act==='work'){dy=Math.max(0,Math.sin(last*0.008+a.seed))*2;if(Math.sin(last*0.008+a.seed)>.95)for(let i=0;i<2;i++)rect(ctx,x+(dir==='left'?-8:8)+i*2,y-2-i,2,2,'#7a5a3a');}
  if(!a.moving&&a.act==='play')bob=Math.abs(Math.sin(last*0.014+a.seed))*3;
  if(!a.moving&&a.act==='fish'){const water=[[1,0,'right'],[-1,0,'left'],[0,1,'down'],[0,-1,'up']].find(([dx,dy2])=>cell(Math.round(a.x)+dx,Math.round(a.y)+dy2).t===T.WATER);if(water&&near>3)dir=water[2];
-  const wd=water||[0,1],hx=x+(dir==='left'?-4:dir==='right'?4:2),hy=y-14,tx=x+wd[0]*20,ty=y+wd[1]*16-2+Math.sin(last*0.004+a.seed)*1.5;
+  if(water){const wd=water,hx=x+(dir==='left'?-4:dir==='right'?4:2),hy=y-14,tx=x+wd[0]*20,ty=y+wd[1]*16-2+Math.sin(last*0.004+a.seed)*1.5;}
   ctx.strokeStyle='#5a4030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.stroke();ctx.strokeStyle='#e8eef0aa';ctx.beginPath();ctx.moveTo(hx+wd[0]*10,hy-6+wd[1]*4);ctx.lineTo(tx,ty);ctx.stroke();rect(ctx,tx-1,ty-1,3,3,'#e2533f');}
  if(a.dir==='up')drawFolkPet(a,x,y);
  const npc={...a.f,x:a.x,y:a.y},px=Math.round(x),py=Math.round(y-bob+dy);
