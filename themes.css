@@ -76,6 +76,7 @@
 .phone.t-dunkel .phone-screen button.set-link{color:#ccd2cf!important}
 .phone.t-dunkel .phone-screen button.set-link small{color:#8f928d}
 .phone.t-dunkel .phone-screen .medal-count{box-shadow:0 1px 3px #ebebeb55}
+.phone.t-dunkel #monsterContent.battle-dialog .arena:is(.boss,.phone.t-dunkel .legendary-arena,.phone.t-dunkel .mythical-arena){border-color:#7c5b1f;box-shadow:0 0 18px #ffac3d45}
 .phone.t-nacht .legend{color:#2b324d}
 .phone.t-nacht .legend .boss-key{color:#2a314b}
 .phone.t-nacht .legend .cave-key{color:#313956}
@@ -153,6 +154,7 @@
 .phone.t-nacht .phone-screen button.set-link{color:#c2c8dd!important}
 .phone.t-nacht .phone-screen button.set-link small{color:#717eaf}
 .phone.t-nacht .phone-screen .medal-count{box-shadow:0 1px 3px #e5e7f055}
+.phone.t-nacht #monsterContent.battle-dialog .arena:is(.boss,.phone.t-nacht .legendary-arena,.phone.t-nacht .mythical-arena){border-color:#384163;box-shadow:0 0 18px #ffac3d45}
 .phone.t-sakura .legend{color:#e5bbcd}
 .phone.t-sakura .legend .boss-key{color:#ffa4ca}
 .phone.t-sakura .legend .cave-key{color:#ff8fbe}
@@ -255,6 +257,7 @@
 .phone.t-sakura .phone-screen button.set-link{color:#29181e!important}
 .phone.t-sakura .phone-screen button.set-link small{color:#875164}
 .phone.t-sakura .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-sakura #monsterContent.battle-dialog .arena:is(.boss,.phone.t-sakura .legendary-arena,.phone.t-sakura .mythical-arena){border-color:#ff77b0;box-shadow:0 0 18px #ff328845}
 .phone.t-ozean .legend{color:#bbd6e5}
 .phone.t-ozean .legend .boss-key{color:#a4deff}
 .phone.t-ozean .legend .cave-key{color:#8fd7ff}
@@ -357,6 +360,7 @@
 .phone.t-ozean .phone-screen button.set-link{color:#182429!important}
 .phone.t-ozean .phone-screen button.set-link small{color:#517787}
 .phone.t-ozean .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-ozean #monsterContent.battle-dialog .arena:is(.boss,.phone.t-ozean .legendary-arena,.phone.t-ozean .mythical-arena){border-color:#77ceff;box-shadow:0 0 18px #32b5ff45}
 .phone.t-retro .legend{color:#6f941a}
 .phone.t-retro .legend .boss-key{color:#306230}
 .phone.t-retro .legend .cave-key{color:#306230}
@@ -459,6 +463,7 @@
 .phone.t-retro .phone-screen button.set-link{color:#0f380f!important}
 .phone.t-retro .phone-screen button.set-link small{color:#306230}
 .phone.t-retro .phone-screen .medal-count{box-shadow:0 1px 3px #0f380f55}
+.phone.t-retro #monsterContent.battle-dialog .arena:is(.boss,.phone.t-retro .legendary-arena,.phone.t-retro .mythical-arena){border-color:#6f941a;box-shadow:0 0 18px #30623045}
 .phone.t-lavendel .legend{color:#cdbbe5}
 .phone.t-lavendel .legend .boss-key{color:#cca4ff}
 .phone.t-lavendel .legend .cave-key{color:#c08fff}
@@ -561,6 +566,7 @@
 .phone.t-lavendel .phone-screen button.set-link{color:#201829!important}
 .phone.t-lavendel .phone-screen button.set-link small{color:#695187}
 .phone.t-lavendel .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-lavendel #monsterContent.battle-dialog .arena:is(.boss,.phone.t-lavendel .legendary-arena,.phone.t-lavendel .mythical-arena){border-color:#b377ff;box-shadow:0 0 18px #8c32ff45}
 .phone.t-sonne .legend{color:#e5d7bb}
 .phone.t-sonne .legend .boss-key{color:#ffe0a4}
 .phone.t-sonne .legend .cave-key{color:#ffd98f}
@@ -663,6 +669,7 @@
 .phone.t-sonne .phone-screen button.set-link{color:#292318!important}
 .phone.t-sonne .phone-screen button.set-link small{color:#877551}
 .phone.t-sonne .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-sonne #monsterContent.battle-dialog .arena:is(.boss,.phone.t-sonne .legendary-arena,.phone.t-sonne .mythical-arena){border-color:#ffd177;box-shadow:0 0 18px #ffb93245}
 .phone.t-minze .legend{color:#bbe5d6}
 .phone.t-minze .legend .boss-key{color:#a4ffde}
 .phone.t-minze .legend .cave-key{color:#8fffd7}
@@ -765,6 +772,7 @@
 .phone.t-minze .phone-screen button.set-link{color:#182923!important}
 .phone.t-minze .phone-screen button.set-link small{color:#518774}
 .phone.t-minze .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-minze #monsterContent.battle-dialog .arena:is(.boss,.phone.t-minze .legendary-arena,.phone.t-minze .mythical-arena){border-color:#77ffce;box-shadow:0 0 18px #32ffb545}
 .phone.t-gold .legend{color:#433e35}
 .phone.t-gold .legend .boss-key{color:#423d34}
 .phone.t-gold .legend .cave-key{color:#4c463b}
@@ -842,6 +850,7 @@
 .phone.t-gold .phone-screen button.set-link{color:#d5d1ca!important}
 .phone.t-gold .phone-screen button.set-link small{color:#9d9483}
 .phone.t-gold .phone-screen .medal-count{box-shadow:0 1px 3px #edebe855}
+.phone.t-gold #monsterContent.battle-dialog .arena:is(.boss,.phone.t-gold .legendary-arena,.phone.t-gold .mythical-arena){border-color:#575044;box-shadow:0 0 18px #ffc93d45}
 .phone.t-aurora .legend{color:#2a4e4e}
 .phone.t-aurora .legend .boss-key{color:#294c4c}
 .phone.t-aurora .legend .cave-key{color:#2f5858}
@@ -919,6 +928,7 @@
 .phone.t-aurora .phone-screen button.set-link{color:#c1dede!important}
 .phone.t-aurora .phone-screen button.set-link small{color:#6fb1b1}
 .phone.t-aurora .phone-screen .medal-count{box-shadow:0 1px 3px #e4f1f155}
+.phone.t-aurora #monsterContent.battle-dialog .arena:is(.boss,.phone.t-aurora .legendary-arena,.phone.t-aurora .mythical-arena){border-color:#366565;box-shadow:0 0 18px #3dffa245}
 .phone.t-cyber .legend{color:#432751}
 .phone.t-cyber .legend .boss-key{color:#42264f}
 .phone.t-cyber .legend .cave-key{color:#4c2c5b}
@@ -996,6 +1006,7 @@
 .phone.t-cyber .phone-screen button.set-link{color:#d5bfe0!important}
 .phone.t-cyber .phone-screen button.set-link small{color:#9e69b7}
 .phone.t-cyber .phone-screen .medal-count{box-shadow:0 1px 3px #ede3f255}
+.phone.t-cyber #monsterContent.battle-dialog .arena:is(.boss,.phone.t-cyber .legendary-arena,.phone.t-cyber .mythical-arena){border-color:#573269;box-shadow:0 0 18px #ff3dc945}
 .phone.t-smaragd .legend{color:#2a4e38}
 .phone.t-smaragd .legend .boss-key{color:#294c37}
 .phone.t-smaragd .legend .cave-key{color:#2f583f}
@@ -1073,6 +1084,7 @@
 .phone.t-smaragd .phone-screen button.set-link{color:#c1decc!important}
 .phone.t-smaragd .phone-screen button.set-link small{color:#6fb189}
 .phone.t-smaragd .phone-screen .medal-count{box-shadow:0 1px 3px #e4f1e955}
+.phone.t-smaragd #monsterContent.battle-dialog .arena:is(.boss,.phone.t-smaragd .legendary-arena,.phone.t-smaragd .mythical-arena){border-color:#366549;box-shadow:0 0 18px #3dff8b45}
 .phone.t-marmor .legend{color:#a3afbf}
 .phone.t-marmor .legend .boss-key{color:#a5b0c1}
 .phone.t-marmor .legend .cave-key{color:#99a5b8}
@@ -1175,6 +1187,7 @@
 .phone.t-marmor .phone-screen button.set-link{color:#1f2022!important}
 .phone.t-marmor .phone-screen button.set-link small{color:#666b72}
 .phone.t-marmor .phone-screen .medal-count{box-shadow:0 1px 3px #00000055}
+.phone.t-marmor #monsterContent.battle-dialog .arena:is(.boss,.phone.t-marmor .legendary-arena,.phone.t-marmor .mythical-arena){border-color:#8b99ae;box-shadow:0 0 18px #64769045}
 .phone.t-amethyst .legend{color:#402a4e}
 .phone.t-amethyst .legend .boss-key{color:#3f294c}
 .phone.t-amethyst .legend .cave-key{color:#482f58}
@@ -1252,6 +1265,7 @@
 .phone.t-amethyst .phone-screen button.set-link{color:#d3c1de!important}
 .phone.t-amethyst .phone-screen button.set-link small{color:#986fb1}
 .phone.t-amethyst .phone-screen .medal-count{box-shadow:0 1px 3px #ece4f155}
+.phone.t-amethyst #monsterContent.battle-dialog .arena:is(.boss,.phone.t-amethyst .legendary-arena,.phone.t-amethyst .mythical-arena){border-color:#533665;box-shadow:0 0 18px #cd3dff45}
 .phone.t-glut .legend{color:#473531}
 .phone.t-glut .legend .boss-key{color:#453430}
 .phone.t-glut .legend .cave-key{color:#503c37}
@@ -1329,6 +1343,7 @@
 .phone.t-glut .phone-screen button.set-link{color:#d8cac7!important}
 .phone.t-glut .phone-screen button.set-link small{color:#a4837c}
 .phone.t-glut .phone-screen .medal-count{box-shadow:0 1px 3px #eee8e755}
+.phone.t-glut #monsterContent.battle-dialog .arena:is(.boss,.phone.t-glut .legendary-arena,.phone.t-glut .mythical-arena){border-color:#5b4540;box-shadow:0 0 18px #ff833d45}
 .phone.t-graphit .legend{color:#3c3c3c}
 .phone.t-graphit .legend .boss-key{color:#3b3b3b}
 .phone.t-graphit .legend .cave-key{color:#434343}
@@ -1406,6 +1421,7 @@
 .phone.t-graphit .phone-screen button.set-link{color:#cfcfcf!important}
 .phone.t-graphit .phone-screen button.set-link small{color:#909090}
 .phone.t-graphit .phone-screen .medal-count{box-shadow:0 1px 3px #ebebeb55}
+.phone.t-graphit #monsterContent.battle-dialog .arena:is(.boss,.phone.t-graphit .legendary-arena,.phone.t-graphit .mythical-arena){border-color:#4e4e4e;box-shadow:0 0 18px #3daeff45}
 #monsterOverlay.t-dunkel .brand small{color:#b3b6b3}
 #monsterOverlay.t-dunkel .emblem{color:#bfc4bb;text-shadow:0 0 9px #a7b3a899}
 #monsterOverlay.t-dunkel button:active{background:#525753}
@@ -1659,6 +1675,17 @@
 #monsterOverlay.t-dunkel .attack-preview{border:1px solid #8d9a95}
 #monsterOverlay.t-dunkel .attack-preview>strong{color:#d7e0dc}
 #monsterOverlay.t-dunkel .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-dunkel #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#21262599,#020a12ec)}
+#monsterOverlay.t-dunkel #monsterOverlay #monsterContent.battle-dialog{border:1px solid #c5d1ce4a;background-image:radial-gradient(ellipse at top left,#a2b6ae12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-dunkel #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-dunkel #monsterContent.battle-dialog .dialog-heading h2{color:#f8f8f8}
+#monsterOverlay.t-dunkel #monsterContent.battle-dialog .battle-region{color:#cccfcf}
+#monsterOverlay.t-dunkel #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#ecefee}
+#monsterOverlay.t-dunkel #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f8f9f9;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e7edec33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-dunkel #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e6e7e7}
+#monsterOverlay.t-dunkel #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-dunkel #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e9ebeb}
+#monsterOverlay.t-dunkel #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-dunkel button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-nacht .brand small{color:#a4adc5}
 #monsterOverlay.t-nacht .emblem{color:#a3b3dc;text-shadow:0 0 9px #889dd299}
 #monsterOverlay.t-nacht button:active{background:#3d4a6c}
@@ -1912,6 +1939,17 @@
 #monsterOverlay.t-nacht .attack-preview{border:1px solid #637ec4}
 #monsterOverlay.t-nacht .attack-preview>strong{color:#ccd4eb}
 #monsterOverlay.t-nacht .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-nacht #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#141c3399,#020a12ec)}
+#monsterOverlay.t-nacht #monsterOverlay #monsterContent.battle-dialog{border:1px solid #b4c1e24a;background-image:radial-gradient(ellipse at top left,#879cd112,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-nacht #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-nacht #monsterContent.battle-dialog .dialog-heading h2{color:#f6f7fa}
+#monsterOverlay.t-nacht #monsterContent.battle-dialog .battle-region{color:#c1c8da}
+#monsterOverlay.t-nacht #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#e6eaf5}
+#monsterOverlay.t-nacht #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f6f7fb;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e1e6f333;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-nacht #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e0e4ed}
+#monsterOverlay.t-nacht #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-nacht #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e3e7f1}
+#monsterOverlay.t-nacht #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-nacht button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-sakura .brand small{color:#c7a2b2}
 #monsterOverlay.t-sakura .emblem{color:#dfa0ba;text-shadow:0 0 9px #d684a699}
 #monsterOverlay.t-sakura button:active{background:#6c3d51}
@@ -2165,6 +2203,17 @@
 #monsterOverlay.t-sakura .attack-preview{border:1px solid #c95e8b}
 #monsterOverlay.t-sakura .attack-preview>strong{color:#edcad9}
 #monsterOverlay.t-sakura .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-sakura #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#35122199,#020a12ec)}
+#monsterOverlay.t-sakura #monsterOverlay #monsterContent.battle-dialog{border:1px solid #e5b1c74a;background-image:radial-gradient(ellipse at top left,#d683a512,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-sakura #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-sakura #monsterContent.battle-dialog .dialog-heading h2{color:#faf6f8}
+#monsterOverlay.t-sakura #monsterContent.battle-dialog .battle-region{color:#dac1cb}
+#monsterOverlay.t-sakura #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#f6e5ec}
+#monsterOverlay.t-sakura #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#fcf5f8;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #f4e0e833;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-sakura #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#ede0e5}
+#monsterOverlay.t-sakura #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-sakura #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#f1e3e9}
+#monsterOverlay.t-sakura #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-sakura button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-ozean .brand small{color:#a2bec7}
 #monsterOverlay.t-ozean .emblem{color:#9dd2e2;text-shadow:0 0 9px #80c4da99}
 #monsterOverlay.t-ozean button:active{background:#3d616c}
@@ -2418,6 +2467,17 @@
 #monsterOverlay.t-ozean .attack-preview{border:1px solid #5cb0cb}
 #monsterOverlay.t-ozean .attack-preview>strong{color:#c8e6ef}
 #monsterOverlay.t-ozean .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-ozean #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#102e3799,#020a12ec)}
+#monsterOverlay.t-ozean #monsterOverlay #monsterContent.battle-dialog{border:1px solid #aedae84a;background-image:radial-gradient(ellipse at top left,#7ec4da12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-ozean #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-ozean #monsterContent.battle-dialog .dialog-heading h2{color:#f6f9fa}
+#monsterOverlay.t-ozean #monsterContent.battle-dialog .battle-region{color:#c1d4da}
+#monsterOverlay.t-ozean #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#e4f3f7}
+#monsterOverlay.t-ozean #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f5fafc;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #def0f633;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-ozean #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e0eaed}
+#monsterOverlay.t-ozean #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-ozean #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e3eef1}
+#monsterOverlay.t-ozean #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-ozean button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-retro .brand small{color:#306230}
 #monsterOverlay.t-retro .emblem{color:#6f941a;text-shadow:0 0 9px #30623099}
 #monsterOverlay.t-retro button:active{background:#306230}
@@ -2671,6 +2731,17 @@
 #monsterOverlay.t-retro .attack-preview{border:1px solid #306230}
 #monsterOverlay.t-retro .attack-preview>strong{color:#9bbc0f}
 #monsterOverlay.t-retro .attack-slot.selected{border-color:#6f941a!important;box-shadow:inset 3px 0 #6f941a}
+#monsterOverlay.t-retro #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#0f380f99,#0f380fec)}
+#monsterOverlay.t-retro #monsterOverlay #monsterContent.battle-dialog{border:1px solid #6f941a4a;background-image:radial-gradient(ellipse at top left,#6f941a12,transparent 58%),linear-gradient(165deg,#0f380f22,#0f380f99);box-shadow:0 16px 54px #0f380f99,inset 0 1px #c8da8a18}
+#monsterOverlay.t-retro #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0f380f}
+#monsterOverlay.t-retro #monsterContent.battle-dialog .dialog-heading h2{color:#c8da8a}
+#monsterOverlay.t-retro #monsterContent.battle-dialog .battle-region{color:#6f941a}
+#monsterOverlay.t-retro #monsterContent.battle-dialog .battle-sound{background:#c8da8a0b;border:1px solid #c8da8a36;color:#9bbc0f}
+#monsterOverlay.t-retro #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#c8da8a;background:linear-gradient(120deg,#0f380ff5,#0f380fee);border:1px solid #9bbc0f33;box-shadow:0 5px 13px #0f380f69}
+#monsterOverlay.t-retro #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#0f380f8c;color:#9bbc0f}
+#monsterOverlay.t-retro #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-retro #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #c8da8a26;background:#c8da8a0d;color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent.battle-dialog .switch-row option{background:#0f380f}
+#monsterOverlay.t-retro button.team-art-link:focus-visible{outline:2px solid #6f941a}
 #monsterOverlay.t-lavendel .brand small{color:#b2a2c7}
 #monsterOverlay.t-lavendel .emblem{color:#bca0df;text-shadow:0 0 9px #a884d699}
 #monsterOverlay.t-lavendel button:active{background:#523d6c}
@@ -2924,6 +2995,17 @@
 #monsterOverlay.t-lavendel .attack-preview{border:1px solid #8d5ec9}
 #monsterOverlay.t-lavendel .attack-preview>strong{color:#d9caed}
 #monsterOverlay.t-lavendel .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-lavendel #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#21123599,#020a12ec)}
+#monsterOverlay.t-lavendel #monsterOverlay #monsterContent.battle-dialog{border:1px solid #c8b1e54a;background-image:radial-gradient(ellipse at top left,#a783d612,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-lavendel #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-lavendel #monsterContent.battle-dialog .dialog-heading h2{color:#f8f6fa}
+#monsterOverlay.t-lavendel #monsterContent.battle-dialog .battle-region{color:#ccc1da}
+#monsterOverlay.t-lavendel #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#ece5f6}
+#monsterOverlay.t-lavendel #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f8f5fc;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e9e0f433;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-lavendel #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e6e0ed}
+#monsterOverlay.t-lavendel #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-lavendel #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e9e3f1}
+#monsterOverlay.t-lavendel #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-lavendel button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-sonne .brand small{color:#cbb99e}
 #monsterOverlay.t-sonne .emblem{color:#e2c69d;text-shadow:0 0 9px #dab68099}
 #monsterOverlay.t-sonne button:active{background:#6e5a3b}
@@ -3177,6 +3259,17 @@
 #monsterOverlay.t-sonne .attack-preview{border:1px solid #cb9f5c}
 #monsterOverlay.t-sonne .attack-preview>strong{color:#efdfc8}
 #monsterOverlay.t-sonne .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-sonne #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#37271099,#020a12ec)}
+#monsterOverlay.t-sonne #monsterOverlay #monsterContent.battle-dialog{border:1px solid #e8d1ae4a;background-image:radial-gradient(ellipse at top left,#dab57e12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-sonne #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-sonne #monsterContent.battle-dialog .dialog-heading h2{color:#faf8f6}
+#monsterOverlay.t-sonne #monsterContent.battle-dialog .battle-region{color:#dcd0bf}
+#monsterOverlay.t-sonne #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#f7efe4}
+#monsterOverlay.t-sonne #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#fcf9f5;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #f6ecde33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-sonne #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#eee8df}
+#monsterOverlay.t-sonne #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-sonne #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#f1ebe3}
+#monsterOverlay.t-sonne #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-sonne button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-minze .brand small{color:#a2c7bc}
 #monsterOverlay.t-minze .emblem{color:#a0dfcc;text-shadow:0 0 9px #84d6bd99}
 #monsterOverlay.t-minze button:active{background:#3d6c5e}
@@ -3430,6 +3523,17 @@
 #monsterOverlay.t-minze .attack-preview{border:1px solid #5ec9a9}
 #monsterOverlay.t-minze .attack-preview>strong{color:#caede3}
 #monsterOverlay.t-minze .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-minze #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#12352b99,#020a12ec)}
+#monsterOverlay.t-minze #monsterOverlay #monsterContent.battle-dialog{border:1px solid #b1e5d54a;background-image:radial-gradient(ellipse at top left,#83d6bd12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-minze #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-minze #monsterContent.battle-dialog .dialog-heading h2{color:#f6faf9}
+#monsterOverlay.t-minze #monsterContent.battle-dialog .battle-region{color:#c1dad3}
+#monsterOverlay.t-minze #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#e5f6f1}
+#monsterOverlay.t-minze #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f5fcfa;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e0f4ee33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-minze #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e0ede9}
+#monsterOverlay.t-minze #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-minze #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e3f1ed}
+#monsterOverlay.t-minze #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-minze button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-gold .brand small{color:#cfbd9a}
 #monsterOverlay.t-gold .emblem{color:#e6cc99;text-shadow:0 0 9px #ddbc7d99}
 #monsterOverlay.t-gold button:active{background:#725e37}
@@ -3683,6 +3787,17 @@
 #monsterOverlay.t-gold .attack-preview{border:1px solid #cba55c}
 #monsterOverlay.t-gold .attack-preview>strong{color:#f4e3c3}
 #monsterOverlay.t-gold .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-gold #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#372a1099,#020a12ec)}
+#monsterOverlay.t-gold #monsterOverlay #monsterContent.battle-dialog{border:1px solid #efd7a74a;background-image:radial-gradient(ellipse at top left,#e6bf7212,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-gold #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-gold #monsterContent.battle-dialog .dialog-heading h2{color:#faf9f6}
+#monsterOverlay.t-gold #monsterContent.battle-dialog .battle-region{color:#dfd3bc}
+#monsterOverlay.t-gold #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#faf1e1}
+#monsterOverlay.t-gold #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#fdfaf4;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #f9efdb33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-gold #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#efe9de}
+#monsterOverlay.t-gold #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-gold #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#f1ece3}
+#monsterOverlay.t-gold #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-gold button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-aurora .brand small{color:#9ecbc5}
 #monsterOverlay.t-aurora .emblem{color:#9de2da;text-shadow:0 0 9px #80dacf99}
 #monsterOverlay.t-aurora button:active{background:#3b6e68}
@@ -3936,6 +4051,17 @@
 #monsterOverlay.t-aurora .attack-preview{border:1px solid #5ccbbe}
 #monsterOverlay.t-aurora .attack-preview>strong{color:#c8efea}
 #monsterOverlay.t-aurora .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-aurora #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#10373299,#020a12ec)}
+#monsterOverlay.t-aurora #monsterOverlay #monsterContent.battle-dialog{border:1px solid #aee8e14a;background-image:radial-gradient(ellipse at top left,#7edacf12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-aurora #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-aurora #monsterContent.battle-dialog .dialog-heading h2{color:#f6fafa}
+#monsterOverlay.t-aurora #monsterContent.battle-dialog .battle-region{color:#bfdcd9}
+#monsterOverlay.t-aurora #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#e4f7f5}
+#monsterOverlay.t-aurora #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f5fcfb;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #def6f333;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-aurora #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#dfeeec}
+#monsterOverlay.t-aurora #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-aurora #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e3f1ef}
+#monsterOverlay.t-aurora #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-aurora button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-cyber .brand small{color:#d297cc}
 #monsterOverlay.t-cyber .emblem{color:#e699de;text-shadow:0 0 9px #dd7dd399}
 #monsterOverlay.t-cyber button:active{background:#763370}
@@ -4189,6 +4315,17 @@
 #monsterOverlay.t-cyber .attack-preview{border:1px solid #cb5cc0}
 #monsterOverlay.t-cyber .attack-preview>strong{color:#f6c1f1}
 #monsterOverlay.t-cyber .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-cyber #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#37103399,#020a12ec)}
+#monsterOverlay.t-cyber #monsterOverlay #monsterContent.battle-dialog{border:1px solid #f2a4ea4a;background-image:radial-gradient(ellipse at top left,#ea6ede12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-cyber #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-cyber #monsterContent.battle-dialog .dialog-heading h2{color:#fbf5fa}
+#monsterOverlay.t-cyber #monsterContent.battle-dialog .battle-region{color:#e1badd}
+#monsterOverlay.t-cyber #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#fbe0f8}
+#monsterOverlay.t-cyber #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#fdf4fc;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #fadaf733;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-cyber #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#f0ddee}
+#monsterOverlay.t-cyber #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-cyber #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#f2e2f1}
+#monsterOverlay.t-cyber #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-cyber button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-smaragd .brand small{color:#9ecbad}
 #monsterOverlay.t-smaragd .emblem{color:#99e6b3;text-shadow:0 0 9px #7ddd9e99}
 #monsterOverlay.t-smaragd button:active{background:#3b6e4c}
@@ -4442,6 +4579,17 @@
 #monsterOverlay.t-smaragd .attack-preview{border:1px solid #5ccb82}
 #monsterOverlay.t-smaragd .attack-preview>strong{color:#c6f1d5}
 #monsterOverlay.t-smaragd .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-smaragd #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#10371d99,#020a12ec)}
+#monsterOverlay.t-smaragd #monsterOverlay #monsterContent.battle-dialog{border:1px solid #aceac14a;background-image:radial-gradient(ellipse at top left,#7ade9c12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-smaragd #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-smaragd #monsterContent.battle-dialog .dialog-heading h2{color:#f6faf7}
+#monsterOverlay.t-smaragd #monsterContent.battle-dialog .battle-region{color:#bfdcc9}
+#monsterOverlay.t-smaragd #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#e3f8ea}
+#monsterOverlay.t-smaragd #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f5fcf7;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #ddf7e633;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-smaragd #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#dfeee4}
+#monsterOverlay.t-smaragd #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-smaragd #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e3f1e8}
+#monsterOverlay.t-smaragd #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-smaragd button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-marmor .brand small{color:#b1b4b8}
 #monsterOverlay.t-marmor .emblem{color:#bcbfc3;text-shadow:0 0 9px #a9acb199}
 #monsterOverlay.t-marmor button:active{background:#505459}
@@ -4695,6 +4843,17 @@
 #monsterOverlay.t-marmor .attack-preview{border:1px solid #8e9299}
 #monsterOverlay.t-marmor .attack-preview>strong{color:#dadbdd}
 #monsterOverlay.t-marmor .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-marmor #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#22232599,#020a12ec)}
+#monsterOverlay.t-marmor #monsterOverlay #monsterContent.battle-dialog{border:1px solid #c8cace4a;background-image:radial-gradient(ellipse at top left,#a8abb012,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-marmor #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-marmor #monsterContent.battle-dialog .dialog-heading h2{color:#f8f8f8}
+#monsterOverlay.t-marmor #monsterContent.battle-dialog .battle-region{color:#cbcdd0}
+#monsterOverlay.t-marmor #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#ededee}
+#monsterOverlay.t-marmor #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f8f8f9;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e9eaeb33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-marmor #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e5e6e8}
+#monsterOverlay.t-marmor #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-marmor #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e9eaeb}
+#monsterOverlay.t-marmor #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-marmor button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-amethyst .brand small{color:#ba9ecb}
 #monsterOverlay.t-amethyst .emblem{color:#c89de2;text-shadow:0 0 9px #b880da99}
 #monsterOverlay.t-amethyst button:active{background:#5b3b6e}
@@ -4948,6 +5107,17 @@
 #monsterOverlay.t-amethyst .attack-preview{border:1px solid #a15ccb}
 #monsterOverlay.t-amethyst .attack-preview>strong{color:#e0c8ef}
 #monsterOverlay.t-amethyst .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-amethyst #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#28103799,#020a12ec)}
+#monsterOverlay.t-amethyst #monsterOverlay #monsterContent.battle-dialog{border:1px solid #d2aee84a;background-image:radial-gradient(ellipse at top left,#b77eda12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-amethyst #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-amethyst #monsterContent.battle-dialog .dialog-heading h2{color:#f9f6fa}
+#monsterOverlay.t-amethyst #monsterContent.battle-dialog .battle-region{color:#d1bfdc}
+#monsterOverlay.t-amethyst #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#f0e4f7}
+#monsterOverlay.t-amethyst #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f9f5fc;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #eddef633;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-amethyst #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e8dfee}
+#monsterOverlay.t-amethyst #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-amethyst #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#ece3f1}
+#monsterOverlay.t-amethyst #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-amethyst button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-glut .brand small{color:#cfa79a}
 #monsterOverlay.t-glut .emblem{color:#e6ab99;text-shadow:0 0 9px #dd947d99}
 #monsterOverlay.t-glut button:active{background:#724537}
@@ -5201,6 +5371,17 @@
 #monsterOverlay.t-glut .attack-preview{border:1px solid #cb775c}
 #monsterOverlay.t-glut .attack-preview>strong{color:#f3d0c4}
 #monsterOverlay.t-glut .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-glut #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#37191099,#020a12ec)}
+#monsterOverlay.t-glut #monsterOverlay #monsterContent.battle-dialog{border:1px solid #edb9a94a;background-image:radial-gradient(ellipse at top left,#e2907612,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-glut #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-glut #monsterContent.battle-dialog .dialog-heading h2{color:#faf7f6}
+#monsterOverlay.t-glut #monsterContent.battle-dialog .battle-region{color:#dfc4bc}
+#monsterOverlay.t-glut #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#f9e8e2}
+#monsterOverlay.t-glut #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#fdf6f4;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #f8e3dc33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-glut #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#efe2de}
+#monsterOverlay.t-glut #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-glut #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#f1e6e3}
+#monsterOverlay.t-glut #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-glut button.team-art-link:focus-visible{outline:2px solid #ffe28a}
 #monsterOverlay.t-graphit .brand small{color:#b2b4b7}
 #monsterOverlay.t-graphit .emblem{color:#bebfc1;text-shadow:0 0 9px #abadaf99}
 #monsterOverlay.t-graphit button:active{background:#525457}
@@ -5454,3 +5635,14 @@
 #monsterOverlay.t-graphit .attack-preview{border:1px solid #909397}
 #monsterOverlay.t-graphit .attack-preview>strong{color:#dadbdd}
 #monsterOverlay.t-graphit .attack-slot.selected{border-color:#f6c477!important;box-shadow:inset 3px 0 #f6c477}
+#monsterOverlay.t-graphit #monsterOverlay:has(.battle-dialog){background:radial-gradient(ellipse at 50% 30%,#22232599,#020a12ec)}
+#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog{border:1px solid #c9cbcd4a;background-image:radial-gradient(ellipse at top left,#aaacae12,transparent 58%),linear-gradient(165deg,#10292c22,#09172099);box-shadow:0 16px 54px #00000099,inset 0 1px #ffffff18}
+#monsterOverlay.t-graphit #monsterOverlay:not([class*="t-"]) #monsterContent.battle-dialog{background-color:#0d222b}
+#monsterOverlay.t-graphit #monsterContent.battle-dialog .dialog-heading h2{color:#f8f8f8}
+#monsterOverlay.t-graphit #monsterContent.battle-dialog .battle-region{color:#cccdcf}
+#monsterOverlay.t-graphit #monsterContent.battle-dialog .battle-sound{background:#ffffff0b;border:1px solid #ffffff36;color:#ededee}
+#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .battle-stat{color:#f8f8f9;background:linear-gradient(120deg,#0b1927f5,#0c212bee);border:1px solid #e9eaeb33;box-shadow:0 5px 13px #00122069}
+#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .battle-log{background:#040f198c;color:#e6e6e7}
+#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e9eaeb}
+#monsterOverlay.t-graphit #monsterContent.battle-dialog .switch-row option{background:#102329}
+#monsterOverlay.t-graphit button.team-art-link:focus-visible{outline:2px solid #ffe28a}

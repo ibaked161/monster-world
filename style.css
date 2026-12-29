@@ -832,3 +832,7 @@ html.hud-themed :is(#goldCount,#stoneCount){color:var(--hud-text)}
  #monsterOverlay #monsterContent.battle-dialog .battle-stat{gap:2px;padding:5px 6px}
  #monsterContent.battle-dialog .arena{height:clamp(222px,37dvh,275px);min-height:222px}
 }
+/* Team: Bild antippen öffnet den Bestiarium-Eintrag */
+button.team-art-link{all:unset;cursor:pointer;display:block;border-radius:12px;-webkit-tap-highlight-color:transparent}
+button.team-art-link:active{transform:scale(.96)}
+button.team-art-link:focus-visible{outline:2px solid #ffe28a;outline-offset:2px}

@@ -31,6 +31,7 @@ const APPS=[
 const unread=()=>{const s=S(),ready=new Set(M.readyQuests(s).map(q=>q.id));return s.messages.filter(m=>!m.read||ready.has(m.id)).length;};
 function updateBadge(){const n=unread();toggle.innerHTML='📱 <span>Handy</span>'+(n?'<b class="phone-badge">'+n+'</b>':'');}
 function clock(){const d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+function openBeast(id){if(MonsterUI.busy())return;app='dex';detail=id;overlay.hidden=false;applyTheme();render();}
 function open(start='home'){if(MonsterUI.busy())return;app=start;detail=null;overlay.hidden=false;applyTheme();render();}
 function close(){fusionPick=null;editMode=false;openFolder=null;overlay.hidden=true;Game.updateLocation();}
 /* ---------- Einstellungen: Design + Cloud ---------- */
@@ -663,7 +664,7 @@ setTimeout(function dailyPop(){try{const s=S();if(!s.team.length||M.dailyStatus(
 setInterval(()=>{if(!overlay.hidden&&app==='radar'){const top=screenEl.scrollTop;render();screenEl.scrollTop=top;}},2500);
 applyTheme();
 $('mapShortcut')?.addEventListener('click',e=>{e.stopPropagation();if(window.MonsterUI?.busy?.())return;open('map');});
-window.Phone={cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
+window.Phone={openBeast,cosmeticPreview,openAdventure:p=>{adventureSite=p;adventureMsg='';labPos=0;open('adventure');},applyTheme,recentPhotos:()=>loadPhotos().recent.map(r=>({t:r.t,species:Array.isArray(r.species)?r.species:[],night:!!r.night,weather:r.weather||''})),addPhoto,open,close,isOpen:()=>!overlay.hidden,badge:updateBadge};
 updateBadge();
 })();
 
