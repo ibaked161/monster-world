@@ -808,6 +808,7 @@ function eventTick(){
    const opts=[[e.x+dx,e.y],[e.x,e.y+dy],[e.x+dx,e.y+dy],[e.x-dy,e.y+dx]].filter(([x,y])=>walk(x,y)&&!cell(x,y).settlement);if(opts.length){const [x,y]=opts[Math.floor(Math.random()*opts.length)];e.x=x;e.y=y;}}
   if(e.type==='treasure'&&now-e.lastStep>2600){e.lastStep=now;const w=MWLife.wind(last,e.x,e.y),nx=e.x+(w>0?1:-1);if(walk(nx,e.y))e.x=nx;}
  }
+ roadEventTick(now);
  if(indoor||camOn||MonsterUI.busy()||!MonsterUI.hasTeam()||MW.isCave(hero.tx,hero.ty)||cell(hero.tx,hero.ty).settlement||now<nextEventAt||worldEvents.some(e=>e.type!=='meteor'))return;
  nextEventAt=now+40000+Math.random()*50000;
  for(let i=0;i<24;i++){
@@ -1132,6 +1133,7 @@ function drawWorldEvent(e){
   if(!hd){rect(ctx,x-4,y-9,8,6,'#5b5f8a');rect(ctx,x-3,y-10,6,2,'#8fa0d8');rect(ctx,x-1,y-8,2,2,'#e8f2ff');}
   for(let i=0;i<5;i++){const t=last*.003+i*1.26;rect(ctx,x+Math.cos(t)*12,y-8+Math.sin(t)*7,1+(i%2),1+(i%2),i%2?'#bcd4ff':'#ffffff');}
   bubble(x,y-20,'✧','#9fc3ff');return;}
+ if(e.road){drawRoadEvent(e,x,y);return;}
  if(e.type==='treasure'){const b=Math.sin(last*0.005)*2;if(!MWWorldArt.draw(ctx,'treasure',x,y+b,15)){rect(ctx,x-4,y-1,8,2,'#00000033');rect(ctx,x-4,y-9+b,8,7,'#c98a3a');rect(ctx,x-4,y-10+b,8,2,'#e8b25a');rect(ctx,x-1,y-7+b,2,2,'#fff2a8');}
   for(let i=0;i<4;i++){const t=last*0.004+i*1.6;rect(ctx,x+Math.cos(t)*9,y-8+Math.sin(t)*6+b,1+(i%2),1+(i%2),'#fff7c0');}return;}
  const img=wildSprite(e.species);if(!img||!(img.getContext||(img.complete&&img.naturalWidth)))return;
@@ -1139,6 +1141,68 @@ function drawWorldEvent(e){
   bubble(x,y-20,'!','#ff9a9a');return;}
  const run=Math.abs(Math.sin(last*0.02))*2;rect(ctx,x-6,y-1,12,3,'#00000033');ctx.save();ctx.translate(Math.round(x),Math.round(y+2-run));ctx.scale(e.x>hero.tx?-1:1,1);ctx.drawImage(img,-11,-22,22,22);ctx.restore();
  ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText('💰',x+8,y-14-run);
+}
+/* Zufallsereignisse auf den Straßen zwischen Dörfern und Städten */
+const ROAD_TYPES=['wagon','camp','herd','lostmon','bandit','pilgrim'];
+let nextRoadAt=Date.now()+45000,lostEscort=null;
+const onRoad=(x,y)=>{const c=cell(x,y);return (c.t===T.PATH||c.t===T.BRIDGE)&&!c.settlement;};
+function nearestTown(x,y){let best=null,bd=1e9;const ci=Math.floor(x/MW.CELL),cj=Math.floor(y/MW.CELL);for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){const s=MW.settlement(i,j);if(!s)continue;const d=Math.abs(s.x-x)+Math.abs(s.y-y);if(d<bd){bd=d;best=s;}}return best;}
+function roadEventTick(now){
+ if(lostEscort&&cell(hero.tx,hero.ty).settlement&&!MonsterUI.busy()){const e=lostEscort;lostEscort=null;const st=MonsterUI.getState(),g=60+e.level*6;st.gold+=g;st.items.freundkeks=Math.min(MWMonsters.ITEM_MAX,(st.items.freundkeks||0)+2);MonsterUI.save();
+  say('🏠 '+MWMonsters.SPECIES[e.species].name+' ist zu Hause! Die Familie bedankt sich mit '+g+' Talern und 2× Freundkeks.');}
+ if(lostEscort&&now>lostEscort.until){lostEscort=null;say('Das verlaufene Weedmon hat allein nach Hause gefunden.');}
+ if(now<nextRoadAt||indoor||camOn||MonsterUI.busy()||!MonsterUI.hasTeam()||MW.isCave(hero.tx,hero.ty)||!onRoad(hero.tx,hero.ty)||worldEvents.some(e=>e.road))return;
+ nextRoadAt=now+70000+Math.random()*80000;if(Math.random()<.35)return;
+ // ein Stück voraus auf der Straße platzieren
+ for(let k=0;k<40;k++){const x=hero.tx+Math.round((Math.random()-.5)*16),y=hero.ty+Math.round((Math.random()-.5)*16),d=Math.abs(x-hero.tx)+Math.abs(y-hero.ty);
+  if(d<5||d>9||!onRoad(x,y)||cell(x,y).object||!walk(x,y))continue;
+  const type=ROAD_TYPES[Math.floor(Math.random()*ROAD_TYPES.length)];if(type==='lostmon'&&lostEscort)continue;
+  const w=MWMonsters.areaWild(MW,x,y,Math.random(),false),seed=Math.floor(Math.random()*1e6);
+  const e={id:eventSeq++,type,road:true,x,y,species:w.species,level:w.level,seed,until:now+4*60000,lastStep:now};
+  if(type==='herd')e.herd=[0,1,2].map(i=>MWMonsters.areaWild(MW,x+i,y,Math.random(),false).species);
+  worldEvents.push(e);
+  say({wagon:'🛞 Vorne auf dem Weg steckt ein Karren fest …',camp:'🔥 Am Wegesrand brennt ein Lagerfeuer.',herd:'🐾 Eine Weedmon-Herde zieht über den Weg!',lostmon:'❓ Da sitzt ein Weedmon mit Halsband allein auf dem Weg …',bandit:'⚠️ Jemand versperrt den Weg!',pilgrim:'🎒 Eine Wanderin rastet am Weg.'}[type]);
+  break;}
+}
+const ROAD_PAL={wagon:{shirt:'#8a6a3a',trim:'#e7d7a5',hair:'#6a4a2a',skin:'#e0b48f',pants:'#4f4a3a',hat:'#c9a45a'},camp:{shirt:'#5d8a8a',trim:'#e9e0b8',hair:'#c0643f',skin:'#efc6a0',pants:'#3f5f8a'},bandit:{shirt:'#2f2a36',trim:'#8a3a3a',hair:'#1f1a24',skin:'#c99673',pants:'#2a2a30'},pilgrim:{shirt:'#b5484a',trim:'#f0d0a0',hair:'#e8e4dc',skin:'#e2b893',pants:'#4a4136'}};
+function drawRoadEvent(e,x,y){
+ const ex=Math.round(x),ey=Math.round(y),mon=id=>{const img=wildSprite(id);return img&&(img.getContext||(img.complete&&img.naturalWidth))?img:null;};
+ const drawMon=(id,mx,my,size,flip)=>{const img=mon(id);if(!img)return;rect(ctx,mx-6,my-1,12,3,'#00000030');ctx.save();ctx.translate(Math.round(mx),Math.round(my));ctx.scale(flip?-1:1,1);drawWeedmonSprite(img,-size/2,-size,size);ctx.restore();};
+ if(e.type==='wagon'){rect(ctx,ex-14,ey-2,28,3,'#00000033');rect(ctx,ex-13,ey-15,24,9,'#8a5a32');rect(ctx,ex-13,ey-15,24,2,'#a8743f');rect(ctx,ex-10,ey-21,18,6,'#e8dcc0');rect(ctx,ex-10,ey-21,18,1,'#cbbd9a');
+  rect(ctx,ex+5,ey-7,6,6,'#3a2a1e');rect(ctx,ex+6,ey-6,4,4,'#6a4a30');rect(ctx,ex-12,ey-4,6,3,'#3a2a1e');rect(ctx,ex+11,ey-12,6,2,'#6a4a30');
+  drawNpcArt({pal:ROAD_PAL.wagon},ex-19,ey+1,'right',false);}
+ else if(e.type==='camp'){const f=Math.sin(last*.02)*1.5;rect(ctx,ex-8,ey-2,16,3,'#00000033');rect(ctx,ex-7,ey-4,14,3,'#5a3a22');rect(ctx,ex-5,ey-6,10,2,'#6a4a30');
+  ctx.fillStyle='#ff9a3a';ctx.beginPath();ctx.moveTo(ex-5,ey-5);ctx.quadraticCurveTo(ex-2,ey-15-f,ex,ey-19-f);ctx.quadraticCurveTo(ex+3,ey-12,ex+5,ey-5);ctx.fill();ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.moveTo(ex-2,ey-5);ctx.quadraticCurveTo(ex,ey-12-f,ex+1,ey-13-f);ctx.quadraticCurveTo(ex+2,ey-9,ex+3,ey-5);ctx.fill();
+  if(darkness()>.1){ctx.fillStyle='rgba(255,170,80,.18)';ctx.beginPath();ctx.arc(ex,ey-8,26,0,Math.PI*2);ctx.fill();}
+  drawNpcArt({pal:ROAD_PAL.camp},ex+16,ey+1,'left',false);if(e.species)drawMon(e.species,ex-17,ey+2,20,false);}
+ else if(e.type==='herd'){(e.herd||[e.species]).forEach((id,i)=>{const t=last*.004+i*1.7;drawMon(id,ex+(i-1)*16+Math.sin(t)*2,ey+2+(i%2)*5-Math.abs(Math.sin(t*2))*2,22,i%2===0);});}
+ else if(e.type==='lostmon'){const b=Math.abs(Math.sin(last*.005))*1.5;drawMon(e.species,ex,ey+2-b,24,false);rect(ctx,ex-4,ey-9-b,8,2,'#d9574f');rect(ctx,ex-1,ey-8-b,2,2,'#ffd84a');bubble(ex,ey-30,'?','#ffd27a');return;}
+ else if(e.type==='bandit'){drawNpcArt({pal:ROAD_PAL.bandit},ex-7,ey+1,'down',false);drawMon(e.species,ex+12,ey+2,24,true);}
+ else if(e.type==='pilgrim'){drawNpcArt({pal:ROAD_PAL.pilgrim},ex,ey+1,'down',false);rect(ctx,ex+7,ey-12,2,13,'#6a4a30');}
+ bubble(ex,ey-34,e.type==='bandit'?'!':'…',e.type==='bandit'?'#ff8a7a':'#fff2c0');
+}
+function runRoadEvent(e){
+ const st=MonsterUI.getState(),lvl=levelHere(e.x,e.y),gone=()=>{worldEvents=worldEvents.filter(x=>x!==e);},sp=MWMonsters.SPECIES[e.species]?.name||'Weedmon';face(e.x,e.y);
+ const give=(it,n)=>{st.items[it]=Math.min(MWMonsters.ITEM_MAX,(st.items[it]||0)+n);return n+'× '+MWMonsters.ITEMS[it].name;};
+ const ev=(who,title,text,opts)=>MonsterUI.roadEvent(who,title,text,opts);
+ if(e.type==='wagon')ev({pal:ROAD_PAL.wagon,name:'Fuhrmann'},'Liegengebliebener Karren','Ein Rad ist im Schlamm stecken geblieben. Der Fuhrmann schwitzt: „Kannst du mit anpacken? Ich lass mich nicht lumpen!“',[
+  {label:'💪 Mit anpacken',primary:true,run:()=>{gone();const g=25+lvl*4;st.gold+=g;const it=give(['superpotion','hyperpotion','superstone','revive'][Math.floor(Math.random()*4)],1);MonsterUI.save();return 'Mit einem Ruck ist das Rad frei! Der Fuhrmann gibt dir '+g+' Taler und '+it+'.';}},
+  {label:'Weitergehen',run:()=>null}]);
+ else if(e.type==='camp')ev({pal:ROAD_PAL.camp,name:'Reisende'},'Lagerfeuer','„Setz dich ruhig dazu! Das Feuer wärmt, und deine Weedmons können sich ausruhen.“',[
+  {label:'🔥 Ausruhen',primary:true,run:()=>{gone();MWMonsters.heal(st);MonsterUI.save();return 'Ihr wärmt euch am Feuer und hört Geschichten aus fernen Städten. Dein ganzes Team ist wieder fit!';}},
+  {label:'Weitergehen',run:()=>null}]);
+ else if(e.type==='herd')ev({mon:e.species,name:sp},'Weedmon-Herde','Eine kleine Herde '+sp+' zieht gemächlich über den Weg. Eines bleibt neugierig stehen …',[
+  {label:'🐾 Anpirschen',primary:true,run:()=>{gone();MonsterUI.startEncounter({key:'herd'+e.id,species:e.herd?.[Math.floor(Math.random()*e.herd.length)]||e.species,level:e.level+3,x:e.x,y:e.y,biome:cell(e.x,e.y).biome||null,shiny:Math.random()<.04},region(e.x,e.y));return false;}},
+  {label:'Vorbeiziehen lassen',run:()=>{gone();return null;}}]);
+ else if(e.type==='lostmon'){const t=nearestTown(e.x,e.y);ev({mon:e.species,name:sp},'Verlaufenes Weedmon','Ein '+sp+' mit rotem Halsband sitzt allein auf dem Weg. Auf der Marke steht: „Ich wohne in '+(t?t.label:'der nächsten Stadt')+'.“',[
+  {label:'🏠 Nach Hause bringen',primary:true,run:()=>{gone();lostEscort={species:e.species,level:lvl,until:Date.now()+15*60000};if(t){st.waypoint={x:t.x,y:t.y,label:'🏠 '+t.label};}MonsterUI.save();return sp+' trottet hinter dir her. Bring es nach '+(t?t.label:'in die nächste Stadt')+' – ein Wegpunkt ist gesetzt.';}},
+  {label:'Liegen lassen',run:()=>null}]);}
+ else if(e.type==='bandit'){const toll=40+lvl*5;ev({pal:ROAD_PAL.bandit,name:'Wegelagerer'},'Wegezoll','„Halt! Wer hier lang will, zahlt '+toll+' Taler. Oder willst du dich mit meinem '+sp+' anlegen?“',[
+  {label:'⚔️ Kämpfen',primary:true,run:()=>{gone();MonsterUI.startEncounter({key:'band'+e.id,species:e.species,level:e.level+4,x:e.x,y:e.y,biome:cell(e.x,e.y).biome||null,thief:true},region(e.x,e.y));return false;}},
+  {label:'🪙 '+toll+' Taler zahlen',run:()=>{gone();if(st.gold<toll)return '„Pah, so wenig? Hau ab!“ Der Wegelagerer lässt dich ziehen.';st.gold-=toll;MonsterUI.save();return 'Du zahlst '+toll+' Taler. Grummelnd tritt er zur Seite.';}}]);}
+ else if(e.type==='pilgrim')ev({pal:ROAD_PAL.pilgrim,name:'Wanderin'},'Rast am Weg','„Ich bin schon seit Wochen unterwegs. Magst du ein Stück Proviant? Ich hab mehr, als ich tragen kann.“',[
+  {label:'🙏 Gern',primary:true,run:()=>{gone();const r=Math.random(),txt=r<.4?give('freundkeks',2):r<.75?(st.stones=Math.min(MWMonsters.ITEM_MAX,st.stones+4),'4 Fangsteine'):give('superpotion',2);MonsterUI.save();return 'Die Wanderin schenkt dir '+txt+'. „Gute Reise!“';}},
+  {label:'Danke, nein',run:()=>null}]);
 }
 function eventAt(px,py){
  for(const e of worldEvents){const x=(e.x+.5)*TILE-camera.x,y=(e.y+.8)*TILE-camera.y-8;if(Math.hypot(px-x,py-y)<15)return e;}
@@ -1150,6 +1214,7 @@ function runEvent(e){
   MonsterUI.startEncounter({key:e.r.key,species:w.species,level:w.level,x:e.x,y:e.y,biome:cell(e.x,e.y).biome||null,rustle:true},region(e.x,e.y));return;}
  if(!worldEvents.includes(e))return;
  if(Math.abs(e.x-hero.tx)+Math.abs(e.y-hero.ty)>2){const spot=adjacentTo(e.x,e.y);if(spot)move(spot.x,spot.y,{type:'event',ev:e});return;}
+ if(e.road){runRoadEvent(e);return;}
  if(e.type==='treasure'){worldEvents=worldEvents.filter(x=>x!==e);const st=MonsterUI.getState(),r=Math.random();
   if(r<.45){const g=20+levelHere(e.x,e.y)*4;st.gold+=g;say('✨ Ein verwehter Beutel mit '+g+' Talern!');}
   else if(r<.7){st.stones=Math.min(MWMonsters.ITEM_MAX,st.stones+3);say('✨ Du findest 3 Fangsteine!');}
@@ -2109,7 +2174,7 @@ function forecast(){
   for(let i=0;i<4;i++){const t=(slot+i)*240000,w=weatherAt(x,y,i?t:now);if(w==='Gewitter'||w==='Schnee'||w==='Regen'){out.near.push({dir:compass(dx,dy),w,inMin:i?Math.round((t-now)/60000):0,d:160});break;}}}
  return out;
 }
-window.Game={enterShadowCity:()=>enterShadowCity(),inShadowCity:()=>indoor?.room.kind==='shadowcity',expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,photoMode:()=>photoMode,setPhotoMode,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
+window.Game={debugRoadEvent:t=>{const x=hero.tx+2,y=hero.ty;const w=MWMonsters.areaWild(MW,x,y,.5,false);const e={id:eventSeq++,type:t,road:true,x,y,species:w.species,level:w.level,seed:1,until:Date.now()+240000,lastStep:Date.now()};if(t==='herd')e.herd=[w.species,w.species,w.species];worldEvents.push(e);return e;},debugRunRoad:()=>{const e=worldEvents.find(x=>x.road);if(e)runRoadEvent(e);},enterShadowCity:()=>enterShadowCity(),inShadowCity:()=>indoor?.room.kind==='shadowcity',expeditionSurvey,enterShip:()=>enterExpedition('ship'),refreshShip:()=>{if(indoor?.room.expKind==='ship'){const r=L.room('ship',{epoch:L.tick()},MonsterUI.getState());if(!MWInteriors.walk(r,indoor.x,indoor.y)){indoor.x=r.spawn.x;indoor.y=r.spawn.y;indoor.px=(r.spawn.x+.5)*TILE;indoor.py=(r.spawn.y+.8)*TILE;}indoor.room=r;indoor.route=[];indoor.next=null;indoor.action=null;save();say('Luftschiff erweitert!');}},legendHint,expeditionSites,shipIsland,expeditionHere:()=>indoor?.room.kind==='expedition'?indoor.room.expKind:null,shipTravel,frontierSignals,localVillage,growVillage,photoMode:()=>photoMode,setPhotoMode,treeSway:()=>treeSway,setTreeSway,debugFrames:()=>drawCount,perfMode:()=>perfMode,setPerfMode:m=>{perfMode=m==='30'?'30':'60';try{localStorage.setItem(PERF_KEY,perfMode);}catch{}},debugObst:(x,y)=>obstacleTap(x,y),debugHomeTap:(x,y)=>homePlotTap(x,y),enterHome:goToOwnHome,inOwnHome:()=>indoor?.room.kind==='ownhome',refreshHome:()=>{homeSig='';refreshOwnHome();},sprite:(id,shiny)=>(shiny&&shinySprite(id))||wildSprite(id),radarScan,forecast,debugTeleport:(x,y)=>teleport(x,y),debugMeteor:()=>{nextMeteorAt=0;const r=Math.random;let i=0;Math.random=()=>i++===0?0.1:r();meteorTick(Date.now());Math.random=r;return worldEvents.filter(e=>e.type==='meteor').map(e=>({x:e.x,y:e.y}));},debugAgents:()=>[...agents.values()].map(a=>({n:a.f.name,x:+a.x.toFixed(1),y:+a.y.toFixed(1),act:a.act,inside:a.inside,moving:a.moving,talk:!!a.talk})),refreshTerrain:invalidateTerrain,canBait:()=>!indoor&&!MW.isCave(hero.tx,hero.ty),debugEvents:()=>worldEvents.map(e=>({type:e.type,x:e.x,y:e.y,species:e.species})),debugTravelers:(x0,y0,x1,y1)=>travelersIn(x0,y0,x1,y1).map(a=>({kind:a.kind,x:a.x,y:a.y})),autoTravel:()=>startAuto(),camera:setCamera,renderMap:renderMapTo,mapPick,shinySprite,isNight,gameHour,hero:()=>({x:hero.tx,y:hero.ty,cave:MW.isCave(hero.tx,hero.ty)}),region:()=>indoor?indoor.room.label:region(hero.tx,hero.ty),updateLocation};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{if(healerTravel)finishHealerTravel();save();});
 MonsterUI.init({
  onStarter:name=>say(name+' begleitet dich! Sprich mit Ruben (!).'),
