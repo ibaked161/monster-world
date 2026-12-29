@@ -340,6 +340,237 @@ function mount(arena,options={}){
   }
   ctx.restore();
  }
+ // Fruit signatures use the existing impact clock and target-local coordinates.
+ function signature(f){
+  const {sin,cos,PI}=Math, k=ease(f), rise=sin(PI*f), r=15+48*k;
+  const aim=Math.atan2(dst.y-src.y,dst.x-src.x);
+  const frost='#a3faff', ember='#ff682a', gold='#ffdc63', venom='#cd74ff';
+  function stroke(points,color,w){
+   ctx.beginPath();for(const [i,[x,y]] of points.entries())i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+  }
+  function trail(points,w,col=bright,core=light){
+   stroke(points,col,w);stroke(points,core,w*.32);
+  }
+  function wheel(n,phase,draw){
+   for(let j=0;j<n;j++)at(0,0,phase+j*TAU/n,1,()=>draw(j));
+  }
+  function spiral(n,spin,col,width){
+   wheel(n,spin*f,()=>{
+    const p=[];
+    for(let i=0;i<=24;i++){
+     const a=i*.16,d=6+r*i/24;
+     p.push([d*cos(a),d*sin(a)]);
+    }
+    trail(p,width,col);
+   });
+  }
+  function lance(x,y,a,len,w,col=bright){
+   at(x,y,a,1,()=>{
+    poly(ctx,[[-len,-w*.22],[-w,-w],[6,0],[-w,w],[-len,w*.22]],col);
+    poly(ctx,[[-len,0],[-w,-w*.58],[6,0],[-w,1]],light);
+   });
+  }
+  function rings(n,col,flat=1){
+   for(let j=0;j<n;j++){
+    const v=f*1.35-j*.17;
+    if(v>0&&v<1)oval(0,0,85*v,85*v*flat,col,1+5*(1-v));
+   }
+  }
+  function spray(n,draw){
+   for(let j=0;j<n;j++){
+    const u=j/(n-1)*2-1;
+    at(u*r,25-(85-35*u*u)*rise+15*f,u*.7+f*4,.7+rise*.45,()=>draw(j));
+   }
+  }
+  function net(n,col,electric){
+   const radius=68-41*k;
+   wheel(n,f, j=>{
+    if(electric)bolt(0,0,radius,0,j+Math.floor(f*10),1);
+    else stroke([[0,0],[radius,0]],light,1.5);
+    star(radius,0,5,col);
+   });
+   for(let j=1;j<=3;j++){
+    const p=[],d=radius*j/3;
+    for(let i=0;i<=n;i++)p.push([cos(f+TAU*i/n)*d,sin(f+TAU*i/n)*d]);
+    trail(p,3,col);
+   }
+  }
+  function vine(x,y,dx,dy,col,thorns){
+   const p=[];
+   for(let j=0;j<=16;j++){
+    const u=j/16*k,X=x+dx*u+sin(u*8+x)*9,Y=y+dy*u;
+    p.push([X,Y]);
+    if(j%4===2&&thorns)lance(X+(j%8===2?12:-12),Y-8,j%8===2?-.6:PI+.6,16,4,mid);
+   }
+   stroke(p,dark,10);stroke(p,col,6);stroke(p,mid,1.5);
+  }
+  function fist(angle,stone){
+   at((stone?1:-1)*36*(1-k),0,angle,.55+rise*.75,()=>{
+    const shell=stone?'#5c4850':'#323d65';
+    poly(ctx,[[-40,-14],[-9,-18],[9,-11],[13,13],[-38,16]],shell);
+    for(let i=-1;i<=1;i++)stroke([[-38,i*10],[-15,i*8]],stone?ember:gold,2);
+    oval(-9,0,14,17,bright);
+    for(let j=-1.5;j<=1.5;j++)at(9-2*j*j,j*11,0,.79,()=>shard(stone));
+    at(-5,15,-.5,.9,()=>shard(stone));
+   });
+  }
+  function snow(size){
+   wheel(6,f,()=>{
+    trail([[0,0],[size,0]],4,frost);
+    stroke([[size*.8,-size*.18],[size*.62,0],[size*.8,size*.18]],light,2);
+   });
+  }
+  function meteor(x,y,a,s,col){
+   at(x,y,a,s,()=>{
+    lance(0,0,0,66,13,col);oval(0,0,15,15,col);oval(0,0,12,12,light);
+    shard(true);
+   });
+  }
+  ctx.save();
+  ctx.globalAlpha=clamp(f*9)*clamp((1-f)*3);
+  switch(fx.move){
+   case 'Glutfächer':
+    for(let j=-3;j<=3;j++)at(0,0,aim+j*.38,1,()=>lance(r,0,0,r,7,ember));
+    break;
+   case 'Sonnenlanze':
+    wheel(12,f,()=>lance(r,0,0,16,4,gold));
+    at(0,0,aim,1,()=>lance(90*k,0,0,155,12,gold));break;
+   case 'Aschenpeitsche':{
+    const p=[];
+    for(let i=-16;i<=16;i++)p.push([i*4,24*sin(i*.27-f*9)+i*.8]);
+    trail(p,9,'#7c3e45',ember);star(0,24*sin(-f*9),11,gold);break;
+   }
+   case 'Lavapuls':rings(3,ember);glow(0,0,48*rise,gold,.9);break;
+   case 'Sengspirale':spiral(3,6,ember,8);break;
+   case 'Vulkankrone':
+    oval(0,28,52,10,ember,6);
+    for(let i=-3;i<=3;i++){
+     const x=i*17*k,y=28-(109-6*i*i)*rise;
+     trail([[i*6,28],[x*.7,y-9],[x,y]],10,ember,gold);
+     at(x,y,i+f*6,.68,()=>shard(true));
+    }break;
+   case 'Strömungsklinge':
+    at(0,0,aim+f*2,1,()=>{crescent(r,17,bright);crescent(r,6,light)});break;
+   case 'Tiefenbrecher':
+    rings(2,mid,.35);spray(9,()=>oval(0,0,5,10,mid,3));break;
+   case 'Nebelnetz':glow(0,0,74,light,.7);net(8,mid,false);break;
+   case 'Brandungshieb':
+    for(let i=0;i<4;i++)at(0,30-64*k+i*10,-1.3+i*.16,1,()=>crescent(58,10,cols[i%3]));break;
+   case 'Polarsog':
+    for(let i=0;i<7;i++){
+     const a=i+f*11,d=54-i*6;
+     oval(0,i*10-32,d,d*.33,i%2?frost:bright,4,a,a+5);
+     star(d*cos(a),i*10-32+d*.33*sin(a),5,light);
+    }break;
+   case 'Flutkatapult':
+    for(let i=-2;i<=2;i++)lance(i*13,38-110*rise+i*i*8,-PI/2,59,9);
+    oval(0,36-105*rise,17,15,mid);break;
+   case 'Dornenfächer':
+    for(let i=-3;i<=3;i++)vine(0,30,i*20,-78+4*i*i,bright,true);break;
+   case 'Blütenorkan':
+    wheel(12,6*f,j=>at(r*(j%2?.65:1),0,.8,1,()=>{
+     oval(0,0,7,14,pink);oval(0,-4,4,9,'#ffe2ef');
+    }));break;
+   case 'Nesselgriff':
+    for(const d of [-1,1])vine(d*56,30,-d*62,-67,bright,true);break;
+   case 'Wurzelhammer':
+    at(-45,20,-1.6+k*1.25,1,()=>{
+     trail([[0,0],[54,0]],10,'#653421','#d18b44');
+     at(54,0,.2,1,()=>{
+      poly(ctx,[[-14,-24],[14,-24],[18,21],[-18,21]],'#753f2b');
+      stroke([[-8,-19],[-6,17],[6,9],[7,-14]],'#d18b44',4);
+      oval(0,21,18,6,'#efbc69');at(9,-20,-.5,1,leaf);
+     });
+    });break;
+   case 'Sporenmond':
+    at(0,-42*k,.35,1,()=>crescent(35,29,gold));
+    for(let j=0;j<20;j++)oval(50*sin(j*12),35-85*((j*.31+f)%1),3,3,j%2?gold:light);break;
+   case 'Urwaldzorn':
+    for(let i=-2;i<=2;i++){vine(i*23,42,-i*9,-106+7*i*i,'#986437',false);at(i*14,42-(106-7*i*i)*k,i,1.2,leaf)}break;
+   case 'Chitinsalve':wheel(9,f,j=>at(r,0,j,.8,()=>shard(true)));break;
+   case 'Seidenklinge':
+    for(let i=-2;i<=2;i++)trail([[-65,42+i*5],[0,i*3],[66,-46+i*5]],3,mid);break;
+   case 'Taumelstaub':
+    for(let i=0;i<32;i++)star(r*cos(i*4+f*6),r*.5*sin(i*7+f*6)-30*f,3+i%4,i%2?venom:gold);break;
+   case 'Panzersäge':
+    wheel(14,9*f,()=>lance(46,0,.8,19,8));
+    oval(0,0,36,36,dark,9);oval(0,0,32,32,mid,4);break;
+   case 'Giftspirale':
+    spiral(2,-6,venom,7);wheel(6,-6*f,()=>oval(r,0,7,7,venom,3));break;
+   case 'Hornissenheer':
+    wheel(8,f*5,()=>at(70-rise*31,0,2.4,1,()=>{
+     oval(0,0,12,5,'#402939');oval(2,0,5,5,gold);
+     for(const d of [-1,1])oval(-2,d*(6+3*sin(f*48)),4,7,light);
+     lance(16,0,0,9,3,gold);
+    }));break;
+   case 'Quarzhieb':
+    for(let i=-3;i<=3;i++)at(i*14,-i*10,-.7,.5+rise,()=>shard(false));break;
+   case 'Obsidianbrecher':
+    wheel(7,f,()=>lance(r,0,0,36,13,'#392454'));rings(1,dark,.5);break;
+   case 'Bernsteinfalle':
+    wheel(6,0,()=>at(63-39*k,0,PI,1,()=>{oval(0,0,15,12,'#dc771a');oval(-3,-3,8,6,gold)}));break;
+   case 'Basaltfaust':fist(aim,true);rings(1,mid,.4);break;
+   case 'Magmasplitter':spray(7,()=>{oval(0,0,13,12,ember);shard(true)});break;
+   case 'Kontinentalbruch':
+    wheel(7,.1,j=>trail([[0,0],[r*.4,9],[r*.61,-5],[r*1.35,j%2?6:-9]],10,'#392738',ember));break;
+   case 'Windspalter':
+    for(const d of [-1,1])at(d*r*.7,0,d===1?0:PI,1,()=>crescent(42,8,light));break;
+   case 'Himmelslanze':
+    lance(0,54*k,PI/2,147,12);rings(2,light,.25);break;
+   case 'Gewitterböe':
+    spiral(2,5,bright,5);bolt(-38,-73,14,24,Math.floor(f*9),2.5);break;
+   case 'Orkansichel':wheel(3,-7*f,()=>crescent(r,12,mid));break;
+   case 'Frostaufwind':
+    for(let i=0;i<5;i++)at(39*sin(i+f*6),38-95*((i/5+f)%1),i,1,()=>snow(12));break;
+   case 'Himmelsriss':
+    trail([[-28,-79],[4,-34],[-12,0],[19,27],[9,74]],5+rise*21,'#453375',frost);break;
+   case 'Funkenlanze':
+    at(0,0,aim,1,()=>{bolt(-80,0,82,0,Math.floor(f*10),3);lance(82,0,0,41,9,gold)});break;
+   case 'Gewitterkrone':
+    for(let i=-2;i<=2;i++)bolt(i*26,-76+9*Math.abs(i),i*17,-16,i+Math.floor(f*12),1.6);
+    oval(0,-14,40,9,gold,5);break;
+   case 'Impulsnetz':net(6,gold,true);break;
+   case 'Voltpranke':
+    for(let i=-1;i<=1;i++)bolt(-40+i*18,-42,33+i*18,41,i+Math.floor(f*7),2.6);break;
+   case 'Plasmabrand':
+    glow(0,0,63,venom,.9);wheel(3,f*4,()=>oval(0,0,55,17,mid,4));star(0,0,24,light);break;
+   case 'Donnernova':
+    wheel(9,f,j=>bolt(0,0,r*1.35,0,j+Math.floor(f*12),2));rings(2,gold);break;
+   case 'Reifklinge':
+    at(0,0,aim+1.6*k,1,()=>{crescent(60,14,frost);lance(0,-60,-PI/2,110,7)});break;
+   case 'Gletschersalve':wheel(8,-f,()=>at(r,0,0,1.15,shard));break;
+   case 'Raureifkuss':
+    heart(0,-28*k,19*rise);wheel(6,-f,()=>at(r*.72,0,0,1,()=>snow(9)));break;
+   case 'Eisspeerregen':
+    for(let i=-3;i<=3;i++){
+     const v=(f*1.6+(i+3)*.37)%1;
+     lance(i*16+12-v*26,-78+126*v,1.78,49,7);
+    }break;
+   case 'Winterbann':snow(62-25*k);oval(0,0,65-25*k,65-25*k,frost,3);break;
+   case 'Lawinenkrone':
+    for(let i=-3;i<=3;i++){
+     const y=40-100*(1-clamp(f*2-Math.abs(i)*.16))**2;
+     oval(i*15,y,15,13,mid);oval(i*15,y-4,14,9,light);
+     lance(i*15,y-44+3*i*i,-PI/2,42,10);
+    }break;
+   case 'Kometenfaust':
+    at(0,0,aim,1,()=>{for(let i=-1;i<=1;i++)lance(-20,i*12,0,55,6,gold);fist(0,false)});break;
+   case 'Kometenschleuder':{
+    const v=clamp(f*2.1);
+    if(v<1)meteor(56*(1-v),-83*(1-v),2.17,1.55,ember);
+    else at(0,15,0,1,()=>{
+     const d=ease(clamp((f-1/2.1)*1.91));
+     glow(0,0,54,ember,1-d);star(0,0,29*(1-d),gold);
+     oval(0,0,84*d,30*d,gold,6*(1-d)+1);
+     wheel(8,0,()=>at(d*64,0,f*8,.82,()=>shard(true)));
+    });
+    break;
+   }
+   default:ctx.restore();return false;
+  }
+  ctx.restore();return true;
+ }
  function echoes(f){
   if(!heavy||f<.16||f>.94)return;
   const v=(f-.16)/.78;
@@ -410,7 +641,7 @@ function mount(arena,options={}){
        }
       }
      }
-    }else at(dst.x,dst.y,0,scale*strength,()=>{burst(f);if(fx.damage){echoes(f);finale(f)}});
+    }else at(dst.x,dst.y,0,scale*strength,()=>{burst(f);if(fx.damage){if(!signature(f))echoes(f);finale(f)}});
    }
    ctx.restore();
   }
