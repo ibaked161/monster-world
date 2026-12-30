@@ -888,7 +888,7 @@ function shadowCityAction(e){
  const st=MonsterUI.getState(),M=MWMonsters;
  if(e.action==='cityshop'){MonsterUI.openCityShop();return;}
  if(e.action==='cityheal'){M.heal(st);MonsterUI.save();say('Morun heilt alle deine Weedmons.');return;}
- if(e.action==='citylore'){say('Der Mondschrein ruft jede Nacht eines von acht mythischen Urwesen.');return;}
+ if(e.action==='citylore'){say('Der Mondschrein ruft jede Nacht eines von 33 mythischen Urwesen. 25 davon können sich fünfmal entwickeln.');return;}
  if(e.action==='cityprestige'){MonsterUI.openPrestige();say('Erreiche Level 250, besiege Gegner ab Level 200 und aktiviere Prestige in der Kampfmeisterschaft.');return;}
  if(e.action==='mythshrine'){
   const p=S.shrine(st,M);if(!p.species){say(p.reason);return;}

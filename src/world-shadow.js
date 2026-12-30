@@ -32,17 +32,19 @@ function buy(s,id,M,now=Date.now()){
  for(const [k,n] of Object.entries(o.items))s.items[k]=(s.items[k]||0)+n;
  return {ok:true,reason:o.name+' gehört dir!'};
 }
+const shrinePool=M=>M.MYTHICAL.filter(id=>!M.SPECIES[id].from);
 function shrine(s,M,now=Date.now()){
- const f=state(s),n=night(now,M),pool=M.MYTHICAL;
+ const f=state(s),n=night(now,M),pool=shrinePool(M);
  if(!f.visited||n===null||!pool?.length)return {reason:'Der Schrein erwacht nur in der Nacht.'};
  if(M.badgeCount(s)<MYTH_BADGES||Math.max(0,...s.team.map(m=>m.level))<MYTH_LEVEL)return {reason:'Der Schrein fordert acht Orden und ein Team-Weedmon auf mindestens Level 100.'};
  if(n<=f.clearedNight)return {reason:'Die Kraft des Schreins ist für diese Nacht erschöpft.'};
  const id=pool[n%pool.length],level=Math.max(M.SPECIES[id].minLevel,Math.min(M.MAX_LEVEL,Math.max(...s.team.map(m=>m.level))+5));
- return {species:id,level,night:n};
+ // Leave training room for all five evolutions, even for max-level teams.
+ return {species:id,level:M.SPECIES[id].evolve?Math.min(level,110):level,night:n};
 }
 function finish(s,wild,outcome,M){
- const f=state(s),n=wild?.mythNight;
- if(!f.visited||!Number.isSafeInteger(n)||n<0||n<=f.clearedNight||!['win','capture'].includes(outcome)||wild.species!==M.MYTHICAL[n%M.MYTHICAL.length])return false;
+ const f=state(s),n=wild?.mythNight,pool=shrinePool(M);
+ if(!f.visited||!Number.isSafeInteger(n)||n<0||n<=f.clearedNight||!['win','capture'].includes(outcome)||wild.species!==pool[n%pool.length])return false;
  f.clearedNight=n;if(outcome==='capture')f.captures++;return true;
 }
 const entity=(type,x,y,w,h,action,extra={})=>({id:'ng:'+type+':'+x+','+y,type,x,y,w,h,block:type!=='exit',action,...extra});
