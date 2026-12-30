@@ -1,13 +1,13 @@
-/* Pfotenduell – four cards each, a neutral guardian, simultaneous edge captures. */
+/* Weedmon Mau-Mau · persistent collections and temporary hands. */
 (function(root){
 'use strict';
 const M=root.MWMonsters,SP=M.SPECIES;
 const rivals=[
  ['Bauer Hannes','Einfach','Natur','Meine stärksten Karten wachsen direkt hinterm Hof.'],
- ['Fischerin Wiebke','Mittel','Wasser','Pass auf die Strömung auf. Eine Ecke kann alles drehen.'],
- ['Schmied Bernd','Schwer','Feuer','Zeig mir, was deine Kanten aushalten.']
+ ['Fischerin Wiebke','Mittel','Wasser','Mit einer Sieben ziehst du gleich zwei Karten.'],
+ ['Schmied Bernd','Schwer','Feuer','Vergiss das Mau nicht, wenn du nur noch zwei Karten hast.']
 ];
-const steps=[-3,1,3,-1],plain=k=>k.startsWith('*')?k.slice(1):k;
+const plain=k=>k.startsWith('*')?k.slice(1):k;
 function collection(s){
  const c=s.cards,stock=new Map(),add=(k,n)=>{if(n>0)stock.set(k,(stock.get(k)||0)+n)};
  const known=new Set(s.shinies),live={},gloss={};
@@ -23,55 +23,73 @@ function collection(s){
  for(const [id,n] of Object.entries(c.foil))add('*'+id,n);
  return stock;
 }
+const suits={Rot:'#ff916f',Blau:'#77c8ff',Grün:'#9be583',Gelb:'#ffdb65'};
+const colors=Object.keys(suits);
+const family={Feuer:'Rot',Stein:'Rot',Wasser:'Blau',Eis:'Blau',Natur:'Grün',Insekt:'Grün',Elektro:'Gelb',Luft:'Gelb'};
+const marks={Rot:'◆',Blau:'●',Grün:'▲',Gelb:'★'};
+const effect=n=>({1:'Wunsch',7:'+2',8:'Aussetzen'})[n]||'';
 function card(key){
- const id=plain(key),s=SP[id],foil=id!==key;
+ const id=plain(key),s=SP[id];
  let seed=41;for(const x of id)seed=(Math.imul(seed,31)+x.charCodeAt(0))>>>0;
- const edges=[1,2,2,1];
- // Strength changes distribution and total. Even mythical cards have weak sides.
- let points=9+Math.min(6,Math.floor((s.hp+s.attack+s.defense)/15))+(foil?1:0);
- while(points>0){
-  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-  const i=seed>>>30;if(edges[i]<9){edges[i]++;points--}
- }
- return {id,key,foil,edges,name:s.name,type:s.type};
+ return {id,key,foil:key!==id,num:1+seed%9,name:s.name,type:family[s.type],element:s.type};
 }
-function adjacent(i,d){
- if((d===1&&i%3===2)||(d===3&&i%3===0))return -1;
- const j=i+steps[d];return j>=0&&j<9?j:-1;
-}
-function play(board,i,c,side){
- if(!Number.isInteger(i)||i<0||i>8||board[i]||!c)return null;
- const next=board.slice(),flips=[];next[i]={...c,side};
- for(let d=0;d<4;d++){
-  const j=adjacent(i,d),t=board[j];
-  if(t&&t.side!==side&&c.edges[d]>t.edges[(d+2)%4]){
-   next[j]={...t,side};flips.push(j);
+const fits=(t,top,suit)=>t.num===1||t.type===suit||t.num===top.num;
+let groups;
+function newPile(){
+ if(!groups){
+  groups=new Map();
+  for(const id of M.ORDER){
+   if(SP[id].boss)continue;
+   const t=card(id),k=t.element+t.num;
+   if(!groups.has(k))groups.set(k,[]);
+   groups.get(k).push(id);
   }
  }
- return {board:next,flips};
+ const pile=[];
+ for(const ids of groups.values())pile.push(card(ids[Math.floor(Math.random()*ids.length)]));
+ for(let i=pile.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}
+ return pile;
 }
-const score=(b,side)=>b.filter(t=>t?.side===side).length;
-function choose(board,hand,level,reply,rand=Math.random){
- let best=-Infinity,choice;
- hand.forEach((c,h)=>board.forEach((t,i)=>{
-  if(t)return;
-  const out=play(board,i,c,2),b=out.board;
-  let v=rand()*(level===0?8:.33);
-  if(level>0){
-   v+=score(b,2)-score(b,1);
-   for(let d=0;d<4;d++){const j=adjacent(i,d);if(j>=0&&!b[j])v+=(c.edges[d]-5)*.045}
-   if(level===2&&reply.length){
-    let worst=0;
-    for(const r of reply)b.forEach((cell,j)=>{
-     if(!cell){const after=play(b,j,r,1).board;
-      worst=Math.max(worst,score(after,1)-score(b,1)+score(b,2)-score(after,2))}
-    });
-    v-=worst*.85;
-   }
-  }else v+=out.flips.length;
-  if(v>best){best=v;choice={h,i}}
- }));
- return choice;
+function deal(mine,theirs){
+ const pile=newPile();
+ const top=pile.splice(pile.findIndex(t=>!effect(t.num)),1)[0];
+ return {pile,hands:[[...mine,pile.pop(),pile.pop()],[...theirs,pile.pop(),pile.pop()]],top,suit:top.type,turn:0,announced:false,winner:null};
+}
+function allowed(g){
+ return g.hands[g.turn].map((t,i)=>fits(t,g.top,g.suit)?i:-1).filter(i=>i>=0);
+}
+function advance(g,i,wish){
+ if(g.winner!==null)return null;
+ const me=g.turn,opp=1-me,h=g.hands[me],t=h[i];
+ const draw=who=>{if(!g.pile.length)g.pile=newPile();const x=g.pile.pop();g.hands[who].push(x);return x};
+ if(i===-1){
+  if(allowed(g).length)return null;
+  const x=draw(me),playable=fits(x,g.top,g.suit);
+  if(!playable)g.turn=opp;
+  g.announced=false;
+  return {draw:true,playable};
+ }
+ if(!t||!fits(t,g.top,g.suit)||(t.num===1&&!colors.includes(wish)))return null;
+ const forgot=h.length===2&&!g.announced;
+ h.splice(i,1);g.pile.unshift(g.top);g.top=t;g.suit=t.num===1?wish:t.type;
+ g.announced=false;
+ if(forgot)draw(me);
+ if(!h.length)g.winner=me;
+ else if(t.num===7){draw(opp);draw(opp)}
+ else if(t.num!==8)g.turn=opp;
+ return {t,forgot,mau:h.length===1};
+}
+function cpu(g,level){
+ const choices=allowed(g),h=g.hands[1];
+ if(!choices.length)return advance(g,-1);
+ const count=type=>h.filter(t=>t.type===type).length;
+ const strength=t=>(t.num===7?5:t.num===8?4:t.num===1?-2:0)+
+  (level===2?count(t.type)*.8:0);
+ let i=choices[Math.floor(Math.random()*choices.length)];
+ if(level)i=choices.reduce((a,b)=>strength(h[b])>strength(h[a])?b:a,i);
+ const wish=level?colors.reduce((a,b)=>count(b)>count(a)?b:a):colors[Math.floor(Math.random()*colors.length)];
+ g.announced=h.length===2;
+ return advance(g,i,wish);
 }
 function opponents(level){
  const pool=M.ORDER.filter(id=>!SP[id].boss&&SP[id].type===rivals[level][2]&&(level===2||(!SP[id].legendary&&!SP[id].mythical))&&(level!==0||!SP[id].from));
@@ -87,17 +105,16 @@ function takePrize(s,i){
 }
 function table({state,content,show,save,close,esc}){
  const c=state.cards;
- let level=0,mode,stock,selected,hand,enemy,prizes,board,changes=[],turn,note='',ticket=0,page=0,filter='',query='',draft,help=false;
+ let level=0,mode,stock,selected,hand,game,prizes,note='',ticket=0,page=0,filter='',query='',draft,help=false;
  const button=(act,txt,id='',cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-duel="'+act+'" data-value="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+txt+'</button>';
  function face(t){
-  const [n,e,s,w]=t.edges;
-  return '<span class="pf-face'+(t.foil?' pf-holo':'')+'"><img alt="" '+root.MWMonsterArt.attrs(t.id,mode!=='book')+'>'+
-   '<b class="pf-n">'+n+'</b><b class="pf-e">'+e+'</b><b class="pf-s">'+s+'</b><b class="pf-w">'+w+'</b>'+(t.foil?'<i>✦</i>':'')+'</span>';
+  return '<span class="pf-face'+(t.foil?' pf-holo':'')+'" style="--suit:'+suits[t.type]+'"><img alt="" '+root.MWMonsterArt.attrs(t.id,mode!=='book')+'>'+
+   '<b>'+t.num+'</b><strong>'+marks[t.type]+' '+t.type+'</strong>'+(effect(t.num)?'<em>'+effect(t.num)+'</em>':'')+(t.foil?'<i>✦</i>':'')+'</span>';
  }
  function tile(t,act,id,cls='',foot='',disabled=false){
   return button(act,face(t)+'<span class="pf-name">'+esc(t.name)+'</span>'+foot,id,'pf-card '+cls,disabled);
  }
- const rules='<div class="pf-rules"><b>So geht’s</b><p>Wähle eine Handkarte und tippe auf ein freies Feld. Verglichen werden die Zahlen an den Kanten, die sich berühren.</p><p>Eine 7 schlägt eine 5. Bei Gleichstand bleibt die Karte liegen. Du kannst mehrere Nachbarn auf einmal übernehmen, auch den goldenen Wächter in der Mitte.</p><p>Nach acht Zügen gewinnt die Mehrheit. Bei Sieg gehört dir eine gegnerische Karte deiner Wahl. ✦ Glanzkarten haben einen zusätzlichen Stärkepunkt. Du verlierst nie eigene Karten.</p></div>';
+ const rules='<div class="pf-rules"><b>Wer zuerst alle Karten ablegt, gewinnt.</b><p>Lege dieselbe Farbe oder Zahl ab. Feuer und Stein sind rot, Wasser und Eis blau, Natur und Insekt grün, Elektro und Luft gelb. Passt nichts, ziehst du eine Karte. Passt sie, spielst du sie sofort.</p><p><b>1</b> passt immer. Du wünschst dir eine Farbe.<br><b>7</b> lässt den Gegner zwei ziehen und aussetzen.<br><b>8</b> lässt den Gegner aussetzen.</p><p>Drücke vor dem Ablegen der vorletzten Karte auf „Mau!“. Sonst ziehst du eine Strafkarte. Glanzkarten funkeln und spielen nach denselben Regeln.</p><p>Bei Sieg wählst du eine der vier mitgebrachten Karten deines Gegners. Deine Karten behältst du immer.</p></div>';
  function frame(title,body,back='leave'){
   show('<section class="pf"><div class="pf-top"><div><small>♠ GOLDENE PFOTE</small><h2>'+esc(title)+'</h2></div>'+button(back,back==='leave'?'Schließen':back==='quit'?'Aufgeben':back==='prize'?'Gewinn':'Zurück')+'</div>'+body+'</section>');
   if(mode!=='book')content.scrollTop=0;
@@ -120,11 +137,11 @@ function table({state,content,show,save,close,esc}){
   for(let i=0;keys.length<4;i++)keys.push(M.STARTERS[i%M.STARTERS.length]);
   hand=keys.map(card);
   const total=[...stock.values()].reduce((a,b)=>a+b,0);
-  frame('Pfotenduell','<div class="pf-tabs">'+rivals.map(([name,d],i)=>button('rival',name.split(' ').pop()+'<small>'+d+'</small>',i,i===level?'pf-active':'')).join('')+'</div>'+
+  frame('Weedmon Mau-Mau','<div class="pf-tabs">'+rivals.map(([name,d],i)=>button('rival',name.split(' ').pop()+'<small>'+d+'</small>',i,i===level?'pf-active':'')).join('')+'</div>'+
    '<div class="pf-host"><b>'+who[0]+' · '+who[2]+'</b><p>'+who[3]+'</p></div>'+
    '<div class="pf-row"><b>Deine vier Karten</b>'+button('edit','Sammlung · '+total)+'</div><div class="pf-hand">'+hand.map((t,i)=>tile(t,'edit',i,'',i>=real?'<small>Leihkarte</small>':'')).join('')+'</div>'+
-   '<p class="pf-info">'+(note||'Mehr Felder als dein Gegner besetzen und eine seiner Karten gewinnen.')+'</p>'+
-   button('start','Duell starten','','pf-main')+
+   '<p class="pf-info">'+(note||'Ihr startet mit vier eigenen Karten und je zwei vom Stapel. Wer zuerst die Hand leer hat, gewinnt.')+'</p>'+
+   button('start','Mischen &amp; spielen','','pf-main')+
    '<div class="pf-row"><span>'+c.wins+' Siege · '+c.draws+' Remis · '+c.losses+' Niederlagen</span>'+button('help',help?'Weniger':'Regeln')+'</div>'+(help?rules:''));
  }
  function book(){
@@ -145,37 +162,53 @@ function table({state,content,show,save,close,esc}){
   input.oninput=()=>{query=input.value;page=0;const pos=input.selectionStart;book();const field=content.querySelector('#pf-find');field.focus({preventScroll:true});field.setSelectionRange(pos,pos)};
  }
  function start(){
-  mode='duel';turn=1;help=false;enemy=opponents(level);prizes=enemy.map(t=>t.key);
-  board=Array(9).fill(null);board[4]={...card(M.STARTERS[Math.floor(Math.random()*M.STARTERS.length)]),edges:[4,4,4,4],side:0};
-  selected=-1;changes=[];note='Wähle eine Karte. Höhere Kanten übernehmen Nachbarn.';render();
+  mode='duel';help=false;const enemy=opponents(level);prizes=enemy.map(t=>t.key);
+  game=deal(hand,enemy);selected=-1;note='Du beginnst. Lege eine markierte Karte ab.';render();
  }
  function render(){
-  const name=rivals[level][0].split(' ').pop(),ready=turn===1&&selected>=0;
-  frame('Pfotenduell','<div class="pf-score"><b>◆ Du · '+score(board,1)+'</b><span>'+enemy.length+' auf der Hand</span><b>● '+name+' · '+score(board,2)+'</b></div>'+
-   '<div class="pf-board">'+board.map((t,i)=>{
-    if(t)return '<div class="pf-slot pf-side'+t.side+(changes.includes(i)?' pf-flip':'')+'" aria-label="'+esc(t.name)+'">'+face(t)+'<span class="pf-owner">'+['♛','◆','●'][t.side]+'</span>'+'</div>';
-    const n=ready?play(board,i,hand[selected],1).flips.length:0;
-    return button('place',n?'+'+n:'◇',i,'pf-slot'+(ready?' pf-ready':'')+(n?' pf-gain':''),!ready)
-   }).join('')+'</div><p role="status" class="pf-info">'+esc(note)+'</p>'+
-   '<div class="pf-hand">'+hand.map((t,i)=>tile(t,'select',i,selected===i?'pf-chosen':'','',turn!==1)).join('')+'</div>'+
-   (mode==='won'?button('prize','Gewinn wählen','','pf-main'):mode==='done'?button('back','Zurück zum Tisch','','pf-main'):button('help',help?'Regeln schließen':'Spielregeln'))+(help?rules:''),mode==='done'?'back':mode==='won'?'prize':'quit');
+  const g=game,t=g.top,player=g.hands[0],op=g.hands[1],name=rivals[level][0].split(' ').pop();
+  const live=mode==='duel'&&g.turn===0,legal=live?allowed(g):[];
+  const draw=live&&!legal.length,canCall=live&&player.length===2&&legal.length>0;
+  let actions='';
+  if(mode==='won')actions=button('prize','Gewinn wählen','','pf-main');
+  else if(mode==='done')actions=button('back','Zurück zum Tisch','','pf-main');
+  else if(selected>=0)actions='<b>Welche Farbe wünschst du dir?</b><div class="pf-hand">'+colors.map(type=>button('wish','<span style="color:'+suits[type]+'">'+type+'</span>',type)).join('')+'</div>'+button('cancel','Zurück zur Hand');
+  else actions='<div class="pf-row"><b>Deine Hand · '+player.length+'</b>'+button('call',g.announced?'Mau! ✓':'Mau!',0,canCall?'pf-active':'',!canCall||g.announced)+button('help','Regeln')+'</div>'+
+    (canCall&&!g.announced?'<small>Jetzt „Mau!“ rufen, dann die vorletzte Karte ablegen.</small>':'')+
+    (help?rules:'')+'<div class="pf-hand">'+player.map((x,i)=>tile(x,'lay',i,legal.includes(i)?'pf-chosen':'','',!legal.includes(i))).join('')+'</div>';
+  frame(mode==='won'?'Mau-Mau · Sieg!':mode==='done'?'Runde verloren':'Weedmon Mau-Mau',
+   '<div class="pf-row"><b>'+name+' · '+op.length+' Karten</b><div class="pf-backs">'+op.slice(0,8).map(()=>'<i>♠</i>').join('')+'</div></div>'+
+   '<div class="pf-felt">'+button('draw','<span>♠</span>'+(draw?'Ziehen':'Stapel'),0,'pf-stack',!draw)+
+   '<div class="pf-topcard">'+face(t)+'<span>'+esc(t.name)+'</span></div></div>'+
+   '<div class="pf-row"><strong style="color:'+suits[g.suit]+'">'+marks[g.suit]+' '+g.suit+' · '+t.num+'</strong><b>'+(g.winner!==null?'Rundenende':live?'Du bist dran':name+' spielt …')+'</b></div>'+
+   '<p role="status" class="pf-info">'+esc(note)+(draw?' Nichts passt. Zieh eine Karte.':'')+'</p>'+actions,
+   mode==='done'?'back':mode==='won'?'prize':'quit');
  }
- function place(i,h,side){
-  const pile=side===1?hand:enemy,t=pile[h],out=play(board,i,t,side);if(!out)return;
-  pile.splice(h,1);board=out.board;changes=out.flips.concat(i);selected=-1;turn=3-side;
-  note=(side===1?'Du':rivals[level][0].split(' ').pop())+': '+t.name+' · '+out.flips.length+' übernommen. '+(side===1?'Gegenzug …':'Du bist dran.');
-  if(!board.includes(null)){
-   const a=score(board,1),b=score(board,2);turn=0;mode='done';
-   c[a>b?'wins':a<b?'losses':'draws']++;
-   if(a>b)c.pending=prizes.slice();
-   save();note=(a>b?'Sieg!':a===b?'Unentschieden.':'Niederlage.')+' '+a+' : '+b;
-   if(a>b)mode='won';render();
-   return;
+ function after(result,side){
+  if(!result)return;
+  selected=-1;help=false;
+  const g=game,who=side?rivals[level][0].split(' ').pop():'Du';
+  if(result.draw)note=who+(side?' zieht.':' ziehst.')+(result.playable?' Die Karte passt!':'');
+  else{
+   const t=result.t;
+   note=who+' · '+t.name+' ('+t.num+')';
+   if(result.forgot)note+=' · Mau vergessen! Eine Strafkarte.';
+   if(result.mau)note+=' · Mau!';
+   if(g.winner===null){
+    if(t.num===1)note+=' · Wunsch: '+g.suit;
+    if(t.num===7)note+=side?' · Du ziehst zwei und setzt aus.':' · Gegner zieht zwei und setzt aus.';
+    if(t.num===8)note+=side?' · Du setzt aus.':' · Du bist noch mal dran.';
+   }
+  }
+  if(g.winner!==null){
+   mode=g.winner===0?'won':'done';note=who+(side?' hat':' hast')+' die letzte Karte abgelegt.';
+   if(g.winner===0){c.wins++;c.pending=prizes.slice()}else c.losses++;
+   save();render();return;
   }
   render();
-  if(turn===2){
+  if(g.turn===1){
    const id=++ticket;
-   setTimeout(()=>{if(id!==ticket||mode!=='duel'||turn!==2)return;const m=choose(board,enemy,level,hand);place(m.i,m.h,2)},750);
+   setTimeout(()=>{if(id===ticket&&mode==='duel'&&g.turn===1)after(cpu(g,level),1)},1050);
   }
  }
  function reward(){
@@ -199,12 +232,18 @@ function table({state,content,show,save,close,esc}){
    if(a==='giveup'){ticket++;c.losses++;save();note='Aufgegeben. Deine Karten bleiben bei dir.';lobby()}
    else{mode='duel';render()}return;
   }
-  if(a==='help'){help=!help;if(mode==='lobby')lobby();else render();if(help)content.scrollTop=content.scrollHeight;return}
+  if(a==='help'){help=!help;if(mode==='lobby'){lobby();if(help)content.scrollTop=content.scrollHeight}else render();return}
   if(mode==='duel'){
-   if(turn!==1)return;
+   if(game.turn!==0)return;
    if(a==='quit'){mode='confirm';frame('Aufgeben?','<p>Das zählt als Niederlage. Du behältst alle Karten.</p>'+button('giveup','Aufgeben')+button('resume','Weiterspielen','','pf-main'),'resume');return}
-   if(a==='select'&&hand[i]){selected=i;changes=[];note=hand[i].name+' · Tippe auf ein Feld. + zeigt mögliche Übernahmen.';render()}
-   if(a==='place'&&hand[selected]){help=false;place(i,selected,1)}
+   if(a==='cancel'){selected=-1;render()}
+   if(a==='wish'&&selected>=0)after(advance(game,selected,v),0);
+   if(a==='call'&&game.hands[0].length===2){game.announced=true;note='Mau! Jetzt ablegen.';render()}
+   if(a==='draw')after(advance(game,-1),0);
+   if(a==='lay'&&allowed(game).includes(i)){
+    if(game.hands[0][i].num===1){selected=i;render()}
+    else after(advance(game,i),0);
+   }
    return;
   }
   if(mode==='lobby'){
@@ -226,6 +265,6 @@ function table({state,content,show,save,close,esc}){
  }
  return {open,click};
 }
-const api={table,card,collection,play,score,choose,opponents,takePrize};
+const api={table,card,collection,deal,advance,allowed,cpu,opponents,takePrize};
 root.MWCards=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
