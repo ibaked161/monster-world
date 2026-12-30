@@ -1,10 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const M=require('../src/monsters'),S=require('../src/world-shadow'),I=require('../src/interiors'),W=require('../src/world'),N=require('../src/expansion-mythical'),manifest=require('../assets/monster-hd/manifest.json');
-const ids=Object.keys(N),set=new Set(ids);
-assert.equal(M.ORDER.length,3444);assert.equal(M.CATCHABLE,3443);assert.equal(M.LEGENDARY.length,138);assert.equal(M.ELITE.length,280);assert.deepEqual(M.MYTHICAL,ids);assert.equal(new Set(ids.map(id=>N[id].type)).size,8);
-assert.deepEqual(M.ORDER.slice(3436),ids);assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
-assert.deepEqual(manifest.ids.slice(3024,3032),ids);assert.deepEqual(manifest.batches.find(b=>b.startSheet===126),{startSheet:126,offset:3024,count:8});assert.equal(manifest.ids.length,3444);assert.equal(manifest.newArtCount,378);
+const ids=Object.keys(N).slice(0,8),set=new Set(Object.keys(N));
+assert.equal(M.ORDER.length,3594);assert.equal(M.CATCHABLE,3593);assert.equal(M.LEGENDARY.length,138);assert.equal(M.ELITE.length,280);assert.deepEqual(M.MYTHICAL.slice(0,8),ids);assert.equal(new Set(ids.map(id=>N[id].type)).size,8);
+assert.deepEqual(M.ORDER.slice(3436,3444),ids);assert.equal(new Set(M.ORDER.map(id=>M.SPECIES[id].name)).size,M.ORDER.length);
+assert.deepEqual(manifest.ids.slice(3024,3032),ids);assert.deepEqual(manifest.batches.find(b=>b.startSheet===126),{startSheet:126,offset:3024,count:8});assert.equal(manifest.ids.length,3594);assert.equal(manifest.newArtCount,528);
 const images=[],ctx={MWMonsters:M,Image:function(){images.push(this)},document:{querySelectorAll:()=>[]}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/monster-art.js','utf8'),ctx);const art=ctx.MWMonsterArt;
 const ordinary=new Set(Object.values(M.POOLS).flat());
 for(const [i,id] of ids.entries()){
@@ -30,7 +30,7 @@ assert.ok(!S.buy(st,'moon',M,25*60000).ok);assert.equal(S.offers(st,M,45*60000).
 const r=S.room();assert.ok(I.walk(r,r.spawn.x,r.spawn.y));for(const e of r.entities.filter(e=>e.action))assert.ok(I.pathTo(r,r.spawn,e),e.action+' reachable');
 for(let i=4;i<8;i++)st.badges.push({key:'test'+i,type:M.TYPES[i]});assert.ok(!S.shrine(st,M,day).species);
 const seen=new Set();for(let i=0;i<8;i++){
- const t=(21+i*24)*60000,p=S.shrine(st,M,t);assert.ok(set.has(p.species)&&p.level===250);seen.add(p.species);
+ const t=(21+i*24)*60000,p=S.shrine(st,M,t);assert.ok(set.has(p.species)&&p.level===(M.SPECIES[p.species].evolve?110:250));seen.add(p.species);
  const wild={species:p.species,mythNight:p.night};assert.equal(S.finish(st,wild,'flee',M),false);assert.equal(S.finish(st,wild,'capture',M),true);assert.equal(S.finish(st,wild,'capture',M),false);assert.equal(S.shrine(st,M,t).species,undefined);
 }assert.equal(seen.size,8);assert.equal(st.shadowCity.captures,8);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(st))).shadowCity,st.shadowCity);
