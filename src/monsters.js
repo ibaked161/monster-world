@@ -726,7 +726,7 @@ function buyMarket(state,id,now=Date.now(),random=Math.random){
 function creature(species,level,id,shiny=false){
  const m={id,species,level,hp:maxHP(species,level),xp:0,nature:seedNature(id+level*7,species),friend:30,mastery:0};if(shiny)m.shiny=true;return m;
 }
-function fresh(){return {version:1,shadowCity:Shadow?.fresh()||null,market:{night:-1,sold:[],shadow:false},legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0,...Object.fromEntries(COMBAT_STONE_IDS.map(id=>[id,0]))},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
+function fresh(){return {version:1,shadowCity:Shadow?.fresh()||null,market:{night:-1,sold:[],shadow:false},legends:Legends?.fresh()||null,frontiers:Frontiers?.fresh()||null,adventure:root.MWAdventure?.fresh()||null,ownedSkins:['neon'],heroSkin:'neon',nextId:1,stones:REFILL,team:[],reserve:[],activeId:null,wins:0,gold:30,items:{potion:2,hyperpotion:0,superpotion:0,revive:0,superstone:0,antidote:1,burnheal:0,poisonheal:0,iceheal:0,paraheal:0,sternbonbon:0,freundkeks:0,sternsplitter:0,...Object.fromEntries(COMBAT_STONE_IDS.map(id=>[id,0]))},badges:[],bounties:[],bountyDone:[],eggs:[],photoDone:[],shinies:[],caveBosses:[],beaten:[],keyItems:[],photos:[],achievements:[],trades:[],cloudCode:null,hero:null,healers:[],online:null,onlineJoined:false,fought:{},defeated:{},caughtBy:{},cards:{won:{},foil:{},normalCaught:{},holoCaught:{},deck:[],wins:0,losses:0,draws:0,pending:[]},messages:[],flags:[],waypoint:null,seen:[],caught:[],visited:[],opened:[],houseLoot:[],collectorStock:[],stats:{catches:0,evolutions:0,boss:0,trades:0,trainers:0,grunts:0,commander:0,morgrim:0,fished:0,bounties:0,eggs:0,photojobs:0,badgeMilestone:0,mquests:0,sidequests:0,harvests:0,steps:0,playtime:0,dailies:0,secrets:0,sold:0},quest:{index:0,accepted:false,base:0},mquest:null,sideQuests:[],sqTaken:[],msgDeleted:[],cosmetics:[],rumors:[],rumorDone:[],cleared:[],rival:{ch:0,next:0,wins:0,losses:0},home:{level:0,beds:[],deco:[],residents:[],visitDay:0},daily:{day:0,streak:0,best:0}};}
 function normalize(raw){
  if(!raw||raw.version!==1)return fresh();
  const result=fresh(), seen=new Set();
@@ -774,6 +774,24 @@ function normalize(raw){
  if(raw.hero&&typeof raw.hero.name==='string'){const n=cleanName(raw.hero.name);if(n)result.hero={name:n,gender:raw.hero.gender==='w'?'w':'m'};}
  const counts=v=>{const o={};if(v&&typeof v==='object')for(const [k,n] of Object.entries(v))if(isSpecies(k)&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,1e6);return o;};
  result.fought=counts(raw.fought);result.defeated=counts(raw.defeated);result.caughtBy=counts(raw.caughtBy);
+ const cards=raw.cards||{},validCard=k=>typeof k==='string'&&isSpecies(k.startsWith('*')?k.slice(1):k);
+ const cardList=v=>Array.isArray(v)?v.filter(validCard).slice(0,4):[];
+ for(const k of ['won','foil','normalCaught','holoCaught'])result.cards[k]=counts(cards[k]);
+ for(const k of ['wins','losses','draws'])result.cards[k]=Number.isSafeInteger(cards[k])&&cards[k]>0?cards[k]:0;
+ // Older saves kept catch totals and the set of known shiny species.
+ if(!cards.normalCaught){
+  const shiny=new Set(result.shinies),live={},gloss={};
+  for(const mon of [...result.team,...result.reserve]){
+   count(live,mon.species);if(mon.shiny)count(gloss,mon.species);
+  }
+  for(const id of new Set([...result.caught,...shiny,...Object.keys(result.caughtBy)])){
+   const h=Math.max(shiny.has(id)?1:0,gloss[id]||0);
+   const n=Math.max((result.caughtBy[id]||1)-h,(live[id]||0)-(gloss[id]||0));
+   if(h)result.cards.holoCaught[id]=h;
+   if(n>0)result.cards.normalCaught[id]=n;
+  }
+ }
+ result.cards.deck=cardList(cards.deck);result.cards.pending=cardList(cards.pending);
  if(Array.isArray(raw.messages))result.messages=raw.messages.filter(m=>m&&typeof m.id==='string'&&typeof m.text==='string').slice(-80).map(m=>({id:m.id.slice(0,40),from:String(m.from||'').slice(0,40),title:String(m.title||'').slice(0,80),text:m.text.slice(0,600),t:Number.isFinite(m.t)?m.t:0,read:!!m.read,...(typeof m.done==='string'?{done:m.done.slice(0,400)}:{})}));
  if(Array.isArray(raw.sqTaken))result.sqTaken=raw.sqTaken.filter(k=>typeof k==='string'&&k.length<40).slice(-200);
  if(Array.isArray(raw.sideQuests))result.sideQuests=raw.sideQuests.filter(q=>q&&typeof q.id==='string'&&MQ_KINDS[q.kind]&&TYPES.includes(q.type)&&Number.isInteger(q.goal)&&q.goal>0&&Number.isInteger(q.base)&&q.base>=0&&Number.isInteger(q.gold)&&q.gold>=0&&ITEMS[q.item]&&Number.isInteger(q.count)).slice(0,SQ_MAX).map(q=>({id:q.id.slice(0,40),kind:q.kind,type:q.type,goal:Math.min(q.goal,999),base:q.base,from:String(q.from||'').slice(0,40),gold:Math.min(q.gold,5000),item:q.item,count:Math.min(q.count,10),told:!!q.told}));

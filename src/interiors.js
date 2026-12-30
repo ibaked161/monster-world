@@ -22,6 +22,19 @@ function roomFor(b,level=0){
  const room={key:key(b,level,'room'),kind,level,w,h,spawn,exit,palette,entities:[],label:({home:'Wohnhaus',abandoned:'Verlassenes Haus',heal:'Heilhaus',shop:'Laden',fruitshop:'Fynns Fruchthaus',collector:'Weedmon-Ankauf',arena:'Arena',cellar:'Geheimer Keller'})[kind]};
  const add=(type,x,y,extra={})=>{const e={type,x,y,w:1,h:1,block:true,...extra};room.entities.push(e);return e;};
  const furniture=(type,x,y,w=1,h=1)=>add(type,x,y,{w,h});
+ if(kind==='tavern'){
+  room.w=11;room.h=9;room.spawn=point(5,7);room.exit=point(5,8);
+  room.label='Goldene Pfote · Kartenschenke';room.palette='walnut';
+  furniture('barrel',1,1);furniture('shelf',2,1,2);furniture('stove',9,1);furniture('shelf',7,1,2);
+  furniture('plant',1,7);furniture('plant',9,7);
+  ['Bauer Hannes','Fischerin Wiebke','Schmied Bernd'].forEach((name,player)=>{
+   const x=2+3*player,y=player===1?2:4;
+   add('npc',x,y,{name,action:'cards',player});
+   add('table',x-1,y+1,{w:2,action:'cards',player});
+  });
+  add('exit',5,8,{block:false,action:'exit'});
+  return room;
+ }
  if(kind==='home'||kind==='abandoned'){
   furniture('bed',1,1,1,2);furniture('shelf',w-2,1);furniture('cabinet',2,1);furniture('plant',w-2,h-2);
   if(rng(b,120)<.7)furniture('table',1,3,2,1);
@@ -190,6 +203,10 @@ function draw(ctx,room,opts={}){
     case 'coin':R(x+4,y+6,8,8,'#986125');R(x+5,y+5,7,7,'#f4c55e');R(x+6,y+6,2,4,'#fff0ad');break;
     case 'item':R(x+5,y+4,6,3,'#c9b291');R(x+4,y+7,8,7,'#3c5a67');R(x+5,y+8,6,5,'#75ced0');R(x+5,y+8,2,3,'#d3f0e2');break;
     case 'rare':R(x+7,y+3,3,3,'#e5d7ff');R(x+4,y+6,9,5,'#9b76d1');R(x+6,y+11,5,3,'#664990');R(x+6,y+6,3,3,'#f5e1ff');break;
+   }
+   if(e.type==='table'&&e.action==='cards'){
+    R(x+2,y+2,ew-4,9,'#18483c');
+    for(let j=0;j<3;j++){R(x+7+j*7,y+3,5,7,'#ffe7ac');R(x+8+j*7,y+4,3,5,['#498771','#5286aa','#af564c'][j]);}
    }
    if(room.kind==='ownhome'&&(e.action==='rest'||e.action==='managehome')){R(x+ew-5,y+2,3,3,'#433c35');R(x+ew-4,y+3,1,1,'#ffe7a0');}
    if(e.action==='loot'&&!claimed&&Math.sin((opts.time||0)*.007+e.x)>0){R(x+12,y+2,2,2,'#fff3b1');}

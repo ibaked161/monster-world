@@ -40,7 +40,7 @@ function hp(mon){
 }
 const closeBtn='<button class="close-dialog" data-action="close" aria-label="Schließen">✕</button>';
 function heading(eyebrow,title,extra=''){return '<div class="dialog-heading"><div><p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2></div>'+extra+'</div>';}
-function show(next,html){screen=next;overlay.hidden=false;content.classList.toggle('battle-dialog',next==='battle');content.innerHTML=html;}
+function show(next,html){content.classList.toggle('cards-dialog',next==='cards');screen=next;overlay.hidden=false;content.classList.toggle('battle-dialog',next==='battle');content.innerHTML=html;}
 function close(){
  if(battle&&!battle.finishing)return;
  overlay.hidden=true;screen='';battle=null;
@@ -792,6 +792,7 @@ function capture(kind='stone'){
    const ours=M.active(state),e=battle.enemy,mon=M.recruit(state,e.species,e.level);
    mon.hp=Math.max(1,e.hp);if(e.status)mon.status=e.status;if(e.shiny){mon.shiny=true;if(!state.shinies.includes(e.species))state.shinies.push(e.species);}
    state.stats.catches++;if(battle.wild.fished)state.stats.fished++;M.count(state.caughtBy,mon.species);
+   M.count(mon.shiny?state.cards.holoCaught:state.cards.normalCaught,mon.species);
    const added=state.team.includes(mon)?' im Team.':' in deiner Reserve.';if(ours)M.befriend(ours,1);
    battle.fx={on:'enemy',throw:true,kind};
    finish('capture',(e.shiny?'✦ ':'')+'Gefangen! '+(e.shiny?'Das Holo-':'')+nm(mon)+' ist jetzt'+added+earnTeam(ours,8+e.level*2));return;
@@ -889,6 +890,7 @@ function addMon(id){
 }
 /* ---------- Click routing ---------- */
 content.addEventListener('click',event=>{
+ if(screen==='cards'){cardTable.click(event);return;}
  const button=event.target.closest('button[data-action]');
  if(!button||button.disabled)return;
  const action=button.dataset.action,id=button.dataset.id;
@@ -1030,7 +1032,8 @@ function init(callbacks){
  updateHUD();
  if(!state.hero)renderHero();else if(!state.team.length)renderStarter();
 }
-window.MonsterUI={roadEvent,openAttackLesson,openCityShop:renderCityShop,openPrestige:renderTeam,openShipBox:()=>{boxSel=null;boxConfirm=false;renderBox();},rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
+const cardTable=MWCards.table({state,content,show:html=>show('cards',html),save:setSave,close,esc});
+window.MonsterUI={openCards:cardTable.open,roadEvent,openAttackLesson,openCityShop:renderCityShop,openPrestige:renderTeam,openShipBox:()=>{boxSel=null;boxConfirm=false;renderBox();},rarity,arenaNpcFor:s=>arenaNpc(M.arenaFor(s,MW.hash)),activeMon:()=>state.team.length?(M.active(state)||null):null,challenge,storyActors,startFishing:(w,a)=>startEncounter(w,a),giveAway,receive,name,init,startEncounter,openArena,talk,openBuilding,openExhibit,npcMarker,chestOpened,openChest,visit,bossActive:()=>M.bossActive(state),renameHero:note=>{renameNote=note||'Dieser Name ist schon vergeben.';if(window.Phone?.isOpen())Phone.close();if(overlay.hidden||screen!=='battle')renderHero();},busy:()=>!overlay.hidden||!!window.Phone?.isOpen(),getState:()=>state,helpHurt,photoJobsToday:()=>M.photoJobs(state,photoDay()).filter(j=>!j.done),eggStep:()=>{state.stats.steps++;if(!state.eggs.length)return;const h=M.eggStep(state);setSave();for(const mon of h){M.message(state,'egg'+mon.id,'Weedmon-Ei','Ein Ei ist geschlüpft!','Aus deinem Ei ist '+(mon.shiny?'ein Holo-':'ein ')+nm(mon)+' geschlüpft! Es ist jetzt '+(state.team.includes(mon)?'in deinem Team.':'in deiner Reserve.'));hooks.say?.('🥚 Das Ei ist geschlüpft: '+(mon.shiny?'✦ ':'')+nm(mon)+'!');}},levelItem:(mon,old)=>{const learned=M.newMoves(mon,old);if(M.canEvolve(mon)&&!evolveQueue.includes(mon.id))evolveQueue.push(mon.id);return learned;},befriend:(mon,n)=>{const up=M.befriend(mon,n);if(up){setSave();hooks.say?.('💞 '+nm(mon)+' und du seid jetzt '+M.FRIEND_TIERS[up][1]+'!');}return up;},save:setSave,hero:()=>state.hero,esc,typeClass,badge,hasTeam:()=>state.team.length>0};
 })();
 
 

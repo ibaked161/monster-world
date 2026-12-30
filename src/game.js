@@ -19,7 +19,7 @@ const TRAVEL_SWITCH=360,TRAVEL_REVEAL=410,TRAVEL_END=800;
 let vw=1,vh=1,scale=2,camera={x:0,y:0},last=0,toastTimer,route=[],next=null,marker=null;
 MW.setVillageStages(frontierState().villages);
 MWAdventure.syncBridges(MonsterUI.getState().adventure);
-const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if((b?.kind==='collector'||b?.kind==='fruitshop')&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
+const saved=(()=>{try{const p=JSON.parse(localStorage.getItem('mw-v1'));if(p&&walk(p.x,p.y))return p;const b=p&&cell(p.x,p.y).house;if((b?.kind==='tavern'||b?.kind==='collector'||b?.kind==='fruitshop')&&walk(b.door.x,b.door.y))return {...p,x:b.door.x,y:b.door.y,interior:null};return START}catch{return START}})();
 const hero={x:(saved.x+.5)*TILE,y:(saved.y+.5)*TILE,tx:saved.x,ty:saved.y,dir:'down',walkTime:0};
 let scanKey='',scanItems=[],scanSparks=[],scanPuddles=[];
 let waterLayer=false;const WATER_PAD=2;let waterView={cv:null,step:-1,x0:0,y0:0,w:0,h:0,any:false};
@@ -178,8 +178,13 @@ function drawWorldProp(kind,wx,wy,x,y){
  return false;
 }
 
+function tavernSign(x,y){
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));
+ rect(ctx,-19,-6,38,12,'#281923');rect(ctx,-18,-5,36,10,'#ffc471');rect(ctx,-17,-4,34,8,'#492535');
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 6px sans-serif';ctx.fillStyle='#ffeca5';ctx.fillText('♠ Kneipe',0,.5);ctx.restore();
+}
 function house(b){
- const hd=MWHouseArt.draw(ctx,b,camera,TILE);if(hd){if(b.kind==='collector'){const g=MWHouseArt.geometry(b,camera,TILE);MWCollectorArt.sign(ctx,g.x+g.w/2,g.y+g.h*.57,g.w-6);}return hd;}
+ const hd=MWHouseArt.draw(ctx,b,camera,TILE);if(hd){if(b.kind==='tavern'){const g=MWHouseArt.geometry(b,camera,TILE);tavernSign(g.x+g.w/2,g.y+g.h*.54);}if(b.kind==='collector'){const g=MWHouseArt.geometry(b,camera,TILE);MWCollectorArt.sign(ctx,g.x+g.w/2,g.y+g.h*.57,g.w-6);}return hd;}
  let x=b.x*TILE-camera.x,y=b.y*TILE-camera.y,w=b.w*TILE,h=b.h*TILE,base=y+h;
  rect(ctx,x-2,base-3,w+5,6,'#527c48');rect(ctx,x, y+5,w,h-5,'#594435');rect(ctx,x+2,y+5,w-4,h-7,'#e1c59a');
  rect(ctx,x+2,base-13,w-4,11,'#c5a77e');rect(ctx,x,base-3,w,3,'#5e5147');
@@ -193,6 +198,7 @@ function house(b){
  for(const wx of [x+9,x+w-19]){rect(ctx,wx,base-20,10,9,'#694d3d');rect(ctx,wx+1,base-19,8,7,'#8dc1bf');rect(ctx,wx+4,base-19,1,7,'#dfd4aa');rect(ctx,wx+1,base-15,8,1,'#dfd4aa')}
  if(b.kind==='heal'){const sx=x+w/2-7,sy=roofY+rh-11;rect(ctx,sx,sy,14,12,'#5e3b30');rect(ctx,sx+1,sy+1,12,10,'#f4ede0');rect(ctx,sx+5,sy+2,4,8,'#d9574f');rect(ctx,sx+3,sy+4,8,4,'#d9574f')}
  if(b.kind==='arena'){const sx=x+w/2-11,sy=roofY+rh-13;rect(ctx,sx,sy,22,14,'#3c2a22');rect(ctx,sx+1,sy+1,20,12,'#2a2a3a');rect(ctx,sx+7,sy+2,8,8,'#f0c45c');rect(ctx,sx+9,sy+4,4,4,'#c8952f');rect(ctx,sx+8,sy+10,2,3,'#c9573f');rect(ctx,sx+12,sy+10,2,3,'#3f6f9e');for(let i=4;i<w-4;i+=10){rect(ctx,x+i,y-22,2,10,'#6b4a30');rect(ctx,x+i+2,y-22,6,4,i%20?'#c9573f':'#3f6f9e')}}
+ if(b.kind==='tavern')tavernSign(x+w/2,base-29);
  if(b.kind==='collector')MWCollectorArt.sign(ctx,x+w/2,base-29,w);
  if(b.kind==='shop'){const sx=x+w/2-10,sy=roofY+rh-11;rect(ctx,sx,sy,20,12,'#3c2a22');rect(ctx,sx+1,sy+1,18,10,'#3f6f9e');rect(ctx,sx+7,sy+3,6,6,'#f0c45c');rect(ctx,sx+8,sy+4,4,4,'#c8952f');rect(ctx,sx+9,sy+5,2,2,'#f6dc8a');
   const ay=base-26;for(let i=0;i<w;i+=8){rect(ctx,x+i,ay,4,5,'#e9e2cf');rect(ctx,x+i+4,ay,4,5,'#c9573f')}}
@@ -1666,6 +1672,7 @@ function indoorLayout(){
 }
 const interiorNpcCache=new WeakMap();
 function interiorNpc(i,e){
+ if(e.action==='cards')return HOME_FOLK[[0,1,5][e.player]];
  const cached=interiorNpcCache.get(e);if(cached)return cached;
  const kind=i.building.kind,home=i.settlement||{name:'Sonnenruh',label:'Sonnenruh'};
  if(e.action==='service'){
@@ -1681,6 +1688,7 @@ function interiorNpc(i,e){
 function indoorService(){
  const r=indoor,kind=r.building.kind;
  if(!kind)return;
+ if(kind==='tavern'){MonsterUI.openCards(0);return;}
  if(kind==='fruitshop'){MonsterUI.openBuilding(kind);return;}
  if(kind==='collector'){MonsterUI.openBuilding(kind,MW.collectorNpc(r.building,r.settlement),r.settlement);return;}
  const role=kind==='heal'?'healer':'merchant';
@@ -1749,6 +1757,7 @@ function indoorAction(e){
  if(i.room.kind==='dimension'){realmAction(e);return;}
  if(i.room.kind==='expedition'){expeditionAction(e);return;}
  if(e.action==='down'){enterInterior(i.building,1);return;}
+ if(e.action==='cards'){MonsterUI.openCards(e.player);return;}
  if(e.action==='service'){indoorService();return;}
  if(e.action==='exhibit'){MonsterUI.openExhibit(e.slot);return;}
  const dx=e.x-i.x,dy=e.y-i.y;if(dx||dy)i.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
@@ -1792,7 +1801,7 @@ function drawIndoor(){
  },drawActor:(e,x,y)=>{
   if(e.type==='monster'){if((cooldowns.get(e.id)||0)>Date.now())return;const img=wildSprite(e.species);if(img&&(img.getContext||(img.complete&&img.naturalWidth)))drawWeedmonSprite(img,x-12,y-24,24);return;}
   drawNpcArt(interiorNpc(i,e),x,y,'down');
-  if(r.kind==='collector')bubble(x+11,y-13,'…','#ecd58d');else bubble(x,y-28,'…','#ecd58d');
+  if(e.action==='cards')bubble(x,y-28,'♠','#ffdb83');else if(r.kind==='collector')bubble(x+11,y-13,'…','#ecd58d');else bubble(x,y-28,'…','#ecd58d');
  }});
  const target=i.route[i.route.length-1]||i.next;
  if(target){ctx.strokeStyle='#fff0a2';ctx.lineWidth=1;ctx.strokeRect(target.x*TILE+3,target.y*TILE+3,10,10);}
