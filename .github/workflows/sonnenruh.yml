@@ -2,7 +2,7 @@ name: Sonnenruh web
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'style.css', 'src/**', 'assets/**', 'tests/**', 'supabase/**', '.nojekyll', '.github/workflows/sonnenruh.yml']
+    paths: ['index.html', '*.css', 'src/**', 'assets/**', 'tests/**', 'supabase/**', '.nojekyll', '.github/workflows/sonnenruh.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - name: Prepare static web game
         run: |
           mkdir -p publish
-          cp index.html style.css themes.css manifest.webmanifest .nojekyll publish/
+          cp index.html *.css manifest.webmanifest .nojekyll publish/
           cp -a src assets publish/
           # Keep old bookmarks working, without publishing retired prototypes.
           for alias in sonnenruh sonnenruh-hochformat sonnenruh-v3 sonnenruh-v4 monster-world-v5 monster-world-v6 monster-world-v6-r2 sonnenruh-grafiktest; do
