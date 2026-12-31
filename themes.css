@@ -5646,3 +5646,419 @@
 #monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .battle-actions.three button,#monsterOverlay.t-graphit #monsterOverlay #monsterContent.battle-dialog .switch-row>*{border:1px solid #ffffff26;background:#ffffff0d;color:#e9eaeb}
 #monsterOverlay.t-graphit #monsterContent.battle-dialog .switch-row option{background:#102329}
 #monsterOverlay.t-graphit button.team-art-link:focus-visible{outline:2px solid #ffe28a}
+#monsterOverlay.t-dunkel #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#373a39,transparent 58%),#151617;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0f1111}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-top,#monsterOverlay.t-dunkel #monsterContent .pf-row,#monsterOverlay.t-dunkel #monsterContent .pf-score{color:#e5e7e6}
+#monsterOverlay.t-dunkel #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-dunkel #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-dunkel #monsterContent .pf button{border:1px solid #878b8970;background:#262929;color:#f6f1dc}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-active{background:#484d4a;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-dunkel #monsterContent .pf p{color:#e5e6e6}
+#monsterOverlay.t-dunkel #monsterContent .pf-host,#monsterOverlay.t-dunkel #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#1011119e}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-card{border:1px solid #7b7f7e;background:#1d1f20}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#3e3e3d}
+#monsterOverlay.t-dunkel #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-dunkel #monsterContent .pf-face{background:radial-gradient(#676a69,#252829 75%)}
+#monsterOverlay.t-dunkel #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-dunkel #monsterContent #pf-find{border:1px solid #868a87;background:#151617}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-dunkel #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#444647,#202122);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#222325),#121313)}
+#monsterOverlay.t-dunkel #monsterContent .pf-face b{color:#18191b}
+#monsterOverlay.t-dunkel #monsterContent .pf-face strong,#monsterOverlay.t-dunkel #monsterContent .pf-face em{color:#18191b}
+#monsterOverlay.t-dunkel #monsterContent .pf-face em{color:#fff4c4;background:#141516eb}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-felt{background:radial-gradient(#424746,#212323);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #312f2e}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #484546,4px 5px #c19e68}
+#monsterOverlay.t-dunkel #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-dunkel #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-dunkel #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-dunkel #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-nacht #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#293248,transparent 58%),#0f131d;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0b0e15}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-top,#monsterOverlay.t-nacht #monsterContent .pf-row,#monsterOverlay.t-nacht #monsterContent .pf-score{color:#dfe3ed}
+#monsterOverlay.t-nacht #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-nacht #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-nacht #monsterContent .pf button{border:1px solid #6f7ea370;background:#1a2235;color:#f6f1dc}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-active{background:#354160;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-nacht #monsterContent .pf p{color:#dfe3ec}
+#monsterOverlay.t-nacht #monsterContent .pf-host,#monsterOverlay.t-nacht #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#0b0e169e}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-card{border:1px solid #627198;background:#141a29}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#30384b}
+#monsterOverlay.t-nacht #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-nacht #monsterContent .pf-face{background:radial-gradient(#525e7f,#1a2134 75%)}
+#monsterOverlay.t-nacht #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-nacht #monsterContent #pf-find{border:1px solid #6e7ca2;background:#0f131d}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-nacht #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#353e56,#161c2c);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#171e30),#0c1019)}
+#monsterOverlay.t-nacht #monsterContent .pf-face b{color:#111622}
+#monsterOverlay.t-nacht #monsterContent .pf-face strong,#monsterOverlay.t-nacht #monsterContent .pf-face em{color:#111622}
+#monsterOverlay.t-nacht #monsterContent .pf-face em{color:#fff4c4;background:#0e121ceb}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-felt{background:radial-gradient(#2d3a5c,#161d2e);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #1f2840}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #374056,4px 5px #c19e68}
+#monsterOverlay.t-nacht #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-nacht #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-nacht #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-nacht #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-sakura #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#482936,transparent 58%),#1d0f15;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #150b0f}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-top,#monsterOverlay.t-sakura #monsterContent .pf-row,#monsterOverlay.t-sakura #monsterContent .pf-score{color:#eddfe5}
+#monsterOverlay.t-sakura #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-sakura #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-sakura #monsterContent .pf button{border:1px solid #a66b8470;background:#351a25;color:#f6f1dc}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-active{background:#603547;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-sakura #monsterContent .pf p{color:#ecdfe4}
+#monsterOverlay.t-sakura #monsterContent .pf-host,#monsterOverlay.t-sakura #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#160b109e}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-card{border:1px solid #9c5e78;background:#29141d}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#4d2e3b}
+#monsterOverlay.t-sakura #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-sakura #monsterContent .pf-face{background:radial-gradient(#834e64,#341a25 75%)}
+#monsterOverlay.t-sakura #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-sakura #monsterContent #pf-find{border:1px solid #a66a83;background:#1d0f15}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-sakura #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#573443,#2c161f);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#301722),#190c11)}
+#monsterOverlay.t-sakura #monsterContent .pf-face b{color:#221118}
+#monsterOverlay.t-sakura #monsterContent .pf-face strong,#monsterOverlay.t-sakura #monsterContent .pf-face em{color:#221118}
+#monsterOverlay.t-sakura #monsterContent .pf-face em{color:#fff4c4;background:#1c0e14eb}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-felt{background:radial-gradient(#5c2d41,#2e1620);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #401f2d}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #583544,4px 5px #c19e68}
+#monsterOverlay.t-sakura #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-sakura #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-sakura #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-sakura #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-ozean #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#294148,transparent 58%),#0f1a1d;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0b1315}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-top,#monsterOverlay.t-ozean #monsterContent .pf-row,#monsterOverlay.t-ozean #monsterContent .pf-score{color:#dfeaed}
+#monsterOverlay.t-ozean #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-ozean #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-ozean #monsterContent .pf button{border:1px solid #6b98a670;background:#1a2e35;color:#f6f1dc}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-active{background:#355660;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-ozean #monsterContent .pf p{color:#dfe9ec}
+#monsterOverlay.t-ozean #monsterContent .pf-host,#monsterOverlay.t-ozean #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#0b13169e}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-card{border:1px solid #5e8d9c;background:#142429}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#2e454d}
+#monsterOverlay.t-ozean #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-ozean #monsterContent .pf-face{background:radial-gradient(#4e7683,#1a2e34 75%)}
+#monsterOverlay.t-ozean #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-ozean #monsterContent #pf-find{border:1px solid #6a97a6;background:#0f1a1d}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-ozean #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#344f57,#16272c);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#172a30),#0c1619)}
+#monsterOverlay.t-ozean #monsterContent .pf-face b{color:#111e22}
+#monsterOverlay.t-ozean #monsterContent .pf-face strong,#monsterOverlay.t-ozean #monsterContent .pf-face em{color:#111e22}
+#monsterOverlay.t-ozean #monsterContent .pf-face em{color:#fff4c4;background:#0e191ceb}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-felt{background:radial-gradient(#2d515c,#16282e);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #1f3840}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #355058,4px 5px #c19e68}
+#monsterOverlay.t-ozean #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-ozean #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-ozean #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-ozean #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-retro #monsterContent.cards-dialog{border:1px solid #306230;background:radial-gradient(ellipse at 30% 0,#0f380f,transparent 58%),#0f380f;color:#9bbc0f;box-shadow:0 12px 48px #0f380fbb,inset 0 0 0 4px #0f380f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-top,#monsterOverlay.t-retro #monsterContent .pf-row,#monsterOverlay.t-retro #monsterContent .pf-score{color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf h2{color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf small{color:#6f941a}
+#monsterOverlay.t-retro #monsterContent .pf button{border:1px solid #30623070;background:#0f380f;color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-main{background:linear-gradient(160deg,#6f941a,#306230);color:#0f380f;border-color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-active{background:#306230;border-color:#6f941a;color:#6f941a}
+#monsterOverlay.t-retro #monsterContent .pf p{color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf-host,#monsterOverlay.t-retro #monsterContent .pf-rules{border-left:3px solid #6f941a;background:#0f380f9e}
+#monsterOverlay.t-retro #monsterContent .pf .pf-card{border:1px solid #306230;background:#0f380f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-chosen{border-color:#6f941a;box-shadow:0 0 0 2px #6f941a,0 0 13px #6f941a55;background:#306230}
+#monsterOverlay.t-retro #monsterContent .pf-name{color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf-face{background:radial-gradient(#306230,#0f380f 75%)}
+#monsterOverlay.t-retro #monsterContent .pf-face b{color:#c8da8a;text-shadow:0 1px 2px #0f380f,1px 0 2px #0f380f,-1px 0 2px #0f380f}
+#monsterOverlay.t-retro #monsterContent #pf-find{border:1px solid #306230;background:#0f380f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-empty{border:1px dashed #6f941a80}
+#monsterOverlay.t-retro #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#306230,#0f380f);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#0f380f),#0f380f)}
+#monsterOverlay.t-retro #monsterContent .pf-face b{color:#0f380f}
+#monsterOverlay.t-retro #monsterContent .pf-face strong,#monsterOverlay.t-retro #monsterContent .pf-face em{color:#0f380f}
+#monsterOverlay.t-retro #monsterContent .pf-face em{color:#9bbc0f;background:#0f380feb}
+#monsterOverlay.t-retro #monsterContent .pf .pf-felt{background:radial-gradient(#306230,#0f380f);box-shadow:inset 0 0 0 2px #306230,inset 0 0 0 6px #0f380f}
+#monsterOverlay.t-retro #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#0f380f 0 4px,#306230 4px 8px);border:3px double #6f941a;color:#6f941a;box-shadow:2px 3px #306230,4px 5px #306230}
+#monsterOverlay.t-retro #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #6f941a;border-color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf-topcard>span:last-child{color:#9bbc0f}
+#monsterOverlay.t-retro #monsterContent .pf-backs i{background:#306230;border:1px solid #6f941a;color:#6f941a}
+#monsterOverlay.t-retro #monsterContent .pf-flight-back{border:2px solid #6f941a;color:#6f941a;background:repeating-linear-gradient(45deg,#0f380f 0 4px,#306230 4px 8px);box-shadow:inset 0 0 0 1px #c8da8a33}
+#monsterOverlay.t-lavendel #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#372948,transparent 58%),#150f1d;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0f0b15}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-top,#monsterOverlay.t-lavendel #monsterContent .pf-row,#monsterOverlay.t-lavendel #monsterContent .pf-score{color:#e5dfed}
+#monsterOverlay.t-lavendel #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-lavendel #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-lavendel #monsterContent .pf button{border:1px solid #856ba670;background:#261a35;color:#f6f1dc}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-active{background:#483560;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-lavendel #monsterContent .pf p{color:#e5dfec}
+#monsterOverlay.t-lavendel #monsterContent .pf-host,#monsterOverlay.t-lavendel #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#100b169e}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-card{border:1px solid #795e9c;background:#1d1429}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#3c2e4d}
+#monsterOverlay.t-lavendel #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-lavendel #monsterContent .pf-face{background:radial-gradient(#654e83,#251a34 75%)}
+#monsterOverlay.t-lavendel #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-lavendel #monsterContent #pf-find{border:1px solid #846aa6;background:#150f1d}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-lavendel #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#433457,#20162c);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#221730),#120c19)}
+#monsterOverlay.t-lavendel #monsterContent .pf-face b{color:#181122}
+#monsterOverlay.t-lavendel #monsterContent .pf-face strong,#monsterOverlay.t-lavendel #monsterContent .pf-face em{color:#181122}
+#monsterOverlay.t-lavendel #monsterContent .pf-face em{color:#fff4c4;background:#140e1ceb}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-felt{background:radial-gradient(#422d5c,#21162e);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #2e1f40}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #443558,4px 5px #c19e68}
+#monsterOverlay.t-lavendel #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-lavendel #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-lavendel #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-lavendel #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-sonne #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#493c28,transparent 58%),#1d170f;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #15110b}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-top,#monsterOverlay.t-sonne #monsterContent .pf-row,#monsterOverlay.t-sonne #monsterContent .pf-score{color:#eee8de}
+#monsterOverlay.t-sonne #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-sonne #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-sonne #monsterContent .pf button{border:1px solid #ac906670;background:#352a1a;color:#f6f1dc}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-active{background:#614f34;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-sonne #monsterContent .pf p{color:#ede7de}
+#monsterOverlay.t-sonne #monsterContent .pf-host,#monsterOverlay.t-sonne #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#16120b9e}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-card{border:1px solid #a38458;background:#292114}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#50412b}
+#monsterOverlay.t-sonne #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-sonne #monsterContent .pf-face{background:radial-gradient(#886f49,#342a1a 75%)}
+#monsterOverlay.t-sonne #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-sonne #monsterContent #pf-find{border:1px solid #ac8f64;background:#1d170f}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-sonne #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#5a4a31,#2c2316);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#302617),#19140c)}
+#monsterOverlay.t-sonne #monsterContent .pf-face b{color:#221b11}
+#monsterOverlay.t-sonne #monsterContent .pf-face strong,#monsterOverlay.t-sonne #monsterContent .pf-face em{color:#221b11}
+#monsterOverlay.t-sonne #monsterContent .pf-face em{color:#fff4c4;background:#1c160eeb}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-felt{background:radial-gradient(#5c492d,#2e2416);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #40331f}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #5c4b31,4px 5px #c19e68}
+#monsterOverlay.t-sonne #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-sonne #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-sonne #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-sonne #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-minze #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#29483f,transparent 58%),#0f1d19;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0b1512}
+#monsterOverlay.t-minze #monsterContent .pf .pf-top,#monsterOverlay.t-minze #monsterContent .pf-row,#monsterOverlay.t-minze #monsterContent .pf-score{color:#dfede9}
+#monsterOverlay.t-minze #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-minze #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-minze #monsterContent .pf button{border:1px solid #6ba69570;background:#1a352d;color:#f6f1dc}
+#monsterOverlay.t-minze #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-minze #monsterContent .pf .pf-active{background:#356053;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-minze #monsterContent .pf p{color:#dfece8}
+#monsterOverlay.t-minze #monsterContent .pf-host,#monsterOverlay.t-minze #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#0b16139e}
+#monsterOverlay.t-minze #monsterContent .pf .pf-card{border:1px solid #5e9c8a;background:#142923}
+#monsterOverlay.t-minze #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#2e4d44}
+#monsterOverlay.t-minze #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-minze #monsterContent .pf-face{background:radial-gradient(#4e8373,#1a342c 75%)}
+#monsterOverlay.t-minze #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-minze #monsterContent #pf-find{border:1px solid #6aa694;background:#0f1d19}
+#monsterOverlay.t-minze #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-minze #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#34574c,#162c25);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#173028),#0c1915)}
+#monsterOverlay.t-minze #monsterContent .pf-face b{color:#11221d}
+#monsterOverlay.t-minze #monsterContent .pf-face strong,#monsterOverlay.t-minze #monsterContent .pf-face em{color:#11221d}
+#monsterOverlay.t-minze #monsterContent .pf-face em{color:#fff4c4;background:#0e1c18eb}
+#monsterOverlay.t-minze #monsterContent .pf .pf-felt{background:radial-gradient(#2d5c4e,#162e27);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #1f4036}
+#monsterOverlay.t-minze #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #35584e,4px 5px #c19e68}
+#monsterOverlay.t-minze #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-minze #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-minze #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-minze #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-gold #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#4c3f25,transparent 58%),#1e180e;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #16120a}
+#monsterOverlay.t-gold #monsterContent .pf .pf-top,#monsterOverlay.t-gold #monsterContent .pf-row,#monsterOverlay.t-gold #monsterContent .pf-score{color:#efe9dd}
+#monsterOverlay.t-gold #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-gold #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-gold #monsterContent .pf button{border:1px solid #b2966070;background:#352c1a;color:#f6f1dc}
+#monsterOverlay.t-gold #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-gold #monsterContent .pf .pf-active{background:#655330;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-gold #monsterContent .pf p{color:#eee8dd}
+#monsterOverlay.t-gold #monsterContent .pf-host,#monsterOverlay.t-gold #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#16120b9e}
+#monsterOverlay.t-gold #monsterContent .pf .pf-card{border:1px solid #a98b51;background:#292214}
+#monsterOverlay.t-gold #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#534428}
+#monsterOverlay.t-gold #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-gold #monsterContent .pf-face{background:radial-gradient(#8d7444,#352b19 75%)}
+#monsterOverlay.t-gold #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-gold #monsterContent #pf-find{border:1px solid #b2955e;background:#1e180e}
+#monsterOverlay.t-gold #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-gold #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#5e4d2d,#2d2515);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#302717),#19150c)}
+#monsterOverlay.t-gold #monsterContent .pf-face b{color:#221c11}
+#monsterOverlay.t-gold #monsterContent .pf-face strong,#monsterOverlay.t-gold #monsterContent .pf-face em{color:#221c11}
+#monsterOverlay.t-gold #monsterContent .pf-face em{color:#fff4c4;background:#1c170eeb}
+#monsterOverlay.t-gold #monsterContent .pf .pf-felt{background:radial-gradient(#5c4c2d,#2e2616);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #40351f}
+#monsterOverlay.t-gold #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #5f4e2e,4px 5px #c19e68}
+#monsterOverlay.t-gold #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-gold #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-gold #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-gold #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-aurora #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#284945,transparent 58%),#0f1d1c;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0b1514}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-top,#monsterOverlay.t-aurora #monsterContent .pf-row,#monsterOverlay.t-aurora #monsterContent .pf-score{color:#deeeec}
+#monsterOverlay.t-aurora #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-aurora #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-aurora #monsterContent .pf button{border:1px solid #66aca470;background:#1a3532;color:#f6f1dc}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-active{background:#34615b;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-aurora #monsterContent .pf p{color:#deedeb}
+#monsterOverlay.t-aurora #monsterContent .pf-host,#monsterOverlay.t-aurora #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#0b16159e}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-card{border:1px solid #58a39a;background:#142926}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#2b504c}
+#monsterOverlay.t-aurora #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-aurora #monsterContent .pf-face{background:radial-gradient(#498880,#1a3431 75%)}
+#monsterOverlay.t-aurora #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-aurora #monsterContent #pf-find{border:1px solid #64aca3;background:#0f1d1c}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-aurora #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#315a55,#162c2a);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#17302d),#0c1917)}
+#monsterOverlay.t-aurora #monsterContent .pf-face b{color:#112220}
+#monsterOverlay.t-aurora #monsterContent .pf-face strong,#monsterOverlay.t-aurora #monsterContent .pf-face em{color:#112220}
+#monsterOverlay.t-aurora #monsterContent .pf-face em{color:#fff4c4;background:#0e1c1aeb}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-felt{background:radial-gradient(#2d5c56,#162e2b);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #1f403c}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #315c57,4px 5px #c19e68}
+#monsterOverlay.t-aurora #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-aurora #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-aurora #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-aurora #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-cyber #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#4f224b,transparent 58%),#1f0d1d;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #160a15}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-top,#monsterOverlay.t-cyber #monsterContent .pf-row,#monsterOverlay.t-cyber #monsterContent .pf-score{color:#f0dcee}
+#monsterOverlay.t-cyber #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-cyber #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-cyber #monsterContent .pf button{border:1px solid #b85aaf70;background:#371834;color:#f6f1dc}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-active{background:#682d62;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-cyber #monsterContent .pf p{color:#f0dbee}
+#monsterOverlay.t-cyber #monsterContent .pf-host,#monsterOverlay.t-cyber #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#170a169e}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-card{border:1px solid #af4ba5;background:#2b1228}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#562551}
+#monsterOverlay.t-cyber #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-cyber #monsterContent .pf-face{background:radial-gradient(#923f8a,#371733 75%)}
+#monsterOverlay.t-cyber #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-cyber #monsterContent #pf-find{border:1px solid #b858ae;background:#1f0d1d}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-cyber #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#612a5c,#2e142c);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#32152f),#1a0b18)}
+#monsterOverlay.t-cyber #monsterContent .pf-face b{color:#240f22}
+#monsterOverlay.t-cyber #monsterContent .pf-face strong,#monsterOverlay.t-cyber #monsterContent .pf-face em{color:#240f22}
+#monsterOverlay.t-cyber #monsterContent .pf-face em{color:#fff4c4;background:#1d0d1ceb}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-felt{background:radial-gradient(#60295a,#30142d);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #421c3f}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #632a5d,4px 5px #c19e68}
+#monsterOverlay.t-cyber #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-cyber #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-cyber #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-cyber #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-smaragd #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#284933,transparent 58%),#0f1d14;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0b150e}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-top,#monsterOverlay.t-smaragd #monsterContent .pf-row,#monsterOverlay.t-smaragd #monsterContent .pf-score{color:#deeee4}
+#monsterOverlay.t-smaragd #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-smaragd #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-smaragd #monsterContent .pf button{border:1px solid #66ac7e70;background:#1a3523;color:#f6f1dc}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-active{background:#346143;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-smaragd #monsterContent .pf p{color:#deede3}
+#monsterOverlay.t-smaragd #monsterContent .pf-host,#monsterOverlay.t-smaragd #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#0b160f9e}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-card{border:1px solid #58a371;background:#14291b}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#2b5038}
+#monsterOverlay.t-smaragd #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-smaragd #monsterContent .pf-face{background:radial-gradient(#49885e,#1a3423 75%)}
+#monsterOverlay.t-smaragd #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-smaragd #monsterContent #pf-find{border:1px solid #64ac7d;background:#0f1d14}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-smaragd #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#315a3f,#162c1d);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#173020),#0c1910)}
+#monsterOverlay.t-smaragd #monsterContent .pf-face b{color:#112217}
+#monsterOverlay.t-smaragd #monsterContent .pf-face strong,#monsterOverlay.t-smaragd #monsterContent .pf-face em{color:#112217}
+#monsterOverlay.t-smaragd #monsterContent .pf-face em{color:#fff4c4;background:#0e1c13eb}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-felt{background:radial-gradient(#2d5c3d,#162e1e);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #1f402a}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #315c40,4px 5px #c19e68}
+#monsterOverlay.t-smaragd #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-smaragd #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-smaragd #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-smaragd #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-marmor #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#36383b,transparent 58%),#151617;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #0f1011}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-top,#monsterOverlay.t-marmor #monsterContent .pf-row,#monsterOverlay.t-marmor #monsterContent .pf-score{color:#e5e6e7}
+#monsterOverlay.t-marmor #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-marmor #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-marmor #monsterContent .pf button{border:1px solid #83888f70;background:#262729;color:#f6f1dc}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-active{background:#474a4e;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-marmor #monsterContent .pf p{color:#e4e5e7}
+#monsterOverlay.t-marmor #monsterContent .pf-host,#monsterOverlay.t-marmor #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#1010119e}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-card{border:1px solid #777c83;background:#1d1e20}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#3a3d41}
+#monsterOverlay.t-marmor #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-marmor #monsterContent .pf-face{background:radial-gradient(#63676e,#252729 75%)}
+#monsterOverlay.t-marmor #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-marmor #monsterContent #pf-find{border:1px solid #82878e;background:#151617}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-marmor #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#424549,#1f2123);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#222325),#121213)}
+#monsterOverlay.t-marmor #monsterContent .pf-face b{color:#18191b}
+#monsterOverlay.t-marmor #monsterContent .pf-face strong,#monsterOverlay.t-marmor #monsterContent .pf-face em{color:#18191b}
+#monsterOverlay.t-marmor #monsterContent .pf-face em{color:#fff4c4;background:#141516eb}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-felt{background:radial-gradient(#414448,#202224);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #2d2f32}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #43464a,4px 5px #c19e68}
+#monsterOverlay.t-marmor #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-marmor #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-marmor #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-marmor #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-amethyst #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#3d2849,transparent 58%),#180f1d;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #110b15}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-top,#monsterOverlay.t-amethyst #monsterContent .pf-row,#monsterOverlay.t-amethyst #monsterContent .pf-score{color:#e8deee}
+#monsterOverlay.t-amethyst #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-amethyst #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-amethyst #monsterContent .pf button{border:1px solid #9166ac70;background:#2b1a35;color:#f6f1dc}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-active{background:#503461;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-amethyst #monsterContent .pf p{color:#e7deed}
+#monsterOverlay.t-amethyst #monsterContent .pf-host,#monsterOverlay.t-amethyst #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#120b169e}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-card{border:1px solid #8658a3;background:#211429}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#422b50}
+#monsterOverlay.t-amethyst #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-amethyst #monsterContent .pf-face{background:radial-gradient(#704988,#2a1a34 75%)}
+#monsterOverlay.t-amethyst #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-amethyst #monsterContent #pf-find{border:1px solid #9164ac;background:#180f1d}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-amethyst #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#4b315a,#24162c);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#261730),#140c19)}
+#monsterOverlay.t-amethyst #monsterContent .pf-face b{color:#1c1122}
+#monsterOverlay.t-amethyst #monsterContent .pf-face strong,#monsterOverlay.t-amethyst #monsterContent .pf-face em{color:#1c1122}
+#monsterOverlay.t-amethyst #monsterContent .pf-face em{color:#fff4c4;background:#170e1ceb}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-felt{background:radial-gradient(#4a2d5c,#25162e);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #331f40}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #4c315c,4px 5px #c19e68}
+#monsterOverlay.t-amethyst #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-amethyst #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-amethyst #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-amethyst #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-glut #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#4c2e25,transparent 58%),#1e120e;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #160d0a}
+#monsterOverlay.t-glut #monsterContent .pf .pf-top,#monsterOverlay.t-glut #monsterContent .pf-row,#monsterOverlay.t-glut #monsterContent .pf-score{color:#efe1dd}
+#monsterOverlay.t-glut #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-glut #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-glut #monsterContent .pf button{border:1px solid #b2746070;background:#35201a;color:#f6f1dc}
+#monsterOverlay.t-glut #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-glut #monsterContent .pf .pf-active{background:#653d30;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-glut #monsterContent .pf p{color:#eee1dd}
+#monsterOverlay.t-glut #monsterContent .pf-host,#monsterOverlay.t-glut #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#160d0b9e}
+#monsterOverlay.t-glut #monsterContent .pf .pf-card{border:1px solid #a96651;background:#291914}
+#monsterOverlay.t-glut #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#533228}
+#monsterOverlay.t-glut #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-glut #monsterContent .pf-face{background:radial-gradient(#8d5544,#352019 75%)}
+#monsterOverlay.t-glut #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-glut #monsterContent #pf-find{border:1px solid #b2725e;background:#1e120e}
+#monsterOverlay.t-glut #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-glut #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#5e392d,#2d1b15);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#301d17),#190f0c)}
+#monsterOverlay.t-glut #monsterContent .pf-face b{color:#221511}
+#monsterOverlay.t-glut #monsterContent .pf-face strong,#monsterOverlay.t-glut #monsterContent .pf-face em{color:#221511}
+#monsterOverlay.t-glut #monsterContent .pf-face em{color:#fff4c4;background:#1c110eeb}
+#monsterOverlay.t-glut #monsterContent .pf .pf-felt{background:radial-gradient(#5c382d,#2e1c16);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #40271f}
+#monsterOverlay.t-glut #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #5f3a2e,4px 5px #c19e68}
+#monsterOverlay.t-glut #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-glut #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-glut #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-glut #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}
+#monsterOverlay.t-graphit #monsterContent.cards-dialog{border:1px solid #d5ac67;background:radial-gradient(ellipse at 30% 0,#37383a,transparent 58%),#151617;color:#f8eed5;box-shadow:0 12px 48px #000000bb,inset 0 0 0 4px #101010}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-top,#monsterOverlay.t-graphit #monsterContent .pf-row,#monsterOverlay.t-graphit #monsterContent .pf-score{color:#e5e6e7}
+#monsterOverlay.t-graphit #monsterContent .pf h2{color:#ffebbe}
+#monsterOverlay.t-graphit #monsterContent .pf small{color:#f4cd83}
+#monsterOverlay.t-graphit #monsterContent .pf button{border:1px solid #85888d70;background:#262729;color:#f6f1dc}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-main{background:linear-gradient(160deg,#ffe4a3,#df9f4b);color:#322116;border-color:#ffe8b7}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-active{background:#484a4d;border-color:#ffd384;color:#ffe2ab}
+#monsterOverlay.t-graphit #monsterContent .pf p{color:#e5e5e6}
+#monsterOverlay.t-graphit #monsterContent .pf-host,#monsterOverlay.t-graphit #monsterContent .pf-rules{border-left:3px solid #ebc785;background:#1010119e}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-card{border:1px solid #797c81;background:#1e1e1f}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-chosen{border-color:#ffda8b;box-shadow:0 0 0 2px #efbb61,0 0 13px #efbb6155;background:#3c3d3f}
+#monsterOverlay.t-graphit #monsterContent .pf-name{color:#ffefcf}
+#monsterOverlay.t-graphit #monsterContent .pf-face{background:radial-gradient(#65686c,#262728 75%)}
+#monsterOverlay.t-graphit #monsterContent .pf-face b{color:#ffffff;text-shadow:0 1px 2px #000000,1px 0 2px #000000,-1px 0 2px #000000}
+#monsterOverlay.t-graphit #monsterContent #pf-find{border:1px solid #84878c;background:#151617}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-empty{border:1px dashed #dfc58780}
+#monsterOverlay.t-graphit #monsterContent .pf-face{background:radial-gradient(ellipse at 60% 35%,#434548,#202122);background:radial-gradient(ellipse at 60% 35%,color-mix(in srgb,var(--suit) 38%,#222325),#121213)}
+#monsterOverlay.t-graphit #monsterContent .pf-face b{color:#19191a}
+#monsterOverlay.t-graphit #monsterContent .pf-face strong,#monsterOverlay.t-graphit #monsterContent .pf-face em{color:#19191a}
+#monsterOverlay.t-graphit #monsterContent .pf-face em{color:#fff4c4;background:#141516eb}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-felt{background:radial-gradient(#424447,#212223);box-shadow:inset 0 0 0 2px #b58b50,inset 0 0 0 6px #2e2f31}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-stack{background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);border:3px double #f5cd86;color:#ffe4a0;box-shadow:2px 3px #444649,4px 5px #c19e68}
+#monsterOverlay.t-graphit #monsterContent .pf .pf-stack:enabled{box-shadow:0 0 16px #ffd664;border-color:#fff6bd}
+#monsterOverlay.t-graphit #monsterContent .pf-topcard>span:last-child{color:#fff2db}
+#monsterOverlay.t-graphit #monsterContent .pf-backs i{background:#662e46;border:1px solid #edc37c;color:#ffe2a3}
+#monsterOverlay.t-graphit #monsterContent .pf-flight-back{border:2px solid #edc37c;color:#ffe2a3;background:repeating-linear-gradient(45deg,#52243c 0 4px,#682c47 4px 8px);box-shadow:inset 0 0 0 1px #ffffff33}

@@ -20,3 +20,4 @@
 - Jede neue Art muss auch in der Supabase-Tabelle `public.mw_species` stehen, sonst lehnt der Server Tausch-Angebote mit „Ungültiges Monster“ ab. Eine SQL-Datei unter `supabase/` anzulegen reicht nicht: sie muss auch ausgeführt werden.
 
 - Neue CSS-Dateien im Hauptordner werden vom Pages-Workflow über `*.css` mitkopiert; andere neue Dateien im Hauptordner müssen in `.github/workflows/sonnenruh.yml` ergänzt werden, sonst fehlen sie online.
+- Nach Änderungen an `cards.css` ebenfalls `python3 tools/gen-themes.py` ausführen (Kneipe übernimmt das Handy-Theme).

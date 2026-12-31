@@ -107,5 +107,29 @@ for name,fn in MENU.items():
             if not x_:continue
             sels.append('#monsterOverlay.t-'+name+x_[len('.monster-overlay'):] if re.match(r'^\.monster-overlay(?![\w-])',x_) else '#monsterOverlay.t-'+name+' '+x_)
         res.append(','.join(sels)+'{'+';'.join(decls)+'}')
+# ---------- Kneipe / Mau-Mau (cards.css): Tisch, Knöpfe und Rahmen im Handy-Theme, Kartenfarben (--suit) und Holo bleiben ----------
+cards=re.sub(r'/\*.*?\*/','',open(os.path.join(ROOT,'cards.css'),encoding='utf-8').read(),flags=re.S)
+def card_hue(h,l,s):return s<0.35 or 0.18<h<0.6
+def wrap(fn):
+    if fn is None:return None
+    return lambda h,l,s:fn(h,l,min(s,0.34)) if card_hue(h,l,s) else (h,l,s)
+for name,fn in MENU.items():
+    f2=wrap(fn)
+    for m in re.finditer(r'([^{}]+)\{([^{}]*)\}',cards):
+        sel,body=m.group(1).strip(),m.group(2)
+        if sel.startswith('@') or 'holo' in sel or re.match(r'^(from|to|\d+%)',sel):continue
+        decls=[]
+        for d in body.split(';'):
+            if ':' not in d:continue
+            p_,v=d.split(':',1);p_=p_.strip()
+            if not p_.startswith(COLOR_PROPS) or '#' not in v:continue
+            decls.append(p_+':'+re.sub(r'#[0-9a-fA-F]{3,8}\b',lambda m:conv(f2,m.group(0)),v.strip()))
+        if not decls:continue
+        sels=[]
+        for x_ in sel.split(','):
+            x_=x_.strip()
+            if not x_:continue
+            sels.append(re.sub(r'^#monsterOverlay','#monsterOverlay.t-'+name,x_) if x_.startswith('#monsterOverlay') else '#monsterOverlay.t-'+name+' '+x_)
+        res.append(','.join(sels)+'{'+';'.join(decls)+'}')
 open(os.path.join(ROOT,'themes.css'),'w',encoding='utf-8').write('/* automatisch erzeugt von tools/gen-themes.py – nicht von Hand bearbeiten */\n'+'\n'.join(res)+'\n')
 print(len(res),'Regeln')
