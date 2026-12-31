@@ -61,13 +61,14 @@ function allowed(g){
 function advance(g,i,wish){
  if(g.winner!==null)return null;
  const me=g.turn,opp=1-me,h=g.hands[me],t=h[i];
- const draw=who=>{if(!g.pile.length)g.pile=newPile();const x=g.pile.pop();g.hands[who].push(x);return x};
+ const draws=[];
+ const draw=who=>{if(!g.pile.length)g.pile=newPile();const x=g.pile.pop(),index=g.hands[who].length;g.hands[who].push(x);draws.push({who,index,t:x});return x};
  if(i===-1){
   if(allowed(g).length)return null;
   const x=draw(me),playable=fits(x,g.top,g.suit);
   if(!playable)g.turn=opp;
   g.announced=false;
-  return {draw:true,playable};
+  return {draw:true,playable,draws};
  }
  if(!t||!fits(t,g.top,g.suit)||(t.num===1&&!colors.includes(wish)))return null;
  const forgot=h.length===2&&!g.announced;
@@ -77,7 +78,7 @@ function advance(g,i,wish){
  if(!h.length)g.winner=me;
  else if(t.num===7){draw(opp);draw(opp)}
  else if(t.num!==8)g.turn=opp;
- return {t,forgot,mau:h.length===1};
+ return {t,forgot,mau:h.length===1,draws};
 }
 function cpu(g,level){
  const choices=allowed(g),h=g.hands[1];
@@ -105,7 +106,7 @@ function takePrize(s,i){
 }
 function table({state,content,show,save,close,esc}){
  const c=state.cards;
- let level=0,mode,stock,selected,hand,game,prizes,note='',ticket=0,page=0,filter='',query='',draft,help=false;
+ let level=0,mode,stock,selected,hand,game,prizes,note='',ticket=0,page=0,filter='',query='',draft,help=false,busy=false,wishOrigin=null;
  const button=(act,txt,id='',cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-duel="'+act+'" data-value="'+esc(id)+'"'+(disabled?' disabled':'')+'>'+txt+'</button>';
  function face(t){
   return '<span class="pf-face'+(t.foil?' pf-holo':'')+'" style="--suit:'+suits[t.type]+'"><img alt="" '+root.MWMonsterArt.attrs(t.id,mode!=='book')+'>'+
@@ -120,7 +121,7 @@ function table({state,content,show,save,close,esc}){
   if(mode!=='book')content.scrollTop=0;
  }
  function open(index){
-  ticket++;level=index;stock=collection(state);help=false;note='';
+  ticket++;busy=false;wishOrigin=null;level=index;stock=collection(state);help=false;note='';
   const left=new Map(stock);c.deck=c.deck.filter(k=>{if(!left.get(k))return false;left.set(k,left.get(k)-1);return true});
   if(!c.deck.length)c.deck=[...stock.keys()].slice(0,4);
   help=!c.wins&&!c.losses&&!c.draws;
@@ -163,7 +164,7 @@ function table({state,content,show,save,close,esc}){
  }
  function start(){
   mode='duel';help=false;const enemy=opponents(level);prizes=enemy.map(t=>t.key);
-  game=deal(hand,enemy);selected=-1;note='Du beginnst. Lege eine markierte Karte ab.';render();
+  game=deal(hand,enemy);selected=-1;wishOrigin=null;note='Du beginnst. Lege eine markierte Karte ab.';render();
  }
  function render(){
   const g=game,t=g.top,player=g.hands[0],op=g.hands[1],name=rivals[level][0].split(' ').pop();
@@ -184,9 +185,88 @@ function table({state,content,show,save,close,esc}){
    '<p role="status" class="pf-info">'+esc(note)+(draw?' Nichts passt. Zieh eine Karte.':'')+'</p>'+actions,
    mode==='done'?'back':mode==='won'?'prize':'quit');
  }
- function after(result,side){
+ // Capture positions before the table is rebuilt, then fly real card faces over
+ // the new layout. No game rules or saves depend on the animations.
+ const rect=node=>{
+  const r=node?.getBoundingClientRect();
+  return r&&r.width>0&&r.height>0?{left:r.left,top:r.top,width:r.width,height:r.height}:null;
+ };
+ const find=s=>content.querySelector(s);
+ const lastBack=()=>{const backs=content.querySelectorAll('.pf-backs i');return backs[backs.length-1]};
+ const playerFace=i=>find('.pf-hand [data-duel="lay"][data-value="'+i+'"] .pf-face');
+ function capture(side,i){
+  const discard=find('.pf-topcard .pf-face');
+  return {stack:rect(find('.pf-stack')),from:side?rect(lastBack()):wishOrigin||rect(playerFace(i)),discard:discard?.cloneNode(true)};
+ }
+ function play(side,i,wish){
+  if(busy)return;
+  const before=capture(side,i);
+  const result=side?cpu(game,level):advance(game,i,wish);
+  after(result,side,before);
+ }
+ async function animateTurn(result,side,before){
+  const section=find('.pf');
+  if(!section||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||typeof section.animate!=='function')return;
+  const origin=rect(section);
+  if(!origin)return;
+  const doc=content.ownerDocument,layer=doc.createElement('div'),hidden=new Set();
+  layer.className='pf-motion';layer.setAttribute('aria-hidden','true');
+  section.appendChild(layer);section.setAttribute('aria-busy','true');
+  const sx=section.offsetWidth/origin.width||1,sy=section.offsetHeight/origin.height||1;
+  function place(node,r){
+   Object.assign(node.style,{left:(r.left-origin.left)*sx+'px',top:(r.top-origin.top)*sy+'px',width:r.width*sx+'px',height:r.height*sy+'px'});
+  }
+  function hide(el){if(el){el.classList.add('pf-motion-hidden');hidden.add(el)}}
+  function reveal(el){if(el){el.classList.remove('pf-motion-hidden');hidden.delete(el)}}
+  async function fly(from,to,faceNode,flip,duration){
+   if(!from||!to||!layer.isConnected)return;
+   const moving=doc.createElement('div'),body=doc.createElement('div');
+   moving.className='pf-flight';body.className='pf-flight-body'+(flip?' pf-flight-reveal':'');
+   moving.style.setProperty('--pf-flight-time',duration+'ms');place(moving,to);
+   const back=doc.createElement('span');back.className='pf-flight-back';back.textContent='♠';
+   if(flip||!faceNode)body.appendChild(back);
+   if(faceNode){const front=faceNode.cloneNode(true);front.classList.remove('pf-motion-hidden');front.classList.add('pf-flight-front');body.appendChild(front)}
+   moving.appendChild(body);layer.appendChild(moving);
+   const dx=(from.left+from.width/2-to.left-to.width/2)*sx,dy=(from.top+from.height/2-to.top-to.height/2)*sy;
+   const startX=from.width/to.width,startY=from.height/to.height;
+   try{
+    const animation=moving.animate([
+     {transform:'translate('+dx+'px,'+dy+'px) rotate(-5deg) scale('+startX+','+startY+')',offset:0},
+     {transform:'translate('+dx*.35+'px,'+(dy*.35-14)+'px) rotate(4deg) scale('+Math.max(.55,(startX+1)/2)+','+Math.max(.55,(startY+1)/2)+')',offset:.65},
+     {transform:'translate(0,0) rotate(0) scale(1)',offset:1}
+    ],{duration,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
+    await animation.finished;
+   }finally{moving.remove()}
+  }
+  const top=find('.pf-topcard .pf-face'),to=rect(top);
+  const drawTargets=(result.draws||[]).map(d=>{
+   const backs=content.querySelectorAll('.pf-backs i');
+   const target=d.who===0?playerFace(d.index):backs[Math.min(d.index,backs.length-1)];
+   return {d,target,to:rect(target),face:d.who===0?target:null,conceal:d.who===0?target?.closest('button'):d.index<8?target:null};
+  });
+  // Keep the new cards out of sight until each animation lands.
+  for(const item of drawTargets)if(item.to&&before.stack)hide(item.conceal);
+  let under;
+  try{
+   if(result.t&&before.from&&to&&top){
+    hide(top);
+    if(before.discard){
+     under=doc.createElement('div');under.className='pf-flight-under';place(under,to);
+     under.appendChild(before.discard);layer.appendChild(under);
+    }
+    await fly(before.from,to,top,side===1,420);
+    under?.remove();reveal(top);
+    top.animate([{transform:'scale(1.035)'},{transform:'scale(1)'}],{duration:120,easing:'ease-out'});
+   }
+   for(const item of drawTargets){
+    await fly(before.stack,item.to,item.face,item.d.who===0,330);
+    reveal(item.conceal);
+   }
+  }finally{for(const el of hidden)el.classList.remove('pf-motion-hidden');layer.remove();section.removeAttribute('aria-busy')}
+ }
+ function after(result,side,before){
   if(!result)return;
-  selected=-1;help=false;
+  selected=-1;wishOrigin=null;help=false;
   const g=game,who=side?rivals[level][0].split(' ').pop():'Du';
   if(result.draw)note=who+(side?' zieht.':' ziehst.')+(result.playable?' Die Karte passt!':'');
   else{
@@ -203,20 +283,24 @@ function table({state,content,show,save,close,esc}){
   if(g.winner!==null){
    mode=g.winner===0?'won':'done';note=who+(side?' hat':' hast')+' die letzte Karte abgelegt.';
    if(g.winner===0){c.wins++;c.pending=prizes.slice()}else c.losses++;
-   save();render();return;
+   save();
   }
-  render();
-  if(g.turn===1){
-   const id=++ticket;
-   setTimeout(()=>{if(id===ticket&&mode==='duel'&&g.turn===1)after(cpu(g,level),1)},1050);
-  }
+  busy=true;const id=++ticket;render();
+  // Hold input and the CPU until all cards have landed; reduced-motion users
+  // get the exact same game state without card motion.
+  const finish=()=>{
+   if(id!==ticket||game!==g)return;
+   busy=false;
+   if(mode==='duel'&&g.turn===1)setTimeout(()=>{if(id===ticket&&mode==='duel'&&g.turn===1)play(1)},700);
+  };
+  animateTurn(result,side,before).then(finish,finish);
  }
  function reward(){
   mode='prize';
   frame('Sieg!','<p>Wähle eine dieser vier Karten für deine Sammlung.</p><div class="pf-rewards">'+c.pending.map((k,i)=>tile(card(k),'take',i,'','<small>'+(k.startsWith('*')?'✦ Glanzkarte':SP[plain(k)].type)+'</small>')).join('')+'</div>');
  }
  function click(event){
-  const b=event.target.closest('button[data-duel]');if(!b||b.disabled)return;
+  const b=event.target.closest('button[data-duel]');if(busy||!b||b.disabled)return;
   const a=b.dataset.duel,v=b.dataset.value,i=Number(v);
   if(a==='leave'){ticket++;close();return}
   if(mode==='prize'){
@@ -236,13 +320,13 @@ function table({state,content,show,save,close,esc}){
   if(mode==='duel'){
    if(game.turn!==0)return;
    if(a==='quit'){mode='confirm';frame('Aufgeben?','<p>Das zählt als Niederlage. Du behältst alle Karten.</p>'+button('giveup','Aufgeben')+button('resume','Weiterspielen','','pf-main'),'resume');return}
-   if(a==='cancel'){selected=-1;render()}
-   if(a==='wish'&&selected>=0)after(advance(game,selected,v),0);
+   if(a==='cancel'){selected=-1;wishOrigin=null;render()}
+   if(a==='wish'&&selected>=0)play(0,selected,v);
    if(a==='call'&&game.hands[0].length===2){game.announced=true;note='Mau! Jetzt ablegen.';render()}
-   if(a==='draw')after(advance(game,-1),0);
+   if(a==='draw')play(0,-1);
    if(a==='lay'&&allowed(game).includes(i)){
-    if(game.hands[0][i].num===1){selected=i;render()}
-    else after(advance(game,i),0);
+    if(game.hands[0][i].num===1){wishOrigin=rect(playerFace(i));selected=i;render()}
+    else play(0,i);
    }
    return;
   }
