@@ -70,3 +70,46 @@ test('table locks taps through all three flights of a seven, then unlocks',async
   click('quit');assert.ok(html.includes('Aufgeben?'),'input unlocked');
  }finally{Math.random=random}
 });
+
+test('a wish remains the active color when the next player draws and clears on a normal lay',()=>{
+ const wish=card(1,'Rot'),drawn=card(6,'Gelb'),normal=card(5,'Blau');
+ const g=game([[wish,card(2),card(3)],[card(4,'Grün'),card(9,'Gelb'),card(2,'Rot')]],[drawn]);
+ assert.equal(advance(g,0,'Blau').t,wish);
+ assert.equal(g.suit,'Blau');
+ assert.equal(advance(g,-1).playable,false);
+ assert.equal(g.suit,'Blau');
+ assert.equal(g.top,wish);
+ g.hands[0].push(normal);
+ assert.equal(advance(g,g.hands[0].length-1).t,normal);
+ assert.equal(g.top.num,5);
+});
+test('table displays a separate preview for the chosen color, not the printed card color',async()=>{
+ const M=global.MWMonsters,random=Math.random,previous=global.matchMedia;
+ const state={cards:{deck:[],pending:[],wins:0,losses:0,draws:0,won:{},foil:{},holoCaught:{},normalCaught:{}},shinies:[],team:[],reserve:[],caught:[],caughtBy:{}};
+ let html='';
+ const content={scrollTop:0,querySelector:()=>null,querySelectorAll:()=>[]};
+ const table=require('../src/cards.js').table({state,content,show:s=>{html=s},save(){},close(){},esc:String});
+ const click=(duel,value='')=>table.click({target:{closest:()=>({dataset:{duel,value},disabled:false})}});
+ try{
+  global.matchMedia=()=>({matches:true});
+  let wish;
+  for(let seed=1;seed<1000&&wish===undefined;seed++){
+   let x=seed;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
+   table.open(1);click('start');
+   assert.ok(!html.includes('class="pf-wish"'));
+   for(const m of html.matchAll(/<button[^>]*data-duel="lay" data-value="(\d+)"[^>]*>[\s\S]*?<\/button>/g)){
+    if(!m[0].split('>')[0].includes('disabled')&&m[0].includes('>1</b>')&&!m[0].includes('>● Blau</strong>')){wish=m[1];break}
+   }
+  }
+  assert.notEqual(wish,undefined);
+  click('lay',wish);click('wish','Blau');
+  assert.match(html,/class="pf-wish" style="--suit:#77c8ff"[^>]*>[\s\S]*?class="pf-wish-preview"[^>]*>●<\/span><strong>Blau<\/strong>/);
+ }finally{table.open(1);Math.random=random;global.matchMedia=previous}
+});
+
+test('opponent wish selects its active color independently of the face color',()=>{
+ const wish=card(1,'Rot'),g=game([[card(2),card(3)],[wish,card(6,'Blau'),card(9,'Blau')]],[],card(4,'Grün'),1);
+ assert.equal(cpu(g,1).t,wish);
+ assert.equal(g.suit,'Blau');
+ assert.equal(g.turn,0);
+});

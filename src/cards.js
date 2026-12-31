@@ -179,8 +179,9 @@ function table({state,content,show,save,close,esc}){
     (help?rules:'')+'<div class="pf-hand">'+player.map((x,i)=>tile(x,'lay',i,legal.includes(i)?'pf-chosen':'','',!legal.includes(i))).join('')+'</div>';
   frame(mode==='won'?'Mau-Mau · Sieg!':mode==='done'?'Runde verloren':'Weedmon Mau-Mau',
    '<div class="pf-row"><b>'+name+' · '+op.length+' Karten</b><div class="pf-backs">'+op.slice(0,8).map(()=>'<i>♠</i>').join('')+'</div></div>'+
-   '<div class="pf-felt">'+button('draw','<span>♠</span>'+(draw?'Ziehen':'Stapel'),0,'pf-stack',!draw)+
-   '<div class="pf-topcard">'+face(t)+'<span>'+esc(t.name)+'</span></div></div>'+
+   '<div class="pf-felt'+(t.num===1&&g.winner===null?' pf-has-wish':'')+'">'+button('draw','<span>♠</span>'+(draw?'Ziehen':'Stapel'),0,'pf-stack',!draw)+
+   '<div class="pf-topcard">'+face(t)+'<span>'+esc(t.name)+'</span></div>'+
+   (t.num===1&&g.winner===null?'<div class="pf-wish" style="--suit:'+suits[g.suit]+'" role="status"><span>Wunsch</span><span class="pf-wish-preview" aria-hidden="true">'+marks[g.suit]+'</span><strong>'+g.suit+'</strong></div>':'')+'</div>'+
    '<div class="pf-row"><strong style="color:'+suits[g.suit]+'">'+marks[g.suit]+' '+g.suit+' · '+t.num+'</strong><b>'+(g.winner!==null?'Rundenende':live?'Du bist dran':name+' spielt …')+'</b></div>'+
    '<p role="status" class="pf-info">'+esc(note)+(draw?' Nichts passt. Zieh eine Karte.':'')+'</p>'+actions,
    mode==='done'?'back':mode==='won'?'prize':'quit');
@@ -257,6 +258,10 @@ function table({state,content,show,save,close,esc}){
     await fly(before.from,to,top,side===1,420);
     under?.remove();reveal(top);
     top.animate([{transform:'scale(1.035)'},{transform:'scale(1)'}],{duration:120,easing:'ease-out'});
+    if(result.t.num===1){
+     const preview=find('.pf-wish-preview');
+     preview?.animate([{transform:'scale(.85)',opacity:.5},{transform:'scale(1.12)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:320,easing:'ease-out'});
+    }
    }
    for(const item of drawTargets){
     await fly(before.stack,item.to,item.face,item.d.who===0,330);
